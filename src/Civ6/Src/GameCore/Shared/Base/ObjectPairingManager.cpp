@@ -1,52 +1,97 @@
 #include "CivTech/Libs/AutoVariable/FAutoVariable.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/ObjectPairingManager.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+
 #include "Civ6/Src/GameCore/Shared/Reporting_Event.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Assert.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_dprintf.h"
+
 #include "Civ6/Src/GameCore/Shared/Serialization_Helpers.h"
+
 #include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesContainers.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Project.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Types.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/MapChanges.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/GameEffects.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Game_Capabilities.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Game_EconomicManager.h"
+
 #include "Civ6/Src/GameCore/Shared/Reflection_BaseInstance.h"
+
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Value_Manager.h"
+
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Mod_Manager.h"
+
 #include "CivTech/Libs/Localization/include/Localization.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Core_Component.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Core_Component_Container.h"
+
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
+
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTreeUtility.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.h"
+
 #include "Civ6/Src/GameCore/Shared/Random.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Memory.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Allocators.h"
+
 #include "Civ6/Src/GameCore/Interfaces/RecycledIDContainer.h"
+
 #include "CivTech/Libs/Types/Types_FastDelegate.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchive.h"
+
 #include "CivTech/Libs/String/Common/String_Basic.h"
+
 #include "CivTech/Libs/String/Common/String_PaletteAllocator.h"
+
 #include "CivTech/Libs/Types/Types_Array.h"
+
 #include "CivTech/Libs/Types/Types_Vector.h"
+
 #include "CivTech/Libs/Types/Types_Pair.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
 
 namespace GameCore::ObjectPairing {
 
 uint Manager::ms_uiComponentIndex = ~0u;
+
 uint Manager::ms_uiComponentID;
 
 } // namespace GameCore::ObjectPairing
@@ -54,6 +99,18 @@ uint Manager::ms_uiComponentID;
 namespace Serialization {
 
 static const int CurrentVersion = 1;
+
+} // namespace Serialization
+
+#include "Civ6/Src/GameCore/Shared/Serialization_STL.h"
+
+#include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesArray.h"
+
+#include "CivTech/Libs/AutoVariable/ToString_CommonTypes.h"
+
+#include "Civ6/Src/GameCore/Shared/ToString_Helpers.h"
+
+namespace Serialization {
 
 // Linux XP2 RVA 0x26961a0
 OStream& operator<<(OStream& saveTo, const GameCore::ObjectPairing::Manager& readFrom) {
@@ -148,15 +205,26 @@ void Manager::Initialize(Game::IInstance* pkParent) {
     m_pkParent = pkParent;
 }
 
+// Linux XP2 RVA 0x2696750
+void Manager::Uninitialize() {
+    Reset();
+}
+
 // Linux XP2 RVA 0x2696760
 void Manager::Reset() {
     m_ChildLists.edit().clear();
     m_Parents.edit().clear();
 }
 
-// Linux XP2 RVA 0x2696750
-void Manager::Uninitialize() {
-    Reset();
+Manager::~Manager() = default;
+
+// Linux XP2 RVA 0x2696790
+void Manager::DoTurn() {
+}
+
+// Linux XP2 RVA 0x26967a0
+Manager& Manager::GetInstance() {
+    return Edit();
 }
 
 // Linux XP2 RVA 0x26967b0
@@ -237,7 +305,9 @@ const GameCore::Player::ComponentID& Manager::GetParent(
     }
     static const GameCore::Player::ComponentID kEmpty;
     return kEmpty;
-} 
+}
+
+ 
 
 // Linux XP2 RVA 0x2696c70
 const IDArray& Manager::GetChildren(const GameCore::Player::ComponentID& kParent) const {
@@ -257,28 +327,6 @@ int Manager::GetNumChildren(const GameCore::Player::ComponentID& kParent) const 
         if (childList != m_ChildLists.get().end()) return childList->second.size();
     }
     return 0;
-}
-
-// Linux XP2 RVA 0x26967a0
-Manager& Manager::GetInstance() {
-    return Edit();
-}
-
-} // namespace GameCore::ObjectPairing
-
-#include "Civ6/Src/GameCore/Shared/Serialization_STL.h"
-#include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesArray.h"
-#include "CivTech/Libs/AutoVariable/ToString_CommonTypes.h"
-#include "Civ6/Src/GameCore/Shared/ToString_Helpers.h"
-
-namespace GameCore::ObjectPairing {
-Manager::~Manager() = default;
-}
-
-namespace GameCore::ObjectPairing {
-
-// Linux XP2 RVA 0x2696790
-void Manager::DoTurn() {
 }
 
 } // namespace GameCore::ObjectPairing

@@ -1,285 +1,556 @@
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ConfigurationKeys_Player.h"
-#include "Civ6/Src/GameCore/Shared/GameCore_InternalTypes.h"
-#include "CivTech/SDKSources/HavokScript/source/lua.h"
-#include "Civ6/Src/GameCore/Shared/ToString_Helpers.h"
-#include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
-#include "Civ6/Src/GameCore/Shared/GameAttribute.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/DiplomaticActions.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/Targets.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/CivKnowledge.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/Blackboard.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTreeData.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/Religious.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/BoostSupport.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/GrandStrategic.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/CityBuild.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/SiteEvaluator.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/CultureAi.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/Control_Factory.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/Control_Contract.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/Culture_GreatWorks.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/DiplomaticState.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/Espionage.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/EspionageManager.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/GameEffects.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/Governors.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/GlobalAi.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/Moves.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/Operation.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/UnitPlanning_Manager.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/ReligiousManager.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/Research.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/Trade.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/Diplomatic.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/VictoryStrategy.h"
-#include "Civ6/Src/GameCore/XP2/Common/BarbarianTribe_Manager.h"
-#include "Civ6/Src/GameCore/Shared/Base/BarbarianClans_Manager.h"
-#include "Civ6/Src/GameCore/XP2/Common/BarbarianTribe_Instance.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_BuildQueue.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_Buildings.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_Citizens.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_Combat.h"
-#include "Civ6/Src/GameCore/Core/Common/CityCommands/City_Commands_Request.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_CulturalIdentity.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_Culture.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_Districts.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_Growth.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_Power.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_Gold.h"
-#include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_Request.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_Religion.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_Resources.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_Trade.h"
-#include "Civ6/Src/GameCore/XP2/Common/World_Congress.h"
-#include "Civ6/Src/GameCore/XP2/Common/World_Congress_Resolutions.h"
-#include "Civ6/Src/GameCore/XP2/Common/District_Instance.h"
-#include "Civ6/Src/GameCore/XP2/Common/FreeCities_Instance.h"
-#include "Civ6/Src/GameCore/XP2/Common/Game_Archaeology.h"
-#include "Civ6/Src/GameCore/XP2/Common/Game_Culture.h"
-#include "Civ6/Src/GameCore/XP2/Common/Game_Climate.h"
-#include "Civ6/Src/GameCore/Shared/Base/Game_EconomicManager.h"
-#include "Civ6/Src/GameCore/XP2/Common/Game_FalloutManager.h"
-#include "Civ6/Src/GameCore/XP2/Common/Game_Gossip_Occurrence.h"
-#include "Civ6/Src/GameCore/XP2/Common/Game_GossipManager.h"
-#include "Civ6/Src/GameCore/XP2/Common/Game_Diplomacy.h"
-#include "Civ6/Src/GameCore/XP2/Common/Game_History_Moment.h"
-#include "Civ6/Src/GameCore/XP2/Common/Game_NationalParks.h"
-#include "Civ6/Src/GameCore/XP2/Common/Game_Religion.h"
-#include "Civ6/Src/GameCore/Shared/XP1/Game_SecretSocietyManager.h"
-#include "Civ6/Src/GameCore/XP2/Common/Game_Techs.h"
-#include "Civ6/Src/GameCore/XP2/Common/Governor_Instance.h"
-#include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_Feature_Manager.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Manager.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Types.h"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
-#include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_River_Manager.h"
-#include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_Terrain_Manager.h"
-#include "Civ6/Src/GameCore/Core/Common/Map_UnitContainer.h"
-#include "Civ6/Src/GameCore/Shared/Base/ObjectPairingManager.h"
-#include "Civ6/Src/GameCore/XP2/Common/Operation_Request.h"
-#include "Civ6/Src/GameCore/Core/Common/Pathfinder_Node.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Units.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Religion.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Culture.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Espionage.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Resources.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Congress.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_DiplomacyBlackboard.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Districts.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Governors.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_GreatPeoplePoints.h"
-#include "Civ6/Src/GameCore/Shared/Base/Player_Heroes.h"
-#include "Civ6/Src/GameCore/Core/Common/Player_Operations_Types.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Tree.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
-#include "Civ6/Src/GameCore/XP2/Common/GameQuests/Quests_QuestData.h"
-#include "Civ6/Src/GameCore/Shared/Random.h"
-#include "Civ6/Src/GameCore/XP2/Common/Trade_Route.h"
-#include "Civ6/Src/GameCore/XP2/Common/Trade_Graph.h"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Archaeology.h"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
-#include "Civ6/Src/GameCore/Core/Common/UnitCommands/Unit_Commands_Request.h"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Espionage.h"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Experience.h"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_GreatPerson.h"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Hero.h"
-#include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Queue.h"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Religion.h"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_RockBand.h"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Sight.h"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Trade.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.h"
-#include "CivTech/SDKSources/HavokScript/source/virtualMachine/vm-types.h"
-#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
-#include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
-#include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Region.h"
-#include "CivTech/Libs/Localization/include/Localization.h"
-#include "Civ6/Src/GameCore/Core/Common/Core_Component.h"
-#include "CivTech/Libs/AutoVariable/FAutoVariable.h"
-#include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTreeUtility.h"
-#include "Civ6/Src/GameCore/Shared/Base/CityOperations/City_Operations_Build.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
-#include "Civ6/Src/GameCore/XP2/Common/Game_Eras.h"
-#include "Civ6/Src/GameCore/Shared/Signals.h"
-#include "Civ6/Src/GameCore/Shared/SharedParameters.h"
-#include "Civ6/Src/GameCore/Shared/Utilities_Queue.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Memory.h"
-#include "CivTech/Libs/Types/Types_BaseMath.h"
-#include "CivTech/Libs/AutoVariable/FAutoArchive.h"
-#include "CivTech/Libs/String/Common/String_Buffer.h"
-#include "CivTech/Libs/String/Common/String_PaletteAllocator.h"
-#include "CivTech/Libs/String/Common/String_Basic.h"
-#include "CivTech/Libs/Types/Types_BlockAllocator.h"
-#include "CivTech/Libs/Types/Types_Vector.h"
-#include "CivTech/Libs/Types/Types_Pair.h"
-#include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesContainers.h"
-#include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_BaseHandler.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.h"
-#include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
-#include "CivTech/Libs/Platform/MultiPlatform/Platform_TBBJobManager.h"
-#include "CivTech/Libs/Platform/Common/Platform_JobManager.h"
-#include "Civ6/Src/GameCore/XP2/Common/Configuration_Player.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/Manager.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/Homeland.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/InfluenceMap.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/Military.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/Tactical.h"
-#include "Civ6/Src/GameCore/XP2/Common/Analysis/Analysis_Manager.h"
-#include "Civ6/Src/GameCore/Core/Common/CityCommands/City_Commands_Manager.h"
-#include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_Manager.h"
-#include "Civ6/Src/GameCore/XP2/Common/Configuration_Game.h"
-#include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
-#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Repository.h"
-#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Manager.h"
-#include "Civ6/Src/GameCore/Core/Common/Game_Capabilities.h"
-#include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
-#include "Civ6/Src/GameCore/XP2/Common/Game_VictoryManager.h"
-#include "Civ6/Src/GameCore/XP2/Common/Game_Summary.h"
-#include "Civ6/Src/GameCore/XP2/Common/Lua/Lua_GameSignals.h"
-#include "Civ6/Src/GameCore/XP2/Common/MapGen/Map_Generator.h"
-#include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
-#include "Civ6/Src/GameCore/Core/Common/Messages/Messages_Manager.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_EventManager.h"
-#include "Civ6/Src/GameCore/Core/Common/Player_Processor.h"
-#include "Civ6/Src/GameCore/Core/Common/Rules_Manager.h"
-#include "Civ6/Src/GameCore/Shared/Scripting_Manager.h"
-#include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Manager.h"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Upgrade_Manager.h"
-#include "Civ6/Src/GameCore/Shared/WorldBuilder_Player_Serializer.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Instance.h"
-#include "Civ6/Src/GameCore/XP2/Common/Configuration_Utility.h"
-#include "Civ6/Src/GameCore/Shared/Utilities.h"
-#include "Civ6/Src/GameCore/XP2/Common/GameCoreTypes_Conversion.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
-#include "CivTech/Libs/Database/include/Database_Interfaces.h"
-#include "CivTech/Libs/Platform/Common/Platform_Memory.h"
-#include "Civ6/Src/GameCore/Core/Common/Context_Instance.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civilization.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Leader.h"
-#include "Civ6/Src/GameCore/Core/Common/Core_Component_Container.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
-#include "Civ6/Src/GameCore/Shared/GameSummary_NewRepository.h"
-#include "Civ6/Src/GameCore/Core/Common/Map_IInstance.h"
-#include "Civ6/Src/GameCore/Core/Common/Map_IInstance.inl"
-#include "Civ6/Src/GameCore/Shared/GameSummary_Repository.h"
-#include "WIP/ASL.Shared/Public/Emu/MSVC/ASL.MSVCXhash2012.h"
-#include "WIP/ASL.Shared/Public/Emu/MSVC/Override/unordered_map"
-#include "WIP/ASL.Shared/Public/Emu/MSVC/Override/unordered_set"
-#include "CivTech/Libs/FileSystem/Common/Path_Buffer.h"
-#include "CivTech/Libs/Platform/Common/Platform_Atomics.h"
-#include "CivTech/Libs/String/Common/String_Palette.h"
-#include "CivTech/Libs/Types/Types_List.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitPromotion.h"
-#include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Area.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Cities.h"
-#include "Civ6/Src/GameCore/Interfaces/RecycledIDContainer.h"
-#include "Civ6/Src/GameCore/Core/Common/Unit_IInstance.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Signals.h"
-#include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/Control_Instance.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/Control_Manager.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/AiTypes.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/Value_Manager.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_AllowedMove.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Converter.h"
-#include "Civ6/Src/GameCore/XP2/Common/Formation_Instance.h"
-#include "Civ6/Src/GameCore/XP2/Common/Formation_Movement.h"
-#include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.h"
-#include "Civ6/Src/GameCore/Core/Common/Plot_CityAttributes.h"
-#include "Civ6/Src/GameCore/XP2/Common/Route_Builder.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ILogging.h"
-#include "Civ6/Src/GameCore/Shared/Base/Rules_Player_Shared.h"
-#include "Civ6/Src/GameCore/Core/Common/Unit_CManager.h"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Placement.h"
-#include "Civ6/Src/GameCore/Shared/Base/UnitCommands/Unit_Commands_PlunderTradeRoute.h"
-#include "Civ6/Src/GameCore/Shared/Base/UnitCommands/Unit_Commands_Promote.h"
-#include "Civ6/Src/GameCore/Shared/Base/UnitCommands/Unit_Commands_ActivateGreatPerson.h"
-#include "Civ6/Src/GameCore/Shared/Base/UnitCommands/Unit_Commands_Formation.h"
-#include "Civ6/Src/GameCore/Shared/XP1/UnitCommands/Unit_Commands_SpreadDissent.h"
-#include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_DesignatePark.h"
-#include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_EvangelizeBelief.h"
-#include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_FoundReligion.h"
-#include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_BuildImprovement.h"
-#include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_Fortify.h"
-#include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_FoundCity.h"
-#include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_MakeTradeRoute.h"
-#include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_MoveTo.h"
-#include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_Pillage.h"
-#include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_ReligiousHeal.h"
-#include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_RemoveHeresy.h"
-#include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_RestRepair.h"
-#include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_SpreadReligion.h"
-#include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_TeleportTo.h"
-#include "Civ6/Src/GameCore/Shared/XP2/UnitOperations/XP2_Unit_Operations_TourismBomb.h"
-#include "Civ6/Src/GameCore/XP2/Common/Rules_Tourism.h"
-#include "Civ6/Src/GameCore/XP2/Common/Game_NameManager.h"
-#include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_DatabaseUtility.h"
-#include "CivTech/Libs/Types/Types_FastDelegate.h"
-#include "Civ6/Src/GameCore/Shared/Serialization_Helpers.h"
-#include "Civ6/Src/GameCore/Shared/Utilities_WeightedVector.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
-#include "Civ6/Src/GameCore/Core/Common/UnitCommands/Unit_Commands_Manager.h"
-#include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_SkipTurn.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/UnitProduction.h"
-#include "Civ6/Src/GameCore/XP2/Common/Configuration_Map.h"
-#include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civic.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomAgendaForCivic.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Visibility.h"
-#include "Civ6/Src/GameCore/XP2/Common/Game_Initializer.h"
-#include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Influence.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Stats.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Techs.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Trade.h"
-#include "Civ6/Src/GameCore/Core/Common/City_IInstance.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_MetaDataProvider.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TextProvider.h"
 
-// Linux XP2 RVA 0x28ead60
-bool IsNullOrEmpty(const char * text) { return !text || !*text; }
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ConfigurationKeys_Player.h"
+
+#include "Civ6/Src/GameCore/Shared/GameCore_InternalTypes.h"
+
+#include "CivTech/SDKSources/HavokScript/source/lua.h"
+
+#include "Civ6/Src/GameCore/Shared/ToString_Helpers.h"
+
+#include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+
+#include "Civ6/Src/GameCore/Shared/GameAttribute.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/DiplomaticActions.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/Targets.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/CivKnowledge.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/Blackboard.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTreeData.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/Religious.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/BoostSupport.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/GrandStrategic.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/CityBuild.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/SiteEvaluator.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/CultureAi.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/Control_Factory.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/Control_Contract.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/Culture_GreatWorks.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/DiplomaticState.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/Espionage.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/EspionageManager.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/GameEffects.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/Governors.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/GlobalAi.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/Moves.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/Operation.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/UnitPlanning_Manager.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/ReligiousManager.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/Research.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/Trade.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/Diplomatic.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/VictoryStrategy.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/BarbarianTribe_Manager.h"
+
+#include "Civ6/Src/GameCore/Shared/Base/BarbarianClans_Manager.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/BarbarianTribe_Instance.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/City_BuildQueue.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/City_Buildings.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/City_Citizens.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/City_Combat.h"
+
+#include "Civ6/Src/GameCore/Core/Common/CityCommands/City_Commands_Request.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/City_CulturalIdentity.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/City_Culture.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/City_Districts.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/City_Growth.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/City_Power.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/City_Gold.h"
+
+#include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_Request.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/City_Religion.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/City_Resources.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/City_Trade.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/World_Congress.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/World_Congress_Resolutions.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/District_Instance.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/FreeCities_Instance.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Game_Archaeology.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Game_Culture.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Game_Climate.h"
+
+#include "Civ6/Src/GameCore/Shared/Base/Game_EconomicManager.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Game_FalloutManager.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Game_Gossip_Occurrence.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Game_GossipManager.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Game_Diplomacy.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Game_History_Moment.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Game_NationalParks.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Game_Religion.h"
+
+#include "Civ6/Src/GameCore/Shared/XP1/Game_SecretSocietyManager.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Game_Techs.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Governor_Instance.h"
+
+#include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_Feature_Manager.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Manager.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Types.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
+
+#include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_River_Manager.h"
+
+#include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_Terrain_Manager.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Map_UnitContainer.h"
+
+#include "Civ6/Src/GameCore/Shared/Base/ObjectPairingManager.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Operation_Request.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Pathfinder_Node.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Units.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Religion.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Culture.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Espionage.h"
+
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Resources.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Congress.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_DiplomacyBlackboard.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Districts.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Governors.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_GreatPeoplePoints.h"
+
+#include "Civ6/Src/GameCore/Shared/Base/Player_Heroes.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Player_Operations_Types.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Tree.h"
+
+#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/GameQuests/Quests_QuestData.h"
+
+#include "Civ6/Src/GameCore/Shared/Random.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Trade_Route.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Trade_Graph.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Archaeology.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
+
+#include "Civ6/Src/GameCore/Core/Common/UnitCommands/Unit_Commands_Request.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Espionage.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Experience.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Unit_GreatPerson.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Hero.h"
+
+#include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Queue.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Religion.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Unit_RockBand.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Sight.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Trade.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.h"
+
+#include "CivTech/SDKSources/HavokScript/source/virtualMachine/vm-types.h"
+
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
+
+#include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
+
+#include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Region.h"
+
+#include "CivTech/Libs/Localization/include/Localization.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Core_Component.h"
+
+#include "CivTech/Libs/AutoVariable/FAutoVariable.h"
+
+#include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTreeUtility.h"
+
+#include "Civ6/Src/GameCore/Shared/Base/CityOperations/City_Operations_Build.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Game_Eras.h"
+
+#include "Civ6/Src/GameCore/Shared/Signals.h"
+
+#include "Civ6/Src/GameCore/Shared/SharedParameters.h"
+
+#include "Civ6/Src/GameCore/Shared/Utilities_Queue.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Memory.h"
+
+#include "CivTech/Libs/Types/Types_BaseMath.h"
+
+#include "CivTech/Libs/AutoVariable/FAutoArchive.h"
+
+#include "CivTech/Libs/String/Common/String_Buffer.h"
+
+#include "CivTech/Libs/String/Common/String_PaletteAllocator.h"
+
+#include "CivTech/Libs/String/Common/String_Basic.h"
+
+#include "CivTech/Libs/Types/Types_BlockAllocator.h"
+
+#include "CivTech/Libs/Types/Types_Vector.h"
+
+#include "CivTech/Libs/Types/Types_Pair.h"
+
+#include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesContainers.h"
+
+#include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_BaseHandler.h"
+
+#include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.h"
+
+#include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
+
+#include "CivTech/Libs/Platform/MultiPlatform/Platform_TBBJobManager.h"
+
+#include "CivTech/Libs/Platform/Common/Platform_JobManager.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Configuration_Player.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/Manager.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/Homeland.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/InfluenceMap.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/Military.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/Tactical.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Analysis/Analysis_Manager.h"
+
+#include "Civ6/Src/GameCore/Core/Common/CityCommands/City_Commands_Manager.h"
+
+#include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_Manager.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Configuration_Game.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Repository.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Manager.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Game_Capabilities.h"
+
+#include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Game_VictoryManager.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Game_Summary.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Lua/Lua_GameSignals.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/MapGen/Map_Generator.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Messages/Messages_Manager.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_EventManager.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Player_Processor.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Rules_Manager.h"
+
+#include "Civ6/Src/GameCore/Shared/Scripting_Manager.h"
+
+#include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Manager.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Upgrade_Manager.h"
+
+#include "Civ6/Src/GameCore/Shared/WorldBuilder_Player_Serializer.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Instance.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Configuration_Utility.h"
+
+#include "Civ6/Src/GameCore/Shared/Utilities.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/GameCoreTypes_Conversion.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
+#include "CivTech/Libs/Database/include/Database_Interfaces.h"
+
+#include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Context_Instance.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civilization.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Leader.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Core_Component_Container.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
+
+#include "Civ6/Src/GameCore/Shared/GameSummary_NewRepository.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Map_IInstance.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Map_IInstance.inl"
+
+#include "Civ6/Src/GameCore/Shared/GameSummary_Repository.h"
+
+#include "WIP/ASL.Shared/Public/Emu/MSVC/ASL.MSVCXhash2012.h"
+
+#include "WIP/ASL.Shared/Public/Emu/MSVC/Override/unordered_map"
+
+#include "WIP/ASL.Shared/Public/Emu/MSVC/Override/unordered_set"
+
+#include "CivTech/Libs/FileSystem/Common/Path_Buffer.h"
+
+#include "CivTech/Libs/Platform/Common/Platform_Atomics.h"
+
+#include "CivTech/Libs/String/Common/String_Palette.h"
+
+#include "CivTech/Libs/Types/Types_List.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitPromotion.h"
+
+#include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Area.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Cities.h"
+
+#include "Civ6/Src/GameCore/Interfaces/RecycledIDContainer.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Unit_IInstance.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Signals.h"
+
+#include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/Control_Instance.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/Control_Manager.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/AiTypes.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/Value_Manager.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_AllowedMove.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Converter.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Formation_Instance.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Formation_Movement.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Plot_CityAttributes.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Route_Builder.h"
+
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ILogging.h"
+
+#include "Civ6/Src/GameCore/Shared/Base/Rules_Player_Shared.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Unit_CManager.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Placement.h"
+
+#include "Civ6/Src/GameCore/Shared/Base/UnitCommands/Unit_Commands_PlunderTradeRoute.h"
+
+#include "Civ6/Src/GameCore/Shared/Base/UnitCommands/Unit_Commands_Promote.h"
+
+#include "Civ6/Src/GameCore/Shared/Base/UnitCommands/Unit_Commands_ActivateGreatPerson.h"
+
+#include "Civ6/Src/GameCore/Shared/Base/UnitCommands/Unit_Commands_Formation.h"
+
+#include "Civ6/Src/GameCore/Shared/XP1/UnitCommands/Unit_Commands_SpreadDissent.h"
+
+#include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_DesignatePark.h"
+
+#include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_EvangelizeBelief.h"
+
+#include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_FoundReligion.h"
+
+#include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_BuildImprovement.h"
+
+#include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_Fortify.h"
+
+#include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_FoundCity.h"
+
+#include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_MakeTradeRoute.h"
+
+#include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_MoveTo.h"
+
+#include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_Pillage.h"
+
+#include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_ReligiousHeal.h"
+
+#include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_RemoveHeresy.h"
+
+#include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_RestRepair.h"
+
+#include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_SpreadReligion.h"
+
+#include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_TeleportTo.h"
+
+#include "Civ6/Src/GameCore/Shared/XP2/UnitOperations/XP2_Unit_Operations_TourismBomb.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Rules_Tourism.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Game_NameManager.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_DatabaseUtility.h"
+
+#include "CivTech/Libs/Types/Types_FastDelegate.h"
+
+#include "Civ6/Src/GameCore/Shared/Serialization_Helpers.h"
+
+#include "Civ6/Src/GameCore/Shared/Utilities_WeightedVector.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
+
+#include "Civ6/Src/GameCore/Core/Common/UnitCommands/Unit_Commands_Manager.h"
+
+#include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_SkipTurn.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/UnitProduction.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Configuration_Map.h"
+
+#include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civic.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomAgendaForCivic.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Visibility.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Game_Initializer.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Influence.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Stats.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Techs.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Trade.h"
+
+#include "Civ6/Src/GameCore/Core/Common/City_IInstance.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_MetaDataProvider.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TextProvider.h"
 
 // XP2 declaration 0x28ead60
 bool IsNullOrEmpty(const char * szString);
 
-namespace Platform { int _stricmp(const char*, const char*); }
+namespace Platform {
+
+ int _stricmp(const char*, const char*);
+
+} // namespace Platform
+
+namespace Data {
+
+::Serialization::IStream& operator>>(::Serialization::IStream&, TypedVariantMap&);
+
+} // namespace Data
+
+// Linux XP2 RVA 0x28ead60
+bool IsNullOrEmpty(const char * text) { return !text || !*text; }
 
 namespace GameCore::Configuration::Player {
-
-// Linux XP2 RVA 0x28ec200
-bool Instance::IsInUse() const {
-    return IsPossibleParticipant() || IsObserver();
-}
 
 // Linux XP2 RVA 0x28ead70
 Instance::Instance()
@@ -305,29 +576,6 @@ void Instance::Initialize(GameCore::Configuration::Game::Instance* pkParentManag
     }
 }
 
-// Linux XP2 RVA 0x28eafc0
-void Instance::SetSlotStatus(SlotStatus newStatus) {
-    m_pkVariants->SetVariant(Key_SlotStatus, int(newStatus));
-    if (m_pkParentManager) {
-        if (m_pkParentManager->IsPlayByCloud()) {
-            if (newStatus == SlotStatus::SS_OPEN) {
-                if (!IsHumanRequired()) SetHumanRequired(true);
-            } else if (newStatus != SlotStatus::SS_TAKEN) {
-                if (IsHumanRequired()) SetHumanRequired(false);
-            }
-        }
-    }
-    if (m_pkParentManager) {
-        m_pkParentManager->UpdatePlayerLists();
-    }
-}
-
-// Linux XP2 RVA 0x28eb040
-CivilizationTypes Instance::GetCivilizationTypeID() const {
-    const auto* value = m_pkVariants->FindVariant(Key_CivilizationTypeID);
-    return CivilizationTypes(value ? int(*value) : 0);
-}
-
 // Linux XP2 RVA 0x28eae80
 void Instance::UnInitialize() {
     SetSlotStatus(SlotStatus::SS_CLOSED);
@@ -346,6 +594,12 @@ void Instance::UnInitialize() {
     m_pkVariants->RemoveVariant(Key_NickName);
 }
 
+// Linux XP2 RVA 0x28eb040
+CivilizationTypes Instance::GetCivilizationTypeID() const {
+    const auto* value = m_pkVariants->FindVariant(Key_CivilizationTypeID);
+    return CivilizationTypes(value ? int(*value) : 0);
+}
+
 // Linux XP2 RVA 0x28eb070
 const char* Instance::GetCivilizationTypeName(bool bReturnUnresolvedTypes) const {
     if (bReturnUnresolvedTypes) {
@@ -355,245 +609,6 @@ const char* Instance::GetCivilizationTypeName(bool bReturnUnresolvedTypes) const
         return name && *name ? name : "RANDOM";
     }
     return m_pkVariants->GetVariant(Key_CivilizationTypeName);
-}
-
-// Linux XP2 RVA 0x28eb1d0
-const char* Instance::GetCivilizationDescription() const {
-    const char* description = m_pkVariants->GetVariant(Key_CivilizationDescription);
-    return description ? description : "";
-}
-
-// Linux XP2 RVA 0x28eb220
-const char* Instance::GetCivilizationShortDescription() const {
-    const char* description = m_pkVariants->GetVariant(Key_CivilizationShortDescription);
-    return description ? description : "";
-}
-
-// Linux XP2 RVA 0x28eb270
-const char* Instance::GetCivilizationAdjective() const {
-    const char* adjective = m_pkVariants->GetVariant(Key_CivilizationAdjective);
-    return adjective ? adjective : "";
-}
-
-// Linux XP2 RVA 0x28eb2c0
-CivilizationLevelTypes Instance::GetCivilizationLevelTypeID() const {
-    const auto* value = m_pkVariants->FindVariant(Key_CivilizationLevelTypeID);
-    return CivilizationLevelTypes(value ? int(*value) : 0);
-}
-
-// Linux XP2 RVA 0x28eb710
-LeaderTypes Instance::GetLeaderTypeID() const {
-    const auto* value = m_pkVariants->FindVariant(Key_LeaderTypeID);
-    if (value) return LeaderTypes(int(*value));
-    return LeaderTypes(0);
-}
-
-// Linux XP2 RVA 0x28eb2f0
-const char* Instance::GetCivilizationLevelTypeName() const {
-    return m_pkVariants->GetVariant(Key_CivilizationLevelTypeName);
-}
-
-// Linux XP2 RVA 0x28eb740
-const char* Instance::GetLeaderTypeName(bool bReturnUnresolvedTypes) const {
-    if (bReturnUnresolvedTypes) {
-        const auto* value = m_pkVariants->FindVariant(Key_LeaderTypeName);
-        if (!value) return "UNDEFINED";
-        const char* name = value->GetAs<char>();
-        return name && *name ? name : "RANDOM";
-    }
-    return m_pkVariants->GetVariant(Key_LeaderTypeName);
-}
-
-// Linux XP2 RVA 0x28ebc70
-const char* Instance::GetLeaderName() const {
-    const char* name = m_pkVariants->GetVariant(Key_LeaderName);
-    if (name && *name) return name;
-    return GetCivilizationShortDescription();
-}
-
-// Linux XP2 RVA 0x28eb9d0
-void Instance::SetColor(PlayerColorTypes eColor) {
-    m_pkVariants->SetVariant(Key_PlayerColorType, int(eColor));
-}
-
-// Linux XP2 RVA 0x28ebce0
-TeamTypes Instance::GetTeam() const {
-    const auto* value = m_pkVariants->FindVariant(Key_Team);
-    return TeamTypes(value ? int(*value) : -1);
-}
-
-// Linux XP2 RVA 0x28ebd10
-void Instance::SetTeam(TeamTypes eTeam) {
-    if (eTeam == TeamTypes::NO_TEAM) {
-        m_pkVariants->RemoveVariant(Key_Team);
-    } else {
-        m_pkVariants->SetVariant(Key_Team, int(eTeam));
-    }
-}
-
-// Linux XP2 RVA 0x28ebd50
-const char* Instance::GetNickName() const {
-    const char* nickname = m_pkVariants->GetVariant(Key_NickName);
-    return nickname ? nickname : "";
-}
-
-// Linux XP2 RVA 0x28ebda0
-void Instance::SetHandicapTypeID(HandicapTypes eHandicap) {
-    if (eHandicap == HandicapTypes(-1)) {
-        m_pkVariants->RemoveVariant(Key_HandicapTypeID);
-    } else {
-        m_pkVariants->SetVariant(Key_HandicapTypeID, Types::GetHash(eHandicap));
-    }
-}
-
-// Linux XP2 RVA 0x28ebe00
-const char* Instance::GetSlotName() const {
-    const SlotStatus slotStatus = GetSlotStatus();
-    switch (slotStatus) {
-    case SlotStatus::SS_OPEN:
-        if (IsHumanRequired()) return "LOC_SLOTTYPE_HUMANREQ";
-        return "LOC_SLOTTYPE_OPEN";
-    case SlotStatus::SS_COMPUTER:
-    case SlotStatus::SS_CANDIDATE_COMPUTER:
-        return "LOC_SLOTTYPE_AI";
-    case SlotStatus::SS_CLOSED:
-        return "LOC_SLOTTYPE_CLOSED";
-    case SlotStatus::SS_TAKEN:
-    case SlotStatus::SS_OBSERVER:
-        return GetNickName();
-    case SlotStatus::SS_MAX_SLOT_STATUS:
-        return "Bad slot type!";
-    default:
-        return "Unknown Slot Type!";
-    }
-}
-
-// Linux XP2 RVA 0x28ebe70
-SlotStatus Instance::GetSlotStatus() const {
-    const auto* value = m_pkVariants->FindVariant(Key_SlotStatus);
-    if (value) return SlotStatus(int(*value));
-    return SlotStatus::SS_CLOSED;
-}
-
-// Linux XP2 RVA 0x28ebec0
-const char* Instance::GetPlayerName() const {
-    switch (GetSlotStatus()) {
-    case SlotStatus::SS_TAKEN:
-        if (Context::Globals::GetConfiguration()->IsAnyMultiplayer()) return GetNickName();
-        return GetLeaderName();
-    case SlotStatus::SS_COMPUTER:
-    case SlotStatus::SS_CANDIDATE_COMPUTER:
-        return GetLeaderName();
-    default:
-        return GetSlotName();
-    }
-}
-
-// Linux XP2 RVA 0x28ebf10
-AgendaTypes Instance::GetAgendaTypeID() const {
-    const auto* value = m_pkVariants->FindVariant(Key_AgendaTypeID);
-    return AgendaTypes(value ? int(*value) : 0);
-}
-
-// Linux XP2 RVA 0x28ebff0
-HandicapTypes Instance::GetHandicapTypeID() const {
-    const auto* value = m_pkVariants->FindVariant(Key_HandicapTypeID);
-    return HandicapTypes(value ? int(*value) : -1);
-}
-
-// Linux XP2 RVA 0x28ec050
-EraTypes Instance::GetStartingEraTypeID() const {
-    const auto* value = m_pkVariants->FindVariant(Key_StartingEraTypeName);
-    if (!value) return EraTypes::ERA_UNDEFINED;
-    const char* name = value->GetAs<char>();
-    if (!name || !*name) return EraTypes::NO_ERA;
-    const int hash = int(Utilities::MakeHash(name));
-    if (hash == 0x23e4013a) return EraTypes::NO_ERA;
-    if (hash == 0x45e1d15f) return EraTypes::ERA_UNDEFINED;
-    return EraTypes(hash);
-}
-
-// Linux XP2 RVA 0x28ec020
-PlayerColorTypes Instance::GetColor() const {
-    const auto* color = m_pkVariants->FindVariant(Key_PlayerColorType);
-    if (color) return PlayerColorTypes(int(*color));
-    return PlayerColorTypes::PLAYER_COLOR_UNDEFINED;
-}
-
-// Linux XP2 RVA 0x28ec0b0
-const char* Instance::GetStartingEraTypeName(bool bReturnUnresolvedTypes) const {
-    if (bReturnUnresolvedTypes) {
-        const auto* value = m_pkVariants->FindVariant(Key_StartingEraTypeName);
-        if (!value) return "UNDEFINED";
-        const char* name = value->GetAs<char>();
-        return name && *name ? name : "DEFAULT";
-    }
-    return m_pkVariants->GetVariant(Key_StartingEraTypeName);
-}
-
-// Linux XP2 RVA 0x28ebea0
-bool Instance::IsHumanRequired() const {
-    return m_pkVariants->GetVariant(Key_HumanRequired);
-}
-
-// Linux XP2 RVA 0x28ec130
-PlotCoord Instance::GetStartingPosition() const {
-    const auto* position = m_pkVariants->GetVariant(Key_StartingPosition).GetAs<PlotCoord>();
-    if (position) return *position;
-    return PlotCoord();
-}
-
-// Linux XP2 RVA 0x28ec1a0
-bool Instance::IsParticipant() const {
-    const auto status = GetSlotStatus();
-    return status == SlotStatus(1) || status == SlotStatus(3);
-}
-
-// Linux XP2 RVA 0x28ec1e0
-bool Instance::IsAvailable() const {
-    const auto status = GetSlotStatus();
-    return status == SlotStatus::SS_OPEN || status == SlotStatus::SS_CANDIDATE_COMPUTER;
-}
-
-// Linux XP2 RVA 0x28ec230
-bool Instance::IsHuman() const {
-    return GetSlotStatus() == SlotStatus::SS_TAKEN;
-}
-
-// Linux XP2 RVA 0x28ec220
-bool Instance::IsObserver() const {
-    return GetSlotStatus() == SlotStatus::SS_OBSERVER;
-}
-
-// Linux XP2 RVA 0x28ec2a0
-bool Instance::IsHidden() const {
-    if (!IsParticipant()) return false;
-    return bool(m_pkVariants->GetVariant(Key_IsHidden));
-}
-
-// Linux XP2 RVA 0x28ec2d0
-void Instance::SetHidden(bool bState) {
-    m_pkVariants->SetVariant(Key_IsHidden, bState);
-}
-
-// Linux XP2 RVA 0x28ec2f0
-void Instance::SetAlive(bool bIsAlive) {
-    m_pkVariants->SetVariant(Key_IsAlive, bIsAlive);
-}
-
-// Linux XP2 RVA 0x28ec350
-bool Instance::IsMinor() const {
-    return GetCivilizationLevelTypeID() == CivilizationLevelTypes::CIVILIZATION_LEVEL_CITY_STATE;
-}
-
-// Linux XP2 RVA 0x28eb9c0
-bool Instance::IsMajor() const {
-    return GetCivilizationLevelTypeID() == CivilizationLevelTypes::CIVILIZATION_LEVEL_FULL_CIV;
-}
-
-// Linux XP2 RVA 0x28ec110
-void Instance::SetHumanRequired(bool newHuman) {
-    m_pkVariants->SetVariant(Key_HumanRequired, newHuman);
 }
 
 // Linux XP2 RVA 0x28eb0d0
@@ -617,9 +632,21 @@ void Instance::SetCivilizationTypeName(const char* pszTypeName) {
     }
 }
 
+// Linux XP2 RVA 0x28eb1d0
+const char* Instance::GetCivilizationDescription() const {
+    const char* description = m_pkVariants->GetVariant(Key_CivilizationDescription);
+    return description ? description : "";
+}
+
 // Linux XP2 RVA 0x28eb200
 void Instance::SetCivilizationDescription(const char* pszText) {
     m_pkVariants->SetVariant(Key_CivilizationDescription, pszText);
+}
+
+// Linux XP2 RVA 0x28eb220
+const char* Instance::GetCivilizationShortDescription() const {
+    const char* description = m_pkVariants->GetVariant(Key_CivilizationShortDescription);
+    return description ? description : "";
 }
 
 // Linux XP2 RVA 0x28eb250
@@ -627,9 +654,26 @@ void Instance::SetCivilizationShortDescription(const char* pszText) {
     m_pkVariants->SetVariant(Key_CivilizationShortDescription, pszText);
 }
 
+// Linux XP2 RVA 0x28eb270
+const char* Instance::GetCivilizationAdjective() const {
+    const char* adjective = m_pkVariants->GetVariant(Key_CivilizationAdjective);
+    return adjective ? adjective : "";
+}
+
 // Linux XP2 RVA 0x28eb2a0
 void Instance::SetCivilizationAdjective(const char* pszText) {
     m_pkVariants->SetVariant(Key_CivilizationAdjective, pszText);
+}
+
+// Linux XP2 RVA 0x28eb2c0
+CivilizationLevelTypes Instance::GetCivilizationLevelTypeID() const {
+    const auto* value = m_pkVariants->FindVariant(Key_CivilizationLevelTypeID);
+    return CivilizationLevelTypes(value ? int(*value) : 0);
+}
+
+// Linux XP2 RVA 0x28eb2f0
+const char* Instance::GetCivilizationLevelTypeName() const {
+    return m_pkVariants->GetVariant(Key_CivilizationLevelTypeName);
 }
 
 // Linux XP2 RVA 0x28eb310
@@ -641,111 +685,6 @@ void Instance::SetCivilizationLevelTypeName(const char* pszTypeName) {
         m_pkVariants->SetVariant(Key_CivilizationLevelTypeName, pszTypeName);
         m_pkVariants->SetVariant(Key_CivilizationLevelTypeID, int(Utilities::MakeHash(pszTypeName)));
     }
-}
-
-// Linux XP2 RVA 0x28eb7a0
-void Instance::SetLeaderTypeName(const char* pszTypeName) {
-    if (!pszTypeName || *pszTypeName == '\0') {
-        m_pkVariants->SetVariant(Key_LeaderTypeName, "");
-        m_pkVariants->SetVariant(Key_LeaderTypeID, uint(-1));
-        m_pkVariants->SetVariant(Key_LeaderRandomPoolID, uint(LeaderRandomPoolTypes::LEADER_RANDOM_POOL_DEFAULT));
-    } else if (Platform::_stricmp(pszTypeName, "RANDOM") == 0) {
-        m_pkVariants->SetVariant(Key_LeaderTypeName, "");
-        m_pkVariants->SetVariant(Key_LeaderTypeID, uint(-1));
-        m_pkVariants->SetVariant(Key_LeaderRandomPoolID, uint(LeaderRandomPoolTypes::LEADER_RANDOM_POOL_DEFAULT));
-    } else if (Platform::_stricmp(pszTypeName, "RANDOM_POOL1") == 0) {
-        m_pkVariants->SetVariant(Key_LeaderTypeName, "");
-        m_pkVariants->SetVariant(Key_LeaderTypeID, uint(-1));
-        m_pkVariants->SetVariant(Key_LeaderRandomPoolID, uint(LeaderRandomPoolTypes::LEADER_RANDOM_POOL_1));
-    } else if (Platform::_stricmp(pszTypeName, "RANDOM_POOL2") == 0) {
-        m_pkVariants->SetVariant(Key_LeaderTypeName, "");
-        m_pkVariants->SetVariant(Key_LeaderTypeID, uint(-1));
-        m_pkVariants->SetVariant(Key_LeaderRandomPoolID, uint(LeaderRandomPoolTypes::LEADER_RANDOM_POOL_2));
-    } else {
-        if (Platform::_stricmp(pszTypeName, "UNDEFINED") == 0) {
-            m_pkVariants->RemoveVariant(Key_LeaderTypeName);
-            m_pkVariants->RemoveVariant(Key_LeaderTypeID);
-            m_pkVariants->RemoveVariant(Key_LeaderRandomPoolID);
-        } else {
-            m_pkVariants->SetVariant(Key_LeaderTypeName, pszTypeName);
-            m_pkVariants->SetVariant(Key_LeaderTypeID, int(Utilities::MakeHash(pszTypeName)));
-            m_pkVariants->RemoveVariant(Key_LeaderRandomPoolID);
-        }
-    }
-}
-
-// Linux XP2 RVA 0x28eb9f0
-void Instance::SetAgendaTypeName(const char* pszTypeName) {
-    if (!pszTypeName || !*pszTypeName) {
-        m_pkVariants->SetVariant(Key_AgendaTypeName, "");
-        m_pkVariants->SetVariant(Key_AgendaTypeID, uint(-1));
-    } else if (Platform::_stricmp("UNDEFINED", pszTypeName) == 0) {
-        m_pkVariants->RemoveVariant(Key_AgendaTypeName);
-        m_pkVariants->RemoveVariant(Key_AgendaTypeID);
-    } else {
-        m_pkVariants->SetVariant(Key_AgendaTypeName, pszTypeName);
-        m_pkVariants->SetVariant(Key_AgendaTypeID, int(Utilities::MakeHash(pszTypeName)));
-    }
-}
-
-// Linux XP2 RVA 0x28ebf60
-void Instance::SetStartingEraTypeName(const char* pszTypeName) {
-    if (!pszTypeName || !*pszTypeName)
-        m_pkVariants->SetVariant(Key_StartingEraTypeName, "");
-    else if (Platform::_stricmp("UNDEFINED", pszTypeName) == 0)
-        m_pkVariants->RemoveVariant(Key_StartingEraTypeName);
-    else
-        m_pkVariants->SetVariant(Key_StartingEraTypeName, pszTypeName);
-}
-
-// Linux XP2 RVA 0x28ebc50
-void Instance::SetLeaderName(const char* leaderName) {
-    m_pkVariants->SetVariant(Key_LeaderName, leaderName);
-}
-
-// Linux XP2 RVA 0x28ebd80
-void Instance::SetAsHuman() {
-    SetSlotStatus(SlotStatus::SS_TAKEN);
-}
-
-// Linux XP2 RVA 0x28ebd90
-void Instance::SetAsAI() {
-    SetSlotStatus(SlotStatus::SS_COMPUTER);
-}
-
-// Linux XP2 RVA 0x28ec170
-void Instance::SetStartingPosition(PlotCoord kLocation) {
-    m_pkVariants->SetVariant(Key_StartingPosition, kLocation,
-                             Data::VariantValueType::dvt_Coord2DInt32, 0x1000000u);
-}
-
-// Linux XP2 RVA 0x28ebae0
-bool Instance::SetLeaderDefaults() {
-    bool bSuccess = true;
-    const LeaderTypes leaderType = GetLeaderTypeID();
-    if (leaderType != LeaderTypes(-1) && leaderType != LeaderTypes(0)) {
-        const auto* leader = Definitions::GetLeaderDefinitions().Find(static_cast<unsigned>(leaderType));
-        if (leader) {
-            const char* name = m_pkVariants->GetVariant(Key_LeaderName);
-            if (::IsNullOrEmpty(name)) SetLeaderName(leader->GetName());
-        }
-
-        auto* database = Context::Globals::GetContext()->GetGameplayDatabase();
-        Database::QueryPtr query(database->Query(
-            "SELECT AgendaType FROM HistoricalAgendas WHERE LeaderType = ?", -1));
-        query->BindText(1, GetLeaderTypeName(false), -1);
-        if (query->Step()) {
-            String::BasicT<Platform::StaticHeapAllocator<5, 0>, String::ASCII> agenda(query->GetText(0));
-            SetAgendaTypeName(agenda.c_str());
-        } else {
-            SetAgendaTypeName(nullptr);
-        }
-        query->Reset();
-    } else {
-        SetLeaderName(nullptr);
-        SetAgendaTypeName(nullptr);
-    }
-    return bSuccess;
 }
 
 // Linux XP2 RVA 0x28eb3b0
@@ -814,29 +753,300 @@ bool Instance::SetCivilizationDefaults() {
     return SetLeaderDefaults();
 }
 
-// Linux XP2 RVA 0x28ec310
-bool Instance::IsAlive() const {
-    auto* variant = m_pkVariants->FindVariant(GameCore::Configuration::Player::Key_IsAlive);
-    if (variant) return static_cast<int>(*variant) != 0;
-    return true;
+// Linux XP2 RVA 0x28ebae0
+bool Instance::SetLeaderDefaults() {
+    bool bSuccess = true;
+    const LeaderTypes leaderType = GetLeaderTypeID();
+    if (leaderType != LeaderTypes(-1) && leaderType != LeaderTypes(0)) {
+        const auto* leader = Definitions::GetLeaderDefinitions().Find(static_cast<unsigned>(leaderType));
+        if (leader) {
+            const char* name = m_pkVariants->GetVariant(Key_LeaderName);
+            if (::IsNullOrEmpty(name)) SetLeaderName(leader->GetName());
+        }
+
+        auto* database = Context::Globals::GetContext()->GetGameplayDatabase();
+        Database::QueryPtr query(database->Query(
+            "SELECT AgendaType FROM HistoricalAgendas WHERE LeaderType = ?", -1));
+        query->BindText(1, GetLeaderTypeName(false), -1);
+        if (query->Step()) {
+            String::BasicT<Platform::StaticHeapAllocator<5, 0>, String::ASCII> agenda(query->GetText(0));
+            SetAgendaTypeName(agenda.c_str());
+        } else {
+            SetAgendaTypeName(nullptr);
+        }
+        query->Reset();
+    } else {
+        SetLeaderName(nullptr);
+        SetAgendaTypeName(nullptr);
+    }
+    return bSuccess;
 }
 
-} // namespace GameCore::Configuration::Player
-
-namespace Data {
-
-template struct VariantKeyPairArray<64, 64>;
-template struct VariantKeyPair<64>;
-
-::Serialization::IStream& operator>>(::Serialization::IStream&, TypedVariantMap&);
+// Linux XP2 RVA 0x28eb710
+LeaderTypes Instance::GetLeaderTypeID() const {
+    const auto* value = m_pkVariants->FindVariant(Key_LeaderTypeID);
+    if (value) return LeaderTypes(int(*value));
+    return LeaderTypes(0);
 }
 
-namespace GameCore::Configuration::Player {
+// Linux XP2 RVA 0x28eb740
+const char* Instance::GetLeaderTypeName(bool bReturnUnresolvedTypes) const {
+    if (bReturnUnresolvedTypes) {
+        const auto* value = m_pkVariants->FindVariant(Key_LeaderTypeName);
+        if (!value) return "UNDEFINED";
+        const char* name = value->GetAs<char>();
+        return name && *name ? name : "RANDOM";
+    }
+    return m_pkVariants->GetVariant(Key_LeaderTypeName);
+}
 
-// Linux XP2 RVA 0x28ec380
-::Serialization::IStream& operator>>(::Serialization::IStream& stream, Instance& value) {
-    stream >> *value.m_pkVariants;
-    return stream;
+// Linux XP2 RVA 0x28eb7a0
+void Instance::SetLeaderTypeName(const char* pszTypeName) {
+    if (!pszTypeName || *pszTypeName == '\0') {
+        m_pkVariants->SetVariant(Key_LeaderTypeName, "");
+        m_pkVariants->SetVariant(Key_LeaderTypeID, uint(-1));
+        m_pkVariants->SetVariant(Key_LeaderRandomPoolID, uint(LeaderRandomPoolTypes::LEADER_RANDOM_POOL_DEFAULT));
+    } else if (Platform::_stricmp(pszTypeName, "RANDOM") == 0) {
+        m_pkVariants->SetVariant(Key_LeaderTypeName, "");
+        m_pkVariants->SetVariant(Key_LeaderTypeID, uint(-1));
+        m_pkVariants->SetVariant(Key_LeaderRandomPoolID, uint(LeaderRandomPoolTypes::LEADER_RANDOM_POOL_DEFAULT));
+    } else if (Platform::_stricmp(pszTypeName, "RANDOM_POOL1") == 0) {
+        m_pkVariants->SetVariant(Key_LeaderTypeName, "");
+        m_pkVariants->SetVariant(Key_LeaderTypeID, uint(-1));
+        m_pkVariants->SetVariant(Key_LeaderRandomPoolID, uint(LeaderRandomPoolTypes::LEADER_RANDOM_POOL_1));
+    } else if (Platform::_stricmp(pszTypeName, "RANDOM_POOL2") == 0) {
+        m_pkVariants->SetVariant(Key_LeaderTypeName, "");
+        m_pkVariants->SetVariant(Key_LeaderTypeID, uint(-1));
+        m_pkVariants->SetVariant(Key_LeaderRandomPoolID, uint(LeaderRandomPoolTypes::LEADER_RANDOM_POOL_2));
+    } else {
+        if (Platform::_stricmp(pszTypeName, "UNDEFINED") == 0) {
+            m_pkVariants->RemoveVariant(Key_LeaderTypeName);
+            m_pkVariants->RemoveVariant(Key_LeaderTypeID);
+            m_pkVariants->RemoveVariant(Key_LeaderRandomPoolID);
+        } else {
+            m_pkVariants->SetVariant(Key_LeaderTypeName, pszTypeName);
+            m_pkVariants->SetVariant(Key_LeaderTypeID, int(Utilities::MakeHash(pszTypeName)));
+            m_pkVariants->RemoveVariant(Key_LeaderRandomPoolID);
+        }
+    }
+}
+
+// Linux XP2 RVA 0x28ebc70
+const char* Instance::GetLeaderName() const {
+    const char* name = m_pkVariants->GetVariant(Key_LeaderName);
+    if (name && *name) return name;
+    return GetCivilizationShortDescription();
+}
+
+// Linux XP2 RVA 0x28ebc50
+void Instance::SetLeaderName(const char* leaderName) {
+    m_pkVariants->SetVariant(Key_LeaderName, leaderName);
+}
+
+// Linux XP2 RVA 0x28ebcb0
+LeaderRandomPoolTypes Instance::GetLeaderRandomPoolID() const {
+    const auto* value = m_pkVariants->FindVariant(Key_LeaderRandomPoolID);
+    return LeaderRandomPoolTypes(value ? int(*value) : 0);
+}
+
+// Linux XP2 RVA 0x28ebce0
+TeamTypes Instance::GetTeam() const {
+    const auto* value = m_pkVariants->FindVariant(Key_Team);
+    return TeamTypes(value ? int(*value) : -1);
+}
+
+// Linux XP2 RVA 0x28ebd10
+void Instance::SetTeam(TeamTypes eTeam) {
+    if (eTeam == TeamTypes::NO_TEAM) {
+        m_pkVariants->RemoveVariant(Key_Team);
+    } else {
+        m_pkVariants->SetVariant(Key_Team, int(eTeam));
+    }
+}
+
+// Linux XP2 RVA 0x28ebd50
+const char* Instance::GetNickName() const {
+    const char* nickname = m_pkVariants->GetVariant(Key_NickName);
+    return nickname ? nickname : "";
+}
+
+// Linux XP2 RVA 0x28ebd80
+void Instance::SetAsHuman() {
+    SetSlotStatus(SlotStatus::SS_TAKEN);
+}
+
+// Linux XP2 RVA 0x28ebd90
+void Instance::SetAsAI() {
+    SetSlotStatus(SlotStatus::SS_COMPUTER);
+}
+
+// Linux XP2 RVA 0x28ebda0
+void Instance::SetHandicapTypeID(HandicapTypes eHandicap) {
+    if (eHandicap == HandicapTypes(-1)) {
+        m_pkVariants->RemoveVariant(Key_HandicapTypeID);
+    } else {
+        m_pkVariants->SetVariant(Key_HandicapTypeID, Types::GetHash(eHandicap));
+    }
+}
+
+// Linux XP2 RVA 0x28ebe00
+const char* Instance::GetSlotName() const {
+    const SlotStatus slotStatus = GetSlotStatus();
+    switch (slotStatus) {
+    case SlotStatus::SS_OPEN:
+        if (IsHumanRequired()) return "LOC_SLOTTYPE_HUMANREQ";
+        return "LOC_SLOTTYPE_OPEN";
+    case SlotStatus::SS_COMPUTER:
+    case SlotStatus::SS_CANDIDATE_COMPUTER:
+        return "LOC_SLOTTYPE_AI";
+    case SlotStatus::SS_CLOSED:
+        return "LOC_SLOTTYPE_CLOSED";
+    case SlotStatus::SS_TAKEN:
+    case SlotStatus::SS_OBSERVER:
+        return GetNickName();
+    case SlotStatus::SS_MAX_SLOT_STATUS:
+        return "Bad slot type!";
+    default:
+        return "Unknown Slot Type!";
+    }
+}
+
+// Linux XP2 RVA 0x28ebec0
+const char* Instance::GetPlayerName() const {
+    switch (GetSlotStatus()) {
+    case SlotStatus::SS_TAKEN:
+        if (Context::Globals::GetConfiguration()->IsAnyMultiplayer()) return GetNickName();
+        return GetLeaderName();
+    case SlotStatus::SS_COMPUTER:
+    case SlotStatus::SS_CANDIDATE_COMPUTER:
+        return GetLeaderName();
+    default:
+        return GetSlotName();
+    }
+}
+
+// Linux XP2 RVA 0x28ebf10
+AgendaTypes Instance::GetAgendaTypeID() const {
+    const auto* value = m_pkVariants->FindVariant(Key_AgendaTypeID);
+    return AgendaTypes(value ? int(*value) : 0);
+}
+
+// Linux XP2 RVA 0x28eb9f0
+void Instance::SetAgendaTypeName(const char* pszTypeName) {
+    if (!pszTypeName || !*pszTypeName) {
+        m_pkVariants->SetVariant(Key_AgendaTypeName, "");
+        m_pkVariants->SetVariant(Key_AgendaTypeID, uint(-1));
+    } else if (Platform::_stricmp("UNDEFINED", pszTypeName) == 0) {
+        m_pkVariants->RemoveVariant(Key_AgendaTypeName);
+        m_pkVariants->RemoveVariant(Key_AgendaTypeID);
+    } else {
+        m_pkVariants->SetVariant(Key_AgendaTypeName, pszTypeName);
+        m_pkVariants->SetVariant(Key_AgendaTypeID, int(Utilities::MakeHash(pszTypeName)));
+    }
+}
+
+// Linux XP2 RVA 0x28ebf60
+void Instance::SetStartingEraTypeName(const char* pszTypeName) {
+    if (!pszTypeName || !*pszTypeName)
+        m_pkVariants->SetVariant(Key_StartingEraTypeName, "");
+    else if (Platform::_stricmp("UNDEFINED", pszTypeName) == 0)
+        m_pkVariants->RemoveVariant(Key_StartingEraTypeName);
+    else
+        m_pkVariants->SetVariant(Key_StartingEraTypeName, pszTypeName);
+}
+
+// Linux XP2 RVA 0x28ebff0
+HandicapTypes Instance::GetHandicapTypeID() const {
+    const auto* value = m_pkVariants->FindVariant(Key_HandicapTypeID);
+    return HandicapTypes(value ? int(*value) : -1);
+}
+
+// Linux XP2 RVA 0x28ec020
+PlayerColorTypes Instance::GetColor() const {
+    const auto* color = m_pkVariants->FindVariant(Key_PlayerColorType);
+    if (color) return PlayerColorTypes(int(*color));
+    return PlayerColorTypes::PLAYER_COLOR_UNDEFINED;
+}
+
+// Linux XP2 RVA 0x28eb9d0
+void Instance::SetColor(PlayerColorTypes eColor) {
+    m_pkVariants->SetVariant(Key_PlayerColorType, int(eColor));
+}
+
+// Linux XP2 RVA 0x28ec050
+EraTypes Instance::GetStartingEraTypeID() const {
+    const auto* value = m_pkVariants->FindVariant(Key_StartingEraTypeName);
+    if (!value) return EraTypes::ERA_UNDEFINED;
+    const char* name = value->GetAs<char>();
+    if (!name || !*name) return EraTypes::NO_ERA;
+    const int hash = int(Utilities::MakeHash(name));
+    if (hash == 0x23e4013a) return EraTypes::NO_ERA;
+    if (hash == 0x45e1d15f) return EraTypes::ERA_UNDEFINED;
+    return EraTypes(hash);
+}
+
+// Linux XP2 RVA 0x28ec0b0
+const char* Instance::GetStartingEraTypeName(bool bReturnUnresolvedTypes) const {
+    if (bReturnUnresolvedTypes) {
+        const auto* value = m_pkVariants->FindVariant(Key_StartingEraTypeName);
+        if (!value) return "UNDEFINED";
+        const char* name = value->GetAs<char>();
+        return name && *name ? name : "DEFAULT";
+    }
+    return m_pkVariants->GetVariant(Key_StartingEraTypeName);
+}
+
+// Linux XP2 RVA 0x28ebe70
+SlotStatus Instance::GetSlotStatus() const {
+    const auto* value = m_pkVariants->FindVariant(Key_SlotStatus);
+    if (value) return SlotStatus(int(*value));
+    return SlotStatus::SS_CLOSED;
+}
+
+// Linux XP2 RVA 0x28eafc0
+void Instance::SetSlotStatus(SlotStatus newStatus) {
+    m_pkVariants->SetVariant(Key_SlotStatus, int(newStatus));
+    if (m_pkParentManager) {
+        if (m_pkParentManager->IsPlayByCloud()) {
+            if (newStatus == SlotStatus::SS_OPEN) {
+                if (!IsHumanRequired()) SetHumanRequired(true);
+            } else if (newStatus != SlotStatus::SS_TAKEN) {
+                if (IsHumanRequired()) SetHumanRequired(false);
+            }
+        }
+    }
+    if (m_pkParentManager) {
+        m_pkParentManager->UpdatePlayerLists();
+    }
+}
+
+// Linux XP2 RVA 0x28ebea0
+bool Instance::IsHumanRequired() const {
+    return m_pkVariants->GetVariant(Key_HumanRequired);
+}
+
+// Linux XP2 RVA 0x28ec110
+void Instance::SetHumanRequired(bool newHuman) {
+    m_pkVariants->SetVariant(Key_HumanRequired, newHuman);
+}
+
+// Linux XP2 RVA 0x28ec130
+PlotCoord Instance::GetStartingPosition() const {
+    const auto* position = m_pkVariants->GetVariant(Key_StartingPosition).GetAs<PlotCoord>();
+    if (position) return *position;
+    return PlotCoord();
+}
+
+// Linux XP2 RVA 0x28ec170
+void Instance::SetStartingPosition(PlotCoord kLocation) {
+    m_pkVariants->SetVariant(Key_StartingPosition, kLocation,
+                             Data::VariantValueType::dvt_Coord2DInt32, 0x1000000u);
+}
+
+// Linux XP2 RVA 0x28ec1a0
+bool Instance::IsParticipant() const {
+    const auto status = GetSlotStatus();
+    return status == SlotStatus(1) || status == SlotStatus(3);
 }
 
 // Linux XP2 RVA 0x28ec1c0
@@ -852,10 +1062,76 @@ bool Instance::IsPossibleParticipant() const {
     }
 }
 
-// Linux XP2 RVA 0x28ebcb0
-LeaderRandomPoolTypes Instance::GetLeaderRandomPoolID() const {
-    const auto* value = m_pkVariants->FindVariant(Key_LeaderRandomPoolID);
-    return LeaderRandomPoolTypes(value ? int(*value) : 0);
+// Linux XP2 RVA 0x28ec1e0
+bool Instance::IsAvailable() const {
+    const auto status = GetSlotStatus();
+    return status == SlotStatus::SS_OPEN || status == SlotStatus::SS_CANDIDATE_COMPUTER;
+}
+
+// Linux XP2 RVA 0x28ec200
+bool Instance::IsInUse() const {
+    return IsPossibleParticipant() || IsObserver();
+}
+
+// Linux XP2 RVA 0x28ec230
+bool Instance::IsHuman() const {
+    return GetSlotStatus() == SlotStatus::SS_TAKEN;
+}
+
+// Linux XP2 RVA 0x28ec220
+bool Instance::IsObserver() const {
+    return GetSlotStatus() == SlotStatus::SS_OBSERVER;
+}
+
+// Linux XP2 RVA 0x28ec2a0
+bool Instance::IsHidden() const {
+    if (!IsParticipant()) return false;
+    return bool(m_pkVariants->GetVariant(Key_IsHidden));
+}
+
+// Linux XP2 RVA 0x28ec2d0
+void Instance::SetHidden(bool bState) {
+    m_pkVariants->SetVariant(Key_IsHidden, bState);
+}
+
+// Linux XP2 RVA 0x28ec2f0
+void Instance::SetAlive(bool bIsAlive) {
+    m_pkVariants->SetVariant(Key_IsAlive, bIsAlive);
+}
+
+// Linux XP2 RVA 0x28ec310
+bool Instance::IsAlive() const {
+    auto* variant = m_pkVariants->FindVariant(GameCore::Configuration::Player::Key_IsAlive);
+    if (variant) return static_cast<int>(*variant) != 0;
+    return true;
+}
+
+// Linux XP2 RVA 0x28ec350
+bool Instance::IsMinor() const {
+    return GetCivilizationLevelTypeID() == CivilizationLevelTypes::CIVILIZATION_LEVEL_CITY_STATE;
+}
+
+// Linux XP2 RVA 0x28eb9c0
+bool Instance::IsMajor() const {
+    return GetCivilizationLevelTypeID() == CivilizationLevelTypes::CIVILIZATION_LEVEL_FULL_CIV;
+}
+
+} // namespace GameCore::Configuration::Player
+
+namespace Data {
+
+template struct VariantKeyPairArray<64, 64>;
+
+template struct VariantKeyPair<64>;
+
+} // namespace Data
+
+namespace GameCore::Configuration::Player {
+
+// Linux XP2 RVA 0x28ec380
+::Serialization::IStream& operator>>(::Serialization::IStream& stream, Instance& value) {
+    stream >> *value.m_pkVariants;
+    return stream;
 }
 
 } // namespace GameCore::Configuration::Player

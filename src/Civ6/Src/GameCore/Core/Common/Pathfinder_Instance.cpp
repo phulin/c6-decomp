@@ -1,36 +1,138 @@
 #include "CivTech/Libs/Types/Types_FastDelegate.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Pathfinder_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
+
 #include "Civ6/Src/GameCore/Shared/GameAttribute.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/MapChanges.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/GameEffects.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Buildings.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_CulturalIdentity.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Religion.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Growth.h"
+
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Region.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+
 #include "CivTech/Libs/Localization/include/Localization.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Core_Component_Container.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariable.h"
+
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.inl"
+
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_UnitContainer.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Allocators.h"
+
 #include "CivTech/Libs/Types/Types_BaseMath.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchive.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.h"
+
 #include "CivTech/Libs/String/Common/String_Basic.h"
+
 #include "CivTech/Libs/Types/Types_Array.h"
+
 #include "CivTech/Libs/Types/Types_BlockAllocator.h"
+
 #include "CivTech/Libs/Types/Types_Vector.h"
+
 #include "CivTech/Libs/Types/Types_Pair.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Context_Instance.h"
+
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ILogging.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Pathfinder_Node.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Pathfinder_NodeVector.h"
+
+#include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
+#include <climits>
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/UnitPlanning_Manager.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Formation_Movement.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Route_Instance.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/MapGen/Terrain_Builder.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Rules_Movement.h"
+
+#include "Civ6/Src/GameCore/Shared/Base/Rules_Player_Shared.h"
+
+#include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_Fortify.h"
+
+#include "Civ6/Src/GameCore/Interfaces/RecycledIDContainer.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Trade_Graph.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Core_Component.h"
+
+#include "CivTech/Libs/DataVariant/Data_Variant.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Configuration_Game.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Configuration_Player.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Map_SparseAttributeTable.h"
+
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ParentPtr.h"
+
+#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+
+#include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_BaseHandler.h"
+
+#include "CivTech/Libs/FileSystem/Common/Path_Buffer.h"
+
+#include "CivTech/Libs/Platform/Common/Platform_Atomics.h"
+
+#include "CivTech/Libs/String/Common/String_PaletteAllocator.h"
+
+#include "CivTech/Libs/String/Common/String_Palette.h"
+
+#include "CivTech/Libs/Types/Types_List.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Configuration_Map.h"
+
+#include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.h"
+
+#include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_DiplomacyBlackboard.h"
 
 namespace GameCore::Pathfinder {
 
@@ -52,46 +154,6 @@ InitializationParameters::InitializationParameters()
       InitializeDelegate(nullptr),
       UninitializeDelegate(nullptr),
       pData(nullptr) {}
-
-} // namespace GameCore::Pathfinder
-
-#include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
-#include "Civ6/Src/GameCore/Core/Common/Context_Instance.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ILogging.h"
-#include "Civ6/Src/GameCore/Core/Common/Pathfinder_Node.h"
-#include "Civ6/Src/GameCore/Core/Common/Pathfinder_NodeVector.h"
-#include "CivTech/Libs/Platform/Common/Platform_Memory.h"
-#include <climits>
-#include "Civ6/Src/GameCore/XP2/Common/AI/UnitPlanning_Manager.h"
-#include "Civ6/Src/GameCore/XP2/Common/Formation_Movement.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.h"
-#include "Civ6/Src/GameCore/Core/Common/Route_Instance.h"
-#include "Civ6/Src/GameCore/XP2/Common/MapGen/Terrain_Builder.h"
-#include "Civ6/Src/GameCore/XP2/Common/Rules_Movement.h"
-#include "Civ6/Src/GameCore/Shared/Base/Rules_Player_Shared.h"
-#include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_Fortify.h"
-#include "Civ6/Src/GameCore/Interfaces/RecycledIDContainer.h"
-#include "Civ6/Src/GameCore/XP2/Common/Trade_Graph.h"
-#include "Civ6/Src/GameCore/Core/Common/Core_Component.h"
-#include "CivTech/Libs/DataVariant/Data_Variant.h"
-#include "Civ6/Src/GameCore/XP2/Common/Configuration_Game.h"
-#include "Civ6/Src/GameCore/XP2/Common/Configuration_Player.h"
-#include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.h"
-#include "Civ6/Src/GameCore/Core/Common/Map_SparseAttributeTable.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ParentPtr.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
-#include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_BaseHandler.h"
-#include "CivTech/Libs/FileSystem/Common/Path_Buffer.h"
-#include "CivTech/Libs/Platform/Common/Platform_Atomics.h"
-#include "CivTech/Libs/String/Common/String_PaletteAllocator.h"
-#include "CivTech/Libs/String/Common/String_Palette.h"
-#include "CivTech/Libs/Types/Types_List.h"
-#include "Civ6/Src/GameCore/XP2/Common/Configuration_Map.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.h"
-#include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_DiplomacyBlackboard.h"
-
-namespace GameCore::Pathfinder {
 
 // Linux XP2 RVA 0x2a50340
 Instance::Instance() {
@@ -185,6 +247,9 @@ void GameCore::Pathfinder::Instance::Initialize(
         }
     }
 }
+
+// Linux XP2 RVA 0x2a50910
+void GameCore::Pathfinder::Instance::GetLock() { m_kLock.Enter(); }
 
 // Linux XP2 RVA 0x2a50920
 bool GameCore::Pathfinder::Instance::TryLock() { return m_kLock.Try(); }
@@ -384,51 +449,6 @@ void GameCore::Pathfinder::Instance::LinkChild(WorkingNode * parent, WorkingNode
     PushChild(parent, child);
 }
 
-// Linux XP2 RVA 0x2a514d0
-void GameCore::Pathfinder::Instance::UpdateOpenNode(WorkingNode * node) {
-    if (!node->m_pPrev || !(node->m_xTotalCost < node->m_pPrev->m_xTotalCost)) return;
-    node->m_pPrev->m_pNext = node->m_pNext;
-    if (node->m_pNext) node->m_pNext->m_pPrev = node->m_pPrev;
-    else m_pOpenTail = node->m_pPrev;
-
-    WorkingNode * temp = node->m_pPrev;
-    while (temp && node->m_xTotalCost < temp->m_xTotalCost) temp = temp->m_pPrev;
-    if (temp) {
-        node->m_pNext = temp->m_pNext;
-        node->m_pPrev = temp;
-        if (temp->m_pNext) temp->m_pNext->m_pPrev = node;
-        temp->m_pNext = node;
-    } else {
-        node->m_pNext = m_pOpen;
-        node->m_pPrev = nullptr;
-        if (node->m_pNext) node->m_pNext->m_pPrev = node;
-        m_pOpen = node;
-    }
-}
-
-// Linux XP2 RVA 0x2a515b0
-void GameCore::Pathfinder::Instance::UpdateParents(WorkingNode * node) {
-    WorkingNode * parent = node;
-    GameCore::FixedPoint xKnownCost;
-    while (parent) {
-        int iNumChildren = static_cast<int>(parent->m_apChildren.size());
-        for (int i = 0; i < iNumChildren; ++i) {
-            GameCore::PlotCoord kidCoord = parent->m_apChildren[i].GetCoord();
-            WorkingNode * kid = &m_ppaaNodes[kidCoord.x][kidCoord.y];
-            xKnownCost = parent->m_xKnownCost.AddClamped(udFunc(udCost, parent, kid, 0, m_pData), nullptr);
-            if (xKnownCost < kid->m_xKnownCost && parent->m_pParent != kid) {
-                kid->m_xKnownCost = xKnownCost;
-                kid->m_xTotalCost = kid->m_xKnownCost.AddClamped(GameCore::FixedPoint(kid->m_iHeuristicCost), nullptr);
-                kid->m_pParent = parent;
-                if (kid->m_eListType == ListType::CVASTARLIST_OPEN) UpdateOpenNode(kid);
-                udFunc(udNotifyChild, parent, kid, 3, m_pData);
-                Push(kid);
-            }
-        }
-        parent = Pop();
-    }
-}
-
 // Linux XP2 RVA 0x2a517c0
 void GameCore::Pathfinder::Instance::AddToOpen(WorkingNode * node) {
     node->m_eListType = ListType::CVASTARLIST_OPEN;
@@ -525,6 +545,70 @@ void GameCore::Pathfinder::Instance::AddToOpen(WorkingNode * node) {
     }
 }
 
+// Linux XP2 RVA 0x2a514d0
+void GameCore::Pathfinder::Instance::UpdateOpenNode(WorkingNode * node) {
+    if (!node->m_pPrev || !(node->m_xTotalCost < node->m_pPrev->m_xTotalCost)) return;
+    node->m_pPrev->m_pNext = node->m_pNext;
+    if (node->m_pNext) node->m_pNext->m_pPrev = node->m_pPrev;
+    else m_pOpenTail = node->m_pPrev;
+
+    WorkingNode * temp = node->m_pPrev;
+    while (temp && node->m_xTotalCost < temp->m_xTotalCost) temp = temp->m_pPrev;
+    if (temp) {
+        node->m_pNext = temp->m_pNext;
+        node->m_pPrev = temp;
+        if (temp->m_pNext) temp->m_pNext->m_pPrev = node;
+        temp->m_pNext = node;
+    } else {
+        node->m_pNext = m_pOpen;
+        node->m_pPrev = nullptr;
+        if (node->m_pNext) node->m_pNext->m_pPrev = node;
+        m_pOpen = node;
+    }
+}
+
+// Linux XP2 RVA 0x2a515b0
+void GameCore::Pathfinder::Instance::UpdateParents(WorkingNode * node) {
+    WorkingNode * parent = node;
+    GameCore::FixedPoint xKnownCost;
+    while (parent) {
+        int iNumChildren = static_cast<int>(parent->m_apChildren.size());
+        for (int i = 0; i < iNumChildren; ++i) {
+            GameCore::PlotCoord kidCoord = parent->m_apChildren[i].GetCoord();
+            WorkingNode * kid = &m_ppaaNodes[kidCoord.x][kidCoord.y];
+            xKnownCost = parent->m_xKnownCost.AddClamped(udFunc(udCost, parent, kid, 0, m_pData), nullptr);
+            if (xKnownCost < kid->m_xKnownCost && parent->m_pParent != kid) {
+                kid->m_xKnownCost = xKnownCost;
+                kid->m_xTotalCost = kid->m_xKnownCost.AddClamped(GameCore::FixedPoint(kid->m_iHeuristicCost), nullptr);
+                kid->m_pParent = parent;
+                if (kid->m_eListType == ListType::CVASTARLIST_OPEN) UpdateOpenNode(kid);
+                udFunc(udNotifyChild, parent, kid, 3, m_pData);
+                Push(kid);
+            }
+        }
+        parent = Pop();
+    }
+}
+
+// Linux XP2 RVA 0x2a51bf0
+void GameCore::Pathfinder::Instance::Push(WorkingNode * node) {
+    WorkingNode ** it = m_kStack.begin();
+    WorkingNode ** end = m_kStack.end();
+    while (it != end) {
+        if (*it == node) return;
+        ++it;
+    }
+    m_kStack.push_back(node);
+}
+
+// Linux XP2 RVA 0x2a51c50
+GameCore::Pathfinder::WorkingNode * GameCore::Pathfinder::Instance::Pop() {
+    if (m_kStack.empty()) return nullptr;
+    WorkingNode * node = m_kStack.back();
+    m_kStack.pop_back();
+    return node;
+}
+
 // Linux XP2 RVA 0x2a51c90
 void GameCore::Pathfinder::Instance::CopyPath(const GameCore::Pathfinder::WorkingNode * endNode,
                                                GameCore::Pathfinder::ResultNodeArray & path) {
@@ -569,32 +653,6 @@ const ResultNode * ResultNodeArray::GetTurnDest(int iTurn) const {
     }
     return nullptr;
 }
-
-} // namespace GameCore::Pathfinder
-
-// Linux XP2 RVA 0x2a50910
-void GameCore::Pathfinder::Instance::GetLock() { m_kLock.Enter(); }
-
-// Linux XP2 RVA 0x2a51bf0
-void GameCore::Pathfinder::Instance::Push(WorkingNode * node) {
-    WorkingNode ** it = m_kStack.begin();
-    WorkingNode ** end = m_kStack.end();
-    while (it != end) {
-        if (*it == node) return;
-        ++it;
-    }
-    m_kStack.push_back(node);
-}
-
-// Linux XP2 RVA 0x2a51c50
-GameCore::Pathfinder::WorkingNode * GameCore::Pathfinder::Instance::Pop() {
-    if (m_kStack.empty()) return nullptr;
-    WorkingNode * node = m_kStack.back();
-    m_kStack.pop_back();
-    return node;
-}
-
-namespace GameCore::Pathfinder {
 
 InitializationParameters::InitializationParameters(
         const GameCore::Map::Instance * pkMap)

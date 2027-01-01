@@ -1,173 +1,350 @@
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/VictoryStrategy.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Strategy.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Yield.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ParentPtr.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
+
 #include "Civ6/Src/GameCore/Shared/Serialization_Helpers.h"
+
 #include "CivTech/Libs/Types/Types_Vector.h"
+
 #include "Civ6/Src/GameCore/Shared/GameAttribute.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/MapChanges.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Targets.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTree.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/Blackboard.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BoostSupport.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/CityBuild.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Homeland.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Military.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/OperationEvaluator.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/SiteEvaluator.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Research.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Buildings.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_CulturalIdentity.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Religion.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Growth.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Formation_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Game_Capabilities.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Game_EconomicManager.h"
+
 #include "Civ6/Src/GameCore/Shared/Reflection_BaseInstance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Sight.h"
+
 #include "CivTech/Libs/Localization/include/Localization.h"
+
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariable.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTreeUtility.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.h"
+
 #include "Civ6/Src/GameCore/Shared/Optional.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Memory.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Allocators.h"
+
 #include "Civ6/Src/GameCore/Interfaces/RecycledIDContainer.h"
+
 #include "CivTech/Libs/Types/Types_BaseMath.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchive.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.h"
+
 #include "CivTech/Libs/String/Common/String_Base.h"
+
 #include "CivTech/Libs/String/Common/String_Basic.h"
+
 #include "CivTech/Libs/String/Common/String_Buffer.h"
+
 #include "CivTech/Libs/String/Common/String_PaletteAllocator.h"
+
 #include "CivTech/Libs/Types/Types_Array.h"
+
 #include "CivTech/Libs/Types/Types_Pair.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+
 #include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
 #include "CivTech/Libs/Database/include/Database_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+
 #include "CivTech/Libs/Platform/MultiPlatform/Platform_TBBJobManager.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_JobManager.h"
+
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/GrandStrategic.h"
+
 #include "CivTech/Libs/AutoVariable/ToString_CommonTypes.h"
+
 #include "Civ6/Src/GameCore/Shared/ToString_Helpers.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Diplomacy.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities_Queue.h"
+
 #include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_Sparse_Plot_Vector.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/GlobalAi.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Utilities_ListManagement.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_AiList.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Leader.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_PseudoYield.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_StrategyCondition.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Strategy_Priority.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Strategy_YieldPriority.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Victory.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_VictoryManager.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ILogging.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_EventManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Religious.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Espionage.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_RandomEvents.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Governor_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Region.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Resources.h"
+
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Value_Manager.h"
+
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Mod_Manager.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Core_Component.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Core_Component_Container.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Control_Contract.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/AiTypes.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/BarbarianTribe_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Eras.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.h"
+
 #include "Civ6/Src/GameCore/Shared/Random.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities_WeightedVector.h"
+
 #include "WIP/ASL.Shared/Public/Emu/MSVC/ASL.MSVCXhash2012.h"
+
 #include "WIP/ASL.Shared/Public/Emu/MSVC/Override/unordered_map"
+
 #include "WIP/ASL.Shared/Public/Emu/MSVC/Override/unordered_set"
+
 #include "CivTech/Libs/Types/Types_HashTable.h"
+
 #include "CivTech/Libs/Types/Types_BitField.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/EspionageManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/ReligiousManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/UnitProduction.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civic.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomAgendaForCivic.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Visibility.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Initializer.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Culture.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Districts.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Governors.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_GreatPeoplePoints.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Influence.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Signals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Stats.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Techs.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Trade.h"
+
 #include "Civ6/Src/GameCore/Core/Common/City_IInstance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
+
 #include <cstring>
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Cities.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/CultureAi.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Agenda.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building_YieldChange.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Era.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatPersonClass.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Project.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Culture.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_GreatPeople.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Religion.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/CivKnowledge.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Religion.h"
+
 #include <algorithm>
+
 #include <utility>
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_IScriptSystem.h"
+
 #include "Civ6/Src/GameCore/Shared/Lua_Args_Handle.h"
+
 #include "Civ6/Src/GameCore/Core/Lua/Lua_Utility.h"
+
 #include "Civ6/Src/GameCore/Core/Lua/Lua_DynamicPropertiesHelpers.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Trade_Graph.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Trade.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_BuildQueue.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Culture.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Districts.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/CityOperations/City_Operations_Build.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Placement.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Power.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Resources.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_AgendaPreferredLeader.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_AgendaTag.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomAgenda.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomAgenda_XP2.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Era_XP2.h"
+
 #include "Civ6/Src/GameCore/Shared/SharedParameters.h"
+
 #include "Civ6/Src/GameCore/Core/Common/City_CInstance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Citizens.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Combat.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Gold.h"
+
 #include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_BaseHandler.h"
+
 #include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_Request.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_DiplomacyBlackboard.h"
+
+namespace GameCore {
+
+extern YieldTypes YIELD_FAITH, YIELD_CULTURE, YIELD_SCIENCE;
+
+extern PseudoYieldTypes PSEUDOYIELD_GPP_PROPHET;
+
+} // namespace GameCore
 
 namespace Serialization {
 
@@ -222,6 +399,12 @@ IStream& operator>>(IStream& stream, GameCore::AI::VictoryStrategy& value) {
 
 } // namespace Serialization
 
+// Linux XP2 RVA 0x21d85d0
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::AI::VictoryStrategy & readFrom) {
+    saveTo += readFrom.toString();
+    return saveTo;
+}
+
 namespace GameCore::AI {
 
 // Linux XP2 RVA 0x21d87b0
@@ -236,6 +419,13 @@ void VictoryStrategy::Initialize(GameCore::Player::Instance * player) {
     InitializeLists(m_player.edit());
 }
 
+// Linux XP2 RVA 0x21d89f0
+void VictoryStrategy::InitializePostLoad() {
+    const auto& strategies = Definitions::GetStrategyDefinitions();
+    for (unsigned i = 0; i < strategies.GetCount(); ++i)
+        if (m_pursuingStrategies[i]) StartStrategy(*strategies.At(i), false);
+}
+
 // Linux XP2 RVA 0x21d8f90
 void VictoryStrategy::Uninitialize() {
     m_pursuingStrategies.clear();
@@ -243,34 +433,6 @@ void VictoryStrategy::Uninitialize() {
     m_nextTurnChangeAllowed.clear();
     m_pseudoYieldPriorities.clear();
     m_yieldPriorities.clear();
-}
-
-// Linux XP2 RVA 0x21d9740
-void VictoryStrategy::LogVictories(bool startedExclusive) const {
-    Interfaces::ILogFile1* log = Context::Globals::GetLogging()->GetLogFile(0x1dc59580u);
-    if (!log || !log->IsEnabled()) return;
-    const auto& definitions = Definitions::GetStrategyDefinitions();
-    const int gameTurn = Context::Globals::GetGame()->GetCurrentGameTurn();
-    for (size_t i = 0; i < definitions.GetCount(); ++i) {
-        if (m_mustChangeState[i]) {
-            log->Message("%d, %d, %s, %s", gameTurn, m_player->GetID(),
-                         definitions.At(static_cast<uint>(i))->GetStrategyType(),
-                         m_forbiddenStrategies[i] ? "Forbidden"
-                         : !m_pursuingStrategies[i] ? "Stopped"
-                         : m_meetsExclusiveCondition[i] ? "Exclusive" : "Following");
-        } else if (startedExclusive && m_pursuingStrategies[i]
-                   && definitions.At(static_cast<uint>(i))->GetVictoryReference()) {
-            log->Message("%d, %d, %s, %s", gameTurn, m_player->GetID(),
-                         definitions.At(static_cast<uint>(i))->GetStrategyType(), "Exclusive");
-        }
-    }
-}
-
-// Linux XP2 RVA 0x21d89f0
-void VictoryStrategy::InitializePostLoad() {
-    const auto& strategies = Definitions::GetStrategyDefinitions();
-    for (unsigned i = 0; i < strategies.GetCount(); ++i)
-        if (m_pursuingStrategies[i]) StartStrategy(*strategies.At(i), false);
 }
 
 // Linux XP2 RVA 0x21d8fd0
@@ -306,52 +468,6 @@ void VictoryStrategy::DoTurnActivate() {
         }
     }
     LogVictories(startedExclusive);
-}
-
-// Linux XP2 RVA 0x21d9ea0
-bool VictoryStrategy::IsPursuingStrategy(int iStrategyIndex) const {
-    const auto& strategies = Definitions::GetStrategyDefinitions();
-    return iStrategyIndex >= 0 && iStrategyIndex < static_cast<int>(strategies.GetCount()) &&
-           m_pursuingStrategies[iStrategyIndex];
-}
-
-// Linux XP2 RVA 0x21d9e40
-void VictoryStrategy::AddPlayerAgenda(GameCore::AgendaTypes agenda) {
-    auto& handler = Context::Globals::GetGame()->GetGlobalAi().GetVictoryStrategyHandler();
-    handler.ExecuteAgendaQuery(m_extraStrategyConditions, agenda, m_player->GetHandicap());
-}
-
-// Linux XP2 RVA 0x21d8390
-void VictoryStrategy::InitializeLists(const GameCore::Player::Instance * player) {
-    const auto& victoryStrategies = Definitions::GetStrategyDefinitions();
-    if (GlobalAi::HasAiPersonality(player)) {
-        const GameCore::LeaderTypes leaderType = GlobalAi::GetLeaderType(player);
-        auto& strategyListReader =
-            Context::Globals::GetGame()->GetGlobalAi().GetVictoryStrategyHandler();
-        if (leaderType != static_cast<GameCore::LeaderTypes>(-1)) {
-            const auto* leader = Definitions::GetLeaderDefinitions().At(unsigned(leaderType));
-            const char* leaderName = leader->GetLeaderType();
-            strategyListReader.ExecuteLeaderQuery(m_extraStrategyConditions, leaderName,
-                player->GetCivilizationType(), player->GetHandicap());
-        } else {
-            m_extraStrategyConditions.assign(Definitions::GetStrategyDefinitions().GetCount(), 0);
-        }
-    }
-
-    m_pursuingStrategies.assign(victoryStrategies.GetCount(), false);
-    m_forbiddenStrategies.assign(victoryStrategies.GetCount(), false);
-    m_mustChangeState.assign(victoryStrategies.GetCount(), false);
-    m_meetsExclusiveCondition.assign(victoryStrategies.GetCount(), false);
-    m_nextTurnChangeAllowed.assign(victoryStrategies.GetCount(), -1);
-    m_pseudoYieldPriorities.assign(Definitions::GetPseudoYieldDefinitions().GetCount(),
-        FixedPointT<8>(0));
-    m_yieldPriorities.assign(Definitions::GetYieldDefinitions().GetCount(), FixedPointT<8>(0));
-
-    auto* logging = Context::Globals::GetLogging();
-    logging->SetLogFileName(0x1dc59580u, L"AI_Victories.csv", 0,
-        "Game Turn, Player, Strategy, Status");
-    Context::Globals::GetLogging()->SetTypeEnabled(0x1dc59580u,
-        Context::Globals::GetLogging()->IsEnabled(0x10b39140u));
 }
 
 // Linux XP2 RVA 0x21d9960
@@ -417,6 +533,45 @@ void VictoryStrategy::Execute(const uint32 nThreadID) {
         }
     }
     m_isDone = true;
+}
+
+// Linux XP2 RVA 0x21d8390
+void VictoryStrategy::InitializeLists(const GameCore::Player::Instance * player) {
+    const auto& victoryStrategies = Definitions::GetStrategyDefinitions();
+    if (GlobalAi::HasAiPersonality(player)) {
+        const GameCore::LeaderTypes leaderType = GlobalAi::GetLeaderType(player);
+        auto& strategyListReader =
+            Context::Globals::GetGame()->GetGlobalAi().GetVictoryStrategyHandler();
+        if (leaderType != static_cast<GameCore::LeaderTypes>(-1)) {
+            const auto* leader = Definitions::GetLeaderDefinitions().At(unsigned(leaderType));
+            const char* leaderName = leader->GetLeaderType();
+            strategyListReader.ExecuteLeaderQuery(m_extraStrategyConditions, leaderName,
+                player->GetCivilizationType(), player->GetHandicap());
+        } else {
+            m_extraStrategyConditions.assign(Definitions::GetStrategyDefinitions().GetCount(), 0);
+        }
+    }
+
+    m_pursuingStrategies.assign(victoryStrategies.GetCount(), false);
+    m_forbiddenStrategies.assign(victoryStrategies.GetCount(), false);
+    m_mustChangeState.assign(victoryStrategies.GetCount(), false);
+    m_meetsExclusiveCondition.assign(victoryStrategies.GetCount(), false);
+    m_nextTurnChangeAllowed.assign(victoryStrategies.GetCount(), -1);
+    m_pseudoYieldPriorities.assign(Definitions::GetPseudoYieldDefinitions().GetCount(),
+        FixedPointT<8>(0));
+    m_yieldPriorities.assign(Definitions::GetYieldDefinitions().GetCount(), FixedPointT<8>(0));
+
+    auto* logging = Context::Globals::GetLogging();
+    logging->SetLogFileName(0x1dc59580u, L"AI_Victories.csv", 0,
+        "Game Turn, Player, Strategy, Status");
+    Context::Globals::GetLogging()->SetTypeEnabled(0x1dc59580u,
+        Context::Globals::GetLogging()->IsEnabled(0x10b39140u));
+}
+
+// Linux XP2 RVA 0x21d9e40
+void VictoryStrategy::AddPlayerAgenda(GameCore::AgendaTypes agenda) {
+    auto& handler = Context::Globals::GetGame()->GetGlobalAi().GetVictoryStrategyHandler();
+    handler.ExecuteAgendaQuery(m_extraStrategyConditions, agenda, m_player->GetHandicap());
 }
 
 // Linux XP2 RVA 0x21d8a70
@@ -627,6 +782,34 @@ void VictoryStrategy::EndStrategy(const GameCore::Definition::Strategy & strateg
             *m_player, strategy.GetCollectionIndex(), false);
 }
 
+// Linux XP2 RVA 0x21d9740
+void VictoryStrategy::LogVictories(bool startedExclusive) const {
+    Interfaces::ILogFile1* log = Context::Globals::GetLogging()->GetLogFile(0x1dc59580u);
+    if (!log || !log->IsEnabled()) return;
+    const auto& definitions = Definitions::GetStrategyDefinitions();
+    const int gameTurn = Context::Globals::GetGame()->GetCurrentGameTurn();
+    for (size_t i = 0; i < definitions.GetCount(); ++i) {
+        if (m_mustChangeState[i]) {
+            log->Message("%d, %d, %s, %s", gameTurn, m_player->GetID(),
+                         definitions.At(static_cast<uint>(i))->GetStrategyType(),
+                         m_forbiddenStrategies[i] ? "Forbidden"
+                         : !m_pursuingStrategies[i] ? "Stopped"
+                         : m_meetsExclusiveCondition[i] ? "Exclusive" : "Following");
+        } else if (startedExclusive && m_pursuingStrategies[i]
+                   && definitions.At(static_cast<uint>(i))->GetVictoryReference()) {
+            log->Message("%d, %d, %s, %s", gameTurn, m_player->GetID(),
+                         definitions.At(static_cast<uint>(i))->GetStrategyType(), "Exclusive");
+        }
+    }
+}
+
+// Linux XP2 RVA 0x21d9ea0
+bool VictoryStrategy::IsPursuingStrategy(int iStrategyIndex) const {
+    const auto& strategies = Definitions::GetStrategyDefinitions();
+    return iStrategyIndex >= 0 && iStrategyIndex < static_cast<int>(strategies.GetCount()) &&
+           m_pursuingStrategies[iStrategyIndex];
+}
+
 // Linux XP2 RVA 0x21d8620
 AutoVariableString VictoryStrategy::toString() const {
     AutoVariableString text;
@@ -648,43 +831,6 @@ AutoVariableString VictoryStrategy::toString() const {
     text.append(", Deltas: ");
     text << m_extraStrategyConditions;
     return text;
-}
-
-} // namespace GameCore::AI
-
-// Linux XP2 RVA 0x21d85d0
-AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::AI::VictoryStrategy & readFrom) {
-    saveTo += readFrom.toString();
-    return saveTo;
-}
-
-namespace GameCore::AI {
-VictoryStrategy::~VictoryStrategy() = default;
-}
-
-namespace GameCore {
-extern YieldTypes YIELD_FAITH, YIELD_CULTURE, YIELD_SCIENCE;
-extern PseudoYieldTypes PSEUDOYIELD_GPP_PROPHET;
-}
-
-namespace GameCore::AI {
-
-// Linux XP2 RVA 0x21d9db0
-bool VictorySupportFunctions::MeetsCondition(uint conditionHash, const GameCore::Player::Instance & player, int threshold, const char * stringVal) {
-    auto found = m_victoryConditionFunctions.find(conditionHash);
-    if (found != m_victoryConditionFunctions.end())
-        return m_victoryConditionFunctions[conditionHash](player, threshold, stringVal);
-    return false;
-}
-
-// Linux XP2 RVA 0x21dba50
-bool VictorySupportFunctions::IsOnIsland(const GameCore::Player::Instance & player, int threshold, const char *) {
-    return player.GetGrandStrategicAI().IsOnIsland();
-}
-
-// Linux XP2 RVA 0x21dbca0
-void VictorySupportFunctions::Uninitialize() {
-    m_victoryConditionFunctions.clear();
 }
 
 // Linux XP2 RVA 0x21d9f10
@@ -828,40 +974,62 @@ void VictorySupportFunctions::Initialize() {
         GameCore::Message::Slot(this, &VictorySupportFunctions::IsNotMajorCiv);
 }
 
-// Linux XP2 RVA 0x21db850
-bool VictorySupportFunctions::FewCities(const GameCore::Player::Instance & player, int threshold, const char *) {
-    return static_cast<int>(player.GetCities().GetCount()) <= threshold;
+// Linux XP2 RVA 0x21dbca0
+void VictorySupportFunctions::Uninitialize() {
+    m_victoryConditionFunctions.clear();
 }
 
-// Linux XP2 RVA 0x21dbb50
-bool VictorySupportFunctions::HandicapBelow(const GameCore::Player::Instance & player, int threshold, const char *) {
-    return static_cast<int>(player.GetHandicap()) <= threshold;
+VictoryStrategy::~VictoryStrategy() = default;
+
+// Linux XP2 RVA 0x21d9db0
+bool VictorySupportFunctions::MeetsCondition(uint conditionHash, const GameCore::Player::Instance & player, int threshold, const char * stringVal) {
+    auto found = m_victoryConditionFunctions.find(conditionHash);
+    if (found != m_victoryConditionFunctions.end())
+        return m_victoryConditionFunctions[conditionHash](player, threshold, stringVal);
+    return false;
 }
 
-// Linux XP2 RVA 0x21dbc90
-bool VictorySupportFunctions::IsNotMajorCiv(const GameCore::Player::Instance & player, int threshold, const char *) {
-    return !player.IsMajor();
+// Linux XP2 RVA 0x21dbcb0
+bool VictorySupportFunctions::GoodYieldCity(const GameCore::Player::Instance & player, int threshold,
+                                             GameCore::YieldTypes yield) {
+    for (const auto & city : player.GetCities().GetList()) {
+        if (city.GetCityBuildAI().YieldAdvantage(yield, false) >= GameCore::FixedPoint{threshold}) return true;
+    }
+    return false;
 }
 
-// Linux XP2 RVA 0x21daab0
-bool VictorySupportFunctions::FoundedReligion(const GameCore::Player::Instance & player, int, const char *) {
-    return player.GetReligion().HasCreatedReligion();
+// Linux XP2 RVA 0x21dbd90
+bool VictorySupportFunctions::GoodYieldEmpire(const GameCore::Player::Instance & player, int threshold,
+                                               GameCore::YieldTypes yield) {
+    const auto playerYield = player.GetStats().GetYield(yield, true);
+    const auto & playerDiplomacy = player.GetDiplomacy();
+    int ranking = 0;
+    int numMajorsMet = 0;
+    const auto & aliveMajors = GameCore::Player::Manager::GetInstance().GetAliveMajors();
+    auto major = aliveMajors.begin();
+    const auto majorEnd = aliveMajors.end();
+    for (; major != majorEnd; ++major) {
+        if ((*major)->GetID() == player.GetID()) {
+            ++ranking;
+            ++numMajorsMet;
+        } else if (playerDiplomacy.HasMet((*major)->GetID())) {
+            ++numMajorsMet;
+            if ((*major)->GetStats().GetYield(yield, true) <= playerYield) ++ranking;
+        }
+    }
+    const int neededRanking = numMajorsMet * threshold / 100;
+    return ranking >= neededRanking;
 }
 
-// Linux XP2 RVA 0x21db920
-bool VictorySupportFunctions::FewMajorWars(const GameCore::Player::Instance & player, int threshold, const char *) {
-    return player.GetDiplomacy().NumMajorCivWars() <= threshold;
-}
+VictorySupportFunctions::VictorySupportFunctions() = default;
 
-// Linux XP2 RVA 0x21db940
-bool VictorySupportFunctions::IsInDarkAge(const GameCore::Player::Instance & player, int, const char *) {
-    return GameCore::Game::Eras::Get().HasDarkAge(player.GetID());
-}
-
-// Linux XP2 RVA 0x21db7f0
-bool VictorySupportFunctions::CanSeeSettleSpot(const GameCore::Player::Instance & player, int threshold, const char *) {
-    GameCore::PlotCoord bestSpot;
-    return player.GetGrandStrategicAI().GetBestSettleLocation(bestSpot, GameCore::PlotCoord{}) >= threshold;
+// Linux XP2 RVA 0x21dbee0
+bool VictorySupportFunctions::HasGreatPerson(const GameCore::Player::Instance & player, int threshold,
+                                              const GameCore::Definition::GreatPersonClass * gpType) {
+    if (!gpType) return false;
+    const GameCore::GreatPersonClassTypes greatPerson =
+        static_cast<GameCore::GreatPersonClassTypes>(gpType->GetCollectionIndex());
+    return GameCore::Game::GreatPeople::Get().CountPeopleReceivedByPlayer(greatPerson, player.GetID()) >= threshold;
 }
 
 // Linux XP2 RVA 0x21dbf30
@@ -874,6 +1042,22 @@ bool VictorySupportFunctions::IsInEra(const GameCore::Player::Instance & player,
         if (currentChronology >= requiredChronology) return true;
     }
     return false;
+}
+
+// Linux XP2 RVA 0x21daab0
+bool VictorySupportFunctions::FoundedReligion(const GameCore::Player::Instance & player, int, const char *) {
+    return player.GetReligion().HasCreatedReligion();
+}
+
+// Linux XP2 RVA 0x21daad0
+bool VictorySupportFunctions::UnconvertedCities(const GameCore::Player::Instance & player, int threshold,
+                                                 const char *) {
+    int numNonreligiousCities = 0;
+    const auto & knowledge = player.GetTargets().GetKnowledgeBase();
+    for (const auto & cityKnowledge : knowledge.GetKnownCities()) {
+        if (static_cast<int>(cityKnowledge.GetReligion()) <= 0) ++numNonreligiousCities;
+    }
+    return numNonreligiousCities >= threshold;
 }
 
 // Linux XP2 RVA 0x21dac90
@@ -912,82 +1096,6 @@ bool VictorySupportFunctions::HasTakenCapital(const GameCore::Player::Instance &
     return numCapitalsTaken >= threshold;
 }
 
-// Linux XP2 RVA 0x21daad0
-bool VictorySupportFunctions::UnconvertedCities(const GameCore::Player::Instance & player, int threshold,
-                                                 const char *) {
-    int numNonreligiousCities = 0;
-    const auto & knowledge = player.GetTargets().GetKnowledgeBase();
-    for (const auto & cityKnowledge : knowledge.GetKnownCities()) {
-        if (static_cast<int>(cityKnowledge.GetReligion()) <= 0) ++numNonreligiousCities;
-    }
-    return numNonreligiousCities >= threshold;
-}
-
-// Linux XP2 RVA 0x21db390
-bool VictorySupportFunctions::HasScientificWonder(const GameCore::Player::Instance & player, int threshold,
-                                                    const char *) {
-    int numValidWonders = 0;
-    for (auto* const& bldgDef : GameCore::Definitions::GetBuildingDefinitions()) {
-        if (bldgDef->IsIsWonder()) {
-            for (const auto& bldgYield : bldgDef->GetYieldChanges()) {
-                if (bldgYield && bldgYield->GetYieldReference()->GetCollectionIndex() ==
-                        static_cast<uint32>(GameCore::YIELD_SCIENCE)) {
-                    for (const auto& city : player.GetCities()) {
-                        if (city.GetBuildings().HasBuilding(
-                                static_cast<GameCore::BuildingTypes>(bldgDef->GetCollectionIndex()))) {
-                            ++numValidWonders;
-                            break;
-                        }
-                    }
-                    break;
-                }
-            }
-        }
-    }
-    return numValidWonders >= threshold;
-}
-
-// Linux XP2 RVA 0x21db770
-bool VictorySupportFunctions::HasAgenda(const GameCore::Player::Instance & player, int, const char * agendaName) {
-    const auto * agendaDef = GameCore::Definitions::GetAgendaDefinitions().Find(agendaName);
-    const GameCore::AgendaTypes agenda = agendaDef
-        ? static_cast<GameCore::AgendaTypes>(agendaDef->GetCollectionIndex())
-        : static_cast<GameCore::AgendaTypes>(-1);
-    const auto & playerAgendas = player.GetAgendas();
-    return std::find(playerAgendas.begin(), playerAgendas.end(), agenda) != playerAgendas.end();
-}
-
-// Linux XP2 RVA 0x21db5f0
-bool VictorySupportFunctions::FinishedSpaceProject(const GameCore::Player::Instance & player, int threshold,
-                                                    const char *) {
-    int numCompleted = 0;
-    const auto & playerStats = player.GetStats();
-    for (const auto & project : GameCore::Definitions::GetProjectDefinitions()) {
-        if (project->IsSpaceRace() &&
-            playerStats.GetNumProjectsAdvanced(static_cast<GameCore::ProjectTypes>(project->GetCollectionIndex())) > 0)
-            ++numCompleted;
-    }
-    return numCompleted >= threshold;
-}
-
-// Linux XP2 RVA 0x21db0b0
-bool VictorySupportFunctions::LeadsNextPlaceInScore(const GameCore::Player::Instance & player, int threshold,
-                                                     const char *) {
-    const int numAliveMajors = GameCore::Player::Manager::GetInstance().GetAliveMajorsCount();
-    const int score = player.GetScore();
-    int ranking = numAliveMajors;
-    const auto & aliveMajors = GameCore::Player::Manager::GetInstance().GetAliveMajors();
-    int nextLowestScore = -1;
-    for (const auto * aliveMajor : aliveMajors) {
-        const int currentScore = aliveMajor->GetScore();
-        if (currentScore < score) {
-            --ranking;
-            if (currentScore >= nextLowestScore || nextLowestScore < 0) nextLowestScore = currentScore;
-        }
-    }
-    return nextLowestScore + threshold < score;
-}
-
 // Linux XP2 RVA 0x21dae90
 bool VictorySupportFunctions::HasOpponents(const GameCore::Player::Instance & player, int threshold, const char *) {
     int numOpponents = 0;
@@ -999,19 +1107,6 @@ bool VictorySupportFunctions::HasOpponents(const GameCore::Player::Instance & pl
         }
     }
     return numOpponents >= threshold;
-}
-
-// Linux XP2 RVA 0x21db870
-bool VictorySupportFunctions::FewCityUnderThreat(const GameCore::Player::Instance & player, int threshold,
-                                                  const char *) {
-    int numUnderThreat = 0;
-    for (const auto & city : player.GetCities()) {
-        if (city.GetCityBuildAI().IsUnderThreat()) {
-            if (threshold <= numUnderThreat) return false;
-            ++numUnderThreat;
-        }
-    }
-    return true;
 }
 
 // Linux XP2 RVA 0x21daf30
@@ -1042,20 +1137,46 @@ bool VictorySupportFunctions::AheadInScore(const GameCore::Player::Instance & pl
     return false;
 }
 
-// Linux XP2 RVA 0x21db520
-bool VictorySupportFunctions::HasTechLead(const GameCore::Player::Instance & player, int threshold,
-                                           const char *) {
-    int ranking = 0;
-    const int currentRanking = static_cast<int>(threshold * 0.01f * GameCore::Player::Manager::GetInstance().GetAliveMajorsCount() + 0.5f);
-    const int numTechs = player.GetStats().GetNumTechsResearched();
-    for (const GameCore::Player::Instance * const & aliveMajor :
-         GameCore::Player::Manager::GetInstance().GetAliveMajors()) {
-        if (aliveMajor->GetStats().GetNumTechsResearched() > numTechs) {
-            if (ranking >= currentRanking) return false;
-            ++ranking;
+// Linux XP2 RVA 0x21db0b0
+bool VictorySupportFunctions::LeadsNextPlaceInScore(const GameCore::Player::Instance & player, int threshold,
+                                                     const char *) {
+    const int numAliveMajors = GameCore::Player::Manager::GetInstance().GetAliveMajorsCount();
+    const int score = player.GetScore();
+    int ranking = numAliveMajors;
+    const auto & aliveMajors = GameCore::Player::Manager::GetInstance().GetAliveMajors();
+    int nextLowestScore = -1;
+    for (const auto * aliveMajor : aliveMajors) {
+        const int currentScore = aliveMajor->GetScore();
+        if (currentScore < score) {
+            --ranking;
+            if (currentScore >= nextLowestScore || nextLowestScore < 0) nextLowestScore = currentScore;
         }
     }
-    return true;
+    return nextLowestScore + threshold < score;
+}
+
+// Linux XP2 RVA 0x21db390
+bool VictorySupportFunctions::HasScientificWonder(const GameCore::Player::Instance & player, int threshold,
+                                                    const char *) {
+    int numValidWonders = 0;
+    for (auto* const& bldgDef : GameCore::Definitions::GetBuildingDefinitions()) {
+        if (bldgDef->IsIsWonder()) {
+            for (const auto& bldgYield : bldgDef->GetYieldChanges()) {
+                if (bldgYield && bldgYield->GetYieldReference()->GetCollectionIndex() ==
+                        static_cast<uint32>(GameCore::YIELD_SCIENCE)) {
+                    for (const auto& city : player.GetCities()) {
+                        if (city.GetBuildings().HasBuilding(
+                                static_cast<GameCore::BuildingTypes>(bldgDef->GetCollectionIndex()))) {
+                            ++numValidWonders;
+                            break;
+                        }
+                    }
+                    break;
+                }
+            }
+        }
+    }
+    return numValidWonders >= threshold;
 }
 
 // Linux XP2 RVA 0x21db680
@@ -1072,6 +1193,99 @@ bool VictorySupportFunctions::BehindInMilitary(const GameCore::Player::Instance 
             return true;
     }
     return false;
+}
+
+// Linux XP2 RVA 0x21db520
+bool VictorySupportFunctions::HasTechLead(const GameCore::Player::Instance & player, int threshold,
+                                           const char *) {
+    int ranking = 0;
+    const int currentRanking = static_cast<int>(threshold * 0.01f * GameCore::Player::Manager::GetInstance().GetAliveMajorsCount() + 0.5f);
+    const int numTechs = player.GetStats().GetNumTechsResearched();
+    for (const GameCore::Player::Instance * const & aliveMajor :
+         GameCore::Player::Manager::GetInstance().GetAliveMajors()) {
+        if (aliveMajor->GetStats().GetNumTechsResearched() > numTechs) {
+            if (ranking >= currentRanking) return false;
+            ++ranking;
+        }
+    }
+    return true;
+}
+
+// Linux XP2 RVA 0x21db5f0
+bool VictorySupportFunctions::FinishedSpaceProject(const GameCore::Player::Instance & player, int threshold,
+                                                    const char *) {
+    int numCompleted = 0;
+    const auto & playerStats = player.GetStats();
+    for (const auto & project : GameCore::Definitions::GetProjectDefinitions()) {
+        if (project->IsSpaceRace() &&
+            playerStats.GetNumProjectsAdvanced(static_cast<GameCore::ProjectTypes>(project->GetCollectionIndex())) > 0)
+            ++numCompleted;
+    }
+    return numCompleted >= threshold;
+}
+
+// Linux XP2 RVA 0x21db770
+bool VictorySupportFunctions::HasAgenda(const GameCore::Player::Instance & player, int, const char * agendaName) {
+    const auto * agendaDef = GameCore::Definitions::GetAgendaDefinitions().Find(agendaName);
+    const GameCore::AgendaTypes agenda = agendaDef
+        ? static_cast<GameCore::AgendaTypes>(agendaDef->GetCollectionIndex())
+        : static_cast<GameCore::AgendaTypes>(-1);
+    const auto & playerAgendas = player.GetAgendas();
+    return std::find(playerAgendas.begin(), playerAgendas.end(), agenda) != playerAgendas.end();
+}
+
+// Linux XP2 RVA 0x21db7f0
+bool VictorySupportFunctions::CanSeeSettleSpot(const GameCore::Player::Instance & player, int threshold, const char *) {
+    GameCore::PlotCoord bestSpot;
+    return player.GetGrandStrategicAI().GetBestSettleLocation(bestSpot, GameCore::PlotCoord{}) >= threshold;
+}
+
+// Linux XP2 RVA 0x21db850
+bool VictorySupportFunctions::FewCities(const GameCore::Player::Instance & player, int threshold, const char *) {
+    return static_cast<int>(player.GetCities().GetCount()) <= threshold;
+}
+
+// Linux XP2 RVA 0x21db870
+bool VictorySupportFunctions::FewCityUnderThreat(const GameCore::Player::Instance & player, int threshold,
+                                                  const char *) {
+    int numUnderThreat = 0;
+    for (const auto & city : player.GetCities()) {
+        if (city.GetCityBuildAI().IsUnderThreat()) {
+            if (threshold <= numUnderThreat) return false;
+            ++numUnderThreat;
+        }
+    }
+    return true;
+}
+
+// Linux XP2 RVA 0x21db920
+bool VictorySupportFunctions::FewMajorWars(const GameCore::Player::Instance & player, int threshold, const char *) {
+    return player.GetDiplomacy().NumMajorCivWars() <= threshold;
+}
+
+// Linux XP2 RVA 0x21db940
+bool VictorySupportFunctions::IsInDarkAge(const GameCore::Player::Instance & player, int, const char *) {
+    return GameCore::Game::Eras::Get().HasDarkAge(player.GetID());
+}
+
+// Linux XP2 RVA 0x21db970
+bool VictorySupportFunctions::CallLuaFunction(const GameCore::Player::Instance& player, int threshold, const char* functionName) {
+#ifndef C6_HEADLESS
+    if (functionName) {
+        GameCore::Lua::Args::Handle args;
+        GameCore::Interfaces::IScriptSystem1* scriptSystem = GameCore::Context::Globals::GetScriptSystem();
+        args->Push(static_cast<int>(player.GetID()));
+        args->Push(threshold);
+        bool result = false;
+        if (GameCore::Lua::Utility::CallHook(scriptSystem, functionName, args.get(), result)) return result;
+    }
+#endif
+    return false;
+}
+
+// Linux XP2 RVA 0x21dba50
+bool VictorySupportFunctions::IsOnIsland(const GameCore::Player::Instance & player, int threshold, const char *) {
+    return player.GetGrandStrategicAI().IsOnIsland();
 }
 
 // Linux XP2 RVA 0x21dba70
@@ -1094,6 +1308,11 @@ bool VictorySupportFunctions::CannotFoundReligion(const GameCore::Player::Instan
     return true;
 }
 
+// Linux XP2 RVA 0x21dbb50
+bool VictorySupportFunctions::HandicapBelow(const GameCore::Player::Instance & player, int threshold, const char *) {
+    return static_cast<int>(player.GetHandicap()) <= threshold;
+}
+
 // Linux XP2 RVA 0x21dbb70
 bool VictorySupportFunctions::ReligionDestroyed(const GameCore::Player::Instance & player, int,
                                                   const char *) {
@@ -1110,65 +1329,9 @@ bool VictorySupportFunctions::ReligionDestroyed(const GameCore::Player::Instance
     return false;
 }
 
-// Linux XP2 RVA 0x21dbcb0
-bool VictorySupportFunctions::GoodYieldCity(const GameCore::Player::Instance & player, int threshold,
-                                             GameCore::YieldTypes yield) {
-    for (const auto & city : player.GetCities().GetList()) {
-        if (city.GetCityBuildAI().YieldAdvantage(yield, false) >= GameCore::FixedPoint{threshold}) return true;
-    }
-    return false;
-}
-
-// Linux XP2 RVA 0x21dbd90
-bool VictorySupportFunctions::GoodYieldEmpire(const GameCore::Player::Instance & player, int threshold,
-                                               GameCore::YieldTypes yield) {
-    const auto playerYield = player.GetStats().GetYield(yield, true);
-    const auto & playerDiplomacy = player.GetDiplomacy();
-    int ranking = 0;
-    int numMajorsMet = 0;
-    const auto & aliveMajors = GameCore::Player::Manager::GetInstance().GetAliveMajors();
-    auto major = aliveMajors.begin();
-    const auto majorEnd = aliveMajors.end();
-    for (; major != majorEnd; ++major) {
-        if ((*major)->GetID() == player.GetID()) {
-            ++ranking;
-            ++numMajorsMet;
-        } else if (playerDiplomacy.HasMet((*major)->GetID())) {
-            ++numMajorsMet;
-            if ((*major)->GetStats().GetYield(yield, true) <= playerYield) ++ranking;
-        }
-    }
-    const int neededRanking = numMajorsMet * threshold / 100;
-    return ranking >= neededRanking;
-}
-
-// Linux XP2 RVA 0x21db970
-bool VictorySupportFunctions::CallLuaFunction(const GameCore::Player::Instance& player, int threshold, const char* functionName) {
-#ifndef C6_HEADLESS
-    if (functionName) {
-        GameCore::Lua::Args::Handle args;
-        GameCore::Interfaces::IScriptSystem1* scriptSystem = GameCore::Context::Globals::GetScriptSystem();
-        args->Push(static_cast<int>(player.GetID()));
-        args->Push(threshold);
-        bool result = false;
-        if (GameCore::Lua::Utility::CallHook(scriptSystem, functionName, args.get(), result)) return result;
-    }
-#endif
-    return false;
-}
-
-VictorySupportFunctions::VictorySupportFunctions() = default;
-}
-
-namespace GameCore::AI {
-
-// Linux XP2 RVA 0x21dbee0
-bool VictorySupportFunctions::HasGreatPerson(const GameCore::Player::Instance & player, int threshold,
-                                              const GameCore::Definition::GreatPersonClass * gpType) {
-    if (!gpType) return false;
-    const GameCore::GreatPersonClassTypes greatPerson =
-        static_cast<GameCore::GreatPersonClassTypes>(gpType->GetCollectionIndex());
-    return GameCore::Game::GreatPeople::Get().CountPeopleReceivedByPlayer(greatPerson, player.GetID()) >= threshold;
+// Linux XP2 RVA 0x21dbc90
+bool VictorySupportFunctions::IsNotMajorCiv(const GameCore::Player::Instance & player, int threshold, const char *) {
+    return !player.IsMajor();
 }
 
 } // namespace GameCore::AI

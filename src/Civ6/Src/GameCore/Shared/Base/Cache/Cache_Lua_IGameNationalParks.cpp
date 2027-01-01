@@ -1,25 +1,70 @@
 #include "CivTech/Libs/Lua/Lua_Types.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Cache/Cache_Map_Instance.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+
 #include "Civ6/Src/GameCore/Core/Cache/Cache_Context_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Lua/Lua_Utility.h"
+
 #include "Civ6/Src/GameCore/Core/Lua/Lua_IMapPlot.h"
+
 #include "Civ6/Src/GameCore/Shared/Lua_ScopedInstance.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IGameNationalParks.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_NationalParks.h"
+
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
+
 #include "CivTech/SDKSources/HavokScript/source/lua.h"
+
 #include "Civ6/Src/GameCore/Shared/Lua_ScopedVirtualInstance.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Allocators.h"
+
 #include "CivTech/Libs/String/Common/String_Base.h"
+
 #include "CivTech/Libs/String/Common/String_Basic.h"
+
 #include "CivTech/Libs/String/Common/String_Buffer.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_GameComponentID.h"
 
+#include "CivTech/Libs/Localization/include/Localization.h"
+
 namespace GameCore::Cache::Lua {
+
+static void PushPark(lua_State* L, const GameCore::GameNationalParks::Reflection::ParkData1* park);
+
+int32 IGameNationalParks::lGetAtIndex(lua_State* L) {
+    auto parks = GetInstance(L, 1, true);
+    const auto park = parks->GetAtIndex(lua_tointeger(L, 2));
+    if (park) {
+        PushPark(L, park);
+        return 1;
+    }
+    return 0;
+}
+
+int32 IGameNationalParks::lGetAtLocation(lua_State* L) {
+    auto parks = GetInstance(L, 1, true);
+    PlotCoord plot;
+    if (!GameCore::Lua::IMapPlot::GetPlotLocation(L, &plot, 2, 0, nullptr)) return 0;
+    const auto park = parks->GetAtLocation(plot);
+    if (park) {
+        PushPark(L, park);
+        return 1;
+    }
+    return 0;
+}
 
 // Linux XP2 RVA 0x2795470
 void IGameNationalParks::Register(lua_State* L) {
@@ -29,6 +74,9 @@ void IGameNationalParks::Register(lua_State* L) {
             28, 51, 0) IGameNationalParks());
     }
 }
+
+// Linux XP2 RVA 0x27954e0
+void IGameNationalParks::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
 
 // Linux XP2 RVA 0x27954f0
 void IGameNationalParks::PushMethods(lua_State* L, int t) {
@@ -48,9 +96,11 @@ void IGameNationalParks::PushMethods(lua_State* L, int t) {
     lua_setfield(L, t, "EnumerateNationalParks");
 }
 
-// Linux XP2 RVA 0x27957a0
-int32 IGameNationalParks::lGetCount(lua_State * L) {
-    lua_pushinteger(L, GetInstance(L, 1, true)->GetCount());
+// Linux XP2 RVA 0x2795640
+int32 IGameNationalParks::lIsNationalPark(lua_State * L) {
+    auto* instance = GetInstance(L, 1, true);
+    GameCore::PlotCoord plotCoord;
+    lua_pushboolean(L, GameCore::Lua::IMapPlot::GetPlotLocation(L, &plotCoord, 2, 0, nullptr) && instance->IsNationalPark(plotCoord));
     return 1;
 }
 
@@ -65,6 +115,30 @@ int32 IGameNationalParks::lGetNationalParkName(lua_State * L) {
     }
     lua_pushstring(L, "");
     return 1;
+}
+
+// Linux XP2 RVA 0x27957a0
+int32 IGameNationalParks::lGetCount(lua_State * L) {
+    lua_pushinteger(L, GetInstance(L, 1, true)->GetCount());
+    return 1;
+}
+
+// Linux XP2 RVA 0x2795db0 leaves the plot list at the top of the stack.
+static void PushPark(lua_State* L, const GameCore::GameNationalParks::Reflection::ParkData1* park) {
+    lua_createtable(L, 0, 4);
+    lua_pushinteger(L, static_cast<int>(park->m_eFounder));
+    lua_setfield(L, -2, "Founder");
+    lua_pushinteger(L, park->m_iTurnFounded);
+    lua_setfield(L, -2, "TurnFounded");
+    Localization::String name(park->m_szName.c_str());
+    lua_pushstring(L, name.toUTF8());
+    lua_setfield(L, -2, "Name");
+    lua_createtable(L, park->m_aPlotIndices.size(), 0);
+    int index = 1;
+    for (auto plot : park->m_aPlotIndices) {
+        lua_pushinteger(L, plot);
+        lua_rawseti(L, -2, index++);
+    }
 }
 
 // Linux XP2 RVA 0x27958c0
@@ -117,14 +191,6 @@ int32 IGameNationalParks::lGetPossibleParkTiles(lua_State * L) {
     return 1;
 }
 
-// Linux XP2 RVA 0x2795640
-int32 IGameNationalParks::lIsNationalPark(lua_State * L) {
-    auto* instance = GetInstance(L, 1, true);
-    GameCore::PlotCoord plotCoord;
-    lua_pushboolean(L, GameCore::Lua::IMapPlot::GetPlotLocation(L, &plotCoord, 2, 0, nullptr) && instance->IsNationalPark(plotCoord));
-    return 1;
-}
-
 // Linux XP2 RVA 0x2795ae0
 int32 IGameNationalParks::lEnumerateNationalParks(lua_State * L) {
     auto* instance = GetInstance(L, 1, true);
@@ -151,58 +217,5 @@ int32 IGameNationalParks::lEnumerateNationalParks(lua_State * L) {
     parks.Push();
     return 1;
 }
-
-} // namespace GameCore::Cache::Lua
-
-#include "CivTech/Libs/Localization/include/Localization.h"
-
-namespace GameCore::Cache::Lua {
-
-// Linux XP2 RVA 0x2795db0 leaves the plot list at the top of the stack.
-static void PushPark(lua_State* L, const GameCore::GameNationalParks::Reflection::ParkData1* park) {
-    lua_createtable(L, 0, 4);
-    lua_pushinteger(L, static_cast<int>(park->m_eFounder));
-    lua_setfield(L, -2, "Founder");
-    lua_pushinteger(L, park->m_iTurnFounded);
-    lua_setfield(L, -2, "TurnFounded");
-    Localization::String name(park->m_szName.c_str());
-    lua_pushstring(L, name.toUTF8());
-    lua_setfield(L, -2, "Name");
-    lua_createtable(L, park->m_aPlotIndices.size(), 0);
-    int index = 1;
-    for (auto plot : park->m_aPlotIndices) {
-        lua_pushinteger(L, plot);
-        lua_rawseti(L, -2, index++);
-    }
-}
-
-int32 IGameNationalParks::lGetAtIndex(lua_State* L) {
-    auto parks = GetInstance(L, 1, true);
-    const auto park = parks->GetAtIndex(lua_tointeger(L, 2));
-    if (park) {
-        PushPark(L, park);
-        return 1;
-    }
-    return 0;
-}
-
-int32 IGameNationalParks::lGetAtLocation(lua_State* L) {
-    auto parks = GetInstance(L, 1, true);
-    PlotCoord plot;
-    if (!GameCore::Lua::IMapPlot::GetPlotLocation(L, &plot, 2, 0, nullptr)) return 0;
-    const auto park = parks->GetAtLocation(plot);
-    if (park) {
-        PushPark(L, park);
-        return 1;
-    }
-    return 0;
-}
-
-} // namespace GameCore::Cache::Lua
-
-namespace GameCore::Cache::Lua {
-
-// Linux XP2 RVA 0x27954e0
-void IGameNationalParks::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
 
 } // namespace GameCore::Cache::Lua

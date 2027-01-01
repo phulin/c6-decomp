@@ -1,32 +1,274 @@
 #include <EASTL/vector.h>
+
 #include "CivTech/Libs/AutoVariable/FAutoVariable.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Archaeology.h"
+
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
+
 #include "Civ6/Src/GameCore/Shared/Serialization_Helpers.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Game_EconomicManager.h"
+
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTreeUtility.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Memory.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Allocators.h"
+
 #include "Civ6/Src/GameCore/Interfaces/RecycledIDContainer.h"
+
 #include "CivTech/Libs/Types/Types_BaseMath.h"
+
 #include "CivTech/Libs/String/Common/String_Base.h"
+
 #include "CivTech/Libs/String/Common/String_Basic.h"
+
 #include "CivTech/Libs/String/Common/String_Buffer.h"
+
 #include "CivTech/Libs/Types/Types_Array.h"
+
 #include "CivTech/Libs/Types/Types_Vector.h"
+
 #include "CivTech/Libs/Types/Types_Pair.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Core_Component.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchive.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
 
 namespace Serialization {
 
 static const int CurrentVersion = 2;
+
+} // namespace Serialization
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatWork.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Game_History_Manager.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Game_History_Moment.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Game_Culture.h"
+
+#include "CivTech/Libs/DataVariant/Data_Variant.h"
+
+#include "Civ6/Src/GameCore/Shared/Utilities_WeightedVector.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/Value_Manager.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Era.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Feature.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Terrain.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Converter.h"
+
+#include "Civ6/Src/GameCore/Shared/Base/Game_HeroesManager.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Game_IInstance.h"
+
+#include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Plot_CityAttributes.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/MapGen/Resource_Builder.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Eras.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_EventManager.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/GameCoreTypes_Conversion.h"
+
+#include "Civ6/Src/GameCore/Shared/Base/Unit_Manager.h"
+
+#include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_Pillage.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Unit_RockBand.h"
+
+#include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
+#include "CivTech/Libs/Types/Types_FastDelegate.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_AiScoutUse.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resolution.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitOperation.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Discussion.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/Control_Instance.h"
+
+#include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Region.h"
+
+#include "CivTech/Libs/Localization/include/Localization.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Core_Component_Container.h"
+
+#include "Civ6/Src/GameCore/Shared/Utilities.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/City_BuildQueue.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/City_Buildings.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/City_Culture.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/City_Districts.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/City_Growth.h"
+
+#include "Civ6/Src/GameCore/Core/Common/City_IInstance.h"
+
+#include "Civ6/Src/GameCore/Shared/Base/CityOperations/City_Operations_Build.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/City_Power.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/City_Religion.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/City_Resources.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Era_XP2.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Map_IInstance.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Map_IInstance.inl"
+
+#include "Civ6/Src/GameCore/Core/Common/Map_UnitContainer.h"
+
+#include "Civ6/Src/GameCore/Shared/Optional.h"
+
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+
+#include "Civ6/Src/GameCore/Shared/Random.h"
+
+#include "Civ6/Src/GameCore/Shared/SharedParameters.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Experience.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Unit_Movement_PlotList.h"
+
+#include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_BaseHandler.h"
+
+#include "Civ6/Src/GameCore/Shared/Utilities_Queue.h"
+
+#include "CivTech/Libs/String/Common/String_PaletteAllocator.h"
+
+#include "CivTech/Libs/Types/Types_BlockAllocator.h"
+
+#include "Civ6/Src/GameCore/Core/Common/City_CInstance.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/City_Citizens.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/City_Combat.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/City_CulturalIdentity.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/City_Gold.h"
+
+#include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_BaseHandler.h"
+
+#include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_Request.h"
+
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+
+#include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+
+#include "CivTech/Libs/Database/include/Database_Interfaces.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resource.h"
+
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
+
+#include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.h"
+
+#include "Civ6/Src/GameCore/Interfaces/GameCore_Plot_Reflection.h"
+
+#include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civic.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomAgendaForCivic.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Visibility.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Game_Initializer.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
+
+#include "Civ6/Src/GameCore/Shared/Signals.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Culture.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Districts.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Governors.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_GreatPeoplePoints.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Influence.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Resources.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Signals.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Stats.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Techs.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Trade.h"
+
+#include <EASTL/sort.h>
+
+namespace GameCore {
+
+extern GreatWorkObjectTypes GREATWORKOBJECT_ARTIFACT;
+
+} // namespace GameCore
+
+#include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesContainers.h"
+
+#include "Civ6/Src/GameCore/Shared/Serialization_STL.h"
+
+#include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesArray.h"
+
+#include "CivTech/Libs/AutoVariable/ToString_CommonTypes.h"
+
+#include "Civ6/Src/GameCore/Shared/ToString_Helpers.h"
+
+namespace Serialization {
 
 // Linux XP2 RVA 0x295ea00
 OStream& operator<<(OStream& stream, const GameCore::Game::ArchaeologicalRecord& value) {
@@ -74,139 +316,17 @@ IStream& operator>>(IStream& stream, GameCore::Game::Archaeology& value) {
 
 } // namespace Serialization
 
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatWork.h"
-#include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
-#include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.h"
-#include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
-#include "Civ6/Src/GameCore/XP2/Common/Game_History_Manager.h"
-#include "Civ6/Src/GameCore/XP2/Common/Game_History_Moment.h"
-#include "Civ6/Src/GameCore/XP2/Common/Game_Culture.h"
-#include "CivTech/Libs/DataVariant/Data_Variant.h"
-#include "Civ6/Src/GameCore/Shared/Utilities_WeightedVector.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/Value_Manager.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Era.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Feature.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Terrain.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Converter.h"
-#include "Civ6/Src/GameCore/Shared/Base/Game_HeroesManager.h"
-#include "Civ6/Src/GameCore/Core/Common/Game_IInstance.h"
-#include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
-#include "Civ6/Src/GameCore/Core/Common/Plot_CityAttributes.h"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
-#include "Civ6/Src/GameCore/XP2/Common/MapGen/Resource_Builder.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Eras.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_EventManager.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
-#include "Civ6/Src/GameCore/XP2/Common/GameCoreTypes_Conversion.h"
-#include "Civ6/Src/GameCore/Shared/Base/Unit_Manager.h"
-#include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_Pillage.h"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_RockBand.h"
-#include "CivTech/Libs/Platform/Common/Platform_Memory.h"
-#include "CivTech/Libs/Types/Types_FastDelegate.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_AiScoutUse.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resolution.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitOperation.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Discussion.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/Control_Instance.h"
-#include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Region.h"
-#include "CivTech/Libs/Localization/include/Localization.h"
-#include "Civ6/Src/GameCore/Core/Common/Core_Component_Container.h"
-#include "Civ6/Src/GameCore/Shared/Utilities.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_BuildQueue.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_Buildings.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_Culture.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_Districts.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_Growth.h"
-#include "Civ6/Src/GameCore/Core/Common/City_IInstance.h"
-#include "Civ6/Src/GameCore/Shared/Base/CityOperations/City_Operations_Build.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_Power.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_Religion.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_Resources.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Era_XP2.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
-#include "Civ6/Src/GameCore/Core/Common/Map_IInstance.h"
-#include "Civ6/Src/GameCore/Core/Common/Map_IInstance.inl"
-#include "Civ6/Src/GameCore/Core/Common/Map_UnitContainer.h"
-#include "Civ6/Src/GameCore/Shared/Optional.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
-#include "Civ6/Src/GameCore/Shared/Random.h"
-#include "Civ6/Src/GameCore/Shared/SharedParameters.h"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Experience.h"
-#include "Civ6/Src/GameCore/Core/Common/Unit_Movement_PlotList.h"
-#include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_BaseHandler.h"
-#include "Civ6/Src/GameCore/Shared/Utilities_Queue.h"
-#include "CivTech/Libs/String/Common/String_PaletteAllocator.h"
-#include "CivTech/Libs/Types/Types_BlockAllocator.h"
-#include "Civ6/Src/GameCore/Core/Common/City_CInstance.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_Citizens.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_Combat.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_CulturalIdentity.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_Gold.h"
-#include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_BaseHandler.h"
-#include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_Request.h"
-#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
-#include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
-#include "CivTech/Libs/Database/include/Database_Interfaces.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resource.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_Plot_Reflection.h"
-#include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civic.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomAgendaForCivic.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Visibility.h"
-#include "Civ6/Src/GameCore/XP2/Common/Game_Initializer.h"
-#include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
-#include "Civ6/Src/GameCore/Shared/Signals.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Culture.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Districts.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Governors.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_GreatPeoplePoints.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Influence.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Resources.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Signals.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Stats.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Techs.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Trade.h"
-
-#include <EASTL/sort.h>
-
-namespace GameCore {
-extern GreatWorkObjectTypes GREATWORKOBJECT_ARTIFACT;
-}
-
 namespace GameCore::Game {
 
-ArchaeologicalRecord::ArchaeologicalRecord() : m_eType(ArtifactType::NO_TYPE),
-      m_kActionPlot(),
-      m_eActingPlayerID(PlayerTypes::NO_PLAYER),
-      m_eActingPlayerEra(EraTypes::NO_ERA),
-      m_eTargetPlayerID(PlayerTypes::NO_PLAYER),
-      m_eTargetPlayerEra(EraTypes::NO_ERA) {}
-
-ArchaeologicalRecord::ArchaeologicalRecord(GameCore::Game::ArtifactType eType, GameCore::PlotCoord kActionPlot, GameCore::PlayerTypes eActingPlayerID, GameCore::EraTypes eActingPlayerEra, GameCore::PlayerTypes eTargetPlayerID, GameCore::EraTypes eTargetPlayerEra) : m_eType(eType),
-      m_kActionPlot(kActionPlot),
-      m_eActingPlayerID(eActingPlayerID),
-      m_eActingPlayerEra(eActingPlayerEra),
-      m_eTargetPlayerID(eTargetPlayerID),
-      m_eTargetPlayerEra(eTargetPlayerEra) {}
-
-uint Archaeology::ms_uiComponentIndex = ~0u;
-uint Archaeology::ms_uiComponentID = 0;
-
-// Linux XP2 RVA 0x295efa0
-void Archaeology::Reset() {
-    m_vkArchaeologyList.edit().clear();
-    m_bLandSitesGenerated = false;
-    m_bSeaSitesGenerated = false;
+// Linux XP2 RVA 0x295ec30
+AutoVariableString ArchaeologicalRecord::toString() const {
+    AutoVariableString text;
+    text.reserve(0x100);
+    text.sprintf("m_eType = %i, m_kActionPlot.x = %i, m_kActionPlot.y = %i, m_eActingPlayerID = %i, m_eActingPlayerEra = %i, m_eTargetPlayerID = %i, m_eTargetPlayerEra = %i",
+        m_eType, m_kActionPlot.x, m_kActionPlot.y, m_eActingPlayerID, m_eActingPlayerEra,
+        m_eTargetPlayerID, m_eTargetPlayerEra);
+    return text;
 }
-
-// Linux XP2 RVA 0x295f000
-void Archaeology::Uninitialize() { Archaeology::Reset(); }
 
 // Linux XP2 RVA 0x295ecb0
 const GameCore::Game::Archaeology & Archaeology::Get() {
@@ -246,27 +366,41 @@ void Archaeology::Initialize(GameCore::Game::IInstance * pkParent) {
     Archaeology::Reset();
 }
 
-// Linux XP2 RVA 0x295fc80
-const GameCore::Game::Archaeology::ArchaeologyList & Archaeology::GetArchaeologyList() const {
-    return m_vkArchaeologyList.get();
+// Linux XP2 RVA 0x295f000
+void Archaeology::Uninitialize() { Archaeology::Reset(); }
+
+ArchaeologicalRecord::ArchaeologicalRecord() : m_eType(ArtifactType::NO_TYPE),
+      m_kActionPlot(),
+      m_eActingPlayerID(PlayerTypes::NO_PLAYER),
+      m_eActingPlayerEra(EraTypes::NO_ERA),
+      m_eTargetPlayerID(PlayerTypes::NO_PLAYER),
+      m_eTargetPlayerEra(EraTypes::NO_ERA) {}
+
+ArchaeologicalRecord::ArchaeologicalRecord(GameCore::Game::ArtifactType eType, GameCore::PlotCoord kActionPlot, GameCore::PlayerTypes eActingPlayerID, GameCore::EraTypes eActingPlayerEra, GameCore::PlayerTypes eTargetPlayerID, GameCore::EraTypes eTargetPlayerEra) : m_eType(eType),
+      m_kActionPlot(kActionPlot),
+      m_eActingPlayerID(eActingPlayerID),
+      m_eActingPlayerEra(eActingPlayerEra),
+      m_eTargetPlayerID(eTargetPlayerID),
+      m_eTargetPlayerEra(eTargetPlayerEra) {}
+
+uint Archaeology::ms_uiComponentIndex = ~0u;
+
+uint Archaeology::ms_uiComponentID = 0;
+
+// Linux XP2 RVA 0x295efa0
+void Archaeology::Reset() {
+    m_vkArchaeologyList.edit().clear();
+    m_bLandSitesGenerated = false;
+    m_bSeaSitesGenerated = false;
 }
 
-// Linux XP2 RVA 0x2960470
-void Archaeology::WriteRecord(GameCore::Game::ArtifactType eType, GameCore::PlotCoord kActionPlot, GameCore::PlayerTypes eActingPlayerID, GameCore::EraTypes eActingPlayerEra, GameCore::PlayerTypes eTargetPlayerID, GameCore::EraTypes eTargetPlayerEra) {
-    const ArchaeologicalRecord record(eType, kActionPlot, eActingPlayerID, eActingPlayerEra, eTargetPlayerID, eTargetPlayerEra);
-    m_vkArchaeologyList.edit().push_back(record);
+} // namespace GameCore::Game
+
+// Linux XP2 RVA 0x295f010
+void GameCore::Game::Archaeology::DoTurn() {
 }
 
-// Linux XP2 RVA 0x295fe40
-bool Archaeology::ClearWithinOneHex(int iPlotIndex) const {
-    if (HavePlot(iPlotIndex)) return false;
-    return !HaveAdjacentPlot(iPlotIndex);
-}
-
-// Linux XP2 RVA 0x295fe70
-bool Archaeology::HavePlot(int iPlotIndex) const {
-    return m_kTempMap.find(iPlotIndex) != m_kTempMap.end();
-}
+namespace GameCore::Game {
 
 // Linux XP2 RVA 0x295f020
 void Archaeology::GenerateLandSites() {
@@ -282,91 +416,22 @@ void Archaeology::GenerateNavalSites() {
     GenerateAntiquitySites(true, int(majors * perCiv));
 }
 
-// Linux XP2 RVA 0x295f060
-void Archaeology::GenerateAntiquitySites(bool bWater, int iTargetNumber) {
-    GameCore::ResourceTypes eAntiquitySite = GameCore::Types::GetIndex(
-        static_cast<GameCore::ResourceTypes>(GameCore::Utilities::MakeHash("RESOURCE_ANTIQUITY_SITE")));
-    GameCore::ResourceTypes eShipwreck = GameCore::Types::GetIndex(
-        static_cast<GameCore::ResourceTypes>(GameCore::Utilities::MakeHash("RESOURCE_SHIPWRECK")));
-    if (!bWater) {
-        if (m_bLandSitesGenerated.get()) return;
-        m_bLandSitesGenerated = true;
-        if (eAntiquitySite == GameCore::ResourceTypes::NO_RESOURCE) return;
-    } else {
-        if (m_bSeaSitesGenerated.get()) return;
-        m_bSeaSitesGenerated = true;
-        if (eShipwreck == GameCore::ResourceTypes::NO_RESOURCE) return;
-    }
-
-    const GameCore::Game::History::Manager & kHistoryManager = GameCore::Game::History::Manager::Get();
-    const GameCore::Game::History::MomentList & kMoments = kHistoryManager.GetMomentList();
-    m_kTempMap.clear();
-    for (int iMomentIndex = 0; iMomentIndex < static_cast<int>(kMoments.size()); ++iMomentIndex) {
-        GameCore::Game::History::Moment kMoment(kMoments[iMomentIndex]);
-        if (!(kMoment.GetType() != static_cast<GameCore::MomentTypes>(0xe1a9060b) &&
-            kMoment.GetType() != static_cast<GameCore::MomentTypes>(0xcc33031a) &&
-            kMoment.GetType() != static_cast<GameCore::MomentTypes>(0xba979044) &&
-            kMoment.GetType() != static_cast<GameCore::MomentTypes>(0x9c51164c) &&
-            kMoment.GetType() != static_cast<GameCore::MomentTypes>(0x4f0a785e))) {
-            const GameCore::MomentTypes eMomentType = kMoment.GetType();
-            if (bWater) {
-                if (eMomentType != static_cast<GameCore::MomentTypes>(0x4f0a785e)) continue;
-            } else if (eMomentType == static_cast<GameCore::MomentTypes>(0x4f0a785e) || !kMoment.GetActionPlot().IsValid()) continue;
-            const GameCore::Map::Plot::Instance * pkPlot = Context::Globals::GetGame()->GetMap().GetPlot(kMoment.GetActionPlot());
-            if (!pkPlot) continue;
-
-            const int iPlotIndex = pkPlot->GetIndex();
-            if (CanHaveAntiquitySite(iPlotIndex, !bWater, bWater) && ClearWithinOneHex(iPlotIndex)) {
-                const int iScore = GetAntiquitySitePriority(iPlotIndex) * 100;
-                const GameCore::Game::TempArchaeologicalRecord kRec(iScore, iMomentIndex);
-                m_kTempMap[iPlotIndex] = kRec;
-                continue;
-            }
-            const auto* const pSourcePlot = Context::Globals::GetGame()->GetMap().GetPlot(iPlotIndex);
-            for (int i = 0; i < 6; ++i) {
-                const GameCore::Map::Plot::Instance * neighbor = Context::Globals::GetGame()->GetMap().GetAdjacentPlot(
-                    pSourcePlot->GetLocation(), static_cast<GameCore::DirectionTypes>(i));
-                if (!neighbor || HavePlot(neighbor->GetIndex())) continue;
-                if (CanHaveAntiquitySite(neighbor->GetIndex(), !bWater, bWater) &&
-                    ClearWithinOneHex(neighbor->GetIndex())) {
-                    const int iScore = GetAntiquitySitePriority(neighbor->GetIndex()) * 50;
-                    const GameCore::Game::TempArchaeologicalRecord kRec(iScore, iMomentIndex);
-                    const int iMapIndex = neighbor->GetIndex();
-                    m_kTempMap[iMapIndex] = kRec;
-                }
-            }
-        }
-    }
-
-    if (static_cast<int>(m_kTempMap.size()) < iTargetNumber) {
-        int numPlots = Context::Globals::GetGame()->GetMap().GetPlotCount();
-        for (int iPlotIndex = 0; iPlotIndex < numPlots; ++iPlotIndex) {
-            if (CanHaveAntiquitySite(iPlotIndex, !bWater, bWater) && ClearWithinOneHex(iPlotIndex)) {
-                const GameCore::Game::TempArchaeologicalRecord kRec(
-                    GetAntiquitySitePriority(iPlotIndex), -1);
-                m_kTempMap[iPlotIndex] = kRec;
-            }
-        }
-    }
-
-    GameCore::Game::ArchaeologySiteList aPossibleSites;
-    for (GameCore::Game::TempArchaeologicalMap::const_iterator it = m_kTempMap.begin();
-         it != m_kTempMap.end(); ++it) {
-        GameCore::Game::TempVectorRecord kVectorRecord(it->first,
-            it->second.m_iPriority, it->second.m_iMomentIndex);
-        aPossibleSites.push_back(kVectorRecord);
-    }
-    eastl::sort(aPossibleSites.begin(), aPossibleSites.end(), [](const GameCore::Game::TempVectorRecord & first,
-                                                                 const GameCore::Game::TempVectorRecord & second) {
-        return first.m_iPriority > second.m_iPriority;
-    });
-    TrackPlayerUsage(aPossibleSites, iTargetNumber);
-    int iSitesGenerated = 0;
-    for (GameCore::Game::TempVectorRecord & kSite : aPossibleSites) {
-        RecordSite(kSite, eAntiquitySite, eShipwreck);
-        ++iSitesGenerated;
-        if (iSitesGenerated >= iTargetNumber) break;
-    }
+// Linux XP2 RVA 0x295f680
+bool Archaeology::CreateCustomAntiquitySite(GameCore::Game::ArtifactType eArtifactType,
+                                            GameCore::PlayerTypes eActingPlayer,
+                                            const GameCore::PlotCoord & kLocation) {
+    if (eArtifactType == GameCore::Game::ArtifactType::NO_TYPE ||
+        eActingPlayer == GameCore::PlayerTypes::NO_PLAYER) return false;
+    GameCore::Map::Instance * map = Context::Globals::EditMap();
+    GameCore::Map::Plot::Instance * plot = map->EditPlot(kLocation);
+    if (!plot) return false;
+    const GameCore::ResourceTypes resource = GameCore::Types::GetIndex(static_cast<GameCore::ResourceTypes>(
+        GameCore::Utilities::MakeHash(plot->IsWater() ? "RESOURCE_SHIPWRECK" : "RESOURCE_ANTIQUITY_SITE")));
+    if (resource == GameCore::ResourceTypes::NO_RESOURCE) return false;
+    const GameCore::EraTypes era = Context::Globals::GetPlayer(eActingPlayer).GetEras().GetEra();
+    WriteRecord(eArtifactType, kLocation, eActingPlayer, era);
+    map->GetResourceBuilder().SetResourceType(plot, resource, 1);
+    return true;
 }
 
 // Linux XP2 RVA 0x295f7d0
@@ -460,6 +525,11 @@ GameCore::GreatWorkTypes Archaeology::AssignArtifactType(
     return static_cast<GameCore::GreatWorkTypes>(-1);
 }
 
+// Linux XP2 RVA 0x295fc80
+const GameCore::Game::Archaeology::ArchaeologyList & Archaeology::GetArchaeologyList() const {
+    return m_vkArchaeologyList.get();
+}
+
 // Linux XP2 RVA 0x295fc90
 bool Archaeology::CanHaveAntiquitySite(int iPlotIndex, bool bLandOnly, bool bWaterOnly) const {
     const GameCore::Map::Plot::Instance * plot = Context::Globals::GetGame()->GetMap().GetPlot(iPlotIndex);
@@ -498,6 +568,93 @@ int Archaeology::GetAntiquitySitePriority(int iPlotIndex) const {
     }
     if (pkPlot->GetUnitCount() == 0) iReturnValue *= 2;
     return iReturnValue;
+}
+
+// Linux XP2 RVA 0x295f060
+void Archaeology::GenerateAntiquitySites(bool bWater, int iTargetNumber) {
+    GameCore::ResourceTypes eAntiquitySite = GameCore::Types::GetIndex(
+        static_cast<GameCore::ResourceTypes>(GameCore::Utilities::MakeHash("RESOURCE_ANTIQUITY_SITE")));
+    GameCore::ResourceTypes eShipwreck = GameCore::Types::GetIndex(
+        static_cast<GameCore::ResourceTypes>(GameCore::Utilities::MakeHash("RESOURCE_SHIPWRECK")));
+    if (!bWater) {
+        if (m_bLandSitesGenerated.get()) return;
+        m_bLandSitesGenerated = true;
+        if (eAntiquitySite == GameCore::ResourceTypes::NO_RESOURCE) return;
+    } else {
+        if (m_bSeaSitesGenerated.get()) return;
+        m_bSeaSitesGenerated = true;
+        if (eShipwreck == GameCore::ResourceTypes::NO_RESOURCE) return;
+    }
+
+    const GameCore::Game::History::Manager & kHistoryManager = GameCore::Game::History::Manager::Get();
+    const GameCore::Game::History::MomentList & kMoments = kHistoryManager.GetMomentList();
+    m_kTempMap.clear();
+    for (int iMomentIndex = 0; iMomentIndex < static_cast<int>(kMoments.size()); ++iMomentIndex) {
+        GameCore::Game::History::Moment kMoment(kMoments[iMomentIndex]);
+        if (!(kMoment.GetType() != static_cast<GameCore::MomentTypes>(0xe1a9060b) &&
+            kMoment.GetType() != static_cast<GameCore::MomentTypes>(0xcc33031a) &&
+            kMoment.GetType() != static_cast<GameCore::MomentTypes>(0xba979044) &&
+            kMoment.GetType() != static_cast<GameCore::MomentTypes>(0x9c51164c) &&
+            kMoment.GetType() != static_cast<GameCore::MomentTypes>(0x4f0a785e))) {
+            const GameCore::MomentTypes eMomentType = kMoment.GetType();
+            if (bWater) {
+                if (eMomentType != static_cast<GameCore::MomentTypes>(0x4f0a785e)) continue;
+            } else if (eMomentType == static_cast<GameCore::MomentTypes>(0x4f0a785e) || !kMoment.GetActionPlot().IsValid()) continue;
+            const GameCore::Map::Plot::Instance * pkPlot = Context::Globals::GetGame()->GetMap().GetPlot(kMoment.GetActionPlot());
+            if (!pkPlot) continue;
+
+            const int iPlotIndex = pkPlot->GetIndex();
+            if (CanHaveAntiquitySite(iPlotIndex, !bWater, bWater) && ClearWithinOneHex(iPlotIndex)) {
+                const int iScore = GetAntiquitySitePriority(iPlotIndex) * 100;
+                const GameCore::Game::TempArchaeologicalRecord kRec(iScore, iMomentIndex);
+                m_kTempMap[iPlotIndex] = kRec;
+                continue;
+            }
+            const auto* const pSourcePlot = Context::Globals::GetGame()->GetMap().GetPlot(iPlotIndex);
+            for (int i = 0; i < 6; ++i) {
+                const GameCore::Map::Plot::Instance * neighbor = Context::Globals::GetGame()->GetMap().GetAdjacentPlot(
+                    pSourcePlot->GetLocation(), static_cast<GameCore::DirectionTypes>(i));
+                if (!neighbor || HavePlot(neighbor->GetIndex())) continue;
+                if (CanHaveAntiquitySite(neighbor->GetIndex(), !bWater, bWater) &&
+                    ClearWithinOneHex(neighbor->GetIndex())) {
+                    const int iScore = GetAntiquitySitePriority(neighbor->GetIndex()) * 50;
+                    const GameCore::Game::TempArchaeologicalRecord kRec(iScore, iMomentIndex);
+                    const int iMapIndex = neighbor->GetIndex();
+                    m_kTempMap[iMapIndex] = kRec;
+                }
+            }
+        }
+    }
+
+    if (static_cast<int>(m_kTempMap.size()) < iTargetNumber) {
+        int numPlots = Context::Globals::GetGame()->GetMap().GetPlotCount();
+        for (int iPlotIndex = 0; iPlotIndex < numPlots; ++iPlotIndex) {
+            if (CanHaveAntiquitySite(iPlotIndex, !bWater, bWater) && ClearWithinOneHex(iPlotIndex)) {
+                const GameCore::Game::TempArchaeologicalRecord kRec(
+                    GetAntiquitySitePriority(iPlotIndex), -1);
+                m_kTempMap[iPlotIndex] = kRec;
+            }
+        }
+    }
+
+    GameCore::Game::ArchaeologySiteList aPossibleSites;
+    for (GameCore::Game::TempArchaeologicalMap::const_iterator it = m_kTempMap.begin();
+         it != m_kTempMap.end(); ++it) {
+        GameCore::Game::TempVectorRecord kVectorRecord(it->first,
+            it->second.m_iPriority, it->second.m_iMomentIndex);
+        aPossibleSites.push_back(kVectorRecord);
+    }
+    eastl::sort(aPossibleSites.begin(), aPossibleSites.end(), [](const GameCore::Game::TempVectorRecord & first,
+                                                                 const GameCore::Game::TempVectorRecord & second) {
+        return first.m_iPriority > second.m_iPriority;
+    });
+    TrackPlayerUsage(aPossibleSites, iTargetNumber);
+    int iSitesGenerated = 0;
+    for (GameCore::Game::TempVectorRecord & kSite : aPossibleSites) {
+        RecordSite(kSite, eAntiquitySite, eShipwreck);
+        ++iSitesGenerated;
+        if (iSitesGenerated >= iTargetNumber) break;
+    }
 }
 
 // Linux XP2 RVA 0x295fed0
@@ -584,6 +741,39 @@ void Archaeology::RecordSite(GameCore::Game::TempVectorRecord & kRec,
     }
 }
 
+// Linux XP2 RVA 0x2960470
+void Archaeology::WriteRecord(GameCore::Game::ArtifactType eType, GameCore::PlotCoord kActionPlot, GameCore::PlayerTypes eActingPlayerID, GameCore::EraTypes eActingPlayerEra, GameCore::PlayerTypes eTargetPlayerID, GameCore::EraTypes eTargetPlayerEra) {
+    const ArchaeologicalRecord record(eType, kActionPlot, eActingPlayerID, eActingPlayerEra, eTargetPlayerID, eTargetPlayerEra);
+    m_vkArchaeologyList.edit().push_back(record);
+}
+
+// Linux XP2 RVA 0x295fe40
+bool Archaeology::ClearWithinOneHex(int iPlotIndex) const {
+    if (HavePlot(iPlotIndex)) return false;
+    return !HaveAdjacentPlot(iPlotIndex);
+}
+
+// Linux XP2 RVA 0x295fe70
+bool Archaeology::HavePlot(int iPlotIndex) const {
+    return m_kTempMap.find(iPlotIndex) != m_kTempMap.end();
+}
+
+// Linux XP2 RVA 0x29604f0
+bool Archaeology::HaveAdjacentPlot(int iPlotIndex) const {
+    const GameCore::Map::Instance & kMap = Context::Globals::GetGame()->GetMap();
+    const GameCore::Map::Plot::Instance * pkPlot = kMap.GetPlot(iPlotIndex);
+    for (int i = 0; i < 6; ++i) {
+        const GameCore::Map::Plot::Instance * neighbor = kMap.GetAdjacentPlot(
+            pkPlot->GetLocation(), static_cast<GameCore::DirectionTypes>(i));
+        if (neighbor) {
+            const int iNeighborIndex = neighbor->GetIndex();
+            const GameCore::Game::TempArchaeologicalMap::const_iterator it = m_kTempMap.find(iNeighborIndex);
+            if (it != m_kTempMap.end()) return true;
+        }
+    }
+    return false;
+}
+
 // Linux XP2 RVA 0x2960280
 GameCore::PlayerTypes Archaeology::GetBestFakePlayer(int iPlotIndex,
                                                       GameCore::PlayerTypes eExcludePlayer) {
@@ -620,32 +810,6 @@ GameCore::EraTypes Archaeology::GetRandomEra(GameCore::EraTypes eCurrentEra) con
     return static_cast<GameCore::EraTypes>(aCandidates.ChooseAtRandom(&random, "Random Era for Antiquity Site"));
 }
 
-// Linux XP2 RVA 0x29604f0
-bool Archaeology::HaveAdjacentPlot(int iPlotIndex) const {
-    const GameCore::Map::Instance & kMap = Context::Globals::GetGame()->GetMap();
-    const GameCore::Map::Plot::Instance * pkPlot = kMap.GetPlot(iPlotIndex);
-    for (int i = 0; i < 6; ++i) {
-        const GameCore::Map::Plot::Instance * neighbor = kMap.GetAdjacentPlot(
-            pkPlot->GetLocation(), static_cast<GameCore::DirectionTypes>(i));
-        if (neighbor) {
-            const int iNeighborIndex = neighbor->GetIndex();
-            const GameCore::Game::TempArchaeologicalMap::const_iterator it = m_kTempMap.find(iNeighborIndex);
-            if (it != m_kTempMap.end()) return true;
-        }
-    }
-    return false;
-}
-
-} // namespace GameCore::Game
-
-#include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesContainers.h"
-#include "Civ6/Src/GameCore/Shared/Serialization_STL.h"
-#include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesArray.h"
-#include "CivTech/Libs/AutoVariable/ToString_CommonTypes.h"
-#include "Civ6/Src/GameCore/Shared/ToString_Helpers.h"
-
-namespace GameCore::Game {
-
 void Archaeology::WriteRecord(GameCore::Game::ArtifactType eType, GameCore::PlotCoord kActionPlot, GameCore::PlayerTypes eActingPlayerID, GameCore::EraTypes eActingPlayerEra) {
     WriteRecord(eType, kActionPlot, eActingPlayerID, eActingPlayerEra, PlayerTypes::NO_PLAYER, EraTypes::NO_ERA);
 }
@@ -657,43 +821,3 @@ AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Gam
     saveTo += readFrom.toString();
     return saveTo;
 }
-
-namespace GameCore::Game {
-
-// Linux XP2 RVA 0x295ec30
-AutoVariableString ArchaeologicalRecord::toString() const {
-    AutoVariableString text;
-    text.reserve(0x100);
-    text.sprintf("m_eType = %i, m_kActionPlot.x = %i, m_kActionPlot.y = %i, m_eActingPlayerID = %i, m_eActingPlayerEra = %i, m_eTargetPlayerID = %i, m_eTargetPlayerEra = %i",
-        m_eType, m_kActionPlot.x, m_kActionPlot.y, m_eActingPlayerID, m_eActingPlayerEra,
-        m_eTargetPlayerID, m_eTargetPlayerEra);
-    return text;
-}
-
-} // namespace GameCore::Game
-
-// Linux XP2 RVA 0x295f010
-void GameCore::Game::Archaeology::DoTurn() {
-}
-
-namespace GameCore::Game {
-
-// Linux XP2 RVA 0x295f680
-bool Archaeology::CreateCustomAntiquitySite(GameCore::Game::ArtifactType eArtifactType,
-                                            GameCore::PlayerTypes eActingPlayer,
-                                            const GameCore::PlotCoord & kLocation) {
-    if (eArtifactType == GameCore::Game::ArtifactType::NO_TYPE ||
-        eActingPlayer == GameCore::PlayerTypes::NO_PLAYER) return false;
-    GameCore::Map::Instance * map = Context::Globals::EditMap();
-    GameCore::Map::Plot::Instance * plot = map->EditPlot(kLocation);
-    if (!plot) return false;
-    const GameCore::ResourceTypes resource = GameCore::Types::GetIndex(static_cast<GameCore::ResourceTypes>(
-        GameCore::Utilities::MakeHash(plot->IsWater() ? "RESOURCE_SHIPWRECK" : "RESOURCE_ANTIQUITY_SITE")));
-    if (resource == GameCore::ResourceTypes::NO_RESOURCE) return false;
-    const GameCore::EraTypes era = Context::Globals::GetPlayer(eActingPlayer).GetEras().GetEra();
-    WriteRecord(eArtifactType, kLocation, eActingPlayer, era);
-    map->GetResourceBuilder().SetResourceType(plot, resource, 1);
-    return true;
-}
-
-} // namespace GameCore::Game

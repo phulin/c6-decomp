@@ -1,20 +1,35 @@
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Espionage.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Unit_IInstance.h"
+
 #include "CivTech/Libs/Types/Types_Vector.h"
+
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTreeUtility.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/SpyNodes.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTree.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTreeData.h"
 
+namespace GameCore::Unit {
 
-namespace GameCore::Unit { class Instance; }
+ class Instance;
+
+} // namespace GameCore::Unit
 
 #include "Civ6/Src/GameCore/XP2/Common/AI/Control_Manager.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
 
 namespace GameCore::AI::BehaviorTree {
@@ -31,80 +46,148 @@ public:
 } // namespace GameCore::AI::BehaviorTree
 
 #include "Civ6/Src/GameCore/Core/Common/City_CManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Districts.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/District_Instance.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_IDList.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ILogging.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Plot_CityAttributes.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Messages/Messages_PlayerOperations.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Cities.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Espionage.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Operations_Manager.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Player_Operations_Types.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Units.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Manager.h"
+
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Queue.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_SpyTravelNewCity.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities_WeightedVector.h"
+
 #include "CivTech/Libs/Types/Types_FastDelegate.h"
+
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Region.h"
+
 #include "CivTech/Libs/Localization/include/Localization.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Core_Component.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Core_Component_Container.h"
+
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/GameEffects.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_BuildQueue.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Buildings.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Culture.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Growth.h"
+
 #include "Civ6/Src/GameCore/Core/Common/City_IInstance.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/CityOperations/City_Operations_Build.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Placement.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Power.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Religion.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Resources.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.inl"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_UnitContainer.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Messages/Messages_BaseMessage.h"
+
 #include "Civ6/Src/GameCore/Shared/Optional.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ParentPtr.h"
+
 #include "Civ6/Src/GameCore/Shared/Random.h"
+
 #include "Civ6/Src/GameCore/Shared/SharedParameters.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Archaeology.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Experience.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_GreatPerson.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariable.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Hero.h"
+
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_BaseHandler.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Religion.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities_Queue.h"
+
 #include "Civ6/Src/GameCore/Interfaces/RecycledIDContainer.h"
+
 #include "CivTech/Libs/Types/Types_BaseMath.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchive.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.h"
+
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
+
 #include "CivTech/Libs/String/Common/String_Basic.h"
+
 #include "CivTech/Libs/String/Common/String_PaletteAllocator.h"
+
 #include "CivTech/Libs/Types/Types_BlockAllocator.h"
+
 #include "CivTech/Libs/Types/Types_HashTable.h"
+
 #include "CivTech/Libs/Types/Types_Pair.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
 
 namespace GameCore::AI::BehaviorTree {
+
 inline SpyAtCityEvaluator::SpyAtCityEvaluator(const GameCore::PlotCoord & destination)
     : m_destination(destination) {}
-}
-namespace GameCore::AI::BehaviorTree {
+
 inline bool SpyAtCityEvaluator::ChooseUnitsFrom(
     ::Types::Vector<GameCore::Unit::Instance *, ::Types::LinearAlloc::Default<1, 0> > & availableUnits) {
     ::Types::Vector<GameCore::Unit::Instance *, ::Types::LinearAlloc::Default<1, 0> > chosenUnits;
@@ -119,37 +202,68 @@ inline bool SpyAtCityEvaluator::ChooseUnitsFrom(
     availableUnits = chosenUnits;
     return availableUnits.size() != 0;
 }
-}
+
+} // namespace GameCore::AI::BehaviorTree
 
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/Blackboard.h"
+
 #include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesContainers.h"
+
 #include "Civ6/Src/GameCore/Core/Common/City_CInstance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Citizens.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Combat.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_CulturalIdentity.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Gold.h"
+
 #include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_BaseHandler.h"
+
 #include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_Request.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+
 #include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
 #include "CivTech/Libs/Database/include/Database_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Plot_Reflection.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Unit_CInstance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Placement.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_RockBand.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Trade.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Espionage.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitOperation.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Rules_Espionage.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_SpyGainSources.h"
+
 #include "CivTech/Libs/Platform/MultiPlatform/Platform_TBBJobManager.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_JobManager.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/NodeDataStructs.h"
 
 namespace GameCore::AI::BehaviorTree {
 
@@ -199,6 +313,20 @@ ACTION_STATE SpyMoveToCityNode::Update(NodeData & data, const Player::Instance &
     owner.GetAiControlManager().GetMyUnits(currentTree.GetControlId(), myUnits);
     if (myUnits.size() > 0) return ACTION_STATE::BT_SUCCESS;
 
+}
+
+// Linux XP2 RVA 0x2703860
+const char* SpyMoveToCityNode::Log(const NodeData& data, ACTION_STATE result, const BehaviorTree&, ::String::Basic& output) {
+    const auto& myData = data.SpyMoveToCity;
+    if (result != ACTION_STATE::BT_ERROR) {
+        if (myData.CityLocation.Get()) {
+            const PlotCoord location = *myData.CityLocation.Get();
+            output.Format("Moving to %d %d", location.x, location.y);
+        } else {
+            output = "Moving to capital";
+        }
+    }
+    return output.c_str();
 }
 
 // Linux XP2 RVA 0x27038d0
@@ -321,6 +449,19 @@ ACTION_STATE SpyDoOperationNode::Update(NodeData & data, const Player::Instance 
     return ACTION_STATE::BT_RUNNING;
 }
 
+// Linux XP2 RVA 0x2704240
+const char* SpyDoOperationNode::Log(const NodeData& data, ACTION_STATE result, const BehaviorTree&, ::String::Basic& output) {
+    const auto& myData = data.SpyDoOperation;
+    if (result != ACTION_STATE::BT_ERROR) {
+        const int* operation = myData.SpyOperation.Get();
+        if (myData.HasStartedOp)
+            output.Format("Running operation %d", *operation);
+        else if (myData.GainingSources)
+            output = "Gaining sources";
+    }
+    return output.c_str();
+}
+
 // Linux XP2 RVA 0x27042a0
 void SpyDoOperationNode::Execute(NodeData & data, BehaviorTree & currentTree, Manager &, Player::Instance & player) {
     SpyDoOperationData & myData = data.SpyDoOperation;
@@ -394,39 +535,6 @@ ACTION_STATE SpyChooseMissionNode::Update(NodeData & data, ACTION_STATE, bool, c
         }
     }
     return ACTION_STATE::BT_FAILURE;
-}
-
-} // namespace GameCore::AI::BehaviorTree
-
-#include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/NodeDataStructs.h"
-
-namespace GameCore::AI::BehaviorTree {
-
-// Linux XP2 RVA 0x2703860
-const char* SpyMoveToCityNode::Log(const NodeData& data, ACTION_STATE result, const BehaviorTree&, ::String::Basic& output) {
-    const auto& myData = data.SpyMoveToCity;
-    if (result != ACTION_STATE::BT_ERROR) {
-        if (myData.CityLocation.Get()) {
-            const PlotCoord location = *myData.CityLocation.Get();
-            output.Format("Moving to %d %d", location.x, location.y);
-        } else {
-            output = "Moving to capital";
-        }
-    }
-    return output.c_str();
-}
-
-// Linux XP2 RVA 0x2704240
-const char* SpyDoOperationNode::Log(const NodeData& data, ACTION_STATE result, const BehaviorTree&, ::String::Basic& output) {
-    const auto& myData = data.SpyDoOperation;
-    if (result != ACTION_STATE::BT_ERROR) {
-        const int* operation = myData.SpyOperation.Get();
-        if (myData.HasStartedOp)
-            output.Format("Running operation %d", *operation);
-        else if (myData.GainingSources)
-            output = "Gaining sources";
-    }
-    return output.c_str();
 }
 
 // Linux XP2 RVA 0x2704880

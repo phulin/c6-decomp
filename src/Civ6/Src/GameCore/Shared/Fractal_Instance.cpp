@@ -1,5 +1,32 @@
 #include "Civ6/Src/GameCore/Shared/Fractal_Instance.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+
+#include "Civ6/Src/GameCore/Shared/ToString_Helpers.h"
+
+namespace GameCore::Fractal {
+
+struct VoronoiSeed {
+    int m_iHexspaceX;
+    int m_iHexspaceY;
+    int m_iWeakness;
+    int m_eBiasDirection;
+    int m_iDirectionalBiasStrength;
+};
+
+} // namespace GameCore::Fractal
+
+#include "Civ6/Src/GameCore/Core/Common/Map_Utility.h"
+
+#include "Civ6/Src/GameCore/Shared/Random.h"
+
+#include "CivTech/Libs/Types/Types_Vector.h"
+
+#include "CivTech/Libs/Types/Types_FastDelegate.h"
+
+#include <algorithm>
+
+#include <cstdlib>
 
 namespace GameCore::Fractal {
 
@@ -21,29 +48,6 @@ GameCore::DirectionTypes EstimateDirection(int iDX, int iDY) {
 
 } // namespace GameCore::Fractal
 
-#include "Civ6/Src/GameCore/Shared/ToString_Helpers.h"
-
-
-namespace GameCore::Fractal {
-
-struct VoronoiSeed {
-    int m_iHexspaceX;
-    int m_iHexspaceY;
-    int m_iWeakness;
-    int m_eBiasDirection;
-    int m_iDirectionalBiasStrength;
-};
-
-} // namespace GameCore::Fractal
-
-#include "Civ6/Src/GameCore/Core/Common/Map_Utility.h"
-#include "Civ6/Src/GameCore/Shared/Random.h"
-#include "CivTech/Libs/Types/Types_Vector.h"
-#include "CivTech/Libs/Types/Types_FastDelegate.h"
-
-#include <algorithm>
-#include <cstdlib>
-
 // Linux XP2 RVA 0x2d32ad0
 GameCore::Fractal::Instance::Instance() {
     m_iFracYExp = -1;
@@ -57,11 +61,41 @@ GameCore::Fractal::Instance::Instance() {
 
 namespace GameCore::Fractal {
 
+Instance::~Instance() = default;
+
+} // namespace GameCore::Fractal
+
+// Linux XP2 RVA 0x2d32b00
+void GameCore::Fractal::Instance::Destroy() {
+}
+
+namespace GameCore::Fractal {
+
+// Linux XP2 RVA 0x2d32b10
+void Instance::Reset() {
+    m_iFracYExp = -1;
+    m_iXs = -1;
+    m_iYs = -1;
+    m_iFlags = 0;
+    m_iFracX = -1;
+    m_iFracY = -1;
+    m_iFracXExp = -1;
+}
+
 // Linux XP2 RVA 0x2d32b30
 void Instance::Initialize(int iNewXs, int iNewYs, int iGrain, GameCore::Random& random,
                           int iFlags, Instance* pRifts, int iFracXExp, int iFracYExp) {
     InitializeInternal(iNewXs, iNewYs, iGrain, random, nullptr, -1, iFlags, pRifts,
                        iFracXExp, iFracYExp);
+}
+
+// Linux XP2 RVA 0x2d33430
+void Instance::InitializeHinted(int iNewXs, int iNewYs, int iGrain,
+                                GameCore::Random& random, byte* pbyHints,
+                                int iHintsLength, int iFlags, Instance* pRifts,
+                                int iFracXExp, int iFracYExp) {
+    InitializeInternal(iNewXs, iNewYs, iGrain, random, pbyHints, iHintsLength,
+                       iFlags & ~8, pRifts, iFracXExp, iFracYExp);
 }
 
 // Linux XP2 RVA 0x2d32b70
@@ -191,25 +225,6 @@ void Instance::InitializeInternal(int iNewXs, int iNewYs, int iGrain,
     }
 }
 
-// Linux XP2 RVA 0x2d33470
-void Instance::TectonicAction(Instance* pRifts) {
-    // The rift runs down the map at three quarters of its width.
-    const int iRift2x = (m_iFracX / 4) * 3;
-    const int iWidth = 16;
-    for (int iY = 0; iY < m_iFracY + 1; ++iY) {
-        for (int iX = 0; iX < iWidth; ++iX) {
-            const int iDeep = 0;
-            const int iRx = YieldX((((pRifts->m_aaiFrac[iRift2x][iY] - 128) * m_iFracX) / 128) / 8 + iX);
-            const int iLx = YieldX((((pRifts->m_aaiFrac[iRift2x][iY] - 128) * m_iFracX) / 128) / 8 - iX);
-            m_aaiFrac[iRx][iY] = (m_aaiFrac[iRx][iY] * iX + iDeep * (iWidth - iX)) / iWidth;
-            m_aaiFrac[iLx][iY] = (m_aaiFrac[iLx][iY] * iX + iDeep * (iWidth - iX)) / iWidth;
-        }
-    }
-    for (int iY = 0; iY < m_iFracY + 1; ++iY) {
-        m_aaiFrac[m_iFracX][iY] = m_aaiFrac[0][iY];
-    }
-}
-
 // Linux XP2 RVA 0x2d335d0
 int Instance::GetHeight(int iX, int iY) {
     int iErrX;
@@ -286,6 +301,32 @@ int Instance::GetHeightFromPercent(int iPercent) {
         }
     }
     return iEstimate;
+}
+
+// Linux XP2 RVA 0x2d33470
+void Instance::TectonicAction(Instance* pRifts) {
+    // The rift runs down the map at three quarters of its width.
+    const int iRift2x = (m_iFracX / 4) * 3;
+    const int iWidth = 16;
+    for (int iY = 0; iY < m_iFracY + 1; ++iY) {
+        for (int iX = 0; iX < iWidth; ++iX) {
+            const int iDeep = 0;
+            const int iRx = YieldX((((pRifts->m_aaiFrac[iRift2x][iY] - 128) * m_iFracX) / 128) / 8 + iX);
+            const int iLx = YieldX((((pRifts->m_aaiFrac[iRift2x][iY] - 128) * m_iFracX) / 128) / 8 - iX);
+            m_aaiFrac[iRx][iY] = (m_aaiFrac[iRx][iY] * iX + iDeep * (iWidth - iX)) / iWidth;
+            m_aaiFrac[iLx][iY] = (m_aaiFrac[iLx][iY] * iX + iDeep * (iWidth - iX)) / iWidth;
+        }
+    }
+    for (int iY = 0; iY < m_iFracY + 1; ++iY) {
+        m_aaiFrac[m_iFracX][iY] = m_aaiFrac[0][iY];
+    }
+}
+
+// Linux XP2 RVA 0x2d33810
+int Instance::YieldX(int iBadX) {
+    if (iBadX < 0) return iBadX + m_iFracX;
+    if (iBadX >= m_iFracX) return iBadX - m_iFracX;
+    return iBadX;
 }
 
 // Linux XP2 RVA 0x2d33830
@@ -378,43 +419,6 @@ void Instance::RidgeBuilder(GameCore::Random& random, int iNumVoronoiSeeds,
                                 (iBlendRidge + iBlendFract > 0 ? iBlendRidge + iBlendFract : 1);
         }
     }
-}
-
-Instance::~Instance() = default;
-
-} // namespace GameCore::Fractal
-
-// Linux XP2 RVA 0x2d32b00
-void GameCore::Fractal::Instance::Destroy() {
-}
-
-namespace GameCore::Fractal {
-
-// Linux XP2 RVA 0x2d32b10
-void Instance::Reset() {
-    m_iFracYExp = -1;
-    m_iXs = -1;
-    m_iYs = -1;
-    m_iFlags = 0;
-    m_iFracX = -1;
-    m_iFracY = -1;
-    m_iFracXExp = -1;
-}
-
-// Linux XP2 RVA 0x2d33430
-void Instance::InitializeHinted(int iNewXs, int iNewYs, int iGrain,
-                                GameCore::Random& random, byte* pbyHints,
-                                int iHintsLength, int iFlags, Instance* pRifts,
-                                int iFracXExp, int iFracYExp) {
-    InitializeInternal(iNewXs, iNewYs, iGrain, random, pbyHints, iHintsLength,
-                       iFlags & ~8, pRifts, iFracXExp, iFracYExp);
-}
-
-// Linux XP2 RVA 0x2d33810
-int Instance::YieldX(int iBadX) {
-    if (iBadX < 0) return iBadX + m_iFracX;
-    if (iBadX >= m_iFracX) return iBadX - m_iFracX;
-    return iBadX;
 }
 
 } // namespace GameCore::Fractal

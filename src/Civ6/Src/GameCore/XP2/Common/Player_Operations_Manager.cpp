@@ -1,17 +1,27 @@
 #include "CivTech/Libs/String/Common/String_Buffer.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_String.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Operations_Manager.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Player_Operations_BribeClan.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Player_Operations_ExecuteScript.h"
 
 #include <cstring>
+
 #include <EASTL/functional.h>
+
 #include <EASTL/map.h>
+
 #include <EASTL/utility.h>
 
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerOperations.h"
+
 #include "CivTech/Libs/String/Common/String_Basic.h"
 
 namespace GameCore::Player::Operations {
@@ -22,11 +32,7 @@ struct HandlerEntry {
     GameCore::Player::Operations::CreateHandlerFunc m_kCreator;
 };
 
-} // namespace GameCore::Player::Operations
-
-namespace GameCore::Player::Operations { struct HandlerEntry; }
-
-namespace GameCore::Player::Operations {
+ struct HandlerEntry;
 
 using HandlerRegistry = eastl::map<GameCore::Player::Operations::Types::TypeHash, GameCore::Player::Operations::HandlerEntry, eastl::less<GameCore::Player::Operations::Types::TypeHash>, eastl::allocator>;
 
@@ -41,109 +47,282 @@ using HashToStringMap = eastl::map<unsigned int, ::String::BasicT<::Platform::St
 } // namespace GameCore::Player::Operations
 
 #include "Civ6/Src/GameCore/Shared/Base/Player_Operations_HireClan.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Player_Operations_InciteClan.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Player_Operations_RansomClan.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Player_Operations_StartObserverMode.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Player_Operations_BaseHandler.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Player_Operations_Types.h"
+
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/World_Congress.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resolution.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Culture.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Game_EconomicManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Eras.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_GreatPeople.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Religion.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Phase_Processor.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Cities.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Culture.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Congress.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Espionage.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Governors.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Influence.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Player_Processor.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Religion.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Techs.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Treasury.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Units.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Buildings.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Archaeology.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Espionage.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Rules_Espionage.h"
+
 #include "Civ6/Src/GameCore/Shared/Reporting_Event.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameCoreTypes_Conversion.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities_Queue.h"
+
 #include "CivTech/Libs/Localization/include/Localization.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Core_Component.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Core_Component_Container.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_BuildQueue.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Culture.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Districts.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Growth.h"
+
 #include "Civ6/Src/GameCore/Core/Common/City_IInstance.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/CityOperations/City_Operations_Build.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Placement.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Power.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Religion.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Resources.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/World_Congress_Resolutions.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ParentPtr.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+
 #include "Civ6/Src/GameCore/Shared/Random.h"
+
 #include "Civ6/Src/GameCore/Shared/SharedParameters.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Experience.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_GreatPerson.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariable.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Hero.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Unit_IInstance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Religion.h"
+
 #include "CivTech/Libs/Types/Types_BaseMath.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchive.h"
+
 #include "CivTech/Libs/String/Common/String_PaletteAllocator.h"
+
 #include "CivTech/Libs/Types/Types_HashTable.h"
+
 #include "CivTech/Libs/Types/Types_Array.h"
+
 #include "CivTech/Libs/Types/Types_Vector.h"
+
 #include "CivTech/Libs/Types/Types_Pair.h"
+
 #include "Civ6/Src/GameCore/Core/Common/City_CInstance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Citizens.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Combat.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_CulturalIdentity.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Gold.h"
+
 #include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_BaseHandler.h"
+
 #include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_Request.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+
 #include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
 #include "CivTech/Libs/Database/include/Database_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_DiplomacyBlackboard.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Unit_CInstance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Queue.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Placement.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_RockBand.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Trade.h"
 
 namespace GameCore::Player::Operations {
 
 static HashToStringMap ms_mHashToName;
+
 HandlerRegistry ms_kHandlerRegistry;
+
+} // namespace GameCore::Player::Operations
+
+using Handler = GameCore::Player::Operations::HandlerEntry;
+
+using HandlerKey = GameCore::Player::Operations::Types::TypeHash;
+
+namespace GameCore::Player::Operations {
+
+// Linux XP2 RVA 0x2b562f0
+AutoVariableString Manager::toString(const Request& kRequest) {
+    ::String::Buffer<256, ::String::ASCII> name;
+    GetKeyNameOrNumber(uint(kRequest.m_eType), name.GetBufferWriter(), name.GetBufferSize());
+    AutoVariableString text;
+    text.reserve(name.GetLength() + 64);
+    text.append_sprintf("InsertMode=%i, %s", kRequest.m_eInsertMode, name.c_str());
+    switch (kRequest.m_eType) {
+        case Types::RESEARCH:
+            if (const auto* variant = kRequest.GetParameters().FindVariant(0x14b7f8a8u)) {
+                if (variant->IsArray()) {
+                    if (variant->GetElementSize() == sizeof(TechTypes)) {
+                        if (const auto* items = variant->GetAs<TechTypes>()) {
+                            uint count = variant->GetElementCount();
+                            while (count-- > 0)
+                                text.append_sprintf(", %s", GameCore::Types::GetName(*items++));
+                        }
+                    }
+                } else {
+                    text.append_sprintf(", %s", GameCore::Types::GetName(TechTypes(int(*variant))));
+                }
+            }
+            break;
+        case Types::PROGRESS_CIVIC:
+            if (const auto* variant = kRequest.GetParameters().FindVariant(0xa60f82f4u)) {
+                if (variant->IsArray()) {
+                    if (variant->GetElementSize() == sizeof(CivicTypes)) {
+                        if (const auto* items = variant->GetAs<CivicTypes>()) {
+                            uint count = variant->GetElementCount();
+                            while (count-- > 0)
+                                text.append_sprintf(", %s", GameCore::Types::GetName(*items++));
+                        }
+                    }
+                } else {
+                    text.append_sprintf(", %s", GameCore::Types::GetName(CivicTypes(int(*variant))));
+                }
+            }
+            break;
+        case Types::FOUND_PANTHEON:
+            text.append_sprintf(", %s", GameCore::Types::GetName(BeliefTypes(int(kRequest.GetParameters().GetVariant(0xa44b2907u)))));
+            break;
+        case Types::FOUND_RELIGION:
+            text.append_sprintf(", %s", GameCore::Types::GetName(ReligionTypes(int(kRequest.GetParameters().GetVariant(0x22a25b8bu)))));
+            break;
+        case Types::ADD_BELIEF:
+            text.append_sprintf(", %s", GameCore::Types::GetName(BeliefTypes(int(kRequest.GetParameters().GetVariant(0xa44b2907u)))));
+            break;
+        case Types::RECRUIT_GREAT_PERSON:
+        case Types::REJECT_GREAT_PERSON:
+            text.append_sprintf(", %s", GameCore::Types::GetName(GreatPersonIndividualTypes(int(kRequest.GetParameters().GetVariant(0x385fc342u)))));
+            break;
+        case Types::PATRONIZE_GREAT_PERSON:
+            text.append_sprintf(", %s", GameCore::Types::GetName(GreatPersonIndividualTypes(int(kRequest.GetParameters().GetVariant(0x385fc342u)))));
+            text.append_sprintf(", %s", GameCore::Types::GetName(YieldTypes(int(kRequest.GetParameters().GetVariant(0x2b8aba02u)))));
+            break;
+        case Types::COMMEMORATE:
+            text.append_sprintf(", %d", int(kRequest.GetParameters().GetVariant(0x6a475e64u)));
+            break;
+        case Types::COMPLIMENT_PRIDE_MOMENT:
+            text.append_sprintf(", %d", int(kRequest.GetParameters().GetVariant(0xdcbf23c7u)));
+            break;
+        default: break;
+    }
+    return text;
+}
 
 // Linux XP2 RVA 0x2b56860
 void Manager::RegisterName(const char * szName) {
@@ -165,6 +344,19 @@ const char * Manager::GetKeyName(uint hID) {
     return nullptr;
 }
 
+} // namespace GameCore::Player::Operations
+
+// Linux XP2 RVA 0x2b59fd0
+template eastl::pair<const HandlerKey, Handler>::pair(const HandlerKey&, const Handler&);
+
+namespace GameCore::Player::Operations {
+
+// Linux XP2 RVA 0x2b56970
+const char * Manager::GetSafeKeyName(uint uiKey) {
+    const char * name = GetKeyName(uiKey);
+    return name ? name : "Unknown";
+}
+
 // Linux XP2 RVA 0x2b567e0
 const char* Manager::GetKeyNameOrNumber(uint uiKey, char* pszBuffer, uint uiBufferSize) {
     const char* szName = GetKeyName(uiKey);
@@ -175,36 +367,6 @@ const char* Manager::GetKeyNameOrNumber(uint uiKey, char* pszBuffer, uint uiBuff
     if (pszBuffer) Platform::strncpy(pszBuffer, szName, uiBufferSize);
     if (std::strlen(szName) < uiBufferSize - 1) return pszBuffer ? pszBuffer : szName;
     return szName;
-}
-
-// Linux XP2 RVA 0x2b59510
-void Manager::RegisterHandler(Types::TypeHash eType, CreateHandlerFunc kFunc) {
-    auto it = ms_kHandlerRegistry.find(eType);
-    if (it != ms_kHandlerRegistry.end()) {
-        (*it).second.m_kCreator = kFunc;
-        return;
-    }
-    HandlerEntry entry;
-    entry.m_uiID = eType;
-    entry.m_kCreator = kFunc;
-    ms_kHandlerRegistry[eType] = entry;
-}
-
-// Linux XP2 RVA 0x2b56c40
-void Manager::RegisterHandler(const char * pszName, CreateHandlerFunc kFunc) {
-    if (!pszName || !*pszName) return;
-    RegisterName(pszName);
-    const Types::TypeHash type = static_cast<Types::TypeHash>(Utilities::MakeHash(pszName));
-    auto it = ms_kHandlerRegistry.find(type);
-    if (it != ms_kHandlerRegistry.end()) {
-        (*it).second.m_kCreator = kFunc;
-        return;
-    }
-    HandlerEntry entry;
-    entry.m_uiID = type;
-    entry.m_szID = pszName;
-    entry.m_kCreator = kFunc;
-    ms_kHandlerRegistry[type] = entry;
 }
 
 // Linux XP2 RVA 0x2b56990
@@ -240,6 +402,80 @@ void Manager::Initialize() {
     RegisterHandler("BRIBE_CLAN", BribeClan::Create);
     RegisterHandler("RANSOM_CLAN", RansomClan::Create);
     RegisterHandler("INCITE_CLAN", InciteClan::Create);
+}
+
+// Linux XP2 RVA 0x2b56d50
+void GameCore::Player::Operations::Manager::Uninitialize() {
+}
+
+// Linux XP2 RVA 0x2b56d60
+bool Manager::CanStart(PlayerTypes ePlayer, Types::TypeHash eType, const ParameterMap & kParameters,
+                       const bool bIsExclusionTest, ResultsType * pkResults) {
+    Request request;
+    if (MakeRequest(ePlayer, eType, kParameters, &request)) {
+        BaseHandler * handler = CreateHandler(ePlayer, request);
+        if (handler) {
+            const bool result = handler->CanStart(bIsExclusionTest, pkResults);
+            delete handler;
+            return result;
+        }
+        return CanStart(ePlayer, request, bIsExclusionTest, nullptr);
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x2b57570
+bool Manager::CanStart(PlayerTypes ePlayer, const Request & kRequest, const bool bIsExclusionTest, ResultsType * pkResults) {
+    if (!bIsExclusionTest) {
+        const auto * pkPlayer = Context::Globals::FindPlayer(ePlayer);
+        if (!pkPlayer) return false;
+        if (pkPlayer->IsTurnActive() && !Phase::Processor::IsAllowStrategicCommands(ePlayer)) {
+            if (kRequest.m_eType == Types::RESEARCH
+                || kRequest.m_eType == Types::PROGRESS_CIVIC
+                || kRequest.m_eType == Types::FOUND_PANTHEON
+                || kRequest.m_eType == Types::FOUND_RELIGION
+                || kRequest.m_eType == Types::ADD_BELIEF
+                || kRequest.m_eType == Types::GIVE_INFLUENCE_TOKEN
+                || kRequest.m_eType == Types::RECRUIT_GREAT_PERSON
+                || kRequest.m_eType == Types::REJECT_GREAT_PERSON
+                || kRequest.m_eType == Types::PATRONIZE_GREAT_PERSON
+                || kRequest.m_eType == Types::UNLOCK_POLICIES
+                || kRequest.m_eType == Types::LEVY_MILITARY
+                || kRequest.m_eType == Types::RETURN_LEVIED_MILITARY
+                || kRequest.m_eType == Types::SET_ESCAPE_ROUTE
+                || kRequest.m_eType == Types::CHOOSE_ARTIFACT_PLAYER
+                || kRequest.m_eType == Types::MOVE_GREAT_WORK
+                || kRequest.m_eType == Types::APPOINT_GOVERNOR
+                || kRequest.m_eType == Types::ASSIGN_GOVERNOR
+                || kRequest.m_eType == Types::PROMOTE_GOVERNOR
+                || kRequest.m_eType == Types::COMMEMORATE
+                || kRequest.m_eType == Types::COMPLIMENT_PRIDE_MOMENT
+                || kRequest.m_eType == Types::REJECT_EMERGENCY
+                || kRequest.m_eType == Types::ACCEPT_EMERGENCY
+                || kRequest.m_eType == Types::NAME_CORPORATION
+                || kRequest.m_eType == Types::HIRE_CLAN
+                || kRequest.m_eType == Types::BRIBE_CLAN
+                || kRequest.m_eType == Types::RANSOM_CLAN
+                || kRequest.m_eType == Types::INCITE_CLAN) {
+                return false;
+            }
+        }
+        if (!pkPlayer->IsTurnActive()) return false;
+
+#ifdef _MSC_VER
+        if (pkPlayer->IsHuman() && GameCore::Game::GetInstance().IsPaused()) return false;
+#else
+        const auto & kGame = GameCore::Game::GetInstance();
+        if (pkPlayer->IsHuman() && kGame.IsPaused()) return false;
+#endif
+    }
+    return true;
+}
+
+// Linux XP2 RVA 0x2b577a0
+bool Manager::CanStart(BaseHandler * pkHandler, const bool bIsExclusionTest, ResultsType * pkResults) {
+    if (!pkHandler) return false;
+    return pkHandler->CanStart(bIsExclusionTest, pkResults);
 }
 
 // Linux XP2 RVA 0x2b57830
@@ -445,24 +681,6 @@ bool Manager::MakeRequest(PlayerTypes ePlayer, Types::TypeHash eType,
 
     pkRequest->m_kParameters.Copy(kParameters, nullptr, false);
     return true;
-}
-
-// Linux XP2 RVA 0x2b577c0
-BaseHandler * Manager::CreateHandler(Types::TypeHash eType) {
-    auto it = ms_kHandlerRegistry.find(eType);
-    if (it != ms_kHandlerRegistry.end()) {
-        return (*it).second.m_kCreator();
-    }
-    return nullptr;
-}
-
-// Linux XP2 RVA 0x2b57540
-BaseHandler * Manager::CreateHandler(PlayerTypes ePlayer, const Request & kRequest) {
-    BaseHandler * handler = CreateHandler(kRequest.m_eType);
-    if (handler) {
-        handler->Initialize(ePlayer, kRequest);
-    }
-    return handler;
 }
 
 // Linux XP2 RVA 0x2b57890
@@ -972,160 +1190,52 @@ void Manager::Process(PlayerTypes ePlayer, const Request & kRequest) {
     GameCore::Player::Processor::UpdateEndTurnBlockingState(kPlayer);
 }
 
-// Linux XP2 RVA 0x2b577a0
-bool Manager::CanStart(BaseHandler * pkHandler, const bool bIsExclusionTest, ResultsType * pkResults) {
-    if (!pkHandler) return false;
-    return pkHandler->CanStart(bIsExclusionTest, pkResults);
-}
-
-// Linux XP2 RVA 0x2b56d60
-bool Manager::CanStart(PlayerTypes ePlayer, Types::TypeHash eType, const ParameterMap & kParameters,
-                       const bool bIsExclusionTest, ResultsType * pkResults) {
-    Request request;
-    if (MakeRequest(ePlayer, eType, kParameters, &request)) {
-        BaseHandler * handler = CreateHandler(ePlayer, request);
-        if (handler) {
-            const bool result = handler->CanStart(bIsExclusionTest, pkResults);
-            delete handler;
-            return result;
-        }
-        return CanStart(ePlayer, request, bIsExclusionTest, nullptr);
+// Linux XP2 RVA 0x2b59510
+void Manager::RegisterHandler(Types::TypeHash eType, CreateHandlerFunc kFunc) {
+    auto it = ms_kHandlerRegistry.find(eType);
+    if (it != ms_kHandlerRegistry.end()) {
+        (*it).second.m_kCreator = kFunc;
+        return;
     }
-    return false;
+    HandlerEntry entry;
+    entry.m_uiID = eType;
+    entry.m_kCreator = kFunc;
+    ms_kHandlerRegistry[eType] = entry;
 }
 
-// Linux XP2 RVA 0x2b57570
-bool Manager::CanStart(PlayerTypes ePlayer, const Request & kRequest, const bool bIsExclusionTest, ResultsType * pkResults) {
-    if (!bIsExclusionTest) {
-        const auto * pkPlayer = Context::Globals::FindPlayer(ePlayer);
-        if (!pkPlayer) return false;
-        if (pkPlayer->IsTurnActive() && !Phase::Processor::IsAllowStrategicCommands(ePlayer)) {
-            if (kRequest.m_eType == Types::RESEARCH
-                || kRequest.m_eType == Types::PROGRESS_CIVIC
-                || kRequest.m_eType == Types::FOUND_PANTHEON
-                || kRequest.m_eType == Types::FOUND_RELIGION
-                || kRequest.m_eType == Types::ADD_BELIEF
-                || kRequest.m_eType == Types::GIVE_INFLUENCE_TOKEN
-                || kRequest.m_eType == Types::RECRUIT_GREAT_PERSON
-                || kRequest.m_eType == Types::REJECT_GREAT_PERSON
-                || kRequest.m_eType == Types::PATRONIZE_GREAT_PERSON
-                || kRequest.m_eType == Types::UNLOCK_POLICIES
-                || kRequest.m_eType == Types::LEVY_MILITARY
-                || kRequest.m_eType == Types::RETURN_LEVIED_MILITARY
-                || kRequest.m_eType == Types::SET_ESCAPE_ROUTE
-                || kRequest.m_eType == Types::CHOOSE_ARTIFACT_PLAYER
-                || kRequest.m_eType == Types::MOVE_GREAT_WORK
-                || kRequest.m_eType == Types::APPOINT_GOVERNOR
-                || kRequest.m_eType == Types::ASSIGN_GOVERNOR
-                || kRequest.m_eType == Types::PROMOTE_GOVERNOR
-                || kRequest.m_eType == Types::COMMEMORATE
-                || kRequest.m_eType == Types::COMPLIMENT_PRIDE_MOMENT
-                || kRequest.m_eType == Types::REJECT_EMERGENCY
-                || kRequest.m_eType == Types::ACCEPT_EMERGENCY
-                || kRequest.m_eType == Types::NAME_CORPORATION
-                || kRequest.m_eType == Types::HIRE_CLAN
-                || kRequest.m_eType == Types::BRIBE_CLAN
-                || kRequest.m_eType == Types::RANSOM_CLAN
-                || kRequest.m_eType == Types::INCITE_CLAN) {
-                return false;
-            }
-        }
-        if (!pkPlayer->IsTurnActive()) return false;
-
-#ifdef _MSC_VER
-        if (pkPlayer->IsHuman() && GameCore::Game::GetInstance().IsPaused()) return false;
-#else
-        const auto & kGame = GameCore::Game::GetInstance();
-        if (pkPlayer->IsHuman() && kGame.IsPaused()) return false;
-#endif
+// Linux XP2 RVA 0x2b56c40
+void Manager::RegisterHandler(const char * pszName, CreateHandlerFunc kFunc) {
+    if (!pszName || !*pszName) return;
+    RegisterName(pszName);
+    const Types::TypeHash type = static_cast<Types::TypeHash>(Utilities::MakeHash(pszName));
+    auto it = ms_kHandlerRegistry.find(type);
+    if (it != ms_kHandlerRegistry.end()) {
+        (*it).second.m_kCreator = kFunc;
+        return;
     }
-    return true;
+    HandlerEntry entry;
+    entry.m_uiID = type;
+    entry.m_szID = pszName;
+    entry.m_kCreator = kFunc;
+    ms_kHandlerRegistry[type] = entry;
 }
 
-// Linux XP2 RVA 0x2b56d50
-void GameCore::Player::Operations::Manager::Uninitialize() {
-}
-
-// Linux XP2 RVA 0x2b562f0
-AutoVariableString Manager::toString(const Request& kRequest) {
-    ::String::Buffer<256, ::String::ASCII> name;
-    GetKeyNameOrNumber(uint(kRequest.m_eType), name.GetBufferWriter(), name.GetBufferSize());
-    AutoVariableString text;
-    text.reserve(name.GetLength() + 64);
-    text.append_sprintf("InsertMode=%i, %s", kRequest.m_eInsertMode, name.c_str());
-    switch (kRequest.m_eType) {
-        case Types::RESEARCH:
-            if (const auto* variant = kRequest.GetParameters().FindVariant(0x14b7f8a8u)) {
-                if (variant->IsArray()) {
-                    if (variant->GetElementSize() == sizeof(TechTypes)) {
-                        if (const auto* items = variant->GetAs<TechTypes>()) {
-                            uint count = variant->GetElementCount();
-                            while (count-- > 0)
-                                text.append_sprintf(", %s", GameCore::Types::GetName(*items++));
-                        }
-                    }
-                } else {
-                    text.append_sprintf(", %s", GameCore::Types::GetName(TechTypes(int(*variant))));
-                }
-            }
-            break;
-        case Types::PROGRESS_CIVIC:
-            if (const auto* variant = kRequest.GetParameters().FindVariant(0xa60f82f4u)) {
-                if (variant->IsArray()) {
-                    if (variant->GetElementSize() == sizeof(CivicTypes)) {
-                        if (const auto* items = variant->GetAs<CivicTypes>()) {
-                            uint count = variant->GetElementCount();
-                            while (count-- > 0)
-                                text.append_sprintf(", %s", GameCore::Types::GetName(*items++));
-                        }
-                    }
-                } else {
-                    text.append_sprintf(", %s", GameCore::Types::GetName(CivicTypes(int(*variant))));
-                }
-            }
-            break;
-        case Types::FOUND_PANTHEON:
-            text.append_sprintf(", %s", GameCore::Types::GetName(BeliefTypes(int(kRequest.GetParameters().GetVariant(0xa44b2907u)))));
-            break;
-        case Types::FOUND_RELIGION:
-            text.append_sprintf(", %s", GameCore::Types::GetName(ReligionTypes(int(kRequest.GetParameters().GetVariant(0x22a25b8bu)))));
-            break;
-        case Types::ADD_BELIEF:
-            text.append_sprintf(", %s", GameCore::Types::GetName(BeliefTypes(int(kRequest.GetParameters().GetVariant(0xa44b2907u)))));
-            break;
-        case Types::RECRUIT_GREAT_PERSON:
-        case Types::REJECT_GREAT_PERSON:
-            text.append_sprintf(", %s", GameCore::Types::GetName(GreatPersonIndividualTypes(int(kRequest.GetParameters().GetVariant(0x385fc342u)))));
-            break;
-        case Types::PATRONIZE_GREAT_PERSON:
-            text.append_sprintf(", %s", GameCore::Types::GetName(GreatPersonIndividualTypes(int(kRequest.GetParameters().GetVariant(0x385fc342u)))));
-            text.append_sprintf(", %s", GameCore::Types::GetName(YieldTypes(int(kRequest.GetParameters().GetVariant(0x2b8aba02u)))));
-            break;
-        case Types::COMMEMORATE:
-            text.append_sprintf(", %d", int(kRequest.GetParameters().GetVariant(0x6a475e64u)));
-            break;
-        case Types::COMPLIMENT_PRIDE_MOMENT:
-            text.append_sprintf(", %d", int(kRequest.GetParameters().GetVariant(0xdcbf23c7u)));
-            break;
-        default: break;
+// Linux XP2 RVA 0x2b577c0
+BaseHandler * Manager::CreateHandler(Types::TypeHash eType) {
+    auto it = ms_kHandlerRegistry.find(eType);
+    if (it != ms_kHandlerRegistry.end()) {
+        return (*it).second.m_kCreator();
     }
-    return text;
+    return nullptr;
 }
 
-} // namespace GameCore::Player::Operations
-
-using Handler = GameCore::Player::Operations::HandlerEntry;
-using HandlerKey = GameCore::Player::Operations::Types::TypeHash;
-
-// Linux XP2 RVA 0x2b59fd0
-template eastl::pair<const HandlerKey, Handler>::pair(const HandlerKey&, const Handler&);
-
-namespace GameCore::Player::Operations {
-
-// Linux XP2 RVA 0x2b56970
-const char * Manager::GetSafeKeyName(uint uiKey) {
-    const char * name = GetKeyName(uiKey);
-    return name ? name : "Unknown";
+// Linux XP2 RVA 0x2b57540
+BaseHandler * Manager::CreateHandler(PlayerTypes ePlayer, const Request & kRequest) {
+    BaseHandler * handler = CreateHandler(kRequest.m_eType);
+    if (handler) {
+        handler->Initialize(ePlayer, kRequest);
+    }
+    return handler;
 }
 
 } // namespace GameCore::Player::Operations

@@ -1,92 +1,186 @@
 #include <EASTL/vector.h>
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Religion.h"
+
 #include "Civ6/Src/GameCore/Shared/Serialization_Helpers.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Game_EconomicManager.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariable.h"
+
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTreeUtility.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ParentPtr.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Memory.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Allocators.h"
+
 #include "Civ6/Src/GameCore/Interfaces/RecycledIDContainer.h"
+
 #include "CivTech/Libs/String/Common/String_Base.h"
+
 #include "CivTech/Libs/String/Common/String_Basic.h"
+
 #include "CivTech/Libs/String/Common/String_Buffer.h"
+
 #include "CivTech/Libs/Types/Types_Vector.h"
+
 #include "CivTech/Libs/Types/Types_Array.h"
+
 #include "CivTech/Libs/Types/Types_Pair.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Buildings.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Districts.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Religion.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Religion.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
+
 #include "Civ6/Src/GameCore/Core/Common/City_CManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Cities.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Influence.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Project.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Project_XP2.h"
+
 #include "Civ6/Src/GameCore/Shared/Reporting_Event.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Rules_Economic.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Control_Instance.h"
+
 #include "CivTech/Libs/Localization/include/Localization.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Trade_Graph.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Core_Component.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Core_Component_Container.h"
+
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_BuildQueue.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Culture.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Growth.h"
+
 #include "Civ6/Src/GameCore/Core/Common/City_IInstance.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/CityOperations/City_Operations_Build.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Placement.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Power.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Resources.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
+
 #include "Civ6/Src/GameCore/Shared/Optional.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+
 #include "Civ6/Src/GameCore/Shared/Random.h"
+
 #include "Civ6/Src/GameCore/Shared/SharedParameters.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities_Queue.h"
+
 #include "CivTech/Libs/Types/Types_BaseMath.h"
+
 #include "CivTech/Libs/Types/Types_FastDelegate.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchive.h"
+
 #include "CivTech/Libs/String/Common/String_PaletteAllocator.h"
+
 #include "Civ6/Src/GameCore/Core/Common/City_CInstance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Citizens.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Combat.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_CulturalIdentity.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Gold.h"
+
 #include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_BaseHandler.h"
+
 #include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_Request.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+
 #include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
 #include "CivTech/Libs/Database/include/Database_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_DiplomacyBlackboard.h"
 
 namespace Serialization {
 
 static const int CurrentVersion = 5;
+
+} // namespace Serialization
+
+namespace GameCore {
+
+ extern YieldTypes YIELD_FAITH;
+
+} // namespace GameCore
+
+namespace Serialization {
 
 // Linux XP2 RVA 0x28c2810
 OStream& operator<<(OStream& stream, const GameCore::City::ReligionInCity& value) {
@@ -95,6 +189,17 @@ OStream& operator<<(OStream& stream, const GameCore::City::ReligionInCity& value
     stream << value.m_iFollowers;
     stream << value.m_xPressure;
     stream << value.m_bInitiationBonusPaid;
+    return stream;
+}
+
+// Linux XP2 RVA 0x28c2870
+IStream& operator>>(IStream& stream, GameCore::City::ReligionInCity& value) {
+    int version;
+    stream >> version;
+    stream >> value.m_eReligion;
+    stream >> value.m_iFollowers;
+    stream >> value.m_xPressure;
+    ReadVersioned(stream, value.m_bInitiationBonusPaid, version, 4, false);
     return stream;
 }
 
@@ -133,39 +238,9 @@ IStream& operator>>(IStream& stream, GameCore::City::Religion& value) {
     return stream;
 }
 
-// Linux XP2 RVA 0x28c2870
-IStream& operator>>(IStream& stream, GameCore::City::ReligionInCity& value) {
-    int version;
-    stream >> version;
-    stream >> value.m_eReligion;
-    stream >> value.m_iFollowers;
-    stream >> value.m_xPressure;
-    ReadVersioned(stream, value.m_bInitiationBonusPaid, version, 4, false);
-    return stream;
-}
-
 } // namespace Serialization
 
-namespace GameCore { extern YieldTypes YIELD_FAITH; }
-
 namespace GameCore::City {
-
-ReligionInCity::ReligionInCity() {
-    m_eReligion = ReligionTypes(-1);
-    m_iFollowers = 0;
-    m_xPressure = 0;
-    m_bInitiationBonusPaid = false;
-}
-
-ReligionInCity::ReligionInCity(GameCore::ReligionTypes eReligion, int iFollowers, GameCore::FixedPoint xPressure, bool bInitiationBonusPaid)
-    : m_eReligion(eReligion), m_iFollowers(iFollowers), m_xPressure(xPressure),
-      m_bInitiationBonusPaid(bInitiationBonusPaid) {}
-
-// Linux XP2 RVA 0x28c4e30
-void Religion::SetNextReligionDirty() {
-    m_eNextReligion = static_cast<ReligionTypes>(-1);
-    m_iTurnsToNextReligion = -1;
-}
 
 // Linux XP2 RVA 0x28c2bf0
 Religion::Religion() {
@@ -187,133 +262,39 @@ void Religion::Initialize(GameCore::City::Instance * pCity) {
     m_ReligionStatus.clear();
 }
 
-// Linux XP2 RVA 0x28c3420
-GameCore::BeliefTypes Religion::GetActivePantheon() const {
-    return GetPlayer().GetReligion().GetPantheon();
+Religion::~Religion() = default;
+
+} // namespace GameCore::City
+
+// Linux XP2 RVA 0x28c2cb0
+void GameCore::City::Religion::Uninitialize() {
 }
 
-// Linux XP2 RVA 0x28c38a0
-void Religion::RemoveOtherReligions(GameCore::ReligionTypes eReligion, int iRemovalPercent, GameCore::PlayerTypes eResponsiblePlayer) {
-    GetMajorityReligion();
-    RemoveOtherReligionsFromList(eReligion, iRemovalPercent, m_ReligionStatus);
+namespace GameCore::City {
+
+// Linux XP2 RVA 0x28c2cc0
+const GameCore::Player::Instance & Religion::GetPlayer() const {
+    return Player::Manager::Get().GetPlayer(GetCity().GetOwner());
 }
 
-// Linux XP2 RVA 0x28c4770
-void Religion::RemoveOtherReligionsFromList(GameCore::ReligionTypes eReligion, int iRemovalPercent, GameCore::City::ReligionInCityList & cityReligions) {
-    GameCore::City::ReligionInCityList oldReligions(cityReligions);
-    cityReligions.clear();
-
-    for (auto it = oldReligions.begin(); it != oldReligions.end(); ++it) {
-        int iPercent = (100 - iRemovalPercent);
-        if (it->m_eReligion == eReligion || it->m_eReligion == GameCore::ReligionTypes::NO_RELIGION) iPercent = 100;
-
-        if (iPercent > 0) {
-            it->m_xPressure = it->m_xPressure * GameCore::FixedPoint(iPercent) / GameCore::FixedPoint(100);
-            cityReligions.push_back(*it);
-        }
-    }
+// Linux XP2 RVA 0x28c2d00
+GameCore::Player::Instance & Religion::EditPlayer() {
+    return Player::Manager::Edit().EditPlayer(GetCity().GetOwner());
 }
 
-// Linux XP2 RVA 0x28c3440
-bool Religion::HasHolySite() const {
-    const auto& districts = Definitions::GetDistrictDefinitions();
-    for (auto it = districts.begin(); it != districts.end(); ++it) {
-        if ((*it)->IsAllowsHolyCity() &&
-            GetCity().GetDistricts().HasDistrict(DistrictTypes((*it)->GetCollectionIndex()), true, false))
-            return true;
-    }
-    const auto& buildings = Definitions::GetBuildingDefinitions();
-    for (auto it = buildings.begin(); it != buildings.end(); ++it) {
-        if ((*it)->IsAllowsHolyCity() &&
-            GetCity().GetBuildings().HasBuilding(BuildingTypes((*it)->GetCollectionIndex())))
-            return true;
-    }
-    return false;
+} // namespace GameCore::City
+
+// Linux XP2 RVA 0x28c2d40
+void GameCore::City::Religion::DoFoundCity() {
 }
+
+namespace GameCore::City {
 
 // Linux XP2 RVA 0x28c2d50
 void Religion::DoConquest(GameCore::ReligionTypes eOldReligion, GameCore::PlayerTypes eNewOwner,
                           GameCore::City::Instance * newCity) {
     m_pCity = newCity;
     RecomputeFollowers(FOLLOWER_CHANGE_CONQUEST, eOldReligion, eNewOwner);
-}
-
-// Linux XP2 RVA 0x28c2da0
-void Religion::RecomputeFollowers(GameCore::City::ReligiousFollowerChangeReason eReason,
-                                  GameCore::ReligionTypes eOldMajorityReligion,
-                                  GameCore::PlayerTypes eResponsibleParty) {
-    int iOldFollowers = GetNumFollowers(eOldMajorityReligion);
-    const int iPopulation = GetCity().GetPopulation();
-    if (iPopulation < 1)
-        return;
-
-    FixedPoint xTotalPressure(0);
-    for (const GameCore::City::ReligionInCity & it : m_ReligionStatus)
-        xTotalPressure = xTotalPressure + it.m_xPressure;
-
-    if (xTotalPressure <= FixedPoint(0)) {
-        m_ReligionStatus.clear();
-        GameCore::City::ReligionInCity religion;
-        religion.m_eReligion = GameCore::ReligionTypes(-1);
-        religion.m_iFollowers = 1;
-        FixedPoint xPressure(Context::Globals::GetParameters()->RELIGION_SPREAD_ATHEISM_PRESSURE_PER_POP());
-        religion.m_xPressure = xPressure;
-        m_ReligionStatus.push_back(religion);
-        xTotalPressure = xPressure;
-    }
-
-    FixedPoint xPressurePerFollower = xTotalPressure / FixedPoint(iPopulation);
-    int iUnassignedFollowers = iPopulation;
-    for (GameCore::City::ReligionInCity & it : m_ReligionStatus) {
-        FixedPoint xNumFollowers = it.m_xPressure / xPressurePerFollower;
-        it.m_iFollowers = xNumFollowers.AsInt();
-        iUnassignedFollowers -= it.m_iFollowers;
-        it.m_xRemainder = it.m_xPressure - FixedPoint(it.m_iFollowers) * xPressurePerFollower;
-    }
-
-    for (int iI = 0; iI < iUnassignedFollowers; ++iI) {
-        FixedPoint xLargestRemainder(0);
-        GameCore::City::ReligionInCity * itLargestRemainder = nullptr;
-        for (GameCore::City::ReligionInCity * iter = m_ReligionStatus.begin(); iter != m_ReligionStatus.end(); ++iter) {
-            if (iter && iter->m_xRemainder >= xLargestRemainder) {
-                xLargestRemainder = iter->m_xRemainder;
-                itLargestRemainder = iter;
-            }
-        }
-        if (itLargestRemainder && xLargestRemainder > FixedPoint(0)) {
-            ++itLargestRemainder->m_iFollowers;
-            itLargestRemainder->m_xRemainder = 0;
-        }
-    }
-
-    GameCore::ReligionTypes eMajority = ComputeReligiousMajority(nullptr);
-    SetMajorityReligion(eMajority);
-    int iFollowers = GetNumFollowers(eMajority);
-    if (eMajority == eOldMajorityReligion && iFollowers == iOldFollowers)
-        return;
-
-    GameCore::Player::Instance & kCityOwner = EditPlayer();
-    if (!HasBeenInitiated(eMajority)) {
-        if (kCityOwner.GetLevel() == GameCore::CivilizationLevelTypes::CIVILIZATION_LEVEL_CITY_STATE) {
-            const GameCore::Game::ReligionData * pReligion = GameCore::Game::Religion::Get().GetReligion(eMajority);
-            if (pReligion && pReligion->IsAwardsEnvoy())
-                Context::Globals::EditPlayer(pReligion->m_eFounder).EditInfluence().GiveFreeTokenToPlayer(kCityOwner.GetID());
-        }
-        Context::Globals::GetGame()->GetSignals().OnCityChangesReligion.Dispatch(m_pCity.edit(), eOldMajorityReligion, eMajority);
-        SetInitiated(eMajority, true);
-    } else {
-        Context::Globals::GetGame()->GetSignals().OnCityChangesReligion.Dispatch(m_pCity.edit(), eOldMajorityReligion, eMajority);
-    }
-
-    GameCore::Reporting::Event::Send(0x51c84cba, GetCity().GetComponentID(),
-                                     static_cast<int>(eMajority));
-    GameCore::Player::Instance & pPlayer2 = Context::Globals::GetPlayer(GetCity().GetOwner());
-    Context::Globals::GetGame()->GetSignals().OnCityReligionChanged.Dispatch(eResponsibleParty, pPlayer2, eMajority);
-    if (eResponsibleParty != GameCore::PlayerTypes(-1) && eResponsibleParty != GetCity().GetOwner() &&
-        kCityOwner.GetReligion().HasCreatedReligion() && kCityOwner.GetReligion().GetReligionTypeCreated() != eMajority)
-        kCityOwner.EditDiplomacy().SetHasCityConvertedBy(eResponsibleParty, true, *m_pCity.get());
-    GameCore::Game::Religion::Edit().MarkNearbyCitiesDirty(GetCity().GetLocation());
-    GameCore::Reporting::Event::Send(0x99e85ec6, GetCity().GetComponentID());
 }
 
 // Linux XP2 RVA 0x28c32f0
@@ -347,6 +328,28 @@ GameCore::ReligionTypes Religion::ComputeReligiousMajority(GameCore::City::Relig
     return GameCore::ReligionTypes(-1);
 }
 
+// Linux XP2 RVA 0x28c3420
+GameCore::BeliefTypes Religion::GetActivePantheon() const {
+    return GetPlayer().GetReligion().GetPantheon();
+}
+
+// Linux XP2 RVA 0x28c3440
+bool Religion::HasHolySite() const {
+    const auto& districts = Definitions::GetDistrictDefinitions();
+    for (auto it = districts.begin(); it != districts.end(); ++it) {
+        if ((*it)->IsAllowsHolyCity() &&
+            GetCity().GetDistricts().HasDistrict(DistrictTypes((*it)->GetCollectionIndex()), true, false))
+            return true;
+    }
+    const auto& buildings = Definitions::GetBuildingDefinitions();
+    for (auto it = buildings.begin(); it != buildings.end(); ++it) {
+        if ((*it)->IsAllowsHolyCity() &&
+            GetCity().GetBuildings().HasBuilding(BuildingTypes((*it)->GetCollectionIndex())))
+            return true;
+    }
+    return false;
+}
+
 // Linux XP2 RVA 0x28c3530
 int Religion::GetNumFollowers(GameCore::ReligionTypes eReligion) const {
     const GameCore::City::ReligionInCity * religionIt = m_ReligionStatus.begin();
@@ -370,35 +373,6 @@ void Religion::DoPopulationChange(int iChange) {
     }
 }
 
-// Linux XP2 RVA 0x28c3620
-void Religion::AddReligiousPressure(GameCore::City::ReligiousFollowerChangeReason eReason,
-                                    GameCore::ReligionTypes eReligion, GameCore::FixedPoint xPressure,
-                                    GameCore::PlayerTypes eResponsiblePlayer) {
-    if (eReason == FOLLOWER_CHANGE_SCRIPT && xPressure > FixedPoint(0)) {
-        bool bValid = false;
-        if (eResponsiblePlayer != GameCore::PlayerTypes(-1)) {
-            auto& kPlayer = Context::Globals::GetPlayer(eResponsiblePlayer);
-            if (kPlayer.IsHuman() == true) {
-                bValid = true;
-            }
-        }
-        if (Context::Globals::GetLocalPlayerVisibility().IsVisible(GetCity().GetLocation()) || bValid == true) {
-            const auto* const pReligion = GameCore::Game::Religion::Get().GetReligion(eReligion);
-            if (pReligion) {
-                Localization::String szString = Localization::Lookup("LOC_KILL_FAITH_PLUS");
-                szString << xPressure.AsInt();
-                szString << pReligion->GetName().c_str();
-                GameCore::Reporting::Event::Send(
-                    GameCore::Reporting::Event::Type(0x45b517d6, static_cast<uint>(GameCore::YIELD_FAITH)), GetCity().GetComponentID(),
-                    GetCity().GetLocation(), szString);
-            }
-        }
-    }
-    GameCore::ReligionTypes eOldMajorityReligion = GetMajorityReligion();
-    AddReligiousPressureToList(eReligion, xPressure, m_ReligionStatus);
-    RecomputeFollowers(eReason, eOldMajorityReligion, eResponsiblePlayer);
-}
-
 // Linux XP2 RVA 0x28c37f0
 void Religion::DoReligionFounded(GameCore::ReligionTypes eReligion) {
     RemoveOtherReligions(eReligion, 100, GameCore::PlayerTypes(-1));
@@ -406,24 +380,6 @@ void Religion::DoReligionFounded(GameCore::ReligionTypes eReligion) {
     const FixedPoint xPressureNeeded = PressureNeededForMajority(eReligion);
     xPressure = xPressure > xPressureNeeded ? xPressure : xPressureNeeded;
     AddReligiousPressure(FOLLOWER_CHANGE_RELIGION_FOUNDED, eReligion, xPressure, GameCore::PlayerTypes(-1));
-}
-
-// Linux XP2 RVA 0x28c38d0
-GameCore::FixedPoint Religion::PressureNeededForMajority(GameCore::ReligionTypes eReligion) const {
-    if (m_pCity->GetPopulation() < 1)
-        return FixedPoint(0);
-    FixedPoint xPressure(0);
-    FixedPoint xTotalPressure(0);
-    for (const GameCore::City::ReligionInCity & it : m_ReligionStatus) {
-        xTotalPressure += it.m_xPressure;
-        if (it.m_eReligion == eReligion) {
-            xPressure = it.m_xPressure;
-        }
-    }
-    int iMajorityCitizens = ((m_pCity->GetPopulation() + 1) / 2) * 2;
-    FixedPoint xPressureNeeded = xTotalPressure * FixedPoint(iMajorityCitizens) /
-                                FixedPoint(m_pCity->GetPopulation()) + FixedPoint(1);
-    return xPressureNeeded - xPressure;
 }
 
 // Linux XP2 RVA 0x28c3a40
@@ -536,6 +492,33 @@ bool Religion::HasBeenInitiated(GameCore::ReligionTypes eReligion) const {
     return false;
 }
 
+// Linux XP2 RVA 0x28c42b0
+void Religion::SetInitiated(GameCore::ReligionTypes eReligion, bool bNewValue) {
+    auto it = eastl::find_if(m_ReligionStatus.begin(), m_ReligionStatus.end(), [&eReligion](const GameCore::City::ReligionInCity & religion) {
+        return religion.m_eReligion == eReligion;
+    });
+    if (it != m_ReligionStatus.end())
+        it->m_bInitiationBonusPaid = bNewValue;
+}
+
+// Linux XP2 RVA 0x28c38d0
+GameCore::FixedPoint Religion::PressureNeededForMajority(GameCore::ReligionTypes eReligion) const {
+    if (m_pCity->GetPopulation() < 1)
+        return FixedPoint(0);
+    FixedPoint xPressure(0);
+    FixedPoint xTotalPressure(0);
+    for (const GameCore::City::ReligionInCity & it : m_ReligionStatus) {
+        xTotalPressure += it.m_xPressure;
+        if (it.m_eReligion == eReligion) {
+            xPressure = it.m_xPressure;
+        }
+    }
+    int iMajorityCitizens = ((m_pCity->GetPopulation() + 1) / 2) * 2;
+    FixedPoint xPressureNeeded = xTotalPressure * FixedPoint(iMajorityCitizens) /
+                                FixedPoint(m_pCity->GetPopulation()) + FixedPoint(1);
+    return xPressureNeeded - xPressure;
+}
+
 // Linux XP2 RVA 0x28c4360
 bool Religion::CanConvert() const {
     const GameCore::Player::Instance & kPlayer = Player::Manager::GetInstance().GetPlayer(m_pCity->GetOwner());
@@ -596,17 +579,39 @@ void Religion::SetAllCityToReligion(GameCore::ReligionTypes eReligion) {
     RecomputeFollowers(FOLLOWER_CHANGE_SCRIPT, eOldMajorityReligion, GameCore::PlayerTypes(-1));
 }
 
-// Linux XP2 RVA 0x28c46d0
-void Religion::AddReligiousPressureToList(GameCore::ReligionTypes eReligion, GameCore::FixedPoint xPressureAdded,
-                                           GameCore::City::ReligionInCityList & cityReligions) {
-    for (GameCore::City::ReligionInCity & it : cityReligions) {
-        if (it.m_eReligion == eReligion) {
-            it.m_xPressure += xPressureAdded;
-            return;
+// Linux XP2 RVA 0x28c3620
+void Religion::AddReligiousPressure(GameCore::City::ReligiousFollowerChangeReason eReason,
+                                    GameCore::ReligionTypes eReligion, GameCore::FixedPoint xPressure,
+                                    GameCore::PlayerTypes eResponsiblePlayer) {
+    if (eReason == FOLLOWER_CHANGE_SCRIPT && xPressure > FixedPoint(0)) {
+        bool bValid = false;
+        if (eResponsiblePlayer != GameCore::PlayerTypes(-1)) {
+            auto& kPlayer = Context::Globals::GetPlayer(eResponsiblePlayer);
+            if (kPlayer.IsHuman() == true) {
+                bValid = true;
+            }
+        }
+        if (Context::Globals::GetLocalPlayerVisibility().IsVisible(GetCity().GetLocation()) || bValid == true) {
+            const auto* const pReligion = GameCore::Game::Religion::Get().GetReligion(eReligion);
+            if (pReligion) {
+                Localization::String szString = Localization::Lookup("LOC_KILL_FAITH_PLUS");
+                szString << xPressure.AsInt();
+                szString << pReligion->GetName().c_str();
+                GameCore::Reporting::Event::Send(
+                    GameCore::Reporting::Event::Type(0x45b517d6, static_cast<uint>(GameCore::YIELD_FAITH)), GetCity().GetComponentID(),
+                    GetCity().GetLocation(), szString);
+            }
         }
     }
-    GameCore::City::ReligionInCity newReligion(eReligion, 0, xPressureAdded, false);
-    cityReligions.push_back(newReligion);
+    GameCore::ReligionTypes eOldMajorityReligion = GetMajorityReligion();
+    AddReligiousPressureToList(eReligion, xPressure, m_ReligionStatus);
+    RecomputeFollowers(eReason, eOldMajorityReligion, eResponsiblePlayer);
+}
+
+// Linux XP2 RVA 0x28c38a0
+void Religion::RemoveOtherReligions(GameCore::ReligionTypes eReligion, int iRemovalPercent, GameCore::PlayerTypes eResponsiblePlayer) {
+    GetMajorityReligion();
+    RemoveOtherReligionsFromList(eReligion, iRemovalPercent, m_ReligionStatus);
 }
 
 // Linux XP2 RVA 0x28c48a0
@@ -647,36 +652,58 @@ void Religion::SimulateSpreadReligion(GameCore::ReligionTypes eReligion, int iRe
     }
 }
 
-// Linux XP2 RVA 0x28c4b20
-void Religion::RecomputeFollowersForList(GameCore::ReligionTypes eReligion,
-                                         GameCore::City::ReligionInCityList & cityReligions,
-                                         GameCore::ReligionTypes & eMajorityResult, int & iNumFollowers) {
+// Linux XP2 RVA 0x28c4d70
+void Religion::OnPlayerGaveInfluenceToken(GameCore::PlayerTypes eFromPlayer, int iTokensReceived) {
+    GameCore::Player::Instance & kPlayer = EditPlayer();
+    if (!kPlayer.IsMajor() && kPlayer.GetReligion().AdoptsAllyFoundedReligions())
+        RecomputeFollowers(FOLLOWER_CHANGE_NEW_CITY_STATE_ALLY, m_eMajorityReligion, GameCore::PlayerTypes(-1));
+}
+
+// Linux XP2 RVA 0x28c4dc0
+AutoVariableString Religion::toString() const {
+    AutoVariableString text;
+    text.reserve(0x20);
+    text.sprintf("m_eMajorityReligion=%i", m_eMajorityReligion);
+    return text;
+}
+
+// Linux XP2 RVA 0x28c2da0
+void Religion::RecomputeFollowers(GameCore::City::ReligiousFollowerChangeReason eReason,
+                                  GameCore::ReligionTypes eOldMajorityReligion,
+                                  GameCore::PlayerTypes eResponsibleParty) {
+    int iOldFollowers = GetNumFollowers(eOldMajorityReligion);
     const int iPopulation = GetCity().GetPopulation();
     if (iPopulation < 1)
         return;
 
     FixedPoint xTotalPressure(0);
-    for (const GameCore::City::ReligionInCity & it : cityReligions)
+    for (const GameCore::City::ReligionInCity & it : m_ReligionStatus)
         xTotalPressure = xTotalPressure + it.m_xPressure;
-    if (xTotalPressure <= FixedPoint(0))
-        return;
+
+    if (xTotalPressure <= FixedPoint(0)) {
+        m_ReligionStatus.clear();
+        GameCore::City::ReligionInCity religion;
+        religion.m_eReligion = GameCore::ReligionTypes(-1);
+        religion.m_iFollowers = 1;
+        FixedPoint xPressure(Context::Globals::GetParameters()->RELIGION_SPREAD_ATHEISM_PRESSURE_PER_POP());
+        religion.m_xPressure = xPressure;
+        m_ReligionStatus.push_back(religion);
+        xTotalPressure = xPressure;
+    }
 
     FixedPoint xPressurePerFollower = xTotalPressure / FixedPoint(iPopulation);
-#ifdef _MSC_VER
-    // The 2024 game keeps the divisor below positive.
-    if (xPressurePerFollower <= FixedPoint(0)) xPressurePerFollower = FixedPoint(1);
-#endif
     int iUnassignedFollowers = iPopulation;
-    for (GameCore::City::ReligionInCity & it : cityReligions) {
+    for (GameCore::City::ReligionInCity & it : m_ReligionStatus) {
         FixedPoint xNumFollowers = it.m_xPressure / xPressurePerFollower;
         it.m_iFollowers = xNumFollowers.AsInt();
         iUnassignedFollowers -= it.m_iFollowers;
         it.m_xRemainder = it.m_xPressure - FixedPoint(it.m_iFollowers) * xPressurePerFollower;
     }
+
     for (int iI = 0; iI < iUnassignedFollowers; ++iI) {
-        GameCore::City::ReligionInCity * itLargestRemainder = nullptr;
         FixedPoint xLargestRemainder(0);
-        for (auto iter = cityReligions.begin(); iter != cityReligions.end(); ++iter) {
+        GameCore::City::ReligionInCity * itLargestRemainder = nullptr;
+        for (GameCore::City::ReligionInCity * iter = m_ReligionStatus.begin(); iter != m_ReligionStatus.end(); ++iter) {
             if (iter && iter->m_xRemainder >= xLargestRemainder) {
                 xLargestRemainder = iter->m_xRemainder;
                 itLargestRemainder = iter;
@@ -687,13 +714,52 @@ void Religion::RecomputeFollowersForList(GameCore::ReligionTypes eReligion,
             itLargestRemainder->m_xRemainder = 0;
         }
     }
+
+    GameCore::ReligionTypes eMajority = ComputeReligiousMajority(nullptr);
+    SetMajorityReligion(eMajority);
+    int iFollowers = GetNumFollowers(eMajority);
+    if (eMajority == eOldMajorityReligion && iFollowers == iOldFollowers)
+        return;
+
+    GameCore::Player::Instance & kCityOwner = EditPlayer();
+    if (!HasBeenInitiated(eMajority)) {
+        if (kCityOwner.GetLevel() == GameCore::CivilizationLevelTypes::CIVILIZATION_LEVEL_CITY_STATE) {
+            const GameCore::Game::ReligionData * pReligion = GameCore::Game::Religion::Get().GetReligion(eMajority);
+            if (pReligion && pReligion->IsAwardsEnvoy())
+                Context::Globals::EditPlayer(pReligion->m_eFounder).EditInfluence().GiveFreeTokenToPlayer(kCityOwner.GetID());
+        }
+        Context::Globals::GetGame()->GetSignals().OnCityChangesReligion.Dispatch(m_pCity.edit(), eOldMajorityReligion, eMajority);
+        SetInitiated(eMajority, true);
+    } else {
+        Context::Globals::GetGame()->GetSignals().OnCityChangesReligion.Dispatch(m_pCity.edit(), eOldMajorityReligion, eMajority);
+    }
+
+    GameCore::Reporting::Event::Send(0x51c84cba, GetCity().GetComponentID(),
+                                     static_cast<int>(eMajority));
+    GameCore::Player::Instance & pPlayer2 = Context::Globals::GetPlayer(GetCity().GetOwner());
+    Context::Globals::GetGame()->GetSignals().OnCityReligionChanged.Dispatch(eResponsibleParty, pPlayer2, eMajority);
+    if (eResponsibleParty != GameCore::PlayerTypes(-1) && eResponsibleParty != GetCity().GetOwner() &&
+        kCityOwner.GetReligion().HasCreatedReligion() && kCityOwner.GetReligion().GetReligionTypeCreated() != eMajority)
+        kCityOwner.EditDiplomacy().SetHasCityConvertedBy(eResponsibleParty, true, *m_pCity.get());
+    GameCore::Game::Religion::Edit().MarkNearbyCitiesDirty(GetCity().GetLocation());
+    GameCore::Reporting::Event::Send(0x99e85ec6, GetCity().GetComponentID());
 }
 
-// Linux XP2 RVA 0x28c4d70
-void Religion::OnPlayerGaveInfluenceToken(GameCore::PlayerTypes eFromPlayer, int iTokensReceived) {
-    GameCore::Player::Instance & kPlayer = EditPlayer();
-    if (!kPlayer.IsMajor() && kPlayer.GetReligion().AdoptsAllyFoundedReligions())
-        RecomputeFollowers(FOLLOWER_CHANGE_NEW_CITY_STATE_ALLY, m_eMajorityReligion, GameCore::PlayerTypes(-1));
+ReligionInCity::ReligionInCity() {
+    m_eReligion = ReligionTypes(-1);
+    m_iFollowers = 0;
+    m_xPressure = 0;
+    m_bInitiationBonusPaid = false;
+}
+
+ReligionInCity::ReligionInCity(GameCore::ReligionTypes eReligion, int iFollowers, GameCore::FixedPoint xPressure, bool bInitiationBonusPaid)
+    : m_eReligion(eReligion), m_iFollowers(iFollowers), m_xPressure(xPressure),
+      m_bInitiationBonusPaid(bInitiationBonusPaid) {}
+
+// Linux XP2 RVA 0x28c4e30
+void Religion::SetNextReligionDirty() {
+    m_eNextReligion = static_cast<ReligionTypes>(-1);
+    m_iTurnsToNextReligion = -1;
 }
 
 // Linux XP2 RVA 0x28c4e40
@@ -742,57 +808,75 @@ void Religion::RecomputeNextReligion() {
     }
 }
 
-} // namespace GameCore::City
+// Linux XP2 RVA 0x28c4770
+void Religion::RemoveOtherReligionsFromList(GameCore::ReligionTypes eReligion, int iRemovalPercent, GameCore::City::ReligionInCityList & cityReligions) {
+    GameCore::City::ReligionInCityList oldReligions(cityReligions);
+    cityReligions.clear();
 
-// Linux XP2 RVA 0x28c5120
-AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::City::Religion & readFrom) {
-    saveTo += readFrom.toString();
-    return saveTo;
+    for (auto it = oldReligions.begin(); it != oldReligions.end(); ++it) {
+        int iPercent = (100 - iRemovalPercent);
+        if (it->m_eReligion == eReligion || it->m_eReligion == GameCore::ReligionTypes::NO_RELIGION) iPercent = 100;
+
+        if (iPercent > 0) {
+            it->m_xPressure = it->m_xPressure * GameCore::FixedPoint(iPercent) / GameCore::FixedPoint(100);
+            cityReligions.push_back(*it);
+        }
+    }
 }
 
-namespace GameCore::City {
-Religion::~Religion() = default;
+// Linux XP2 RVA 0x28c46d0
+void Religion::AddReligiousPressureToList(GameCore::ReligionTypes eReligion, GameCore::FixedPoint xPressureAdded,
+                                           GameCore::City::ReligionInCityList & cityReligions) {
+    for (GameCore::City::ReligionInCity & it : cityReligions) {
+        if (it.m_eReligion == eReligion) {
+            it.m_xPressure += xPressureAdded;
+            return;
+        }
+    }
+    GameCore::City::ReligionInCity newReligion(eReligion, 0, xPressureAdded, false);
+    cityReligions.push_back(newReligion);
 }
 
-// Linux XP2 RVA 0x28c2cb0
-void GameCore::City::Religion::Uninitialize() {
-}
+// Linux XP2 RVA 0x28c4b20
+void Religion::RecomputeFollowersForList(GameCore::ReligionTypes eReligion,
+                                         GameCore::City::ReligionInCityList & cityReligions,
+                                         GameCore::ReligionTypes & eMajorityResult, int & iNumFollowers) {
+    const int iPopulation = GetCity().GetPopulation();
+    if (iPopulation < 1)
+        return;
 
-namespace GameCore::City {
+    FixedPoint xTotalPressure(0);
+    for (const GameCore::City::ReligionInCity & it : cityReligions)
+        xTotalPressure = xTotalPressure + it.m_xPressure;
+    if (xTotalPressure <= FixedPoint(0))
+        return;
 
-// Linux XP2 RVA 0x28c2cc0
-const GameCore::Player::Instance & Religion::GetPlayer() const {
-    return Player::Manager::Get().GetPlayer(GetCity().GetOwner());
-}
-
-// Linux XP2 RVA 0x28c2d00
-GameCore::Player::Instance & Religion::EditPlayer() {
-    return Player::Manager::Edit().EditPlayer(GetCity().GetOwner());
-}
-
-} // namespace GameCore::City
-
-// Linux XP2 RVA 0x28c2d40
-void GameCore::City::Religion::DoFoundCity() {
-}
-
-namespace GameCore::City {
-
-// Linux XP2 RVA 0x28c42b0
-void Religion::SetInitiated(GameCore::ReligionTypes eReligion, bool bNewValue) {
-    auto it = eastl::find_if(m_ReligionStatus.begin(), m_ReligionStatus.end(), [&eReligion](const GameCore::City::ReligionInCity & religion) {
-        return religion.m_eReligion == eReligion;
-    });
-    if (it != m_ReligionStatus.end())
-        it->m_bInitiationBonusPaid = bNewValue;
-}
-
-// Linux XP2 RVA 0x28c4dc0
-AutoVariableString Religion::toString() const {
-    AutoVariableString text;
-    text.reserve(0x20);
-    text.sprintf("m_eMajorityReligion=%i", m_eMajorityReligion);
-    return text;
+    FixedPoint xPressurePerFollower = xTotalPressure / FixedPoint(iPopulation);
+#ifdef _MSC_VER
+    // The 2024 game keeps the divisor below positive.
+    if (xPressurePerFollower <= FixedPoint(0)) xPressurePerFollower = FixedPoint(1);
+#endif
+    int iUnassignedFollowers = iPopulation;
+    for (GameCore::City::ReligionInCity & it : cityReligions) {
+        FixedPoint xNumFollowers = it.m_xPressure / xPressurePerFollower;
+        it.m_iFollowers = xNumFollowers.AsInt();
+        iUnassignedFollowers -= it.m_iFollowers;
+        it.m_xRemainder = it.m_xPressure - FixedPoint(it.m_iFollowers) * xPressurePerFollower;
+    }
+    for (int iI = 0; iI < iUnassignedFollowers; ++iI) {
+        GameCore::City::ReligionInCity * itLargestRemainder = nullptr;
+        FixedPoint xLargestRemainder(0);
+        for (auto iter = cityReligions.begin(); iter != cityReligions.end(); ++iter) {
+            if (iter && iter->m_xRemainder >= xLargestRemainder) {
+                xLargestRemainder = iter->m_xRemainder;
+                itLargestRemainder = iter;
+            }
+        }
+        if (itLargestRemainder && xLargestRemainder > FixedPoint(0)) {
+            ++itLargestRemainder->m_iFollowers;
+            itLargestRemainder->m_xRemainder = 0;
+        }
+    }
 }
 
 // Linux XP2 RVA 0x28c4e10
@@ -803,3 +887,9 @@ void Religion::SetMajorityReligion(GameCore::ReligionTypes eNewReligion) {
 }
 
 } // namespace GameCore::City
+
+// Linux XP2 RVA 0x28c5120
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::City::Religion & readFrom) {
+    saveTo += readFrom.toString();
+    return saveTo;
+}

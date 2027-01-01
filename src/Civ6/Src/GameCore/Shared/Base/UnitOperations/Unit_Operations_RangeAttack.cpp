@@ -1,70 +1,133 @@
 #include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_RangeAttack.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Manager.h"
+
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Queue.h"
+
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_BaseHandler.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Combat_Manager.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/Start_Positioner.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/MapAnalysis.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_UnitContainer.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Rules_Combat.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Unit_CManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Placement.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Sight.h"
+
 #include "Civ6/Src/GameCore/Shared/SharedParameters.h"
+
 #include "CivTech/Libs/Types/Types_Vector.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
 
 static constexpr const char* kSourceFile = C6_GAME_FILE(R"(Shared\Base\UnitOperations\Unit_Operations_RangeAttack.cpp)", "Shared/Base/UnitOperations/Unit_Operations_RangeAttack.cpp");
 
 #include "Civ6/Src/GameCore/Shared/GameAttribute.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Governor_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Region.h"
+
 #include "CivTech/Libs/Localization/include/Localization.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Core_Component.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Core_Component_Container.h"
+
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
+
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_Utility.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.inl"
+
 #include "Civ6/Src/GameCore/Shared/Signals.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ParentPtr.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Archaeology.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Espionage.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Experience.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_GreatPerson.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariable.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Hero.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Unit_IInstance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Religion.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities_Queue.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Memory.h"
+
 #include "CivTech/Libs/Types/Types_BaseMath.h"
+
 #include "CivTech/Libs/Types/Types_FastDelegate.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchive.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.h"
+
 #include "CivTech/Libs/String/Common/String_Basic.h"
+
 #include "CivTech/Libs/String/Common/String_PaletteAllocator.h"
+
 #include "CivTech/Libs/Types/Types_BlockAllocator.h"
+
 #include "CivTech/Libs/Types/Types_HashTable.h"
+
 #include "CivTech/Libs/Types/Types_Pair.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Unit_CInstance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_RockBand.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Trade.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_CombatProposals.h"
 
 namespace GameCore::Unit::Operations {
@@ -72,6 +135,23 @@ namespace GameCore::Unit::Operations {
 // Linux XP2 RVA 0x2da6c20
 void RangeAttack::Register() {
     Manager::Edit().Register(Create());
+}
+
+// Linux XP2 RVA 0x2da6c50
+RangeAttack * RangeAttack::Create() {
+    return new (Platform::GetMemBlockType(),
+        kSourceFile,
+        27, 51, 0) RangeAttack();
+}
+
+// Linux XP2 RVA 0x2da6c90
+UnitOperationTypes RangeAttack::GetOperationType() {
+    return Manager::Get().GetHandlerIDFromHash(GetOperationHash());
+}
+
+// Linux XP2 RVA 0x2da6cc0
+RangeAttack::RangeAttack() {
+    m_uiOperationTypeHash = GetOperationHash();
 }
 
 // Linux XP2 RVA 0x2da6cf0
@@ -212,23 +292,6 @@ SharedParameters::InstanceRef RangeAttack::MakeParameters() const {
     return SharedParameters::InstanceRef(new (Platform::GetMemBlockType(),
         kSourceFile,
         230, 51, 0) ClassParameters());
-}
-
-// Linux XP2 RVA 0x2da6c50
-RangeAttack * RangeAttack::Create() {
-    return new (Platform::GetMemBlockType(),
-        kSourceFile,
-        27, 51, 0) RangeAttack();
-}
-
-// Linux XP2 RVA 0x2da6c90
-UnitOperationTypes RangeAttack::GetOperationType() {
-    return Manager::Get().GetHandlerIDFromHash(GetOperationHash());
-}
-
-// Linux XP2 RVA 0x2da6cc0
-RangeAttack::RangeAttack() {
-    m_uiOperationTypeHash = GetOperationHash();
 }
 
 } // namespace GameCore::Unit::Operations

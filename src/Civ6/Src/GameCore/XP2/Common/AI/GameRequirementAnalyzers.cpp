@@ -1,141 +1,311 @@
 #include <algorithm>
+
 #include <functional>
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/GameEffects.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/GameRequirementAnalyzers.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/MapChanges.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Plot_CityAttributes.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
+
 #include "Civ6/Src/GameCore/Shared/GameAttribute.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Buildings.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_CulturalIdentity.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Religion.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Growth.h"
+
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Region.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+
 #include "Civ6/Src/GameCore/Shared/Reflection_BaseInstance.h"
+
 #include "CivTech/Libs/Localization/include/Localization.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Core_Component_Container.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariable.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.inl"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_UnitContainer.h"
+
 #include "Civ6/Src/GameCore/Shared/Optional.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Memory.h"
+
 #include "WIP/ASL.Shared/Public/Emu/MSVC/ASL.MSVCXhash2012.h"
+
 #include "WIP/ASL.Shared/Public/Emu/MSVC/Override/unordered_map"
+
 #include "WIP/ASL.Shared/Public/Emu/MSVC/Override/unordered_set"
+
 #include "CivTech/Libs/Platform/Common/Platform_Allocators.h"
+
 #include "CivTech/Libs/Types/Types_BaseMath.h"
+
 #include "CivTech/Libs/Types/Types_FastDelegate.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchive.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.h"
+
 #include "CivTech/Libs/String/Common/String_Basic.h"
+
 #include "CivTech/Libs/Types/Types_Array.h"
+
 #include "CivTech/Libs/Types/Types_BlockAllocator.h"
+
 #include "CivTech/Libs/Types/Types_Vector.h"
+
 #include "CivTech/Libs/Types/Types_Pair.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
+
 #include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+
 #include "CivTech/Libs/Database/include/Database_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Plot_Reflection.h"
+
 #include "CivTech/Libs/Math/Common/Math_Hex.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resource.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Targets.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Religious.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/CityBuild.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/CultureAi.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Military.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/OperationEvaluator.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/SiteEvaluator.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Research.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Diplomatic.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/World_Congress.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Emergency_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Climate.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Diplomacy.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Archaeology.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/Terrain_Builder.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Resources.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Culture.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Player_Operations_Types.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement_ValidResource.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement.h"
+
 #include <cstring>
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Districts.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_DistrictReplace.h"
+
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Game_EconomicManager.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Pathfinder_Node.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Sight.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_BuildQueue.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Culture.h"
+
 #include "Civ6/Src/GameCore/Core/Common/City_IInstance.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/CityOperations/City_Operations_Build.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Power.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Resources.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ParentPtr.h"
+
 #include "Civ6/Src/GameCore/Shared/SharedParameters.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities_Queue.h"
+
 #include "CivTech/Libs/String/Common/String_PaletteAllocator.h"
+
 #include "Civ6/Src/GameCore/Core/Common/City_CInstance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Citizens.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Combat.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Gold.h"
+
 #include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_BaseHandler.h"
+
 #include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_Request.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Utilities.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Governors.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Core_Component.h"
+
 #include "Civ6/Src/GameCore/Interfaces/RecycledIDContainer.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/District_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Yield.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_DiplomacyBlackboard.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/CivKnowledge.h"
+
 #include "CivTech/Libs/String/Common/String_Base.h"
+
 #include "Civ6/Src/GameCore/Shared/Tag_Repository.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Feature.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Feature_Instance.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ILogging.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Terrain.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Archaeology.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Espionage.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Experience.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_GreatPerson.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Hero.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Unit_IInstance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Religion.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Unit_CInstance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Queue.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_RockBand.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Trade.h"
+
 #include "CivTech/Libs/Types/Types_ptr64.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Trade.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Cities.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Control_Contract.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Placement.h"
+
 #include "CivTech/Libs/Platform/MultiPlatform/Platform_TBBJobManager.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_JobManager.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
+
+namespace Platform {
+
+long strtol(const char*, char**, int);
+
+} // namespace Platform
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Influence.h"
+
+using StringMap = std::MSVC2012::unordered_map<std::string, std::string, std::MSVC2012::hash<std::string>,
+    std::equal_to<std::string>, std::allocator<std::pair<const std::string, std::string>>>;
+
+#include "Civ6/Src/GameCore/XP2/Common/Game_Eras.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Religion.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTree.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/Manager.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Units.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/Blackboard.h"
+
+#include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesContainers.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Placement.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Manager.h"
 
 namespace GameCore::AI {
 
@@ -200,9 +370,51 @@ GameRequirementAnalysis::DataPtr PlotAdjacentToDistrictRequirement::clone(DataPt
     return copy;
 }
 
-} // namespace GameCore::AI
+// Linux XP2 RVA 0x20eda20
+GameRequirementAnalysis::DataPtr PlotAdjacentToCoastRequirement::InitializeData(
+    const GameEffects::Arguments&, const GameEffects::ArgumentList&) const {
+    return nullptr;
+}
 
-namespace GameCore::AI {
+// Linux XP2 RVA 0x20eda30
+bool PlotAdjacentToCoastRequirement::MeetsRequirement(
+    GameModifierAnalysis& analysis, DataPtr, AiMapChanges&) const {
+    if (analysis.Plot) {
+        const auto& map = Context::Globals::GetMap();
+        bool hasNeighborCoast = false;
+        // Linux XP2 RVA 0x20f2740
+        const auto checkForDistrictFcn =
+            [&hasNeighborCoast](const Map::Plot::Instance* plot) {
+                if (plot->IsShallowWater()) hasNeighborCoast = true;
+            };
+        map->IterateRing(analysis.Plot, 1, checkForDistrictFcn);
+        if (hasNeighborCoast) return true;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x20edae0
+GameRequirementAnalysis::DataPtr PlotAdjacentToLakeRequirement::InitializeData(
+    const GameEffects::Arguments&, const GameEffects::ArgumentList&) const {
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x20edaf0
+bool PlotAdjacentToLakeRequirement::MeetsRequirement(
+    GameModifierAnalysis& analysis, DataPtr, AiMapChanges&) const {
+    if (analysis.Plot) {
+        const auto& map = Context::Globals::GetMap();
+        bool hasNeighborLake = false;
+        // Linux XP2 RVA 0x20f2830
+        const auto checkForDistrictFcn =
+            [&hasNeighborLake](const Map::Plot::Instance* plot) {
+                if (plot->IsLake()) hasNeighborLake = true;
+            };
+        map->IterateRing(analysis.Plot, 1, checkForDistrictFcn);
+        if (hasNeighborLake) return true;
+    }
+    return false;
+}
 
 // Linux XP2 RVA 0x20edba0
 GameRequirementAnalysis::DataPtr PlotAdjacentToFeatureRequirement::InitializeData(
@@ -250,19 +462,6 @@ GameRequirementAnalysis::DataPtr PlotAdjacentToFeatureRequirement::clone(DataPtr
         "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameRequirementAnalyzers.cpp",
         268, 0x33, 0) AdjacentFeatureData;
     copy->m_feature = static_cast<const AdjacentFeatureData*>(data)->m_feature;
-    return copy;
-}
-
-} // namespace GameCore::AI
-
-namespace GameCore::AI {
-
-// Linux XP2 RVA 0x20ee060
-GameRequirementAnalysis::DataPtr PlotAdjacentToImprovementRequirement::clone(DataPtr data) const {
-    auto* copy = new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameRequirementAnalyzers.cpp",
-        321, 0x33, 0) AdjacentImprovementData;
-    copy->m_improvement = static_cast<const AdjacentImprovementData*>(data)->m_improvement;
     return copy;
 }
 
@@ -317,6 +516,43 @@ bool PlotAdjacentToImprovementRequirement::MeetsRequirement(
         if (hasNeighborImprovement) return true;
     }
     return false;
+}
+
+// Linux XP2 RVA 0x20ee060
+GameRequirementAnalysis::DataPtr PlotAdjacentToImprovementRequirement::clone(DataPtr data) const {
+    auto* copy = new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameRequirementAnalyzers.cpp",
+        321, 0x33, 0) AdjacentImprovementData;
+    copy->m_improvement = static_cast<const AdjacentImprovementData*>(data)->m_improvement;
+    return copy;
+}
+
+// Linux XP2 RVA 0x20ee0b0
+GameRequirementAnalysis::DataPtr PlotAdjacentToOwnerRequirement::InitializeData(
+    const GameEffects::Arguments&, const GameEffects::ArgumentList&) const {
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x20ee0c0
+bool PlotAdjacentToOwnerRequirement::MeetsRequirement(
+    GameModifierAnalysis& analysis, DataPtr, AiMapChanges&) const {
+    if (analysis.Player && analysis.Unit) {
+        if (analysis.Unit1 != static_cast<GameCore::UnitTypes>(-1)) {
+            const auto& units = analysis.Player->GetUnits();
+            for (const auto& unit : units) {
+                if (unit.GetType() == analysis.Unit1 && unit.GetAiController() == -1) {
+                    return false;
+                }
+            }
+        }
+
+        if (analysis.Unit->GetAiController() != -1) {
+            const auto* controllingTree = analysis.Player->GetBehaviorTreeManager().FindById(
+                analysis.Unit->GetAiController());
+            if (controllingTree && controllingTree->GetOperation()) return true;
+        }
+    }
+    return analysis.Player != nullptr;
 }
 
 // Linux XP2 RVA 0x20ee1f0
@@ -404,11 +640,26 @@ GameRequirementAnalysis::DataPtr PlotAdjacentToResourceRequirement::clone(DataPt
     return copy;
 }
 
-} // namespace GameCore::AI
+// Linux XP2 RVA 0x20ee5f0
+GameRequirementAnalysis::DataPtr PlotAdjacentToRiverRequirement::InitializeData(
+    const GameEffects::Arguments&, const GameEffects::ArgumentList&) const {
+    return nullptr;
+}
 
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.h"
+// Linux XP2 RVA 0x20ee600
+bool PlotAdjacentToRiverRequirement::MeetsRequirement(
+    GameModifierAnalysis& analysis, DataPtr, AiMapChanges&) const {
+    if (analysis.Plot) return analysis.Plot->IsRiver();
 
-namespace GameCore::AI {
+    if (analysis.DistrictInstance) {
+        const auto* pkPlot = analysis.DistrictInstance->GetPlot();
+        if (pkPlot) return pkPlot->IsRiver();
+    } else if (analysis.City) {
+        const auto* pkPlot = analysis.City->GetPlot();
+        if (pkPlot) return pkPlot->IsRiver();
+    }
+    return false;
+}
 
 // Linux XP2 RVA 0x20ee650
 GameRequirementAnalysis::DataPtr CityHasBuildingRequirement::InitializeData(
@@ -463,15 +714,6 @@ GameRequirementAnalysis::DataPtr CityHasDistrictRequirement::InitializeData(
     return data;
 }
 
-// Linux XP2 RVA 0x20ee9c0
-GameRequirementAnalysis::DataPtr CityHasDistrictRequirement::clone(DataPtr data) const {
-    auto* copy = new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameRequirementAnalyzers.cpp",
-        539, 0x33, 0) DistrictTypeData;
-    copy->m_districtType = static_cast<const DistrictTypeData*>(data)->m_districtType;
-    return copy;
-}
-
 // Linux XP2 RVA 0x20ee8f0
 bool CityHasDistrictRequirement::MeetsRequirement(
     GameModifierAnalysis& analysis, DataPtr data, AiMapChanges&) const {
@@ -493,6 +735,15 @@ bool CityHasDistrictRequirement::MeetsRequirement(
     return false;
 }
 
+// Linux XP2 RVA 0x20ee9c0
+GameRequirementAnalysis::DataPtr CityHasDistrictRequirement::clone(DataPtr data) const {
+    auto* copy = new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameRequirementAnalyzers.cpp",
+        539, 0x33, 0) DistrictTypeData;
+    copy->m_districtType = static_cast<const DistrictTypeData*>(data)->m_districtType;
+    return copy;
+}
+
 // Linux XP2 RVA 0x20eea10
 GameRequirementAnalysis::DataPtr CityHasDistrictsRequirement::InitializeData(
     const GameEffects::Arguments& arguments, const GameEffects::ArgumentList&) const {
@@ -507,6 +758,16 @@ GameRequirementAnalysis::DataPtr CityHasDistrictsRequirement::InitializeData(
     return data;
 }
 
+// Linux XP2 RVA 0x20eeae0
+bool CityHasDistrictsRequirement::MeetsRequirement(GameModifierAnalysis& analysis, DataPtr data, AiMapChanges&) const {
+    if (analysis.City && data) {
+        const auto* const classData = static_cast<const NumDistrictsData*>(data);
+        if (analysis.City->GetDistricts().GetNumDistricts(true, true, false, true, false) >=
+            classData->m_numDistricts) return true;
+    }
+    return false;
+}
+
 // Linux XP2 RVA 0x20eeb30
 GameRequirementAnalysis::DataPtr CityHasDistrictsRequirement::clone(DataPtr data) const {
     auto* copy = new (Platform::GetMemBlockType(),
@@ -516,14 +777,16 @@ GameRequirementAnalysis::DataPtr CityHasDistrictsRequirement::clone(DataPtr data
     return copy;
 }
 
-// Linux XP2 RVA 0x20eeae0
-bool CityHasDistrictsRequirement::MeetsRequirement(GameModifierAnalysis& analysis, DataPtr data, AiMapChanges&) const {
-    if (analysis.City && data) {
-        const auto* const classData = static_cast<const NumDistrictsData*>(data);
-        if (analysis.City->GetDistricts().GetNumDistricts(true, true, false, true, false) >=
-            classData->m_numDistricts) return true;
-    }
-    return false;
+// Linux XP2 RVA 0x20eeb80
+GameRequirementAnalysis::DataPtr CityHasGarrisonRequirement::InitializeData(
+    const GameEffects::Arguments&, const GameEffects::ArgumentList&) const {
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x20eeb90
+bool CityHasGarrisonRequirement::MeetsRequirement(GameModifierAnalysis& analysis, DataPtr, AiMapChanges&) const {
+    // The AI estimate uses population even when no unit occupies the city.
+    return analysis.City && analysis.City->GetPopulation() > 8;
 }
 
 // Linux XP2 RVA 0x20eebb0
@@ -559,18 +822,6 @@ GameRequirementAnalysis::DataPtr CityHasGoodDistrictRequirement::InitializeData(
     return data;
 }
 
-// Linux XP2 RVA 0x20eedf0
-GameRequirementAnalysis::DataPtr CityHasGoodDistrictRequirement::clone(DataPtr data) const {
-    auto* copy = new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameRequirementAnalyzers.cpp",
-        642, 0x33, 0) DistrictData;
-    const auto* info = static_cast<const DistrictData*>(data);
-    copy->m_amount = info->m_amount;
-    copy->m_district = info->m_district;
-    copy->m_yield = info->m_yield;
-    return copy;
-}
-
 // Linux XP2 RVA 0x20eed80
 bool CityHasGoodDistrictRequirement::MeetsRequirement(
     GameModifierAnalysis& analysis, DataPtr baseData, AiMapChanges&) const {
@@ -585,6 +836,18 @@ bool CityHasGoodDistrictRequirement::MeetsRequirement(
     return false;
 }
 
+// Linux XP2 RVA 0x20eedf0
+GameRequirementAnalysis::DataPtr CityHasGoodDistrictRequirement::clone(DataPtr data) const {
+    auto* copy = new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameRequirementAnalyzers.cpp",
+        642, 0x33, 0) DistrictData;
+    const auto* info = static_cast<const DistrictData*>(data);
+    copy->m_amount = info->m_amount;
+    copy->m_district = info->m_district;
+    copy->m_yield = info->m_yield;
+    return copy;
+}
+
 // Linux XP2 RVA 0x20eee50
 GameRequirementAnalysis::DataPtr CityHasPopulationRequirement::InitializeData(const GameEffects::Arguments&, const GameEffects::ArgumentList& newArguments) const {
     const GameEffects::ArgumentProcessor processor(newArguments, {});
@@ -597,6 +860,15 @@ GameRequirementAnalysis::DataPtr CityHasPopulationRequirement::InitializeData(co
     return data;
 }
 
+// Linux XP2 RVA 0x20eef50
+bool CityHasPopulationRequirement::MeetsRequirement(GameModifierAnalysis& analysis, DataPtr baseData, AiMapChanges&) const {
+    if (baseData && analysis.City) {
+        const auto* const data = static_cast<const PopulationData*>(baseData);
+        if (analysis.City->GetPopulation() >= data->m_amount) return true;
+    }
+    return false;
+}
+
 // Linux XP2 RVA 0x20eef80
 GameRequirementAnalysis::DataPtr CityHasPopulationRequirement::clone(DataPtr data) const {
     auto* copy = new (Platform::GetMemBlockType(),
@@ -606,12 +878,15 @@ GameRequirementAnalysis::DataPtr CityHasPopulationRequirement::clone(DataPtr dat
     return copy;
 }
 
-// Linux XP2 RVA 0x20eef50
-bool CityHasPopulationRequirement::MeetsRequirement(GameModifierAnalysis& analysis, DataPtr baseData, AiMapChanges&) const {
-    if (baseData && analysis.City) {
-        const auto* const data = static_cast<const PopulationData*>(baseData);
-        if (analysis.City->GetPopulation() >= data->m_amount) return true;
-    }
+// Linux XP2 RVA 0x20eefd0
+GameRequirementAnalysis::DataPtr CityHasPantheonRequirement::InitializeData(
+    const GameEffects::Arguments&, const GameEffects::ArgumentList&) const {
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x20eefe0
+bool CityHasPantheonRequirement::MeetsRequirement(GameModifierAnalysis& analysis, DataPtr, AiMapChanges&) const {
+    if (analysis.City && analysis.Player) return analysis.City->GetOwner() == analysis.Player->GetID();
     return false;
 }
 
@@ -628,12 +903,6 @@ bool CityHasReligionRequirement::MeetsRequirement(GameModifierAnalysis& analysis
     }
     return false;
 }
-
-} // namespace GameCore::AI
-
-#include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
-
-namespace GameCore::AI {
 
 // Linux XP2 RVA 0x20ef070
 GameRequirementAnalysis::DataPtr CityIsOwnerCapitalContinentRequirement::InitializeData(
@@ -698,6 +967,18 @@ GameRequirementAnalysis::DataPtr CombatTypeMatchesRequirement::clone(DataPtr dat
     return copy;
 }
 
+// Linux XP2 RVA 0x20ef2c0
+GameRequirementAnalysis::DataPtr DeclaredFriendRequirement::InitializeData(
+    const GameEffects::Arguments&, const GameEffects::ArgumentList&) const {
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x20ef2d0
+bool DeclaredFriendRequirement::MeetsRequirement(GameModifierAnalysis& analysis, DataPtr, AiMapChanges&) const {
+    if (!analysis.Player || analysis.Opponent == static_cast<PlayerTypes>(-1)) return false;
+    return analysis.Player->GetDiplomacy().HasDeclaredFriendship(analysis.Opponent);
+}
+
 // Linux XP2 RVA 0x20ef300
 GameRequirementAnalysis::DataPtr HadFriendlyMeetingRequirement::InitializeData(
     const GameEffects::Arguments&, const GameEffects::ArgumentList&) const {
@@ -708,6 +989,18 @@ GameRequirementAnalysis::DataPtr HadFriendlyMeetingRequirement::InitializeData(
 bool HadFriendlyMeetingRequirement::MeetsRequirement(GameModifierAnalysis& analysis, DataPtr, AiMapChanges&) const {
     if (!analysis.Player || analysis.Opponent == static_cast<PlayerTypes>(-1)) return false;
     return analysis.Player->GetDiplomacy().HadFriendlyMeeting(analysis.Opponent);
+}
+
+// Linux XP2 RVA 0x20ef340
+GameRequirementAnalysis::DataPtr HasDelegationRequirement::InitializeData(
+    const GameEffects::Arguments&, const GameEffects::ArgumentList&) const {
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x20ef350
+bool HasDelegationRequirement::MeetsRequirement(GameModifierAnalysis& analysis, DataPtr, AiMapChanges&) const {
+    if (!analysis.Player || analysis.Opponent == static_cast<PlayerTypes>(-1)) return false;
+    return analysis.Player->GetDiplomacy().HasDelegationAt(analysis.Opponent);
 }
 
 // Linux XP2 RVA 0x20ef380
@@ -732,15 +1025,6 @@ GameRequirementAnalysis::DataPtr DistrictMatchesRequirement::InitializeData(
     return data;
 }
 
-// Linux XP2 RVA 0x20ef500
-GameRequirementAnalysis::DataPtr DistrictMatchesRequirement::clone(DataPtr data) const {
-    auto* copy = new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameRequirementAnalyzers.cpp",
-        878, 0x33, 0) DistrictTypeData;
-    copy->m_district = static_cast<const DistrictTypeData*>(data)->m_district;
-    return copy;
-}
-
 // Linux XP2 RVA 0x20ef4d0
 bool DistrictMatchesRequirement::MeetsRequirement(GameModifierAnalysis& analysis, DataPtr data, AiMapChanges&) const {
     if (!data) return false;
@@ -753,13 +1037,26 @@ bool DistrictMatchesRequirement::MeetsRequirement(GameModifierAnalysis& analysis
     return false;
 }
 
-} // namespace GameCore::AI
-
-namespace Platform {
-long strtol(const char*, char**, int);
+// Linux XP2 RVA 0x20ef500
+GameRequirementAnalysis::DataPtr DistrictMatchesRequirement::clone(DataPtr data) const {
+    auto* copy = new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameRequirementAnalyzers.cpp",
+        878, 0x33, 0) DistrictTypeData;
+    copy->m_district = static_cast<const DistrictTypeData*>(data)->m_district;
+    return copy;
 }
 
-namespace GameCore::AI {
+// Linux XP2 RVA 0x20ef550
+GameRequirementAnalysis::DataPtr HasDenouncedRequirement::InitializeData(
+    const GameEffects::Arguments&, const GameEffects::ArgumentList&) const {
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x20ef560
+bool HasDenouncedRequirement::MeetsRequirement(GameModifierAnalysis& analysis, DataPtr, AiMapChanges&) const {
+    if (!analysis.Player || analysis.Opponent == static_cast<PlayerTypes>(-1)) return false;
+    return analysis.Player->GetDiplomacy().HasDenounced(analysis.Opponent);
+}
 
 // Linux XP2 RVA 0x20ef590
 GameRequirementAnalysis::DataPtr NearCultureBorderRequirement::InitializeData(
@@ -821,6 +1118,41 @@ GameRequirementAnalysis::DataPtr NearCultureBorderRequirement::clone(DataPtr dat
     return copy;
 }
 
+// Linux XP2 RVA 0x20efa40
+GameRequirementAnalysis::DataPtr OpponentIsBarbarianRequirement::InitializeData(
+    const GameEffects::Arguments&, const GameEffects::ArgumentList&) const {
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x20efa50
+bool OpponentIsBarbarianRequirement::MeetsRequirement(
+    GameModifierAnalysis& analysis, DataPtr, AiMapChanges&) const {
+    if (analysis.Opponent != GameCore::PlayerTypes::NO_PLAYER) return GameCore::Context::Globals::GetPlayer(analysis.Opponent).IsBarbarian();
+    return true;
+}
+
+// Linux XP2 RVA 0x20efa70
+GameRequirementAnalysis::DataPtr OpponentIsDistrictRequirement::InitializeData(
+    const GameEffects::Arguments&, const GameEffects::ArgumentList&) const {
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x20efa80
+bool OpponentIsDistrictRequirement::MeetsRequirement(GameModifierAnalysis& analysis, DataPtr, AiMapChanges&) const {
+    return analysis.DistrictInstance != nullptr;
+}
+
+// Linux XP2 RVA 0x20efa90
+GameRequirementAnalysis::DataPtr OpponentIsFortifiedRequirement::InitializeData(
+    const GameEffects::Arguments&, const GameEffects::ArgumentList&) const {
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x20efaa0
+bool OpponentIsFortifiedRequirement::MeetsRequirement(GameModifierAnalysis& analysis, DataPtr, AiMapChanges&) const {
+    return analysis.Unit && analysis.Unit->GetFortifyTurns() > 0;
+}
+
 // Linux XP2 RVA 0x20efac0
 GameRequirementAnalysis::DataPtr OpponentPromotionClassRequirement::InitializeData(
     const GameEffects::Arguments& arguments, const GameEffects::ArgumentList&) const {
@@ -836,6 +1168,14 @@ GameRequirementAnalysis::DataPtr OpponentPromotionClassRequirement::InitializeDa
     return data;
 }
 
+// Linux XP2 RVA 0x20efbd0
+bool OpponentPromotionClassRequirement::MeetsRequirement(
+    GameModifierAnalysis& analysis, DataPtr data, AiMapChanges&) const {
+    if (!data || analysis.Unit1 == static_cast<UnitTypes>(-1)) return false;
+    const auto* row = Definitions::GetUnitDefinitions().At(unsigned(analysis.Unit1));
+    return row && row->GetPromotionClass() == static_cast<const PromotionClassData*>(data)->m_promotionClass;
+}
+
 // Linux XP2 RVA 0x20efc30
 GameRequirementAnalysis::DataPtr OpponentPromotionClassRequirement::clone(DataPtr data) const {
     auto* copy = new (Platform::GetMemBlockType(),
@@ -843,14 +1183,6 @@ GameRequirementAnalysis::DataPtr OpponentPromotionClassRequirement::clone(DataPt
         1021, 0x33, 0) PromotionClassData;
     copy->m_promotionClass = static_cast<const PromotionClassData*>(data)->m_promotionClass;
     return copy;
-}
-
-// Linux XP2 RVA 0x20efbd0
-bool OpponentPromotionClassRequirement::MeetsRequirement(
-    GameModifierAnalysis& analysis, DataPtr data, AiMapChanges&) const {
-    if (!data || analysis.Unit1 == static_cast<UnitTypes>(-1)) return false;
-    const auto* row = Definitions::GetUnitDefinitions().At(unsigned(analysis.Unit1));
-    return row && row->GetPromotionClass() == static_cast<const PromotionClassData*>(data)->m_promotionClass;
 }
 
 // Linux XP2 RVA 0x20efcc0
@@ -923,6 +1255,67 @@ GameRequirementAnalysis::DataPtr OpponentUnitDomainRequirement::clone(DataPtr da
     return copy;
 }
 
+// Linux XP2 RVA 0x20effe0
+GameRequirementAnalysis::DataPtr PlayerAttackingRequirement::InitializeData(
+    const GameEffects::Arguments&, const GameEffects::ArgumentList&) const {
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x20efff0
+bool PlayerAttackingRequirement::MeetsRequirement(GameModifierAnalysis&, DataPtr, AiMapChanges&) const {
+    return true;
+}
+
+// Linux XP2 RVA 0x20f0000
+GameRequirementAnalysis::DataPtr PlayerAtPeaceRequirement::InitializeData(
+    const GameEffects::Arguments&, const GameEffects::ArgumentList&) const {
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x20f0010
+bool PlayerAtPeaceRequirement::MeetsRequirement(GameModifierAnalysis& analysis, DataPtr, AiMapChanges&) const {
+    if (!analysis.Player || analysis.Opponent == static_cast<PlayerTypes>(-1)) return false;
+    return !analysis.Player->GetDiplomacy().IsAtWarWith(analysis.Opponent);
+}
+
+// Linux XP2 RVA 0x20f0040
+GameRequirementAnalysis::DataPtr PlayerIsBarbarianRequirement::InitializeData(
+    const GameEffects::Arguments&, const GameEffects::ArgumentList&) const {
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x20f0050
+bool PlayerIsBarbarianRequirement::MeetsRequirement(
+    GameModifierAnalysis& analysis, DataPtr, AiMapChanges&) const {
+    return analysis.Player && analysis.Player->IsBarbarian();
+}
+
+// Linux XP2 RVA 0x20f0070
+GameRequirementAnalysis::DataPtr PlayerIsMinorCivRequirement::InitializeData(
+    const GameEffects::Arguments&, const GameEffects::ArgumentList&) const {
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x20f0080
+bool PlayerIsMinorCivRequirement::MeetsRequirement(GameModifierAnalysis& analysis, DataPtr, AiMapChanges&) const {
+    return analysis.Player && !analysis.Player->IsMajor() && !analysis.Player->IsBarbarian();
+}
+
+// Linux XP2 RVA 0x20f00b0
+GameRequirementAnalysis::DataPtr PlayerIsReligionFounderRequirement::InitializeData(
+    const GameEffects::Arguments&, const GameEffects::ArgumentList&) const {
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x20f00c0
+bool PlayerIsReligionFounderRequirement::MeetsRequirement(
+    GameModifierAnalysis& analysis, DataPtr, AiMapChanges&) const {
+    if (analysis.Religion == GameCore::ReligionTypes::NO_RELIGION) return true;
+    if (!analysis.Player) return false;
+    return analysis.Player->GetReligion().IsReligionCreatedBy(
+        analysis.Religion, analysis.Player->GetID());
+}
+
 // Linux XP2 RVA 0x20f0110
 GameRequirementAnalysis::DataPtr PlotDistrictTagRequirement::InitializeData(
     const GameEffects::Arguments& arguments, const GameEffects::ArgumentList&) const {
@@ -984,15 +1377,6 @@ GameRequirementAnalysis::DataPtr PlotDistrictTypeRequirement::InitializeData(
     return data;
 }
 
-// Linux XP2 RVA 0x20f0500
-GameRequirementAnalysis::DataPtr PlotDistrictTypeRequirement::clone(DataPtr data) const {
-    auto* copy = new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameRequirementAnalyzers.cpp",
-        1216, 0x33, 0) DistrictTypeData;
-    copy->m_district = static_cast<const DistrictTypeData*>(data)->m_district;
-    return copy;
-}
-
 // Linux XP2 RVA 0x20f04a0
 bool PlotDistrictTypeRequirement::MeetsRequirement(GameModifierAnalysis& analysis, DataPtr baseData, AiMapChanges&) const {
     const auto* data = static_cast<const DistrictTypeData*>(baseData);
@@ -1000,6 +1384,15 @@ bool PlotDistrictTypeRequirement::MeetsRequirement(GameModifierAnalysis& analysi
     const auto district = analysis.Plot->GetCityAttributes().GetDistrictType();
     return data && district != static_cast<DistrictTypes>(-1) &&
            analysis.Plot->GetCityAttributes().GetDistrictType() == data->m_district;
+}
+
+// Linux XP2 RVA 0x20f0500
+GameRequirementAnalysis::DataPtr PlotDistrictTypeRequirement::clone(DataPtr data) const {
+    auto* copy = new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameRequirementAnalyzers.cpp",
+        1216, 0x33, 0) DistrictTypeData;
+    copy->m_district = static_cast<const DistrictTypeData*>(data)->m_district;
+    return copy;
 }
 
 // Linux XP2 RVA 0x20f0550
@@ -1023,15 +1416,6 @@ GameRequirementAnalysis::DataPtr PlotFeatureRequirement::InitializeData(
     return data;
 }
 
-// Linux XP2 RVA 0x20f06d0
-GameRequirementAnalysis::DataPtr PlotFeatureRequirement::clone(DataPtr data) const {
-    auto* copy = new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameRequirementAnalyzers.cpp",
-        1255, 0x33, 0) FeatureData;
-    copy->m_feature = static_cast<const FeatureData*>(data)->m_feature;
-    return copy;
-}
-
 // Linux XP2 RVA 0x20f0690
 bool PlotFeatureRequirement::MeetsRequirement(GameModifierAnalysis& analysis, DataPtr data, AiMapChanges&) const {
     if (analysis.Plot != nullptr && data != nullptr) {
@@ -1041,11 +1425,14 @@ bool PlotFeatureRequirement::MeetsRequirement(GameModifierAnalysis& analysis, Da
     return false;
 }
 
-} // namespace GameCore::AI
-
-#include "Civ6/Src/GameCore/XP2/Common/Player_Influence.h"
-
-namespace GameCore::AI {
+// Linux XP2 RVA 0x20f06d0
+GameRequirementAnalysis::DataPtr PlotFeatureRequirement::clone(DataPtr data) const {
+    auto* copy = new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameRequirementAnalyzers.cpp",
+        1255, 0x33, 0) FeatureData;
+    copy->m_feature = static_cast<const FeatureData*>(data)->m_feature;
+    return copy;
+}
 
 // Linux XP2 RVA 0x20f0720
 GameRequirementAnalysis::DataPtr PlayerGaveInfluenceRequirement::InitializeData(
@@ -1081,6 +1468,72 @@ GameRequirementAnalysis::DataPtr PlayerGaveInfluenceRequirement::clone(DataPtr d
         1286, 0x33, 0) InfluenceTypeData;
     copy->m_requiredAmount = static_cast<const InfluenceTypeData*>(data)->m_requiredAmount;
     return copy;
+}
+
+// Linux XP2 RVA 0x20f08b0
+GameRequirementAnalysis::DataPtr PlayerGaveMostInfluenceRequirement::InitializeData(
+    const GameEffects::Arguments&, const GameEffects::ArgumentList&) const {
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x20f08c0
+bool PlayerGaveMostInfluenceRequirement::MeetsRequirement(
+    GameModifierAnalysis& analysis, DataPtr, AiMapChanges&) const {
+    if (analysis.Opponent == GameCore::PlayerTypes::NO_PLAYER || !analysis.Player) return false;
+    const GameCore::Player::Instance& opponent =
+        GameCore::Player::Manager::GetInstance().GetPlayer(analysis.Opponent);
+    return opponent.GetInfluence().GetMostTokensReceived() <
+        opponent.GetInfluence().GetTokensReceived(analysis.Player->GetID()) + analysis.Count;
+}
+
+// Linux XP2 RVA 0x20f0940
+GameRequirementAnalysis::DataPtr PlayerInGoldenAgeRequirement::InitializeData(
+    const GameEffects::Arguments&, const GameEffects::ArgumentList&) const {
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x20f0950
+bool PlayerInGoldenAgeRequirement::MeetsRequirement(
+    GameModifierAnalysis& analysis, DataPtr, AiMapChanges&) const {
+    if (!analysis.Player) return false;
+    const GameCore::Game::Eras& gameEras = GameCore::Game::Eras::Get();
+    return gameEras.HasGoldenAge(analysis.Player->GetID()) ||
+        gameEras.HasHeroicGoldenAge(analysis.Player->GetID());
+}
+
+// Linux XP2 RVA 0x20f09b0
+GameRequirementAnalysis::DataPtr PlayerHasPantheonRequirement::InitializeData(
+    const GameEffects::Arguments&, const GameEffects::ArgumentList&) const {
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x20f09c0
+bool PlayerHasPantheonRequirement::MeetsRequirement(
+    GameModifierAnalysis& analysis, DataPtr, AiMapChanges&) const {
+    if (analysis.Player) return analysis.Player->GetID() == analysis.Opponent;
+    return false;
+}
+
+// Linux XP2 RVA 0x20f09f0
+GameRequirementAnalysis::DataPtr PlotHasDistrict::InitializeData(
+    const GameEffects::Arguments&, const GameEffects::ArgumentList&) const {
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x20f0a00
+bool PlotHasDistrict::MeetsRequirement(
+    GameModifierAnalysis& analysis, DataPtr, AiMapChanges& changes) const {
+    if (analysis.Plot) {
+        const int plotIndex = analysis.Plot->GetIndex();
+        const auto change = std::find_if(changes.begin(), changes.end(),
+            // Linux XP2 RVA 0x20f2fe0
+            [plotIndex](const AiMapChange& change) {
+                return change.PlotIndex == plotIndex;
+            });
+        if (change != changes.end() && change->AddedDistrict != static_cast<DistrictTypes>(-1)) return true;
+        return analysis.Plot->GetCityAttributes().GetDistrictType() != static_cast<DistrictTypes>(-1);
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x20f0ab0
@@ -1213,6 +1666,28 @@ GameRequirementAnalysis::DataPtr PlotAppealBetween::clone(DataPtr data) const {
     copy->m_minAppeal = static_cast<const AppealData*>(data)->m_minAppeal;
     copy->m_maxAppeal = static_cast<const AppealData*>(data)->m_maxAppeal;
     return copy;
+}
+
+// Linux XP2 RVA 0x20f1170
+GameRequirementAnalysis::DataPtr PlotIsCoastRequirement::InitializeData(
+    const GameEffects::Arguments&, const GameEffects::ArgumentList&) const {
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x20f1180
+bool PlotIsCoastRequirement::MeetsRequirement(GameModifierAnalysis& analysis, DataPtr, AiMapChanges&) const {
+    return analysis.Plot && analysis.Plot->IsShallowWater();
+}
+
+// Linux XP2 RVA 0x20f11a0
+GameRequirementAnalysis::DataPtr PlotIsHillsRequirement::InitializeData(
+    const GameEffects::Arguments&, const GameEffects::ArgumentList&) const {
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x20f11b0
+bool PlotIsHillsRequirement::MeetsRequirement(GameModifierAnalysis& analysis, DataPtr, AiMapChanges&) const {
+    return analysis.Plot && analysis.Plot->IsHills();
 }
 
 // Linux XP2 RVA 0x20f11d0
@@ -1362,6 +1837,16 @@ GameRequirementAnalysis::DataPtr PlotResourceTypeRequirement::InitializeData(
     return data;
 }
 
+// Linux XP2 RVA 0x20f1a70
+bool PlotResourceTypeRequirement::MeetsRequirement(GameModifierAnalysis& analysis, DataPtr baseData, AiMapChanges&) const {
+    const auto* data = static_cast<const ResourceTypeData*>(baseData);
+    if (!analysis.Plot) return false;
+    const auto resource = analysis.Plot->GetResourceType();
+    if (data) return resource != static_cast<ResourceTypes>(-1) &&
+           analysis.Plot->GetResourceType() == data->m_resource;
+    return false;
+}
+
 // Linux XP2 RVA 0x20f1ac0
 GameRequirementAnalysis::DataPtr PlotResourceTypeRequirement::clone(DataPtr data) const {
     auto* copy = new (Platform::GetMemBlockType(),
@@ -1371,14 +1856,19 @@ GameRequirementAnalysis::DataPtr PlotResourceTypeRequirement::clone(DataPtr data
     return copy;
 }
 
-// Linux XP2 RVA 0x20f1a70
-bool PlotResourceTypeRequirement::MeetsRequirement(GameModifierAnalysis& analysis, DataPtr baseData, AiMapChanges&) const {
-    const auto* data = static_cast<const ResourceTypeData*>(baseData);
-    if (!analysis.Plot) return false;
-    const auto resource = analysis.Plot->GetResourceType();
-    if (data) return resource != static_cast<ResourceTypes>(-1) &&
-           analysis.Plot->GetResourceType() == data->m_resource;
-    return false;
+// Linux XP2 RVA 0x20f1b10
+GameRequirementAnalysis::DataPtr PlotResourceVisibleRequirement::InitializeData(
+    const GameEffects::Arguments&, const GameEffects::ArgumentList&) const {
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x20f1b20
+bool PlotResourceVisibleRequirement::MeetsRequirement(
+    GameModifierAnalysis& analysis, DataPtr, AiMapChanges&) const {
+    if (!analysis.Plot || !analysis.Player) return false;
+
+    return Context::Globals::GetMap()->GetPlayerVisibility().GetRevealedResourceType(analysis.Player->GetID(), analysis.Plot->GetIndex()) !=
+           static_cast<GameCore::ResourceTypes>(0);
 }
 
 // Linux XP2 RVA 0x20f1b80
@@ -1398,15 +1888,6 @@ GameRequirementAnalysis::DataPtr PlotTerrainMatchRequirement::InitializeData(
     return data;
 }
 
-// Linux XP2 RVA 0x20f1cc0
-GameRequirementAnalysis::DataPtr PlotTerrainMatchRequirement::clone(DataPtr data) const {
-    auto* copy = new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameRequirementAnalyzers.cpp",
-        1691, 0x33, 0) TerrainTypeData;
-    copy->m_terrain = static_cast<const TerrainTypeData*>(data)->m_terrain;
-    return copy;
-}
-
 // Linux XP2 RVA 0x20f1c90
 bool PlotTerrainMatchRequirement::MeetsRequirement(GameModifierAnalysis& analysis, DataPtr data, AiMapChanges&) const {
     if (analysis.Plot != nullptr && data != nullptr) {
@@ -1416,134 +1897,17 @@ bool PlotTerrainMatchRequirement::MeetsRequirement(GameModifierAnalysis& analysi
     return false;
 }
 
-// Linux XP2 RVA 0x20f1e10
-GameRequirementAnalysis::DataPtr UnitPromotionClassMatchesRequirement::InitializeData(
-    const GameEffects::Arguments& arguments, const GameEffects::ArgumentList&) const {
-    PromotionClassData* data = nullptr;
-    const auto classIt = arguments.find("UnitPromotionClass");
-    if (classIt != arguments.end()) {
-
-        data = new (Platform::GetMemBlockType(),
-            "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameRequirementAnalyzers.cpp",
-            1726, 0x33, 0) PromotionClassData;
-        data->m_promotionClass = classIt->second.c_str();
-    }
-    return data;
-}
-
-// Linux XP2 RVA 0x20f1fa0
-GameRequirementAnalysis::DataPtr UnitPromotionClassMatchesRequirement::clone(DataPtr data) const {
+// Linux XP2 RVA 0x20f1cc0
+GameRequirementAnalysis::DataPtr PlotTerrainMatchRequirement::clone(DataPtr data) const {
     auto* copy = new (Platform::GetMemBlockType(),
         "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameRequirementAnalyzers.cpp",
-        1755, 0x33, 0) PromotionClassData;
-    copy->m_promotionClass = static_cast<const PromotionClassData*>(data)->m_promotionClass;
+        1691, 0x33, 0) TerrainTypeData;
+    copy->m_terrain = static_cast<const TerrainTypeData*>(data)->m_terrain;
     return copy;
-}
-
-// Linux XP2 RVA 0x20f1f20
-bool UnitPromotionClassMatchesRequirement::MeetsRequirement(
-    GameModifierAnalysis& analysis, DataPtr data, AiMapChanges&) const {
-    if (analysis.Unit != nullptr && data != nullptr) {
-        const auto* const classData = static_cast<const PromotionClassData*>(data);
-        const auto* const unitDef = Definitions::GetUnitDefinitions().At(unsigned(analysis.Unit->GetType()));
-        if (unitDef && classData) {
-            return classData->m_promotionClass.Equals(unitDef->GetPromotionClass());
-        }
-    } else if (analysis.City != nullptr) {
-        return true;
-    }
-    return false;
-}
-
-// Linux XP2 RVA 0x20f21d0
-GameRequirementAnalysis::DataPtr UnitTagRequirement::clone(DataPtr data) const {
-    auto* copy = new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameRequirementAnalyzers.cpp",
-        1791, 0x33, 0) UnitTagData;
-    copy->m_tag = static_cast<const UnitTagData*>(data)->m_tag;
-    return copy;
-}
-
-// Linux XP2 RVA 0x20f2140
-bool UnitTagRequirement::MeetsRequirement(
-    GameModifierAnalysis& analysis, DataPtr data, AiMapChanges&) const {
-    if (analysis.Unit != nullptr && data != nullptr) {
-        const auto& neededTag = static_cast<const UnitTagData*>(data)->m_tag;
-        const auto* const unitDef = Definitions::GetUnitDefinitions().At(unsigned(analysis.Unit->GetType()));
-        if (unitDef) {
-            const unsigned int unitType = unitDef->GetTypeHash();
-            return Context::Globals::GetTags()->HasTag(unitType, neededTag.c_str());
-        }
-    }
-    return false;
-}
-
-// Linux XP2 RVA 0x20f2030
-GameRequirementAnalysis::DataPtr UnitTagRequirement::InitializeData(
-    const GameEffects::Arguments& arguments, const GameEffects::ArgumentList&) const {
-    UnitTagData* data = nullptr;
-    const auto tagIt = arguments.find("Tag");
-    if (tagIt != arguments.end()) {
-        data = new (Platform::GetMemBlockType(),
-            "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameRequirementAnalyzers.cpp",
-            997, 0x33, 0) UnitTagData;
-        data->m_tag = tagIt->second.c_str();
-    }
-    return data;
 }
 
 } // namespace GameCore::AI
 
-namespace GameCore::AI {
-
-// Linux XP2 RVA 0x20f2260
-GameRequirementAnalysis::DataPtr UnitTypeRequirement::InitializeData(
-    const GameEffects::Arguments& arguments, const GameEffects::ArgumentList&) const {
-    const auto typeIt = arguments.find("UnitType");
-    if (typeIt != arguments.end()) {
-        auto* data = new (Platform::GetMemBlockType(),
-            "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameRequirementAnalyzers.cpp",
-            1604, 0x33, 0) UnitTypeData;
-        const auto& unitDefinitions = Definitions::GetUnitDefinitions();
-        const auto unitDefinition = std::find_if(unitDefinitions.begin(), unitDefinitions.end(),
-            [typeIt](const Definition::Unit* const& unit) {
-                return typeIt->second == unit->GetUnitType();
-            });
-        if (unitDefinition != unitDefinitions.end()) {
-            data->m_unit = UnitTypes((*unitDefinition)->GetCollectionIndex());
-        } else {
-            data->m_unit = UnitTypes(-1);
-            if (auto* log = Context::Globals::GetLogging()->GetLogFile(0xfb86ecbfu))
-                log->Message("UnitTypeRequirement: Could not find definition for unit %s",
-                    typeIt->second.c_str());
-        }
-        return data;
-    }
-    return nullptr;
-}
-
-// Linux XP2 RVA 0x20f2420
-GameRequirementAnalysis::DataPtr UnitTypeRequirement::clone(DataPtr data) const {
-    auto* copy = new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameRequirementAnalyzers.cpp",
-        1838, 0x33, 0) UnitTypeData;
-    copy->m_unit = static_cast<const UnitTypeData*>(data)->m_unit;
-    return copy;
-}
-
-// Linux XP2 RVA 0x20f23f0
-bool UnitTypeRequirement::MeetsRequirement(GameModifierAnalysis& analysis, DataPtr data, AiMapChanges&) const {
-    if (analysis.Unit != nullptr && data != nullptr) {
-        const UnitTypes& neededUnit = static_cast<const UnitTypeData*>(data)->m_unit;
-        return analysis.Unit->GetType() == neededUnit;
-    }
-    return false;
-}
-
-} // namespace GameCore::AI
-
-using StringMap = std::MSVC2012::unordered_map<std::string, std::string, std::MSVC2012::hash<std::string>,
-    std::equal_to<std::string>, std::allocator<std::pair<const std::string, std::string>>>;
 template std::string& StringMap::operator[](const std::string&);
 
 #ifndef C6_STD_HASH
@@ -1579,395 +1943,124 @@ bool AllianceTradeRouteRequirement::MeetsRequirement(
     return false;
 }
 
-// Linux XP2 RVA 0x20eeb80
-GameRequirementAnalysis::DataPtr CityHasGarrisonRequirement::InitializeData(
-    const GameEffects::Arguments&, const GameEffects::ArgumentList&) const {
-    return nullptr;
-}
+// Linux XP2 RVA 0x20f1e10
+GameRequirementAnalysis::DataPtr UnitPromotionClassMatchesRequirement::InitializeData(
+    const GameEffects::Arguments& arguments, const GameEffects::ArgumentList&) const {
+    PromotionClassData* data = nullptr;
+    const auto classIt = arguments.find("UnitPromotionClass");
+    if (classIt != arguments.end()) {
 
-// Linux XP2 RVA 0x20eeb90
-bool CityHasGarrisonRequirement::MeetsRequirement(GameModifierAnalysis& analysis, DataPtr, AiMapChanges&) const {
-    // The AI estimate uses population even when no unit occupies the city.
-    return analysis.City && analysis.City->GetPopulation() > 8;
-}
-
-// Linux XP2 RVA 0x20eefd0
-GameRequirementAnalysis::DataPtr CityHasPantheonRequirement::InitializeData(
-    const GameEffects::Arguments&, const GameEffects::ArgumentList&) const {
-    return nullptr;
-}
-
-// Linux XP2 RVA 0x20eefe0
-bool CityHasPantheonRequirement::MeetsRequirement(GameModifierAnalysis& analysis, DataPtr, AiMapChanges&) const {
-    if (analysis.City && analysis.Player) return analysis.City->GetOwner() == analysis.Player->GetID();
-    return false;
-}
-
-// Linux XP2 RVA 0x20ef2c0
-GameRequirementAnalysis::DataPtr DeclaredFriendRequirement::InitializeData(
-    const GameEffects::Arguments&, const GameEffects::ArgumentList&) const {
-    return nullptr;
-}
-
-// Linux XP2 RVA 0x20ef2d0
-bool DeclaredFriendRequirement::MeetsRequirement(GameModifierAnalysis& analysis, DataPtr, AiMapChanges&) const {
-    if (!analysis.Player || analysis.Opponent == static_cast<PlayerTypes>(-1)) return false;
-    return analysis.Player->GetDiplomacy().HasDeclaredFriendship(analysis.Opponent);
-}
-
-// Linux XP2 RVA 0x20ef340
-GameRequirementAnalysis::DataPtr HasDelegationRequirement::InitializeData(
-    const GameEffects::Arguments&, const GameEffects::ArgumentList&) const {
-    return nullptr;
-}
-
-// Linux XP2 RVA 0x20ef350
-bool HasDelegationRequirement::MeetsRequirement(GameModifierAnalysis& analysis, DataPtr, AiMapChanges&) const {
-    if (!analysis.Player || analysis.Opponent == static_cast<PlayerTypes>(-1)) return false;
-    return analysis.Player->GetDiplomacy().HasDelegationAt(analysis.Opponent);
-}
-
-// Linux XP2 RVA 0x20ef550
-GameRequirementAnalysis::DataPtr HasDenouncedRequirement::InitializeData(
-    const GameEffects::Arguments&, const GameEffects::ArgumentList&) const {
-    return nullptr;
-}
-
-// Linux XP2 RVA 0x20ef560
-bool HasDenouncedRequirement::MeetsRequirement(GameModifierAnalysis& analysis, DataPtr, AiMapChanges&) const {
-    if (!analysis.Player || analysis.Opponent == static_cast<PlayerTypes>(-1)) return false;
-    return analysis.Player->GetDiplomacy().HasDenounced(analysis.Opponent);
-}
-
-// Linux XP2 RVA 0x20efa40
-GameRequirementAnalysis::DataPtr OpponentIsBarbarianRequirement::InitializeData(
-    const GameEffects::Arguments&, const GameEffects::ArgumentList&) const {
-    return nullptr;
-}
-
-// Linux XP2 RVA 0x20efa50
-bool OpponentIsBarbarianRequirement::MeetsRequirement(
-    GameModifierAnalysis& analysis, DataPtr, AiMapChanges&) const {
-    if (analysis.Opponent != GameCore::PlayerTypes::NO_PLAYER) return GameCore::Context::Globals::GetPlayer(analysis.Opponent).IsBarbarian();
-    return true;
-}
-
-// Linux XP2 RVA 0x20efa70
-GameRequirementAnalysis::DataPtr OpponentIsDistrictRequirement::InitializeData(
-    const GameEffects::Arguments&, const GameEffects::ArgumentList&) const {
-    return nullptr;
-}
-
-// Linux XP2 RVA 0x20efa80
-bool OpponentIsDistrictRequirement::MeetsRequirement(GameModifierAnalysis& analysis, DataPtr, AiMapChanges&) const {
-    return analysis.DistrictInstance != nullptr;
-}
-
-// Linux XP2 RVA 0x20efa90
-GameRequirementAnalysis::DataPtr OpponentIsFortifiedRequirement::InitializeData(
-    const GameEffects::Arguments&, const GameEffects::ArgumentList&) const {
-    return nullptr;
-}
-
-// Linux XP2 RVA 0x20efaa0
-bool OpponentIsFortifiedRequirement::MeetsRequirement(GameModifierAnalysis& analysis, DataPtr, AiMapChanges&) const {
-    return analysis.Unit && analysis.Unit->GetFortifyTurns() > 0;
-}
-
-// Linux XP2 RVA 0x20f0000
-GameRequirementAnalysis::DataPtr PlayerAtPeaceRequirement::InitializeData(
-    const GameEffects::Arguments&, const GameEffects::ArgumentList&) const {
-    return nullptr;
-}
-
-// Linux XP2 RVA 0x20f0010
-bool PlayerAtPeaceRequirement::MeetsRequirement(GameModifierAnalysis& analysis, DataPtr, AiMapChanges&) const {
-    if (!analysis.Player || analysis.Opponent == static_cast<PlayerTypes>(-1)) return false;
-    return !analysis.Player->GetDiplomacy().IsAtWarWith(analysis.Opponent);
-}
-
-// Linux XP2 RVA 0x20effe0
-GameRequirementAnalysis::DataPtr PlayerAttackingRequirement::InitializeData(
-    const GameEffects::Arguments&, const GameEffects::ArgumentList&) const {
-    return nullptr;
-}
-
-// Linux XP2 RVA 0x20efff0
-bool PlayerAttackingRequirement::MeetsRequirement(GameModifierAnalysis&, DataPtr, AiMapChanges&) const {
-    return true;
-}
-
-// Linux XP2 RVA 0x20f08b0
-GameRequirementAnalysis::DataPtr PlayerGaveMostInfluenceRequirement::InitializeData(
-    const GameEffects::Arguments&, const GameEffects::ArgumentList&) const {
-    return nullptr;
-}
-
-// Linux XP2 RVA 0x20f08c0
-bool PlayerGaveMostInfluenceRequirement::MeetsRequirement(
-    GameModifierAnalysis& analysis, DataPtr, AiMapChanges&) const {
-    if (analysis.Opponent == GameCore::PlayerTypes::NO_PLAYER || !analysis.Player) return false;
-    const GameCore::Player::Instance& opponent =
-        GameCore::Player::Manager::GetInstance().GetPlayer(analysis.Opponent);
-    return opponent.GetInfluence().GetMostTokensReceived() <
-        opponent.GetInfluence().GetTokensReceived(analysis.Player->GetID()) + analysis.Count;
-}
-
-// Linux XP2 RVA 0x20f09b0
-GameRequirementAnalysis::DataPtr PlayerHasPantheonRequirement::InitializeData(
-    const GameEffects::Arguments&, const GameEffects::ArgumentList&) const {
-    return nullptr;
-}
-
-// Linux XP2 RVA 0x20f09c0
-bool PlayerHasPantheonRequirement::MeetsRequirement(
-    GameModifierAnalysis& analysis, DataPtr, AiMapChanges&) const {
-    if (analysis.Player) return analysis.Player->GetID() == analysis.Opponent;
-    return false;
-}
-
-} // namespace GameCore::AI
-
-#include "Civ6/Src/GameCore/XP2/Common/Game_Eras.h"
-
-namespace GameCore::AI {
-
-// Linux XP2 RVA 0x20f0940
-GameRequirementAnalysis::DataPtr PlayerInGoldenAgeRequirement::InitializeData(
-    const GameEffects::Arguments&, const GameEffects::ArgumentList&) const {
-    return nullptr;
-}
-
-// Linux XP2 RVA 0x20f0950
-bool PlayerInGoldenAgeRequirement::MeetsRequirement(
-    GameModifierAnalysis& analysis, DataPtr, AiMapChanges&) const {
-    if (!analysis.Player) return false;
-    const GameCore::Game::Eras& gameEras = GameCore::Game::Eras::Get();
-    return gameEras.HasGoldenAge(analysis.Player->GetID()) ||
-        gameEras.HasHeroicGoldenAge(analysis.Player->GetID());
-}
-
-// Linux XP2 RVA 0x20f0040
-GameRequirementAnalysis::DataPtr PlayerIsBarbarianRequirement::InitializeData(
-    const GameEffects::Arguments&, const GameEffects::ArgumentList&) const {
-    return nullptr;
-}
-
-// Linux XP2 RVA 0x20f0050
-bool PlayerIsBarbarianRequirement::MeetsRequirement(
-    GameModifierAnalysis& analysis, DataPtr, AiMapChanges&) const {
-    return analysis.Player && analysis.Player->IsBarbarian();
-}
-
-// Linux XP2 RVA 0x20f0070
-GameRequirementAnalysis::DataPtr PlayerIsMinorCivRequirement::InitializeData(
-    const GameEffects::Arguments&, const GameEffects::ArgumentList&) const {
-    return nullptr;
-}
-
-// Linux XP2 RVA 0x20f0080
-bool PlayerIsMinorCivRequirement::MeetsRequirement(GameModifierAnalysis& analysis, DataPtr, AiMapChanges&) const {
-    return analysis.Player && !analysis.Player->IsMajor() && !analysis.Player->IsBarbarian();
-}
-
-} // namespace GameCore::AI
-
-#include "Civ6/Src/GameCore/XP2/Common/Player_Religion.h"
-
-namespace GameCore::AI {
-
-// Linux XP2 RVA 0x20f00b0
-GameRequirementAnalysis::DataPtr PlayerIsReligionFounderRequirement::InitializeData(
-    const GameEffects::Arguments&, const GameEffects::ArgumentList&) const {
-    return nullptr;
-}
-
-// Linux XP2 RVA 0x20f00c0
-bool PlayerIsReligionFounderRequirement::MeetsRequirement(
-    GameModifierAnalysis& analysis, DataPtr, AiMapChanges&) const {
-    if (analysis.Religion == GameCore::ReligionTypes::NO_RELIGION) return true;
-    if (!analysis.Player) return false;
-    return analysis.Player->GetReligion().IsReligionCreatedBy(
-        analysis.Religion, analysis.Player->GetID());
-}
-
-} // namespace GameCore::AI
-
-namespace GameCore::AI {
-
-// Linux XP2 RVA 0x20eda20
-GameRequirementAnalysis::DataPtr PlotAdjacentToCoastRequirement::InitializeData(
-    const GameEffects::Arguments&, const GameEffects::ArgumentList&) const {
-    return nullptr;
-}
-
-// Linux XP2 RVA 0x20eda30
-bool PlotAdjacentToCoastRequirement::MeetsRequirement(
-    GameModifierAnalysis& analysis, DataPtr, AiMapChanges&) const {
-    if (analysis.Plot) {
-        const auto& map = Context::Globals::GetMap();
-        bool hasNeighborCoast = false;
-        // Linux XP2 RVA 0x20f2740
-        const auto checkForDistrictFcn =
-            [&hasNeighborCoast](const Map::Plot::Instance* plot) {
-                if (plot->IsShallowWater()) hasNeighborCoast = true;
-            };
-        map->IterateRing(analysis.Plot, 1, checkForDistrictFcn);
-        if (hasNeighborCoast) return true;
+        data = new (Platform::GetMemBlockType(),
+            "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameRequirementAnalyzers.cpp",
+            1726, 0x33, 0) PromotionClassData;
+        data->m_promotionClass = classIt->second.c_str();
     }
-    return false;
+    return data;
 }
 
-} // namespace GameCore::AI
-
-namespace GameCore::AI {
-
-// Linux XP2 RVA 0x20edae0
-GameRequirementAnalysis::DataPtr PlotAdjacentToLakeRequirement::InitializeData(
-    const GameEffects::Arguments&, const GameEffects::ArgumentList&) const {
-    return nullptr;
-}
-
-// Linux XP2 RVA 0x20edaf0
-bool PlotAdjacentToLakeRequirement::MeetsRequirement(
-    GameModifierAnalysis& analysis, DataPtr, AiMapChanges&) const {
-    if (analysis.Plot) {
-        const auto& map = Context::Globals::GetMap();
-        bool hasNeighborLake = false;
-        // Linux XP2 RVA 0x20f2830
-        const auto checkForDistrictFcn =
-            [&hasNeighborLake](const Map::Plot::Instance* plot) {
-                if (plot->IsLake()) hasNeighborLake = true;
-            };
-        map->IterateRing(analysis.Plot, 1, checkForDistrictFcn);
-        if (hasNeighborLake) return true;
-    }
-    return false;
-}
-
-} // namespace GameCore::AI
-
-#include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTree.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/Manager.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Units.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/Blackboard.h"
-#include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesContainers.h"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Placement.h"
-
-namespace GameCore::AI {
-
-// Linux XP2 RVA 0x20ee0b0
-GameRequirementAnalysis::DataPtr PlotAdjacentToOwnerRequirement::InitializeData(
-    const GameEffects::Arguments&, const GameEffects::ArgumentList&) const {
-    return nullptr;
-}
-
-// Linux XP2 RVA 0x20ee0c0
-bool PlotAdjacentToOwnerRequirement::MeetsRequirement(
-    GameModifierAnalysis& analysis, DataPtr, AiMapChanges&) const {
-    if (analysis.Player && analysis.Unit) {
-        if (analysis.Unit1 != static_cast<GameCore::UnitTypes>(-1)) {
-            const auto& units = analysis.Player->GetUnits();
-            for (const auto& unit : units) {
-                if (unit.GetType() == analysis.Unit1 && unit.GetAiController() == -1) {
-                    return false;
-                }
-            }
+// Linux XP2 RVA 0x20f1f20
+bool UnitPromotionClassMatchesRequirement::MeetsRequirement(
+    GameModifierAnalysis& analysis, DataPtr data, AiMapChanges&) const {
+    if (analysis.Unit != nullptr && data != nullptr) {
+        const auto* const classData = static_cast<const PromotionClassData*>(data);
+        const auto* const unitDef = Definitions::GetUnitDefinitions().At(unsigned(analysis.Unit->GetType()));
+        if (unitDef && classData) {
+            return classData->m_promotionClass.Equals(unitDef->GetPromotionClass());
         }
+    } else if (analysis.City != nullptr) {
+        return true;
+    }
+    return false;
+}
 
-        if (analysis.Unit->GetAiController() != -1) {
-            const auto* controllingTree = analysis.Player->GetBehaviorTreeManager().FindById(
-                analysis.Unit->GetAiController());
-            if (controllingTree && controllingTree->GetOperation()) return true;
+// Linux XP2 RVA 0x20f1fa0
+GameRequirementAnalysis::DataPtr UnitPromotionClassMatchesRequirement::clone(DataPtr data) const {
+    auto* copy = new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameRequirementAnalyzers.cpp",
+        1755, 0x33, 0) PromotionClassData;
+    copy->m_promotionClass = static_cast<const PromotionClassData*>(data)->m_promotionClass;
+    return copy;
+}
+
+// Linux XP2 RVA 0x20f2030
+GameRequirementAnalysis::DataPtr UnitTagRequirement::InitializeData(
+    const GameEffects::Arguments& arguments, const GameEffects::ArgumentList&) const {
+    UnitTagData* data = nullptr;
+    const auto tagIt = arguments.find("Tag");
+    if (tagIt != arguments.end()) {
+        data = new (Platform::GetMemBlockType(),
+            "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameRequirementAnalyzers.cpp",
+            997, 0x33, 0) UnitTagData;
+        data->m_tag = tagIt->second.c_str();
+    }
+    return data;
+}
+
+// Linux XP2 RVA 0x20f2140
+bool UnitTagRequirement::MeetsRequirement(
+    GameModifierAnalysis& analysis, DataPtr data, AiMapChanges&) const {
+    if (analysis.Unit != nullptr && data != nullptr) {
+        const auto& neededTag = static_cast<const UnitTagData*>(data)->m_tag;
+        const auto* const unitDef = Definitions::GetUnitDefinitions().At(unsigned(analysis.Unit->GetType()));
+        if (unitDef) {
+            const unsigned int unitType = unitDef->GetTypeHash();
+            return Context::Globals::GetTags()->HasTag(unitType, neededTag.c_str());
         }
     }
-    return analysis.Player != nullptr;
-}
-
-// Linux XP2 RVA 0x20ee5f0
-GameRequirementAnalysis::DataPtr PlotAdjacentToRiverRequirement::InitializeData(
-    const GameEffects::Arguments&, const GameEffects::ArgumentList&) const {
-    return nullptr;
-}
-
-// Linux XP2 RVA 0x20ee600
-bool PlotAdjacentToRiverRequirement::MeetsRequirement(
-    GameModifierAnalysis& analysis, DataPtr, AiMapChanges&) const {
-    if (analysis.Plot) return analysis.Plot->IsRiver();
-
-    if (analysis.DistrictInstance) {
-        const auto* pkPlot = analysis.DistrictInstance->GetPlot();
-        if (pkPlot) return pkPlot->IsRiver();
-    } else if (analysis.City) {
-        const auto* pkPlot = analysis.City->GetPlot();
-        if (pkPlot) return pkPlot->IsRiver();
-    }
     return false;
 }
 
-// Linux XP2 RVA 0x20f09f0
-GameRequirementAnalysis::DataPtr PlotHasDistrict::InitializeData(
-    const GameEffects::Arguments&, const GameEffects::ArgumentList&) const {
-    return nullptr;
+// Linux XP2 RVA 0x20f21d0
+GameRequirementAnalysis::DataPtr UnitTagRequirement::clone(DataPtr data) const {
+    auto* copy = new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameRequirementAnalyzers.cpp",
+        1791, 0x33, 0) UnitTagData;
+    copy->m_tag = static_cast<const UnitTagData*>(data)->m_tag;
+    return copy;
 }
 
-// Linux XP2 RVA 0x20f0a00
-bool PlotHasDistrict::MeetsRequirement(
-    GameModifierAnalysis& analysis, DataPtr, AiMapChanges& changes) const {
-    if (analysis.Plot) {
-        const int plotIndex = analysis.Plot->GetIndex();
-        const auto change = std::find_if(changes.begin(), changes.end(),
-            // Linux XP2 RVA 0x20f2fe0
-            [plotIndex](const AiMapChange& change) {
-                return change.PlotIndex == plotIndex;
+// Linux XP2 RVA 0x20f2260
+GameRequirementAnalysis::DataPtr UnitTypeRequirement::InitializeData(
+    const GameEffects::Arguments& arguments, const GameEffects::ArgumentList&) const {
+    const auto typeIt = arguments.find("UnitType");
+    if (typeIt != arguments.end()) {
+        auto* data = new (Platform::GetMemBlockType(),
+            "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameRequirementAnalyzers.cpp",
+            1604, 0x33, 0) UnitTypeData;
+        const auto& unitDefinitions = Definitions::GetUnitDefinitions();
+        const auto unitDefinition = std::find_if(unitDefinitions.begin(), unitDefinitions.end(),
+            [typeIt](const Definition::Unit* const& unit) {
+                return typeIt->second == unit->GetUnitType();
             });
-        if (change != changes.end() && change->AddedDistrict != static_cast<DistrictTypes>(-1)) return true;
-        return analysis.Plot->GetCityAttributes().GetDistrictType() != static_cast<DistrictTypes>(-1);
+        if (unitDefinition != unitDefinitions.end()) {
+            data->m_unit = UnitTypes((*unitDefinition)->GetCollectionIndex());
+        } else {
+            data->m_unit = UnitTypes(-1);
+            if (auto* log = Context::Globals::GetLogging()->GetLogFile(0xfb86ecbfu))
+                log->Message("UnitTypeRequirement: Could not find definition for unit %s",
+                    typeIt->second.c_str());
+        }
+        return data;
+    }
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x20f23f0
+bool UnitTypeRequirement::MeetsRequirement(GameModifierAnalysis& analysis, DataPtr data, AiMapChanges&) const {
+    if (analysis.Unit != nullptr && data != nullptr) {
+        const UnitTypes& neededUnit = static_cast<const UnitTypeData*>(data)->m_unit;
+        return analysis.Unit->GetType() == neededUnit;
     }
     return false;
 }
 
-// Linux XP2 RVA 0x20f1170
-GameRequirementAnalysis::DataPtr PlotIsCoastRequirement::InitializeData(
-    const GameEffects::Arguments&, const GameEffects::ArgumentList&) const {
-    return nullptr;
-}
-
-// Linux XP2 RVA 0x20f1180
-bool PlotIsCoastRequirement::MeetsRequirement(GameModifierAnalysis& analysis, DataPtr, AiMapChanges&) const {
-    return analysis.Plot && analysis.Plot->IsShallowWater();
-}
-
-// Linux XP2 RVA 0x20f11a0
-GameRequirementAnalysis::DataPtr PlotIsHillsRequirement::InitializeData(
-    const GameEffects::Arguments&, const GameEffects::ArgumentList&) const {
-    return nullptr;
-}
-
-// Linux XP2 RVA 0x20f11b0
-bool PlotIsHillsRequirement::MeetsRequirement(GameModifierAnalysis& analysis, DataPtr, AiMapChanges&) const {
-    return analysis.Plot && analysis.Plot->IsHills();
-}
-
-} // namespace GameCore::AI
-
-#include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Manager.h"
-
-namespace GameCore::AI {
-
-// Linux XP2 RVA 0x20f1b10
-GameRequirementAnalysis::DataPtr PlotResourceVisibleRequirement::InitializeData(
-    const GameEffects::Arguments&, const GameEffects::ArgumentList&) const {
-    return nullptr;
-}
-
-// Linux XP2 RVA 0x20f1b20
-bool PlotResourceVisibleRequirement::MeetsRequirement(
-    GameModifierAnalysis& analysis, DataPtr, AiMapChanges&) const {
-    if (!analysis.Plot || !analysis.Player) return false;
-
-    return Context::Globals::GetMap()->GetPlayerVisibility().GetRevealedResourceType(analysis.Player->GetID(), analysis.Plot->GetIndex()) !=
-           static_cast<GameCore::ResourceTypes>(0);
+// Linux XP2 RVA 0x20f2420
+GameRequirementAnalysis::DataPtr UnitTypeRequirement::clone(DataPtr data) const {
+    auto* copy = new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameRequirementAnalyzers.cpp",
+        1838, 0x33, 0) UnitTypeData;
+    copy->m_unit = static_cast<const UnitTypeData*>(data)->m_unit;
+    return copy;
 }
 
 } // namespace GameCore::AI

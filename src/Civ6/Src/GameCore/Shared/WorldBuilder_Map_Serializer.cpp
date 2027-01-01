@@ -1,125 +1,244 @@
 #include "CivTech/Libs/Platform/Common/Platform_String.h"
+
 #include "CivTech/Libs/Database/include/Database_Interfaces.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Configuration_Game.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities.h"
+
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Manager.h"
+
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Map_Manager.h"
+
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Player_Serializer.h"
+
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_SerializationDatabase.h"
+
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
+
 #include "EASTL/list.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Configuration_Player.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/Area_Builder.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Feature_Instance.h"
+
 #include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_Feature_Manager.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Map_Visibility_Builder.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Manager.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Map.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/Resource_Builder.h"
+
 #include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_River_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/Start_Positioner.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/Terrain_Builder.h"
+
 #include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_Terrain_Manager.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameCoreTypes_Conversion.h"
+
 #include "CivTech/Libs/FileSystem/Common/Path_Buffer.h"
+
 #include "CivTech/Libs/String/Common/String_Basic.h"
+
 #include "CivTech/Libs/String/Common/String_Buffer.h"
+
 #include "CivTech/Libs/String/Common/String_Base.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/CityBuild.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Diplomacy.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Culture.h"
+
 #include "Civ6/Src/GameCore/Shared/GameAttribute.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/MapChanges.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTree.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/Blackboard.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/SiteEvaluator.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/BarbarianTribe_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_Gossip_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Trade_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Buildings.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_CulturalIdentity.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Religion.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Growth.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/World_Congress.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Emergency_Manager.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Game_Capabilities.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Climate.h"
+
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Region.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Trade_Route.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Sight.h"
+
 #include "CivTech/Libs/Localization/include/Localization.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Trade_Graph.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Core_Component.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Core_Component_Container.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariable.h"
+
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.inl"
+
 #include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_Sparse_Plot_Vector.h"
+
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_StartRegion.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_UnitContainer.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+
 #include "Civ6/Src/GameCore/Shared/Random.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities_WeightedVector.h"
+
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Command_Manager.h"
+
 #include "WIP/ASL.Shared/Public/Emu/MSVC/ASL.MSVCXhash2012.h"
+
 #include "WIP/ASL.Shared/Public/Emu/MSVC/Override/unordered_map"
+
 #include "WIP/ASL.Shared/Public/Emu/MSVC/Override/unordered_set"
+
 #include "CivTech/Libs/Platform/Common/Platform_Atomics.h"
+
 #include "CivTech/Libs/Types/Types_BaseMath.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchive.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.h"
+
 #include "CivTech/Libs/String/Common/String_PaletteAllocator.h"
+
 #include "CivTech/Libs/String/Common/String_Palette.h"
+
 #include "CivTech/Libs/Types/Types_BlockAllocator.h"
+
 #include "CivTech/Libs/Types/Types_List.h"
+
 #include "CivTech/Libs/Types/Types_Vector.h"
+
 #include "CivTech/Libs/Types/Types_Pair.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Configuration_Map.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
+
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Area.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Types.h"
+
 #include "Civ6/Src/GameCore/Core/Common/City_CManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_NamedRiver.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomEvent.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/District_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Value_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_RandomEvents.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Plot_CityAttributes.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
+
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Value_Manager.h"
+
 #include "CivTech/SDKSources/HavokScript/source/lua.h"
+
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Mod_Manager.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_Utility.h"
+
 #include "Civ6/Src/GameCore/Core/Lua/Lua_Utility.h"
+
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Map_Serializer.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_CityContainer.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_CityPlots.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Improvement_Builder.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Route_Builder.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Plot_Reflection.h"
 
 namespace Platform {
+
 int _stricmp(const char*, const char*);
+
 int strcmp(const char*, const char*);
+
 double strtod(const char*, char**);
+
 long strtol(const char*, char**, int);
-}
+
+} // namespace Platform
 
 namespace GameCore::WorldBuilder::Map {
 
@@ -164,38 +283,14 @@ bool WriteMap(IDatabasePtr pkDatabase, const GameCore::Map::Instance* pkMap) {
     return true;
 }
 
+static void ApplyMapAttribute(GameCore::Map::Instance*, const char* pszName, const char* pszValue);
+
 // Linux XP2 RVA 0x2d636d0
 static void ApplyMapAttribute(GameCore::Configuration::Game::Instance& kConfig,
                               const char* pszName, const char*) {
     (void)kConfig.EditMapConfiguration();
     if (Platform::_stricmp(pszName, "MapScript"))
         (void)Platform::_stricmp(pszName, "Ruleset");
-}
-
-// Linux XP2 RVA 0x2d635a0
-bool ReadMapConfiguration(GameCore::WorldBuilder::IDatabasePtr pkDatabase,
-                          GameCore::Configuration::Game::Instance& kConfig) {
-    GameCore::Configuration::Map::Instance& kMapConfig = kConfig.EditMapConfiguration();
-    bool bSuccess = false;
-    {
-        if (Database::QueryPtr pQuery{pkDatabase->Query(
-                "SELECT MapSizeType from Map Where ID = ? LIMIT 1", -1)}) {
-            pQuery->BindText(1, "Default", -1);
-            if (pQuery->Step()) {
-                int i = 0;
-                kMapConfig.SetMapSize(static_cast<GameCore::MapSizeTypes>(
-                    GameCore::Utilities::MakeHash(pQuery->GetText(i++))));
-                bSuccess = true;
-            }
-        }
-    }
-    Database::QueryPtr pQuery(pkDatabase->Query(
-        "SELECT Name, Value from MapAttributes", -1));
-    while (pQuery && pQuery->Step()) {
-        int i = 0;
-        ApplyMapAttribute(kConfig, pQuery->GetText(i++), pQuery->GetText(i++));
-    }
-    return bSuccess;
 }
 
 // Linux XP2 RVA 0x2d63580
@@ -235,6 +330,32 @@ bool ReadMap(IDatabasePtr pkDatabase, GameCore::Map::Instance* pkMap) {
             int i = 0;
             ApplyMapAttribute(pkMap, pQuery->GetText(i++), pQuery->GetText(i++));
         }
+    }
+    return bSuccess;
+}
+
+// Linux XP2 RVA 0x2d635a0
+bool ReadMapConfiguration(GameCore::WorldBuilder::IDatabasePtr pkDatabase,
+                          GameCore::Configuration::Game::Instance& kConfig) {
+    GameCore::Configuration::Map::Instance& kMapConfig = kConfig.EditMapConfiguration();
+    bool bSuccess = false;
+    {
+        if (Database::QueryPtr pQuery{pkDatabase->Query(
+                "SELECT MapSizeType from Map Where ID = ? LIMIT 1", -1)}) {
+            pQuery->BindText(1, "Default", -1);
+            if (pQuery->Step()) {
+                int i = 0;
+                kMapConfig.SetMapSize(static_cast<GameCore::MapSizeTypes>(
+                    GameCore::Utilities::MakeHash(pQuery->GetText(i++))));
+                bSuccess = true;
+            }
+        }
+    }
+    Database::QueryPtr pQuery(pkDatabase->Query(
+        "SELECT Name, Value from MapAttributes", -1));
+    while (pQuery && pQuery->Step()) {
+        int i = 0;
+        ApplyMapAttribute(kConfig, pQuery->GetText(i++), pQuery->GetText(i++));
     }
     return bSuccess;
 }
@@ -620,11 +741,14 @@ bool ReadStartPositions(IDatabasePtr pkDatabase, GameCore::Map::Instance* pkMap)
     return true;
 }
 
-// Linux XP2 RVA 0x2d66480
-bool Serializer::ReadRequiredConfiguration(
-    GameCore::WorldBuilder::IDatabasePtr pkDatabase,
-    GameCore::Configuration::Game::Instance& kConfig) {
-    return ReadMapConfiguration(pkDatabase, kConfig);
+// Linux XP2 RVA 0x2d663a0
+bool Serializer::Write(GameCore::WorldBuilder::IDatabasePtr pkDatabase) {
+    auto& instance = GameCore::WorldBuilder::Manager::GetInstance();
+    auto* map = GameCore::Context::Globals::GetMap();
+    GameCore::WorldBuilder::Map::WriteMap(pkDatabase, map);
+    GameCore::WorldBuilder::Map::WritePlots(pkDatabase, map);
+    if (instance.IsAdvancedMode()) return GameCore::WorldBuilder::Map::WriteStartPositions(pkDatabase, map);
+    return true;
 }
 
 // Linux XP2 RVA 0x2d66400
@@ -639,6 +763,20 @@ bool Serializer::Read(IDatabasePtr pkDatabase) {
         map->GetCityPlots().RestoreValidDomainData();
     }
     return result;
+}
+
+// Linux XP2 RVA 0x2d66470
+bool Serializer::ReadConfiguration(
+    GameCore::WorldBuilder::IDatabasePtr pkDatabase,
+    GameCore::Configuration::Game::Instance& kConfig) {
+    return ReadMapConfiguration(pkDatabase, kConfig);
+}
+
+// Linux XP2 RVA 0x2d66480
+bool Serializer::ReadRequiredConfiguration(
+    GameCore::WorldBuilder::IDatabasePtr pkDatabase,
+    GameCore::Configuration::Game::Instance& kConfig) {
+    return ReadMapConfiguration(pkDatabase, kConfig);
 }
 
 // Linux XP2 RVA 0x2d66490
@@ -712,23 +850,6 @@ void Serializer::ReadCityDependentAttributes(IDatabasePtr pkDatabase) {
             }
         }
     }
-}
-
-// Linux XP2 RVA 0x2d663a0
-bool Serializer::Write(GameCore::WorldBuilder::IDatabasePtr pkDatabase) {
-    auto& instance = GameCore::WorldBuilder::Manager::GetInstance();
-    auto* map = GameCore::Context::Globals::GetMap();
-    GameCore::WorldBuilder::Map::WriteMap(pkDatabase, map);
-    GameCore::WorldBuilder::Map::WritePlots(pkDatabase, map);
-    if (instance.IsAdvancedMode()) return GameCore::WorldBuilder::Map::WriteStartPositions(pkDatabase, map);
-    return true;
-}
-
-// Linux XP2 RVA 0x2d66470
-bool Serializer::ReadConfiguration(
-    GameCore::WorldBuilder::IDatabasePtr pkDatabase,
-    GameCore::Configuration::Game::Instance& kConfig) {
-    return ReadMapConfiguration(pkDatabase, kConfig);
 }
 
 } // namespace GameCore::WorldBuilder::Map

@@ -1,134 +1,242 @@
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Districts.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Culture.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Espionage.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_NameManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Techs.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Treasury.h"
+
 #include "Civ6/Src/GameCore/Shared/Reporting_Event.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Rules_Economic.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_SpyCounterspy.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities_Queue.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities_WeightedVector.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+
 #include "CivTech/Libs/Types/Types_FastDelegate.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Manager.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitOperation.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/District_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Plot_CityAttributes.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Cities.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Districts.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Units.h"
+
 #include "Civ6/Src/GameCore/Shared/Reporting_Notification.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Espionage.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Experience.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Unit_Manager.h"
+
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Placement.h"
+
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Rules_Espionage.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Rules_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Control_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Region.h"
+
 #include "CivTech/Libs/Localization/include/Localization.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Trade_Graph.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Core_Component.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Core_Component_Container.h"
+
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_BuildQueue.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Buildings.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Culture.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Growth.h"
+
 #include "Civ6/Src/GameCore/Core/Common/City_IInstance.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/CityOperations/City_Operations_Build.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Placement.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Power.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Religion.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Resources.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.inl"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_UnitContainer.h"
+
 #include "Civ6/Src/GameCore/Shared/Optional.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ParentPtr.h"
+
 #include "Civ6/Src/GameCore/Shared/Random.h"
+
 #include "Civ6/Src/GameCore/Shared/SharedParameters.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Archaeology.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_GreatPerson.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariable.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Hero.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Unit_IInstance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_BaseHandler.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Religion.h"
+
 #include "Civ6/Src/GameCore/Interfaces/RecycledIDContainer.h"
+
 #include "CivTech/Libs/Types/Types_BaseMath.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchive.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.h"
+
 #include "CivTech/Libs/String/Common/String_Basic.h"
+
 #include "CivTech/Libs/String/Common/String_PaletteAllocator.h"
+
 #include "CivTech/Libs/Types/Types_BlockAllocator.h"
+
 #include "CivTech/Libs/Types/Types_Vector.h"
+
 #include "CivTech/Libs/Types/Types_HashTable.h"
+
 #include "CivTech/Libs/Types/Types_Pair.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+
 #include "Civ6/Src/GameCore/Core/Common/City_CInstance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Citizens.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Combat.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_CulturalIdentity.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Gold.h"
+
 #include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_BaseHandler.h"
+
 #include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_Request.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+
 #include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+
 #include "CivTech/Libs/Database/include/Database_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Plot_Reflection.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_DiplomacyBlackboard.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Unit_CInstance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Queue.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_RockBand.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Trade.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Rules_Espionage_Shared.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Notifications/Notification_Instance.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Rules_Player_Shared.h"
 
 namespace GameCore::Rules::Espionage {
 
-// Linux XP2 RVA 0x2be6280
-bool Instance::IsKindOf(uint type) const {
-    if (type == 0 || type == 0x34668093) return true;
-    return false;
-}
-
-// Linux XP2 RVA 0x2be62a0
-bool Instance::IsFinalKindOf(uint type) const {
-    return type == 0x34668093;
-}
-
-static Instance* ms_pkInstance = nullptr;
+static void AddCityName(Localization::String& summary, const City::Instance* city);
 
 static void AddCityName(Localization::String& summary, const City::Instance* city);
+
+static constexpr int iThreeDieSixProb[] = {
+    0, 0, 0, 1, 3, 6, 10, 15, 21, 25, 27, 27, 25, 21, 15, 10, 6, 3, 1
+};
+
+static Instance* ms_pkInstance = nullptr;
 
 // Linux XP2 RVA 0x2be61f0
 IInstance* Create() {
@@ -143,11 +251,41 @@ IInstance* Create() {
 // Linux XP2 RVA 0x2be6270
 Instance& Get() { return *ms_pkInstance; }
 
+// Linux XP2 RVA 0x2be6280
+bool Instance::IsKindOf(uint type) const {
+    if (type == 0 || type == 0x34668093) return true;
+    return false;
+}
+
+// Linux XP2 RVA 0x2be62a0
+bool Instance::IsFinalKindOf(uint type) const {
+    return type == 0x34668093;
+}
+
+void Instance::DisplaceSpiesOnAlliance(const City::Instance* city, PlayerTypes ally) {
+    if (city && ally != PlayerTypes::NO_PLAYER)
+        DisplacePlayerSpiesFromCity(city, ally, EspionageCityDisplacementReasonTypes::DISPLACEMENT_REASON_ALLIANCE);
+}
+
+// Linux XP2 RVA 0x2be62b0
+Instance::Instance() : m_uiLastReadVersion(0) {}
+
 // Linux XP2 RVA 0x2be62e0
 void Instance::Read(::Serialization::IStream& stream) { stream >> m_uiLastReadVersion; }
 
+// Linux XP2 RVA 0x2be62f0
+void Instance::Write(::Serialization::OStream &) {}
+
 // Linux XP2 RVA 0x2be6300
 void Instance::Initialize() { m_uiLastReadVersion = 0; }
+
+} // namespace GameCore::Rules::Espionage
+
+// Linux XP2 RVA 0x2be6310
+void GameCore::Rules::Espionage::Instance::InitializePostLoad() {
+}
+
+namespace GameCore::Rules::Espionage {
 
 // Linux XP2 RVA 0x2be6320
 void Instance::Uninitialize() {
@@ -155,9 +293,16 @@ void Instance::Uninitialize() {
     ms_pkInstance = nullptr;
 }
 
-static constexpr int iThreeDieSixProb[] = {
-    0, 0, 0, 1, 3, 6, 10, 15, 21, 25, 27, 27, 25, 21, 15, 10, 6, 3, 1
-};
+// Linux XP2 RVA 0x2be7fc0
+static void AddCityName(Localization::String& summary, const City::Instance* city) {
+    if (city) {
+        summary << city->GetName();
+    } else {
+        Localization::String unknownCity;
+        unknownCity = static_cast<const Localization::String&>(Localization::Lookup("LOC_UI_RELIGION_UNKNOWN_CITY"));
+        summary << unknownCity.toUTF8();
+    }
+}
 
 // Linux XP2 RVA 0x2be6350
 GameCore::Rules::EspionageResultTypes Instance::GetEspionageResult(
@@ -169,42 +314,6 @@ GameCore::Rules::EspionageResultTypes Instance::GetEspionageResult(
     for (int i = 0; i < 6; ++i) weightedResults.push_back(i, results[static_cast<uint>(i)]);
     return static_cast<Rules::EspionageResultTypes>(
         weightedResults.ChooseByWeight(&rndFcn, "Rolling Espionage Result"));
-}
-
-// Linux XP2 RVA 0x2be6470
-Instance::ResultsArray Instance::GetResultsArray(UnitOperationTypes operation, const Unit::Instance* spy,
-                                                const Unit::Instance* counter, const PlotCoord& location) {
-    ResultsArray aReturnValue;
-    aReturnValue.resize(6, 0);
-    int iNeededDieRoll = ComputeNeededDieRoll(operation, spy, counter, location);
-
-    int iSuccessUndetected = iNeededDieRoll;
-    iSuccessUndetected = std::min(iSuccessUndetected, 18);
-    iSuccessUndetected = std::max(iSuccessUndetected, 8);
-    aReturnValue[5] = GetNumRollsForResult(iSuccessUndetected, 18);
-
-    int iSuccessMustEscape = iNeededDieRoll - 2;
-    iSuccessMustEscape = std::min(iSuccessMustEscape, 17);
-    iSuccessMustEscape = std::max(iSuccessMustEscape, 7);
-    aReturnValue[4] = GetNumRollsForResult(iSuccessMustEscape, iSuccessUndetected - 1);
-
-    int iFailUndetected = iNeededDieRoll - 3;
-    iFailUndetected = std::min(iFailUndetected, 16);
-    iFailUndetected = std::max(iFailUndetected, 6);
-    aReturnValue[3] = GetNumRollsForResult(iFailUndetected, iSuccessMustEscape - 1);
-
-    int iFailMustEscape = iNeededDieRoll - 5;
-    iFailMustEscape = std::min(iFailMustEscape, 15);
-    iFailMustEscape = std::max(iFailMustEscape, 5);
-    aReturnValue[2] = GetNumRollsForResult(iFailMustEscape, iFailUndetected - 1);
-
-    int iCaptured = iNeededDieRoll - 7;
-    iCaptured = std::min(iCaptured, 14);
-    iCaptured = std::max(iCaptured, 4);
-    aReturnValue[1] = GetNumRollsForResult(iCaptured, iFailMustEscape - 1);
-
-    aReturnValue[0] = GetNumRollsForResult(3, iCaptured - 1);
-    return aReturnValue;
 }
 
 // Linux XP2 RVA 0x2be6620
@@ -355,22 +464,6 @@ Rules::EspionageResultTypes Instance::GetEscapeResult(
         weightedResults.ChooseByWeight(&random, "Rolling Espionage Result"));
 }
 
-// Linux XP2 RVA 0x2be74c0
-Instance::ResultsArray Instance::GetEscapeResultsArray(Unit::Instance* spy, Unit::Instance* counter, bool police) {
-    ResultsArray aReturnValue;
-    aReturnValue.resize(6, 0);
-    const int iNeededDieRoll = ComputeEscapeNeededDieRoll(spy, counter, police);
-    aReturnValue[5] = 0;
-    aReturnValue[4] = 0;
-    aReturnValue[3] = 0;
-    const int iFailMustEscape = GetNumRollsForResult(iNeededDieRoll, 18);
-    aReturnValue[2] = iFailMustEscape;
-    const int iCaptured = GetNumRollsForResult(iNeededDieRoll - 2, iNeededDieRoll - 1);
-    aReturnValue[1] = iCaptured;
-    aReturnValue[0] = GetNumRollsForResult(3, iNeededDieRoll - 3);
-    return aReturnValue;
-}
-
 // Linux XP2 RVA 0x2be75c0
 void Instance::JumpToCityCenter(Unit::Instance* spy, UnitOperationTypes operation) {
     if (!spy->GetPlot()) return;
@@ -381,53 +474,6 @@ void Instance::JumpToCityCenter(Unit::Instance* spy, UnitOperationTypes operatio
     } else {
         KillSpy(operation, spy, nullptr);
     }
-}
-
-// Linux XP2 RVA 0x2be7650
-void Instance::KillSpy(UnitOperationTypes operation, Unit::Instance* spy, Unit::Instance* counter) {
-    const auto& operationDefinitions = Definitions::GetUnitOperationDefinitions();
-    if (!spy->GetPlot()) return;
-    City::Instance* city = City::CManager::EditCity(spy->GetPlot()->GetCityAttributes().GetOwningCity());
-    PlayerTypes cityOwner = city ? city->GetOwner() : spy->GetOwner();
-
-    Reporting::Event::Send(0xc1300ee7u, spy->GetComponentID(), 0);
-    const PlotCoord spyLocation = spy->GetLocation();
-    const PlayerTypes owner = spy->GetOwner();
-    Context::Globals::EditPlayer(owner).EditUnits().DelayedDestroy(spy);
-    Reporting::Event::Send(Reporting::Event::Type(0x8282be20u, 0x2abc3323u), static_cast<int>(owner),
-                            static_cast<int>(counter ? counter->GetOwner() : PlayerTypes::NO_PLAYER));
-
-    Localization::String summary;
-    summary = Localization::Lookup("LOC_NOTIFICATION_SPY_KILLED_SUMMARY");
-    summary << spy->GetName();
-    const Definition::UnitOperation* operationDefinition =
-        operationDefinitions.Find(static_cast<uint>(operation));
-    if (!operationDefinition) summary << "";
-    else summary << operationDefinition->GetDescription();
-    Rules::Espionage::AddCityName(summary, city);
-
-    Localization::String message;
-    message = Localization::Lookup("LOC_NOTIFICATION_SPY_KILLED_MESSAGE");
-    Reporting::Notification::Send(spy->GetOwner(), 0x97fde83au,
-                                  spyLocation, message, summary);
-
-    summary = Localization::Lookup("LOC_NOTIFICATION_SPY_ENEMY_KILLED_SUMMARY");
-    summary << Context::Globals::GetPlayer(spy->GetOwner()).GetCivilizationDescription();
-    if (!operationDefinition) summary << "";
-    else summary << operationDefinition->GetDescription();
-    Rules::Espionage::AddCityName(summary, city);
-    Localization::String counterSpyAddendum("");
-    if (counter) {
-        Localization::String counterSpyAddendum = Localization::Lookup("LOC_NOTIFICATION_SPY_COUNTERSPY_ASSIST");
-        counterSpyAddendum << counter->GetName();
-    }
-    summary << counterSpyAddendum;
-    message = Localization::Lookup("LOC_NOTIFICATION_SPY_ENEMY_KILLED_MESSAGE");
-    Reporting::Notification::Send(cityOwner, 0x303db0e1u,
-                                  spyLocation, message, summary);
-
-    if (city && Player::Manager::Get().IsValid(city->GetOwner()))
-        Context::Globals::EditPlayer(city->GetOwner()).EditDiplomacy().AddEspionageIncursion(spy->GetOwner());
 }
 
 // Linux XP2 RVA 0x2be7b20
@@ -488,30 +534,6 @@ void Instance::AbortMission(UnitOperationTypes operation, Unit::Instance* spy) {
     message = Localization::Lookup("LOC_NOTIFICATION_SPY_MISSION_ABORTED_MESSAGE");
     Reporting::Notification::Send(spy->GetOwner(), 0xc50ce99bu,
                                   spy->GetComponentID(), message, summary);
-}
-
-// Linux XP2 RVA 0x2be7f20
-void Instance::ResetSpyData(Unit::Instance* spy) {
-    auto& espionage = spy->EditEspionage();
-    espionage.ChangeSiphonedGold(-espionage.GetSiphonedGold());
-    espionage.SetStolenBoost(static_cast<TechTypes>(-1));
-    espionage.SetStolenGreatWork(static_cast<GreatWorkListIndex>(-1));
-    espionage.SetOperation(static_cast<UnitOperationTypes>(-1));
-    espionage.SetOperationEndTurn(0);
-    espionage.SetOperationEndDestination(PlotCoord(-9999, -9999));
-    espionage.SetIsEscaping(false);
-    espionage.SetEscapeRoute(static_cast<DistrictTypes>(-1));
-}
-
-// Linux XP2 RVA 0x2be7fc0
-static void AddCityName(Localization::String& summary, const City::Instance* city) {
-    if (city) {
-        summary << city->GetName();
-    } else {
-        Localization::String unknownCity;
-        unknownCity = static_cast<const Localization::String&>(Localization::Lookup("LOC_UI_RELIGION_UNKNOWN_CITY"));
-        summary << unknownCity.toUTF8();
-    }
 }
 
 // Linux XP2 RVA 0x2be8070
@@ -583,6 +605,53 @@ void Instance::CaptureSpy(UnitOperationTypes operation, Unit::Instance* spy, Uni
     Context::Globals::EditPlayer(city->GetOwner()).EditDiplomacy().AddEspionageIncursion(spy->GetOwner());
 }
 
+// Linux XP2 RVA 0x2be7650
+void Instance::KillSpy(UnitOperationTypes operation, Unit::Instance* spy, Unit::Instance* counter) {
+    const auto& operationDefinitions = Definitions::GetUnitOperationDefinitions();
+    if (!spy->GetPlot()) return;
+    City::Instance* city = City::CManager::EditCity(spy->GetPlot()->GetCityAttributes().GetOwningCity());
+    PlayerTypes cityOwner = city ? city->GetOwner() : spy->GetOwner();
+
+    Reporting::Event::Send(0xc1300ee7u, spy->GetComponentID(), 0);
+    const PlotCoord spyLocation = spy->GetLocation();
+    const PlayerTypes owner = spy->GetOwner();
+    Context::Globals::EditPlayer(owner).EditUnits().DelayedDestroy(spy);
+    Reporting::Event::Send(Reporting::Event::Type(0x8282be20u, 0x2abc3323u), static_cast<int>(owner),
+                            static_cast<int>(counter ? counter->GetOwner() : PlayerTypes::NO_PLAYER));
+
+    Localization::String summary;
+    summary = Localization::Lookup("LOC_NOTIFICATION_SPY_KILLED_SUMMARY");
+    summary << spy->GetName();
+    const Definition::UnitOperation* operationDefinition =
+        operationDefinitions.Find(static_cast<uint>(operation));
+    if (!operationDefinition) summary << "";
+    else summary << operationDefinition->GetDescription();
+    Rules::Espionage::AddCityName(summary, city);
+
+    Localization::String message;
+    message = Localization::Lookup("LOC_NOTIFICATION_SPY_KILLED_MESSAGE");
+    Reporting::Notification::Send(spy->GetOwner(), 0x97fde83au,
+                                  spyLocation, message, summary);
+
+    summary = Localization::Lookup("LOC_NOTIFICATION_SPY_ENEMY_KILLED_SUMMARY");
+    summary << Context::Globals::GetPlayer(spy->GetOwner()).GetCivilizationDescription();
+    if (!operationDefinition) summary << "";
+    else summary << operationDefinition->GetDescription();
+    Rules::Espionage::AddCityName(summary, city);
+    Localization::String counterSpyAddendum("");
+    if (counter) {
+        Localization::String counterSpyAddendum = Localization::Lookup("LOC_NOTIFICATION_SPY_COUNTERSPY_ASSIST");
+        counterSpyAddendum << counter->GetName();
+    }
+    summary << counterSpyAddendum;
+    message = Localization::Lookup("LOC_NOTIFICATION_SPY_ENEMY_KILLED_MESSAGE");
+    Reporting::Notification::Send(cityOwner, 0x303db0e1u,
+                                  spyLocation, message, summary);
+
+    if (city && Player::Manager::Get().IsValid(city->GetOwner()))
+        Context::Globals::EditPlayer(city->GetOwner()).EditDiplomacy().AddEspionageIncursion(spy->GetOwner());
+}
+
 // Linux XP2 RVA 0x2be8800
 void Instance::RewardCounterSpy(UnitOperationTypes operation, Rules::EspionageResultTypes,
                                 Unit::Instance* counter) {
@@ -614,14 +683,6 @@ void Instance::RewardCounterSpy(UnitOperationTypes operation, Rules::EspionageRe
     message = Localization::Lookup("LOC_NOTIFICATION_SPY_COUNTERSPY_PROMOTED_MESSAGE");
     Reporting::Notification::Send(counter->GetOwner(), 0xdd8850e6u,
                                   counter->GetLocation(), message, summary);
-}
-
-// Linux XP2 RVA 0x2be8b40
-void Instance::LevelUpSpy(Unit::Instance* spy) {
-    if (spy->GetExperience().GetLevel() < Context::Globals::GetParameters()->ESPIONAGE_MAX_LEVEL()) {
-        const int experience = spy->GetExperience().GetExperienceForNextLevel();
-        spy->EditExperience().ChangeExperience(experience);
-    }
 }
 
 // Linux XP2 RVA 0x2be8ba0
@@ -685,32 +746,6 @@ void Instance::ResolveEscape(Unit::Instance* spy) {
     spy->EditEspionage().SetOperation(static_cast<UnitOperationTypes>(-1));
 }
 
-// Linux XP2 RVA 0x2be90e0
-bool Instance::ArePoliceInPosition(Unit::Instance* spy) {
-    if (!spy->GetPlot()) return false;
-    City::Instance* city = City::CManager::EditCity(spy->GetPlot()->GetCityAttributes().GetOwningCity());
-    if (!city) return false;
-    const DistrictTypes spyChoice = spy->GetEspionage().GetEscapeRoute();
-    const auto& districtDefinitions = Definitions::GetDistrictDefinitions();
-    int maxTravelTime = 0;
-    for (auto* district : districtDefinitions) {
-        if (district->GetTravelTime() > maxTravelTime) maxTravelTime = district->GetTravelTime();
-    }
-    if (maxTravelTime == 0) return false;
-    Utilities::WeightedVector<DistrictTypes, 1> escapeRouteCovered;
-    for (auto* district : districtDefinitions) {
-        if (city->GetDistricts().HasDistrict(static_cast<DistrictTypes>(district->GetCollectionIndex()), true, true) &&
-            district->GetTravelTime() > 0) {
-            const DistrictTypes type = static_cast<DistrictTypes>(district->GetCollectionIndex());
-            escapeRouteCovered.push_back(type, maxTravelTime - district->GetTravelTime() + 1);
-        }
-    }
-    Random::RandomNumberDelegate rndFcn = fastdelegate::MakeDelegate(
-        Context::Globals::GetGame(), &Game::Instance::GetRandNum);
-    DistrictTypes ePoliceChoice = escapeRouteCovered.ChooseByWeight(&rndFcn, "Police Exit Covered");
-    return spyChoice == ePoliceChoice;
-}
-
 // Linux XP2 RVA 0x2be92d0
 void Instance::AwardLoot(Unit::Instance* spy) {
     if (!spy->GetPlot()) return;
@@ -742,6 +777,63 @@ void Instance::AwardLoot(Unit::Instance* spy) {
         Context::Globals::GetGame()->GetSignals().OnSpyGreatWorkHeist.Dispatch(spy->GetOwner(), city, true);
         LevelUpSpy(spy);
     }
+}
+
+// Linux XP2 RVA 0x2be7f20
+void Instance::ResetSpyData(Unit::Instance* spy) {
+    auto& espionage = spy->EditEspionage();
+    espionage.ChangeSiphonedGold(-espionage.GetSiphonedGold());
+    espionage.SetStolenBoost(static_cast<TechTypes>(-1));
+    espionage.SetStolenGreatWork(static_cast<GreatWorkListIndex>(-1));
+    espionage.SetOperation(static_cast<UnitOperationTypes>(-1));
+    espionage.SetOperationEndTurn(0);
+    espionage.SetOperationEndDestination(PlotCoord(-9999, -9999));
+    espionage.SetIsEscaping(false);
+    espionage.SetEscapeRoute(static_cast<DistrictTypes>(-1));
+}
+
+// Linux XP2 RVA 0x2be8b40
+void Instance::LevelUpSpy(Unit::Instance* spy) {
+    if (spy->GetExperience().GetLevel() < Context::Globals::GetParameters()->ESPIONAGE_MAX_LEVEL()) {
+        const int experience = spy->GetExperience().GetExperienceForNextLevel();
+        spy->EditExperience().ChangeExperience(experience);
+    }
+}
+
+// Linux XP2 RVA 0x2be6470
+Instance::ResultsArray Instance::GetResultsArray(UnitOperationTypes operation, const Unit::Instance* spy,
+                                                const Unit::Instance* counter, const PlotCoord& location) {
+    ResultsArray aReturnValue;
+    aReturnValue.resize(6, 0);
+    int iNeededDieRoll = ComputeNeededDieRoll(operation, spy, counter, location);
+
+    int iSuccessUndetected = iNeededDieRoll;
+    iSuccessUndetected = std::min(iSuccessUndetected, 18);
+    iSuccessUndetected = std::max(iSuccessUndetected, 8);
+    aReturnValue[5] = GetNumRollsForResult(iSuccessUndetected, 18);
+
+    int iSuccessMustEscape = iNeededDieRoll - 2;
+    iSuccessMustEscape = std::min(iSuccessMustEscape, 17);
+    iSuccessMustEscape = std::max(iSuccessMustEscape, 7);
+    aReturnValue[4] = GetNumRollsForResult(iSuccessMustEscape, iSuccessUndetected - 1);
+
+    int iFailUndetected = iNeededDieRoll - 3;
+    iFailUndetected = std::min(iFailUndetected, 16);
+    iFailUndetected = std::max(iFailUndetected, 6);
+    aReturnValue[3] = GetNumRollsForResult(iFailUndetected, iSuccessMustEscape - 1);
+
+    int iFailMustEscape = iNeededDieRoll - 5;
+    iFailMustEscape = std::min(iFailMustEscape, 15);
+    iFailMustEscape = std::max(iFailMustEscape, 5);
+    aReturnValue[2] = GetNumRollsForResult(iFailMustEscape, iFailUndetected - 1);
+
+    int iCaptured = iNeededDieRoll - 7;
+    iCaptured = std::min(iCaptured, 14);
+    iCaptured = std::max(iCaptured, 4);
+    aReturnValue[1] = GetNumRollsForResult(iCaptured, iFailMustEscape - 1);
+
+    aReturnValue[0] = GetNumRollsForResult(3, iCaptured - 1);
+    return aReturnValue;
 }
 
 // Linux XP2 RVA 0x2be9530
@@ -807,6 +899,22 @@ int Instance::GetNumRollsForResult(int low, int high) {
     return sum;
 }
 
+// Linux XP2 RVA 0x2be74c0
+Instance::ResultsArray Instance::GetEscapeResultsArray(Unit::Instance* spy, Unit::Instance* counter, bool police) {
+    ResultsArray aReturnValue;
+    aReturnValue.resize(6, 0);
+    const int iNeededDieRoll = ComputeEscapeNeededDieRoll(spy, counter, police);
+    aReturnValue[5] = 0;
+    aReturnValue[4] = 0;
+    aReturnValue[3] = 0;
+    const int iFailMustEscape = GetNumRollsForResult(iNeededDieRoll, 18);
+    aReturnValue[2] = iFailMustEscape;
+    const int iCaptured = GetNumRollsForResult(iNeededDieRoll - 2, iNeededDieRoll - 1);
+    aReturnValue[1] = iCaptured;
+    aReturnValue[0] = GetNumRollsForResult(3, iNeededDieRoll - 3);
+    return aReturnValue;
+}
+
 // Linux XP2 RVA 0x2be9920
 int Instance::ComputeEscapeNeededDieRoll(Unit::Instance* spy, Unit::Instance* counter, bool police) {
 #ifndef _MSC_VER
@@ -858,6 +966,17 @@ int Instance::GetEstablishInCityTime(const Unit::Instance* spy, const City::Inst
     return 0;
 }
 
+// Linux XP2 RVA 0x2be9f80
+void Instance::DisplaceSpiesOnCityCapture(const City::Instance* city) {
+    for (auto player : Player::Manager::GetInstance().GetAliveMajorIDs())
+        DisplacePlayerSpiesFromCity(city, player, EspionageCityDisplacementReasonTypes::DISPLACEMENT_REASON_CITY_CAPTURED);
+}
+
+// Linux XP2 RVA 0x2be9fe0
+void Instance::DisplaceSpiesOnCityDestroy(const City::Instance* city) {
+    DisplaceSpiesOnCityCapture(city);
+}
+
 // Linux XP2 RVA 0x2be9bb0
 void Instance::DisplacePlayerSpiesFromCity(const City::Instance* city, PlayerTypes player,
                                            EspionageCityDisplacementReasonTypes reason) {
@@ -902,15 +1021,30 @@ void Instance::DisplacePlayerSpiesFromCity(const City::Instance* city, PlayerTyp
     }
 }
 
-// Linux XP2 RVA 0x2be9f80
-void Instance::DisplaceSpiesOnCityCapture(const City::Instance* city) {
-    for (auto player : Player::Manager::GetInstance().GetAliveMajorIDs())
-        DisplacePlayerSpiesFromCity(city, player, EspionageCityDisplacementReasonTypes::DISPLACEMENT_REASON_CITY_CAPTURED);
-}
-
-// Linux XP2 RVA 0x2be9fe0
-void Instance::DisplaceSpiesOnCityDestroy(const City::Instance* city) {
-    DisplaceSpiesOnCityCapture(city);
+// Linux XP2 RVA 0x2be90e0
+bool Instance::ArePoliceInPosition(Unit::Instance* spy) {
+    if (!spy->GetPlot()) return false;
+    City::Instance* city = City::CManager::EditCity(spy->GetPlot()->GetCityAttributes().GetOwningCity());
+    if (!city) return false;
+    const DistrictTypes spyChoice = spy->GetEspionage().GetEscapeRoute();
+    const auto& districtDefinitions = Definitions::GetDistrictDefinitions();
+    int maxTravelTime = 0;
+    for (auto* district : districtDefinitions) {
+        if (district->GetTravelTime() > maxTravelTime) maxTravelTime = district->GetTravelTime();
+    }
+    if (maxTravelTime == 0) return false;
+    Utilities::WeightedVector<DistrictTypes, 1> escapeRouteCovered;
+    for (auto* district : districtDefinitions) {
+        if (city->GetDistricts().HasDistrict(static_cast<DistrictTypes>(district->GetCollectionIndex()), true, true) &&
+            district->GetTravelTime() > 0) {
+            const DistrictTypes type = static_cast<DistrictTypes>(district->GetCollectionIndex());
+            escapeRouteCovered.push_back(type, maxTravelTime - district->GetTravelTime() + 1);
+        }
+    }
+    Random::RandomNumberDelegate rndFcn = fastdelegate::MakeDelegate(
+        Context::Globals::GetGame(), &Game::Instance::GetRandNum);
+    DistrictTypes ePoliceChoice = escapeRouteCovered.ChooseByWeight(&rndFcn, "Police Exit Covered");
+    return spyChoice == ePoliceChoice;
 }
 
 // Linux XP2 RVA 0x2be9ff0
@@ -930,19 +1064,4 @@ bool Instance::DoesPlayerHaveMissionUnderwayAt(PlayerTypes playerType, UnitOpera
     return false;
 }
 
-void Instance::DisplaceSpiesOnAlliance(const City::Instance* city, PlayerTypes ally) {
-    if (city && ally != PlayerTypes::NO_PLAYER)
-        DisplacePlayerSpiesFromCity(city, ally, EspionageCityDisplacementReasonTypes::DISPLACEMENT_REASON_ALLIANCE);
-}
-
-// Linux XP2 RVA 0x2be62b0
-Instance::Instance() : m_uiLastReadVersion(0) {}
-
-// Linux XP2 RVA 0x2be62f0
-void Instance::Write(::Serialization::OStream &) {}
-
 } // namespace GameCore::Rules::Espionage
-
-// Linux XP2 RVA 0x2be6310
-void GameCore::Rules::Espionage::Instance::InitializePostLoad() {
-}

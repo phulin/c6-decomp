@@ -1,124 +1,220 @@
 #include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
+
 #include "CivTech/Libs/Math/Common/Math_Hex.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_Utility.h"
+
 #include <cstdlib>
+
 #include <algorithm>
+
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.inl"
+
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Value_Manager.h"
+
 #include "Civ6/Src/GameCore/Core/Cache/Cache_Map_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Cache/Cache_Plot_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_TerrainClass.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Game_IInstance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Area_Container.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_CityContainer.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_Component.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Improvement_Yields.h"
+
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Landmass_Container.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Region_Container.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Route_Builder.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_UnitContainer.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Pathfinder_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_EventManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Stats.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_TeleportTo.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_PlotYields.h"
+
 #include "CivTech/Libs/Types/Types_BaseMath.h"
+
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Core_Component_Container_Serializer.h"
+
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Area.h"
+
 #include "CivTech/Libs/String/Common/String_Base.h"
+
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Region.h"
+
 #include "CivTech/Libs/Localization/include/Localization.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Core_Component.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Core_Component_Container.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariable.h"
+
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Visibility_Manager.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_BuildQueue.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Buildings.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Culture.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Districts.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Growth.h"
+
 #include "Civ6/Src/GameCore/Core/Common/City_IInstance.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/CityOperations/City_Operations_Build.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Power.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Religion.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Resources.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.h"
+
 #include "Civ6/Src/GameCore/Shared/Optional.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ParentPtr.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+
 #include "Civ6/Src/GameCore/Shared/SharedParameters.h"
+
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_BaseHandler.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities_Queue.h"
+
 #include "Civ6/Src/GameCore/Interfaces/RecycledIDContainer.h"
+
 #include "Civ6/Src/GameCore/Shared/GameAttribute.h"
+
 #include "CivTech/Libs/Types/Types_FastDelegate.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchive.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.h"
+
 #include "CivTech/Libs/String/Common/String_Basic.h"
+
 #include "CivTech/Libs/String/Common/String_PaletteAllocator.h"
+
 #include "CivTech/Libs/Types/Types_BlockAllocator.h"
+
 #include "CivTech/Libs/Types/Types_Vector.h"
+
 #include "CivTech/Libs/Types/Types_Pair.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+
 #include "Civ6/Src/GameCore/Core/Common/City_CInstance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Citizens.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Combat.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_CulturalIdentity.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Gold.h"
+
 #include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_BaseHandler.h"
+
 #include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_Request.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+
 #include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
 #include "CivTech/Libs/Database/include/Database_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/Start_Positioner.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/MapAnalysis.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civic.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomAgendaForCivic.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Visibility.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Initializer.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Culture.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Districts.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Governors.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_GreatPeoplePoints.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Influence.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Resources.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Signals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Techs.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Trade.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Allocators.h"
 
 namespace GameCore::Map {
-
-// Linux XP2 RVA 0x2a44690
-int IInstance::GetMaxPlotDistance() const {
-    if (GetPlotDistance(0, 0, (IsWrapX() ? GetGridWidth() / 2 : GetGridWidth() - 1), (IsWrapY() ? GetGridHeight() / 2 : GetGridHeight() - 1)) < 1) return 1;
-    return GetPlotDistance(0, 0, (IsWrapX() ? GetGridWidth() / 2 : GetGridWidth() - 1), (IsWrapY() ? GetGridHeight() / 2 : GetGridHeight() - 1));
-}
-
-// Linux XP2 RVA 0x2a459a0
-::Data::TypedVariantManager * IInstance::GetPropertyValueManager() const {
-    return &Data::TypedVariantManager::GetDefault();
-}
 
 // Linux XP2 RVA 0x2a44360
 IInstance::IInstance(GameCore::Game::IInstance * pkParent) {
@@ -153,13 +249,26 @@ uint IInstance::RegisterComponent(const char * pszComponentName, GameCore::Map::
     return static_cast<uint>(-1);
 }
 
+IInstance::~IInstance() {
+}
+
+} // namespace GameCore::Map
+
+// Linux XP2 RVA 0x2a44510
+void GameCore::Map::IInstance::RegisterComponents() {
+}
+
+namespace GameCore::Map {
+
 // Linux XP2 RVA 0x2a44520
 void IInstance::CreateComponents() {
     for (auto & kEntry : m_kComponentRegistry) {
         auto * pkComponent = kEntry.m_kCreator(this);
         AddComponent(pkComponent, kEntry.m_szID.c_str());
     }
-} 
+}
+
+ 
 
 // Linux XP2 RVA 0x2a44590
 void IInstance::InitializeComponents() {
@@ -191,6 +300,12 @@ bool IInstance::ReadComponents(::Serialization::IStream & loadFrom) {
 bool IInstance::WriteComponents(::Serialization::OStream & saveTo) const {
     CoreComponentContainerWriter<GameCore::Map::IInstance, 1u, 256u> writer(this);
     return writer.WriteComponents(saveTo);
+}
+
+// Linux XP2 RVA 0x2a44690
+int IInstance::GetMaxPlotDistance() const {
+    if (GetPlotDistance(0, 0, (IsWrapX() ? GetGridWidth() / 2 : GetGridWidth() - 1), (IsWrapY() ? GetGridHeight() / 2 : GetGridHeight() - 1)) < 1) return 1;
+    return GetPlotDistance(0, 0, (IsWrapX() ? GetGridWidth() / 2 : GetGridWidth() - 1), (IsWrapY() ? GetGridHeight() / 2 : GetGridHeight() - 1));
 }
 
 // Linux XP2 RVA 0x2a44760
@@ -228,10 +343,6 @@ void IInstance::IterateNeighbors(const GameCore::Map::Plot::Instance * pPlot, ui
                                  std::function<void (const GameCore::Map::Plot::Instance *)> FUNC) const {
     IterateNeighbors(pPlot->GetX(), pPlot->GetY(), iRange, FUNC);
 }
-
-} // namespace GameCore::Map
-
-namespace GameCore::Map {
 
 // Linux XP2 RVA 0x2a44ad0
 void IInstance::IterateRing(int iX, int iY, uint iRange,
@@ -430,6 +541,15 @@ bool IInstance::FindSecondContinent(GameCore::Map::Plot::Instance * pPlot, int i
     return false;
 }
 
+// Linux XP2 RVA 0x2a45890
+bool IInstance::AreSameArea(const GameCore::PlotCoord & coord1, const GameCore::PlotCoord & coord2) const {
+    const auto * first = GetPlot(coord1);
+    const auto * second = GetPlot(coord2);
+    const auto * firstArea = first->GetArea();
+    const auto * secondArea = second->GetArea();
+    return firstArea->GetID() == secondArea->GetID();
+}
+
 // Linux XP2 RVA 0x2a458f0
 bool IInstance::IsNearContinent(const GameCore::Map::Plot::Instance * pkPlot,
                                 GameCore::ContinentTypes eContinent, int iRange) const {
@@ -444,28 +564,10 @@ bool IInstance::IsNearContinent(const GameCore::Map::Plot::Instance * pkPlot,
     return false;
 }
 
-IInstance::~IInstance() {
+// Linux XP2 RVA 0x2a459a0
+::Data::TypedVariantManager * IInstance::GetPropertyValueManager() const {
+    return &Data::TypedVariantManager::GetDefault();
 }
-}
-
-// Linux XP2 RVA 0x2a44510
-void GameCore::Map::IInstance::RegisterComponents() {
-}
-
-namespace GameCore::Map {
-
-// Linux XP2 RVA 0x2a45890
-bool IInstance::AreSameArea(const GameCore::PlotCoord & coord1, const GameCore::PlotCoord & coord2) const {
-    const auto * first = GetPlot(coord1);
-    const auto * second = GetPlot(coord2);
-    const auto * firstArea = first->GetArea();
-    const auto * secondArea = second->GetArea();
-    return firstArea->GetID() == secondArea->GetID();
-}
-
-} // namespace GameCore::Map
-
-namespace GameCore::Map {
 
 void IInstance::IterateRingClockwise(const GameCore::PlotCoord & kLocation, uint iRange,
                                      std::function<void (const GameCore::Map::Plot::Instance *)> FUNC) const {

@@ -1,15 +1,25 @@
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Unit_IInstance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
+
 #include "CivTech/Libs/Types/Types_Vector.h"
+
 #include "CivTech/Libs/String/Common/String_Basic.h"
 
+namespace GameCore::Unit {
 
-namespace GameCore::Unit { class Instance; }
+ class Instance;
+
+} // namespace GameCore::Unit
 
 #include "Civ6/Src/GameCore/XP2/Common/AI/Control_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Allocators.h"
+
 #include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.h"
 
 namespace GameCore::AI::BehaviorTree {
@@ -39,50 +49,87 @@ public:
 } // namespace GameCore::AI::BehaviorTree
 
 #include "Civ6/Src/GameCore/XP2/Common/BarbarianTribe_Manager.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_BarbarianAttackForce.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_BarbarianTribe.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_BarbarianTribeName.h"
+
 #include "Civ6/Src/GameCore/Shared/Tag_Repository.h"
+
 #include "Civ6/Src/GameCore/Shared/GameAttribute.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Control_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Governor_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Region.h"
+
 #include "CivTech/Libs/Localization/include/Localization.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Core_Component.h"
+
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
+
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/SiteEvaluator.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.h"
+
 #include "Civ6/Src/GameCore/Shared/Optional.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ParentPtr.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Archaeology.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Espionage.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Experience.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_GreatPerson.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariable.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Hero.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Religion.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities_Queue.h"
+
 #include "CivTech/Libs/Types/Types_BaseMath.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchive.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.h"
+
 #include "CivTech/Libs/String/Common/String_Buffer.h"
+
 #include "CivTech/Libs/String/Common/String_PaletteAllocator.h"
+
 #include "CivTech/Libs/Types/Types_HashTable.h"
+
 #include "CivTech/Libs/Types/Types_Array.h"
+
 #include "CivTech/Libs/Types/Types_Pair.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
 
 namespace GameCore::AI::BehaviorTree {
+
 inline const BarbarianRecruiter::TagList& BarbarianRecruiter::GetNeededUnitTags() {
     return m_neededTags;
 }
-}
-namespace GameCore::AI::BehaviorTree {
+
 inline BarbarianRecruiter::BarbarianRecruiter(
     int tribe, uint melee, uint ranged, uint siege, uint support,
     GameCore::Definition::BarbarianAttackForceReference def)
@@ -93,63 +140,138 @@ inline BarbarianRecruiter::BarbarianRecruiter(
       m_support(support),
       m_attackDef(def),
       m_neededTags() {}
-}
+
+} // namespace GameCore::AI::BehaviorTree
 
 #include "Civ6/Src/GameCore/Shared/Base/BarbarianClans_Manager.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+
 #include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
 #include "CivTech/Libs/Database/include/Database_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Unit_CInstance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Queue.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_RockBand.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Trade.h"
+
 #include "CivTech/Libs/Platform/MultiPlatform/Platform_TBBJobManager.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_JobManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTreeUtility.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BarbarianManagement.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTree.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTreeData.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Operation.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Units.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/CivKnowledge.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/GameEffects.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/Blackboard.h"
+
 #include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesContainers.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Placement.h"
+
 #include "Civ6/Src/GameCore/Core/Common/City_IInstance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals.h"
+
 #include "Civ6/Src/GameCore/Shared/Reporting_Event.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Core_Component_Container.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_BuildQueue.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Buildings.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Culture.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Districts.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Growth.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/CityOperations/City_Operations_Build.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Power.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Religion.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Resources.h"
+
 #include "Civ6/Src/GameCore/Shared/Random.h"
+
 #include "Civ6/Src/GameCore/Shared/SharedParameters.h"
+
 #include "Civ6/Src/GameCore/Core/Common/City_CInstance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Citizens.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Combat.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_CulturalIdentity.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Gold.h"
+
 #include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_BaseHandler.h"
+
 #include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_Request.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Signals.h"
 
+#include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/NodeDataStructs.h"
+
 namespace GameCore::AI::BehaviorTree {
+
+// Linux XP2 RVA 0x26b23b0
+ACTION_STATE NotifyOwnerNode::Update(NodeData &, const GameCore::Player::Instance &, BehaviorTree &) {
+    return ACTION_STATE::BT_SUCCESS;
+}
+
+// Linux XP2 RVA 0x26b23c0
+const char* NotifyOwnerNode::Log(const NodeData&, ACTION_STATE, const BehaviorTree&, ::String::Basic&) {
+    return "";
+}
+
+// Linux XP2 RVA 0x26b23d0
+void NotifyOwnerNode::Execute(NodeData & data, BehaviorTree & currentTree, Manager &, GameCore::Player::Instance & player) {
+    const NotifyOwnerData & myData = data.NotifyOwner;
+    int extraData = 0;
+    if (myData.ExtraData.Get() != nullptr) {
+        extraData = *myData.ExtraData.Get();
+    }
+    player.GetSignals().BehaviorTreeNotification.Dispatch(currentTree.GetTreeId(), extraData);
+}
 
 // Linux XP2 RVA 0x26b2420
 bool BarbarianRecruiter::ChooseUnitsFrom(
@@ -320,6 +442,14 @@ ACTION_STATE BarbarianRecruitNode::Update(
     }
 }
 
+// Linux XP2 RVA 0x26b2dc0
+const char* BarbarianRecruitNode::Log(const NodeData& data, ACTION_STATE result, const BehaviorTree&, ::String::Basic& output) {
+    const auto& myData = data.BarbarianRecruit;
+    output.Format("Tribe %d: %s", myData.TribeNumber.Get() ? *myData.TribeNumber.Get() : -1,
+                  result == ACTION_STATE::BT_SUCCESS ? "Complete" : "Ongoing");
+    return output.c_str();
+}
+
 // Linux XP2 RVA 0x26b2e20
 ACTION_STATE BarbarianRaidingScoreNode::Update(NodeData & data, ACTION_STATE, bool, const GameCore::Player::Instance & owner, BehaviorTree & currentTree) {
     auto & myData = data.BarbarianRaiding;
@@ -343,10 +473,29 @@ ACTION_STATE BarbarianRaidingScoreNode::Update(NodeData & data, ACTION_STATE, bo
     return ACTION_STATE::BT_ERROR;
 }
 
+// Linux XP2 RVA 0x26b2f70
+const char* BarbarianRaidingScoreNode::Log(const NodeData& data, ACTION_STATE, const BehaviorTree&, ::String::Basic& output) {
+    const auto& myData = data.BarbarianRaiding;
+    const auto& barbarians = Barbarian::Manager::Get();
+    const int score = myData.TribeNumber.Get() ? barbarians.GetRaidScoreForTribe(*myData.TribeNumber.Get()) : -1;
+    output.Format("Tribe %d Score: %d of %d", myData.TribeNumber.Get() ? *myData.TribeNumber.Get() : -1, score,
+                  myData.NeededScore.Get() ? *myData.NeededScore.Get() : -1);
+    return output.c_str();
+}
+
 // Linux XP2 RVA 0x26b3020
 ACTION_STATE BarbarianSpawnRateNode::Update(NodeData& data, const Player::Instance&, BehaviorTree&) {
     if (data.BarbarianSpawn.TribeNumber.Get()) return ACTION_STATE::BT_SUCCESS;
     return ACTION_STATE::BT_ERROR;
+}
+
+// Linux XP2 RVA 0x26b3040
+const char* BarbarianSpawnRateNode::Log(const NodeData& data, ACTION_STATE, const BehaviorTree&, ::String::Basic& output) {
+    const auto& myData = data.BarbarianSpawn;
+    const int rate = myData.NewRate.Get() ? *myData.NewRate.Get() : -1;
+    const int tribe = myData.TribeNumber.Get() ? *myData.TribeNumber.Get() : -1;
+    output.Format("Tribe %d spawn rate %d", tribe, rate);
+    return output.c_str();
 }
 
 // Linux XP2 RVA 0x26b30c0
@@ -360,59 +509,6 @@ void BarbarianSpawnRateNode::Execute(NodeData& data, BehaviorTree& tree, Manager
             rate = attackForceDef->GetSpawnRate();
     }
     barbarians.ChangeSpawnRate(*myData.TribeNumber.Get(), rate);
-}
-
-// Linux XP2 RVA 0x26b23d0
-void NotifyOwnerNode::Execute(NodeData & data, BehaviorTree & currentTree, Manager &, GameCore::Player::Instance & player) {
-    const NotifyOwnerData & myData = data.NotifyOwner;
-    int extraData = 0;
-    if (myData.ExtraData.Get() != nullptr) {
-        extraData = *myData.ExtraData.Get();
-    }
-    player.GetSignals().BehaviorTreeNotification.Dispatch(currentTree.GetTreeId(), extraData);
-}
-
-} // namespace GameCore::AI::BehaviorTree
-
-#include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/NodeDataStructs.h"
-
-namespace GameCore::AI::BehaviorTree {
-
-// Linux XP2 RVA 0x26b23c0
-const char* NotifyOwnerNode::Log(const NodeData&, ACTION_STATE, const BehaviorTree&, ::String::Basic&) {
-    return "";
-}
-
-// Linux XP2 RVA 0x26b2dc0
-const char* BarbarianRecruitNode::Log(const NodeData& data, ACTION_STATE result, const BehaviorTree&, ::String::Basic& output) {
-    const auto& myData = data.BarbarianRecruit;
-    output.Format("Tribe %d: %s", myData.TribeNumber.Get() ? *myData.TribeNumber.Get() : -1,
-                  result == ACTION_STATE::BT_SUCCESS ? "Complete" : "Ongoing");
-    return output.c_str();
-}
-
-// Linux XP2 RVA 0x26b2f70
-const char* BarbarianRaidingScoreNode::Log(const NodeData& data, ACTION_STATE, const BehaviorTree&, ::String::Basic& output) {
-    const auto& myData = data.BarbarianRaiding;
-    const auto& barbarians = Barbarian::Manager::Get();
-    const int score = myData.TribeNumber.Get() ? barbarians.GetRaidScoreForTribe(*myData.TribeNumber.Get()) : -1;
-    output.Format("Tribe %d Score: %d of %d", myData.TribeNumber.Get() ? *myData.TribeNumber.Get() : -1, score,
-                  myData.NeededScore.Get() ? *myData.NeededScore.Get() : -1);
-    return output.c_str();
-}
-
-// Linux XP2 RVA 0x26b3040
-const char* BarbarianSpawnRateNode::Log(const NodeData& data, ACTION_STATE, const BehaviorTree&, ::String::Basic& output) {
-    const auto& myData = data.BarbarianSpawn;
-    const int rate = myData.NewRate.Get() ? *myData.NewRate.Get() : -1;
-    const int tribe = myData.TribeNumber.Get() ? *myData.TribeNumber.Get() : -1;
-    output.Format("Tribe %d spawn rate %d", tribe, rate);
-    return output.c_str();
-}
-
-// Linux XP2 RVA 0x26b23b0
-ACTION_STATE NotifyOwnerNode::Update(NodeData &, const GameCore::Player::Instance &, BehaviorTree &) {
-    return ACTION_STATE::BT_SUCCESS;
 }
 
 } // namespace GameCore::AI::BehaviorTree

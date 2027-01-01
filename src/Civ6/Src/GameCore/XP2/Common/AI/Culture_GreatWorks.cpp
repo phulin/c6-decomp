@@ -1,64 +1,127 @@
 #include "Civ6/Src/GameCore/XP2/Common/AI/Culture_GreatWorks.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ParentPtr.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Player_Operations_Types.h"
+
 #include "Civ6/Src/GameCore/Shared/Serialization_Helpers.h"
+
 #include "CivTech/Libs/Types/Types_Vector.h"
+
 #include "Civ6/Src/GameCore/Shared/GameAttribute.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/MapChanges.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Targets.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTree.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/Blackboard.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BoostSupport.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/CityBuild.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Homeland.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Military.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/OperationEvaluator.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/SiteEvaluator.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Research.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Buildings.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_CulturalIdentity.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Religion.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Growth.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Formation_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Game_Capabilities.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Game_EconomicManager.h"
+
 #include "Civ6/Src/GameCore/Shared/Reflection_BaseInstance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Sight.h"
+
 #include "CivTech/Libs/Localization/include/Localization.h"
+
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariable.h"
+
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTreeUtility.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Memory.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Allocators.h"
+
 #include "Civ6/Src/GameCore/Interfaces/RecycledIDContainer.h"
+
 #include "CivTech/Libs/Types/Types_BaseMath.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchive.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.h"
+
 #include "CivTech/Libs/String/Common/String_Base.h"
+
 #include "CivTech/Libs/String/Common/String_Basic.h"
+
 #include "CivTech/Libs/String/Common/String_Buffer.h"
+
 #include "CivTech/Libs/String/Common/String_PaletteAllocator.h"
+
 #include "CivTech/Libs/Types/Types_Array.h"
+
 #include "CivTech/Libs/Types/Types_Pair.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+
 #include "CivTech/Libs/Platform/MultiPlatform/Platform_TBBJobManager.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_JobManager.h"
+
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
 
+namespace GameCore::Definition {
 
-namespace GameCore::Definition { class Building_GreatWork; }
-namespace GameCore::Player { class Instance; }
+ class Building_GreatWork;
+
+} // namespace GameCore::Definition
+
+namespace GameCore::Player {
+
+ class Instance;
+
+} // namespace GameCore::Player
 
 #include "Civ6/Src/GameCore/Interfaces/GameCore_FixedPoint.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_IDType.h"
+
 #include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.h"
 
 namespace GameCore::AI {
@@ -82,7 +145,11 @@ struct GreatWorkBuildingInfo {
 
 } // namespace GameCore::AI
 
-namespace GameCore::Player { class Instance; }
+namespace GameCore::Player {
+
+ class Instance;
+
+} // namespace GameCore::Player
 
 namespace GameCore::AI {
 
@@ -117,83 +184,183 @@ struct GreatWorkComboInfo {
 } // namespace GameCore::AI
 
 #include "Civ6/Src/GameCore/XP2/Common/AI/GlobalAi.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/GrandStrategic.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Value_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/AiTypes.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building_GreatWork.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Era.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatPersonIndividual.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatWork.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatWorkObjectType.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatWorkSlotType.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatWork_ValidSubType.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatWork_YieldChange.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Yield.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
 #include "Civ6/Src/GameCore/Shared/MathAlgorithm_GeneralizedAssignmentProblem.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Culture.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Messages/Messages_PlayerOperations.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Cities.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Operations_Manager.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerOperations.h"
+
 #include "Civ6/Src/GameCore/Shared/MathAlgorithm_BoundedKnapsack.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Messages/Messages_Manager.h"
+
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Region.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Core_Component.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Core_Component_Container.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Utilities_ListManagement.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_BuildQueue.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Culture.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Districts.h"
+
 #include "Civ6/Src/GameCore/Core/Common/City_IInstance.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/CityOperations/City_Operations_Build.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Placement.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Power.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Resources.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Era_XP2.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Messages/Messages_BaseMessage.h"
+
 #include "Civ6/Src/GameCore/Shared/Optional.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+
 #include "Civ6/Src/GameCore/Shared/Random.h"
+
 #include "Civ6/Src/GameCore/Shared/SharedParameters.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities_Queue.h"
+
 #include "WIP/ASL.Shared/Public/Emu/MSVC/ASL.MSVCXhash2012.h"
+
 #include "WIP/ASL.Shared/Public/Emu/MSVC/Override/unordered_map"
+
 #include "WIP/ASL.Shared/Public/Emu/MSVC/Override/unordered_set"
+
 #include "CivTech/Libs/Types/Types_FastDelegate.h"
+
 #include "CivTech/Libs/Types/Types_BitField.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/EspionageManager.h"
 
 namespace GameCore::AI {
+
 GreatWorkComboInfo::GreatWorkComboInfo()
     : Index(-1), Building(-1), OriginalSlot(-1), ThemedByCreator(true), ThemedByEra(true),
       DuplicateCreators(0), DuplicateEras(0), BaseYieldScore(0), BaseTourismScore(0),
       WorkingScore(0), AssignedScore(0), GoalBuilding(-1) {}
-}
+
+} // namespace GameCore::AI
 
 #include "Civ6/Src/GameCore/XP2/Common/AI/ReligiousManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/UnitProduction.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/VictoryStrategy.h"
+
 #include "Civ6/Src/GameCore/Core/Common/City_CInstance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Citizens.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Combat.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Gold.h"
+
 #include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_BaseHandler.h"
+
 #include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_Request.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+
 #include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
 #include "CivTech/Libs/Database/include/Database_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
+
 #include <algorithm>
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Converter.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resource.h"
+
+namespace GameCore {
+
+extern GreatWorkObjectTypes GREATWORKOBJECT_ARTIFACT;
+
+extern GreatWorkObjectTypes GREATWORKOBJECT_HERO;
+
+extern GreatWorkObjectTypes GREATWORKOBJECT_LANDSCAPE;
+
+extern GreatWorkObjectTypes GREATWORKOBJECT_PORTRAIT;
+
+extern GreatWorkObjectTypes GREATWORKOBJECT_SCULPTURE;
+
+extern GreatWorkObjectTypes GREATWORKOBJECT_RELIGIOUS;
+
+extern GreatWorkObjectTypes GREATWORKOBJECT_WRITING;
+
+extern GreatWorkObjectTypes GREATWORKOBJECT_MUSIC;
+
+extern GreatWorkObjectTypes GREATWORKOBJECT_RELIC;
+
+extern GreatWorkObjectTypes GREATWORKOBJECT_PRODUCT;
+
+extern PseudoYieldTypes PSEUDOYIELD_TOURISM;
+
+extern PseudoYieldTypes PSEUDOYIELD_TOURISM;
+
+extern PseudoYieldTypes PSEUDOYIELD_TOURISM;
+
+} // namespace GameCore
 
 namespace Serialization {
 
@@ -223,21 +390,13 @@ IStream& operator>>(IStream& stream, GameCore::AI::CultureAi_GreatWorks& value) 
 
 } // namespace Serialization
 
-// XP2 unwinds the artifact vector if constructing the art vector throws at 0x20559d2.
-
-namespace GameCore {
-extern GreatWorkObjectTypes GREATWORKOBJECT_ARTIFACT;
-extern GreatWorkObjectTypes GREATWORKOBJECT_HERO;
-extern GreatWorkObjectTypes GREATWORKOBJECT_LANDSCAPE;
-extern GreatWorkObjectTypes GREATWORKOBJECT_PORTRAIT;
-extern GreatWorkObjectTypes GREATWORKOBJECT_SCULPTURE;
-extern GreatWorkObjectTypes GREATWORKOBJECT_RELIGIOUS;
-extern GreatWorkObjectTypes GREATWORKOBJECT_WRITING;
-extern GreatWorkObjectTypes GREATWORKOBJECT_MUSIC;
-extern GreatWorkObjectTypes GREATWORKOBJECT_RELIC;
-extern GreatWorkObjectTypes GREATWORKOBJECT_PRODUCT;
-extern PseudoYieldTypes PSEUDOYIELD_TOURISM;
+// Linux XP2 RVA 0x2053ef0
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::AI::CultureAi_GreatWorks & readFrom) {
+    saveTo += readFrom.toString();
+    return saveTo;
 }
+
+// XP2 unwinds the artifact vector if constructing the art vector throws at 0x20559d2.
 
 namespace GameCore::AI {
 
@@ -276,6 +435,158 @@ GameCore::FixedPoint CultureAi_GreatWorks::GetGreatWorkValue(
     if (i >= 0 && i < static_cast<int>(m_greatWorkValues.size()))
         return m_greatWorkValues[i];
     return GameCore::FixedPoint{100000};
+}
+
+// Linux XP2 RVA 0x2053f40
+AutoVariableString CultureAi_GreatWorks::toString() const {
+    AutoVariableString result;
+    result.reserve(0x40);
+    return result;
+}
+
+// Linux XP2 RVA 0x2054180
+GreatWorkBuildingInfo::GreatWorkBuildingInfo(GameCore::BuildingTypes building, GameCore::IDType cityId,
+                                             uint index,
+                                             const GameCore::Definition::Building_GreatWork * slotDef,
+                                             const GameCore::Player::Instance * player) {
+    if (!slotDef) return;
+
+    Index = index;
+    BuildingType = building;
+    CityId = cityId;
+    Capacity = slotDef->GetNumSlots();
+    SlotType = GameCore::Definition::Utility::NameToGreatWorkSlotType(slotDef->GetGreatWorkSlotTypeHash());
+    ThemedByCreator = slotDef->IsThemingUniquePerson();
+    ThemedByEra = slotDef->IsThemingSameEras();
+    NonUniqueYieldScore = ValueManager::NormalizeYields(
+        GameCore::FixedPoint{slotDef->GetNonUniquePersonYield()}, static_cast<GameCore::YieldTypes>(4), player);
+    NonUniqueTourismScore = ValueManager::NormalizePseudoYields(
+        GameCore::FixedPoint{slotDef->GetNonUniquePersonTourism()}, GameCore::PSEUDOYIELD_TOURISM, player,
+        static_cast<GameCore::PlayerTypes>(-1));
+    ThemedYieldBonus = slotDef->GetThemingYieldMultiplier();
+    ThemedTourismBonus = slotDef->GetThemingTourismMultiplier();
+}
+
+// Linux XP2 RVA 0x20543e0
+GreatWorkComboInfo::GreatWorkComboInfo(GameCore::GreatWorkListIndex gwIndex, int index, int building,
+                                       uint slot, const GameCore::Player::Instance* player) {
+    Index = index;
+
+    const GameCore::Game::GreatWork& gwItemDef =
+        GameCore::Game::Culture::Get().GetGreatWorks().at(static_cast<uint>(gwIndex));
+    const GameCore::Definition::GreatWork* const& gwDef =
+        GameCore::Definitions::GetGreatWorkDefinitions().At(static_cast<uint>(gwItemDef.m_eType));
+
+    GreatWorkListIndices.push_back(gwIndex);
+    ObjectTypes.push_back(GameCore::GreatWorkObjectTypes(
+        gwDef->GetGreatWorkObjectReference()->GetCollectionIndex()));
+    Creators.push_back(GameCore::GreatPersonIndividualTypes(
+        gwDef->GetGreatPersonReference()
+            ? static_cast<int>(gwDef->GetGreatPersonReference()->GetCollectionIndex())
+            : -1));
+    Eras.push_back(GameCore::EraTypes(
+        gwDef->GetEraReference()
+            ? static_cast<int>(gwDef->GetEraReference()->GetCollectionIndex())
+            : -1));
+    Civilizations.push_back(gwItemDef.m_ePlayer);
+
+    Building = building;
+    OriginalSlot = slot;
+    ThemedByCreator = static_cast<int>(Creators[0]) != -1;
+    ThemedByEra = static_cast<int>(Eras[0]) != -1;
+    DuplicateCreators = 0;
+    DuplicateEras = 0;
+
+    BaseYieldScore = 0;
+    for (const GameCore::Definition::GreatWork_YieldChange* const& yieldChange : gwDef->GetYieldChanges()) {
+        if (yieldChange) {
+            BaseYieldScore += GameCore::AI::ValueManager::NormalizeYields(
+                GameCore::FixedPoint(yieldChange->GetYieldChange()),
+                static_cast<GameCore::YieldTypes>(yieldChange->GetYieldReference()->GetCollectionIndex()),
+                player);
+        }
+    }
+
+    BaseTourismScore = GameCore::AI::ValueManager::NormalizePseudoYields(
+        GameCore::FixedPoint(gwDef->GetTourism()), GameCore::PSEUDOYIELD_TOURISM, player,
+        GameCore::PlayerTypes(-1));
+    WorkingScore = 0;
+    AssignedScore = 0;
+    GoalBuilding = -1;
+}
+
+// Linux XP2 RVA 0x2054730
+bool GreatWorkComboInfo::CanCombine(const GreatWorkComboInfo& other) const {
+    if (GreatWorkListIndices.size() == 0 || other.GreatWorkListIndices.size() == 0)
+        return true;
+
+    if (std::find(Creators.begin(), Creators.end(), GreatPersonIndividualTypes(-1)) == Creators.end() &&
+        std::find(other.Creators.begin(), other.Creators.end(), GreatPersonIndividualTypes(-1)) == other.Creators.end())
+        return true;
+
+    if (std::find(Eras.begin(), Eras.end(), EraTypes(-1)) == Eras.end() &&
+        std::find(other.Eras.begin(), other.Eras.end(), EraTypes(-1)) == other.Eras.end())
+        return true;
+
+    return ObjectTypes[0] == other.ObjectTypes[0];
+}
+
+// Linux XP2 RVA 0x20548a0
+GreatWorkComboInfo GreatWorkComboInfo::operator+(const GreatWorkComboInfo& rhs) const {
+    auto retVal = *this;
+    if (!CanCombine(rhs)) {
+        retVal.BaseTourismScore = 0;
+        retVal.BaseYieldScore = 0;
+        return retVal;
+    }
+
+    retVal.Index = -1;
+    retVal.GreatWorkListIndices.push_back(rhs.GreatWorkListIndices.begin(), rhs.GreatWorkListIndices.size());
+    retVal.ObjectTypes.push_back(rhs.ObjectTypes.begin(), rhs.ObjectTypes.size());
+    retVal.Creators.push_back(rhs.Creators.begin(), rhs.Creators.size());
+    retVal.Eras.push_back(rhs.Eras.begin(), rhs.Eras.size());
+    retVal.Civilizations.push_back(rhs.Civilizations.begin(), rhs.Civilizations.size());
+
+    if (Building != rhs.Building) retVal.Building = -1;
+    retVal.OriginalSlot = -1;
+
+    retVal.ThemedByCreator = ThemedByCreator && rhs.ThemedByCreator;
+    if (retVal.ThemedByCreator &&
+        std::count(retVal.ObjectTypes.begin(), retVal.ObjectTypes.end(), retVal.ObjectTypes[0]) !=
+            retVal.ObjectTypes.size())
+        retVal.ThemedByCreator = false;
+
+    retVal.DuplicateCreators = 0;
+    if (std::count(retVal.Eras.begin(), retVal.Eras.end(), GameCore::EraTypes(-1)) ==
+        retVal.Eras.size()) {
+        for (const GameCore::GreatPersonIndividualTypes& creator : retVal.Creators) {
+            if (creator != GameCore::GreatPersonIndividualTypes(-1) &&
+                std::count(retVal.Creators.begin(), retVal.Creators.end(), creator) != 1) {
+                retVal.ThemedByCreator = false;
+                ++retVal.DuplicateCreators;
+            }
+        }
+    }
+
+    retVal.ThemedByEra = ThemedByEra && rhs.ThemedByEra;
+    if (retVal.ThemedByEra &&
+        std::count(retVal.Eras.begin(), retVal.Eras.end(), retVal.Eras[0]) != retVal.Eras.size())
+        retVal.ThemedByEra = false;
+
+    retVal.DuplicateEras = 0;
+    if (std::count(retVal.Creators.begin(), retVal.Creators.end(),
+                   GameCore::GreatPersonIndividualTypes(-1)) == retVal.Creators.size()) {
+        for (const GameCore::PlayerTypes& civ : retVal.Civilizations) {
+            if (civ != GameCore::PlayerTypes(-1) &&
+                std::count(retVal.Civilizations.begin(), retVal.Civilizations.end(), civ) != 1) {
+                retVal.ThemedByEra = false;
+                ++retVal.DuplicateEras;
+            }
+        }
+    }
+
+    retVal.WorkingScore += rhs.WorkingScore;
+    return retVal;
 }
 
 // Linux XP2 RVA 0x2054d10
@@ -762,180 +1073,6 @@ void CultureAi_GreatWorks::CalculateGreatWorkValues() {
         m_workingGreatWorkValues[i] = GameCore::AI::ValueManager::DiscountTimedIncomeStream(
             m_workingGreatWorkValues[i], discount, 0, horizon);
     }
-}
-
-} // namespace GameCore::AI
-
-// Linux XP2 RVA 0x2053ef0
-AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::AI::CultureAi_GreatWorks & readFrom) {
-    saveTo += readFrom.toString();
-    return saveTo;
-}
-
-namespace GameCore {
-extern PseudoYieldTypes PSEUDOYIELD_TOURISM;
-}
-
-namespace GameCore::AI {
-
-// Linux XP2 RVA 0x2054180
-GreatWorkBuildingInfo::GreatWorkBuildingInfo(GameCore::BuildingTypes building, GameCore::IDType cityId,
-                                             uint index,
-                                             const GameCore::Definition::Building_GreatWork * slotDef,
-                                             const GameCore::Player::Instance * player) {
-    if (!slotDef) return;
-
-    Index = index;
-    BuildingType = building;
-    CityId = cityId;
-    Capacity = slotDef->GetNumSlots();
-    SlotType = GameCore::Definition::Utility::NameToGreatWorkSlotType(slotDef->GetGreatWorkSlotTypeHash());
-    ThemedByCreator = slotDef->IsThemingUniquePerson();
-    ThemedByEra = slotDef->IsThemingSameEras();
-    NonUniqueYieldScore = ValueManager::NormalizeYields(
-        GameCore::FixedPoint{slotDef->GetNonUniquePersonYield()}, static_cast<GameCore::YieldTypes>(4), player);
-    NonUniqueTourismScore = ValueManager::NormalizePseudoYields(
-        GameCore::FixedPoint{slotDef->GetNonUniquePersonTourism()}, GameCore::PSEUDOYIELD_TOURISM, player,
-        static_cast<GameCore::PlayerTypes>(-1));
-    ThemedYieldBonus = slotDef->GetThemingYieldMultiplier();
-    ThemedTourismBonus = slotDef->GetThemingTourismMultiplier();
-}
-
-} // namespace GameCore::AI
-
-namespace GameCore {
-extern PseudoYieldTypes PSEUDOYIELD_TOURISM;
-}
-
-namespace GameCore::AI {
-
-// Linux XP2 RVA 0x20543e0
-GreatWorkComboInfo::GreatWorkComboInfo(GameCore::GreatWorkListIndex gwIndex, int index, int building,
-                                       uint slot, const GameCore::Player::Instance* player) {
-    Index = index;
-
-    const GameCore::Game::GreatWork& gwItemDef =
-        GameCore::Game::Culture::Get().GetGreatWorks().at(static_cast<uint>(gwIndex));
-    const GameCore::Definition::GreatWork* const& gwDef =
-        GameCore::Definitions::GetGreatWorkDefinitions().At(static_cast<uint>(gwItemDef.m_eType));
-
-    GreatWorkListIndices.push_back(gwIndex);
-    ObjectTypes.push_back(GameCore::GreatWorkObjectTypes(
-        gwDef->GetGreatWorkObjectReference()->GetCollectionIndex()));
-    Creators.push_back(GameCore::GreatPersonIndividualTypes(
-        gwDef->GetGreatPersonReference()
-            ? static_cast<int>(gwDef->GetGreatPersonReference()->GetCollectionIndex())
-            : -1));
-    Eras.push_back(GameCore::EraTypes(
-        gwDef->GetEraReference()
-            ? static_cast<int>(gwDef->GetEraReference()->GetCollectionIndex())
-            : -1));
-    Civilizations.push_back(gwItemDef.m_ePlayer);
-
-    Building = building;
-    OriginalSlot = slot;
-    ThemedByCreator = static_cast<int>(Creators[0]) != -1;
-    ThemedByEra = static_cast<int>(Eras[0]) != -1;
-    DuplicateCreators = 0;
-    DuplicateEras = 0;
-
-    BaseYieldScore = 0;
-    for (const GameCore::Definition::GreatWork_YieldChange* const& yieldChange : gwDef->GetYieldChanges()) {
-        if (yieldChange) {
-            BaseYieldScore += GameCore::AI::ValueManager::NormalizeYields(
-                GameCore::FixedPoint(yieldChange->GetYieldChange()),
-                static_cast<GameCore::YieldTypes>(yieldChange->GetYieldReference()->GetCollectionIndex()),
-                player);
-        }
-    }
-
-    BaseTourismScore = GameCore::AI::ValueManager::NormalizePseudoYields(
-        GameCore::FixedPoint(gwDef->GetTourism()), GameCore::PSEUDOYIELD_TOURISM, player,
-        GameCore::PlayerTypes(-1));
-    WorkingScore = 0;
-    AssignedScore = 0;
-    GoalBuilding = -1;
-}
-
-// Linux XP2 RVA 0x20548a0
-GreatWorkComboInfo GreatWorkComboInfo::operator+(const GreatWorkComboInfo& rhs) const {
-    auto retVal = *this;
-    if (!CanCombine(rhs)) {
-        retVal.BaseTourismScore = 0;
-        retVal.BaseYieldScore = 0;
-        return retVal;
-    }
-
-    retVal.Index = -1;
-    retVal.GreatWorkListIndices.push_back(rhs.GreatWorkListIndices.begin(), rhs.GreatWorkListIndices.size());
-    retVal.ObjectTypes.push_back(rhs.ObjectTypes.begin(), rhs.ObjectTypes.size());
-    retVal.Creators.push_back(rhs.Creators.begin(), rhs.Creators.size());
-    retVal.Eras.push_back(rhs.Eras.begin(), rhs.Eras.size());
-    retVal.Civilizations.push_back(rhs.Civilizations.begin(), rhs.Civilizations.size());
-
-    if (Building != rhs.Building) retVal.Building = -1;
-    retVal.OriginalSlot = -1;
-
-    retVal.ThemedByCreator = ThemedByCreator && rhs.ThemedByCreator;
-    if (retVal.ThemedByCreator &&
-        std::count(retVal.ObjectTypes.begin(), retVal.ObjectTypes.end(), retVal.ObjectTypes[0]) !=
-            retVal.ObjectTypes.size())
-        retVal.ThemedByCreator = false;
-
-    retVal.DuplicateCreators = 0;
-    if (std::count(retVal.Eras.begin(), retVal.Eras.end(), GameCore::EraTypes(-1)) ==
-        retVal.Eras.size()) {
-        for (const GameCore::GreatPersonIndividualTypes& creator : retVal.Creators) {
-            if (creator != GameCore::GreatPersonIndividualTypes(-1) &&
-                std::count(retVal.Creators.begin(), retVal.Creators.end(), creator) != 1) {
-                retVal.ThemedByCreator = false;
-                ++retVal.DuplicateCreators;
-            }
-        }
-    }
-
-    retVal.ThemedByEra = ThemedByEra && rhs.ThemedByEra;
-    if (retVal.ThemedByEra &&
-        std::count(retVal.Eras.begin(), retVal.Eras.end(), retVal.Eras[0]) != retVal.Eras.size())
-        retVal.ThemedByEra = false;
-
-    retVal.DuplicateEras = 0;
-    if (std::count(retVal.Creators.begin(), retVal.Creators.end(),
-                   GameCore::GreatPersonIndividualTypes(-1)) == retVal.Creators.size()) {
-        for (const GameCore::PlayerTypes& civ : retVal.Civilizations) {
-            if (civ != GameCore::PlayerTypes(-1) &&
-                std::count(retVal.Civilizations.begin(), retVal.Civilizations.end(), civ) != 1) {
-                retVal.ThemedByEra = false;
-                ++retVal.DuplicateEras;
-            }
-        }
-    }
-
-    retVal.WorkingScore += rhs.WorkingScore;
-    return retVal;
-}
-
-// Linux XP2 RVA 0x2054730
-bool GreatWorkComboInfo::CanCombine(const GreatWorkComboInfo& other) const {
-    if (GreatWorkListIndices.size() == 0 || other.GreatWorkListIndices.size() == 0)
-        return true;
-
-    if (std::find(Creators.begin(), Creators.end(), GreatPersonIndividualTypes(-1)) == Creators.end() &&
-        std::find(other.Creators.begin(), other.Creators.end(), GreatPersonIndividualTypes(-1)) == other.Creators.end())
-        return true;
-
-    if (std::find(Eras.begin(), Eras.end(), EraTypes(-1)) == Eras.end() &&
-        std::find(other.Eras.begin(), other.Eras.end(), EraTypes(-1)) == other.Eras.end())
-        return true;
-
-    return ObjectTypes[0] == other.ObjectTypes[0];
-}
-
-// Linux XP2 RVA 0x2053f40
-AutoVariableString CultureAi_GreatWorks::toString() const {
-    AutoVariableString result;
-    result.reserve(0x40);
-    return result;
 }
 
 } // namespace GameCore::AI

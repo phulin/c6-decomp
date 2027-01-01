@@ -1,122 +1,428 @@
 #include "Civ6/Src/GameCore/XP2/Common/BarbarianTribe_Instance.h"
+
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
+
 #include "Civ6/Src/GameCore/Shared/GameAttribute.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/MapChanges.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Targets.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/Blackboard.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTreeData.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BoostSupport.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/CityBuild.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Control_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Homeland.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Military.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/GameEffects.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/OperationEvaluator.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/SiteEvaluator.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Research.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Buildings.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_CulturalIdentity.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Religion.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Growth.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Game_Capabilities.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Game_EconomicManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_History_Moment.h"
+
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Continent.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Types.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_UnitContainer.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Pathfinder_Node.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Culture.h"
+
 #include "Civ6/Src/GameCore/Shared/Reflection_BaseInstance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Sight.h"
+
 #include "CivTech/Libs/Localization/include/Localization.h"
+
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariable.h"
+
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTreeUtility.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_BarbarianTribeName.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.h"
+
 #include "Civ6/Src/GameCore/Shared/Optional.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+
 #include "Civ6/Src/GameCore/Shared/Random.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities_WeightedVector.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Memory.h"
+
 #include "Civ6/Src/GameCore/Interfaces/RecycledIDContainer.h"
+
 #include "CivTech/Libs/Types/Types_BaseMath.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchive.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.h"
+
 #include "CivTech/Libs/String/Common/String_Basic.h"
+
 #include "CivTech/Libs/String/Common/String_Buffer.h"
+
 #include "CivTech/Libs/String/Common/String_PaletteAllocator.h"
+
 #include "CivTech/Libs/Types/Types_Array.h"
+
 #include "CivTech/Libs/Types/Types_Vector.h"
+
 #include "CivTech/Libs/Types/Types_Pair.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+
 #include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
 #include "CivTech/Libs/Database/include/Database_Interfaces.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
 
 namespace Data {
+
 Serialization::IStream& operator>>(Serialization::IStream&, TypedVariantMap&);
+
 Serialization::OStream& operator<<(Serialization::OStream&, const TypedVariantMap&);
-}
+
+} // namespace Data
 
 namespace Serialization {
+
 template<class T, int N>
 IStream& operator>>(IStream&, GameCore::Utilities::WeightedVector<T, N>&);
+
 template<class T, int N>
 OStream& operator<<(OStream&, const GameCore::Utilities::WeightedVector<T, N>&);
-}
+
+} // namespace Serialization
+
 #include "Civ6/Src/GameCore/Shared/Serialization_Helpers.h"
 
 namespace Serialization {
 
 static const int CurrentVersion = 15;
 
-// Linux XP2 RVA 0x2825230
-OStream& operator<<(OStream& stream,
-                    const GameCore::Barbarian::Instance::ClanPlayerStats& value) {
-    stream << CurrentVersion;
-    stream << value.m_iRaidCount;
-    stream << value.m_iHireCount;
-    stream << value.m_iBribeCount;
-    stream << value.m_iInciteCount;
-    stream << value.m_iRansomCount;
-    stream << value.m_aUnitTypesHired;
-    stream << value.m_iLastTurnRaided;
-    stream << value.m_iLastTurnHired;
-    stream << value.m_iLastTurnBribed;
-    stream << value.m_iLastTurnIncited;
-    stream << value.m_iLastTurnRansomed;
-    return stream;
-}
+} // namespace Serialization
 
-// Linux XP2 RVA 0x28252e0
-IStream& operator>>(IStream& stream,
-                    GameCore::Barbarian::Instance::ClanPlayerStats& value) {
-    int version;
-    stream >> version;
-    stream >> value.m_iRaidCount;
-    stream >> value.m_iHireCount;
-    stream >> value.m_iBribeCount;
-    stream >> value.m_iInciteCount;
-    stream >> value.m_iRansomCount;
-    stream >> value.m_aUnitTypesHired;
-    ReadVersioned(stream, value.m_iLastTurnRaided, version, 15, -1);
-    ReadVersioned(stream, value.m_iLastTurnHired, version, 15, -1);
-    ReadVersioned(stream, value.m_iLastTurnBribed, version, 15, -1);
-    ReadVersioned(stream, value.m_iLastTurnIncited, version, 15, -1);
-    ReadVersioned(stream, value.m_iLastTurnRansomed, version, 15, -1);
-    return stream;
-}
+#include "CivTech/Libs/AutoVariable/ToString_CommonTypes.h"
+
+#include "Civ6/Src/GameCore/Shared/ToString_Helpers.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Game_Diplomacy.h"
+
+#include "Civ6/Src/GameCore/Shared/Utilities_Queue.h"
+
+#include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_Sparse_Plot_Vector.h"
+
+#include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/BarbarianTribe_Manager.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civic.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Technology.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Techs.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Units.h"
+
+#include "Civ6/Src/GameCore/Shared/Tag_Repository.h"
+
+#include "Civ6/Src/GameCore/Shared/Reporting_Event.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Rules_Economic.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTree.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_BarbarianTribe_ExtraUnit.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/Manager.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/Control_Manager.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/Governors.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/Value_Manager.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/City_Districts.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_BarbarianTribe.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_BarbarianTribe_MapCondition.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_BarbarianTribe_MapConditionSet.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Difficulty.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Formation_Instance.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Improvement_Builder.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Improvement_Yields.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_EventManager.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Player_Processor.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Rules_Cities.h"
+
+#include "Civ6/Src/GameCore/Shared/Base/Unit_Manager.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_BarbarianAttackForce.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Unit_IInstance.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/Operation.h"
+
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ILogging.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/MapGen/Start_Positioner.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/MapGen/MapAnalysis.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Notifications/Notification_Instance.h"
+
+#include "Civ6/Src/GameCore/Shared/Reporting_Notification.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Placement.h"
+
+#include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Manager.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Configuration_Game.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Converter.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Plot_CityAttributes.h"
+
+#include "Civ6/Src/GameCore/Core/Common/City_CManager.h"
+
+#include "Civ6/Src/GameCore/Shared/Signals.h"
+
+#include "CivTech/Libs/String/Common/String_Base.h"
+
+#include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Region.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Trade_Graph.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Core_Component.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Core_Component_Container.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/CivKnowledge.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/Control_Contract.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/Trade.h"
+
+#include "Civ6/Src/GameCore/Shared/Utilities.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/City_BuildQueue.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/City_Culture.h"
+
+#include "Civ6/Src/GameCore/Core/Common/City_IInstance.h"
+
+#include "Civ6/Src/GameCore/Shared/Base/CityOperations/City_Operations_Build.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/City_Power.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/City_Resources.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Configuration_Player.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Game_Eras.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Map_Utility.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Map_IInstance.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Map_IInstance.inl"
+
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ParentPtr.h"
+
+#include "Civ6/Src/GameCore/Shared/SharedParameters.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Archaeology.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Espionage.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Experience.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Unit_GreatPerson.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Hero.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Religion.h"
+
+#include "CivTech/Libs/Types/Types_BlockAllocator.h"
+
+#include "CivTech/Libs/Types/Types_HashTable.h"
+
+#include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesContainers.h"
+
+#include "Civ6/Src/GameCore/Shared/Base/BarbarianClans_Manager.h"
+
+#include "Civ6/Src/GameCore/Core/Common/City_CInstance.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/City_Citizens.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/City_Combat.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/City_Gold.h"
+
+#include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_BaseHandler.h"
+
+#include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_Request.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Configuration_Map.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resource.h"
+
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
+
+#include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.h"
+
+#include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.h"
+
+#include "Civ6/Src/GameCore/Interfaces/GameCore_Plot_Reflection.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_DiplomacyBlackboard.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomAgendaForCivic.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Visibility.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Game_Initializer.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Districts.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Governors.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_GreatPeoplePoints.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Influence.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Resources.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Signals.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Stats.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Trade.h"
+
+#include "Civ6/Src/GameCore/Shared/Base/Rules_Cities_Shared.h"
+
+#include "Civ6/Src/GameCore/Shared/Base/Game_HeroesManager.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Cities.h"
+
+#include "Civ6/Src/GameCore/Core/Common/City_Utility.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatWork.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatWorkObjectType.h"
+
+#include "Civ6/Src/GameCore/Interfaces/GameCore_Definition_Properties.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Game_Climate.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Rules_Manager.h"
+
+#include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_TeleportTo.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Unit_CInstance.h"
+
+#include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Queue.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Unit_RockBand.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Trade.h"
+
+#include "CivTech/Libs/Platform/MultiPlatform/Platform_TBBJobManager.h"
+
+#include "CivTech/Libs/Platform/Common/Platform_JobManager.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement_ValidResource.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement.h"
+
+#include <climits>
+
+#include <cmath>
+
+namespace GameCore {
+
+ extern YieldTypes YIELD_FOOD;
+
+} // namespace GameCore
+
+namespace Serialization {
 
 // Linux XP2 RVA 0x2824c40
 OStream& operator<<(OStream& stream, const GameCore::Barbarian::Instance& value) {
@@ -211,316 +517,52 @@ IStream& operator>>(IStream& stream, GameCore::Barbarian::Instance& value) {
     return stream;
 }
 
+// Linux XP2 RVA 0x2825230
+OStream& operator<<(OStream& stream,
+                    const GameCore::Barbarian::Instance::ClanPlayerStats& value) {
+    stream << CurrentVersion;
+    stream << value.m_iRaidCount;
+    stream << value.m_iHireCount;
+    stream << value.m_iBribeCount;
+    stream << value.m_iInciteCount;
+    stream << value.m_iRansomCount;
+    stream << value.m_aUnitTypesHired;
+    stream << value.m_iLastTurnRaided;
+    stream << value.m_iLastTurnHired;
+    stream << value.m_iLastTurnBribed;
+    stream << value.m_iLastTurnIncited;
+    stream << value.m_iLastTurnRansomed;
+    return stream;
+}
+
+// Linux XP2 RVA 0x28252e0
+IStream& operator>>(IStream& stream,
+                    GameCore::Barbarian::Instance::ClanPlayerStats& value) {
+    int version;
+    stream >> version;
+    stream >> value.m_iRaidCount;
+    stream >> value.m_iHireCount;
+    stream >> value.m_iBribeCount;
+    stream >> value.m_iInciteCount;
+    stream >> value.m_iRansomCount;
+    stream >> value.m_aUnitTypesHired;
+    ReadVersioned(stream, value.m_iLastTurnRaided, version, 15, -1);
+    ReadVersioned(stream, value.m_iLastTurnHired, version, 15, -1);
+    ReadVersioned(stream, value.m_iLastTurnBribed, version, 15, -1);
+    ReadVersioned(stream, value.m_iLastTurnIncited, version, 15, -1);
+    ReadVersioned(stream, value.m_iLastTurnRansomed, version, 15, -1);
+    return stream;
+}
+
 } // namespace Serialization
 
-#include "CivTech/Libs/AutoVariable/ToString_CommonTypes.h"
-#include "Civ6/Src/GameCore/Shared/ToString_Helpers.h"
-#include "Civ6/Src/GameCore/XP2/Common/Game_Diplomacy.h"
-#include "Civ6/Src/GameCore/Shared/Utilities_Queue.h"
-#include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_Sparse_Plot_Vector.h"
-#include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
-#include "Civ6/Src/GameCore/XP2/Common/BarbarianTribe_Manager.h"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civic.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Technology.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Techs.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Units.h"
-#include "Civ6/Src/GameCore/Shared/Tag_Repository.h"
-#include "Civ6/Src/GameCore/Shared/Reporting_Event.h"
-#include "Civ6/Src/GameCore/XP2/Common/Rules_Economic.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTree.h"
-#include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
-#include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_BarbarianTribe_ExtraUnit.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/Manager.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/Control_Manager.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/Governors.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/Value_Manager.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_Districts.h"
-#include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_BarbarianTribe.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_BarbarianTribe_MapCondition.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_BarbarianTribe_MapConditionSet.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Difficulty.h"
-#include "Civ6/Src/GameCore/XP2/Common/Formation_Instance.h"
-#include "Civ6/Src/GameCore/XP2/Common/Improvement_Builder.h"
-#include "Civ6/Src/GameCore/XP2/Common/Improvement_Yields.h"
-#include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.h"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_EventManager.h"
-#include "Civ6/Src/GameCore/Core/Common/Player_Processor.h"
-#include "Civ6/Src/GameCore/XP2/Common/Rules_Cities.h"
-#include "Civ6/Src/GameCore/Shared/Base/Unit_Manager.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_BarbarianAttackForce.h"
-#include "Civ6/Src/GameCore/Core/Common/Unit_IInstance.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/Operation.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ILogging.h"
-#include "Civ6/Src/GameCore/XP2/Common/MapGen/Start_Positioner.h"
-#include "Civ6/Src/GameCore/XP2/Common/MapGen/MapAnalysis.h"
-#include "Civ6/Src/GameCore/Core/Common/Notifications/Notification_Instance.h"
-#include "Civ6/Src/GameCore/Shared/Reporting_Notification.h"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Placement.h"
-#include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Manager.h"
-#include "Civ6/Src/GameCore/XP2/Common/Configuration_Game.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Converter.h"
-#include "Civ6/Src/GameCore/Core/Common/Plot_CityAttributes.h"
-#include "Civ6/Src/GameCore/Core/Common/City_CManager.h"
-#include "Civ6/Src/GameCore/Shared/Signals.h"
-#include "CivTech/Libs/String/Common/String_Base.h"
-#include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Region.h"
-#include "Civ6/Src/GameCore/XP2/Common/Trade_Graph.h"
-#include "Civ6/Src/GameCore/Core/Common/Core_Component.h"
-#include "Civ6/Src/GameCore/Core/Common/Core_Component_Container.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/CivKnowledge.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/Control_Contract.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/Trade.h"
-#include "Civ6/Src/GameCore/Shared/Utilities.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_BuildQueue.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_Culture.h"
-#include "Civ6/Src/GameCore/Core/Common/City_IInstance.h"
-#include "Civ6/Src/GameCore/Shared/Base/CityOperations/City_Operations_Build.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_Power.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_Resources.h"
-#include "Civ6/Src/GameCore/XP2/Common/Configuration_Player.h"
-#include "Civ6/Src/GameCore/XP2/Common/Game_Eras.h"
-#include "Civ6/Src/GameCore/Core/Common/Map_Utility.h"
-#include "Civ6/Src/GameCore/Core/Common/Map_IInstance.h"
-#include "Civ6/Src/GameCore/Core/Common/Map_IInstance.inl"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ParentPtr.h"
-#include "Civ6/Src/GameCore/Shared/SharedParameters.h"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Archaeology.h"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Espionage.h"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Experience.h"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_GreatPerson.h"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Hero.h"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Religion.h"
-#include "CivTech/Libs/Types/Types_BlockAllocator.h"
-#include "CivTech/Libs/Types/Types_HashTable.h"
-#include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesContainers.h"
-#include "Civ6/Src/GameCore/Shared/Base/BarbarianClans_Manager.h"
-#include "Civ6/Src/GameCore/Core/Common/City_CInstance.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_Citizens.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_Combat.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_Gold.h"
-#include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_BaseHandler.h"
-#include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_Request.h"
-#include "Civ6/Src/GameCore/XP2/Common/Configuration_Map.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resource.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_Plot_Reflection.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_DiplomacyBlackboard.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomAgendaForCivic.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Visibility.h"
-#include "Civ6/Src/GameCore/XP2/Common/Game_Initializer.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Districts.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Governors.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_GreatPeoplePoints.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Influence.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Resources.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Signals.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Stats.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Trade.h"
-#include "Civ6/Src/GameCore/Shared/Base/Rules_Cities_Shared.h"
-#include "Civ6/Src/GameCore/Shared/Base/Game_HeroesManager.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Cities.h"
-#include "Civ6/Src/GameCore/Core/Common/City_Utility.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatWork.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatWorkObjectType.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_Definition_Properties.h"
-#include "Civ6/Src/GameCore/XP2/Common/Game_Climate.h"
-#include "Civ6/Src/GameCore/Core/Common/Rules_Manager.h"
-#include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_TeleportTo.h"
-#include "Civ6/Src/GameCore/Core/Common/Unit_CInstance.h"
-#include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Queue.h"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_RockBand.h"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Trade.h"
-#include "CivTech/Libs/Platform/MultiPlatform/Platform_TBBJobManager.h"
-#include "CivTech/Libs/Platform/Common/Platform_JobManager.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement_ValidResource.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement.h"
-#include <climits>
-#include <cmath>
-
-namespace GameCore { extern YieldTypes YIELD_FOOD; }
+// Linux XP2 RVA 0x2825420
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Barbarian::Instance & readFrom) {
+    saveTo += readFrom.toString();
+    return saveTo;
+}
 
 namespace GameCore::Barbarian {
-
-// Linux XP2 RVA 0x2825de0
-void Instance::RecalculateLocalFoodYield() {
-    m_iLocalFoodYield = 0;
-    Context::Globals::GetMap()->IterateNeighbors(m_campLocation, 1,
-        // Linux XP2 RVA 0x2828f20
-        [this](const Map::Plot::Instance* plot) {
-            if (plot && plot->GetOwner() == PlayerTypes::NO_PLAYER)
-                m_iLocalFoodYield += plot->GetYield(YIELD_FOOD);
-        });
-    m_iLocalFoodYield = m_iLocalFoodYield > 1 ? m_iLocalFoodYield : 1;
-}
-
-// Linux XP2 RVA 0x2827580
-void Instance::SetRequiredSpawn(const ::Types::Vector<::String::BasicT<::Platform::StaticHeapAllocator<5, 0>, ::String::ASCII>, ::Types::LinearAlloc::Default<1, 0> > & neededUnitTags) {
-    m_neededUnitTags = neededUnitTags;
-}
-
-// Linux XP2 RVA 0x2825f10
-void Instance::Uninitialize() {
-    Reset();
-    m_aPlayerBribeTurnsRemaining.clear();
-    m_aClanPlayerStats.clear();
-    m_aInciteTargets.clear();
-}
-
-// Linux XP2 RVA 0x2825950
-void Instance::SetWarriorSpawnRate(int rate) {
-    if (rate <= 0) {
-        const auto* name = Definitions::GetBarbarianTribeNameDefinitions().At(uint(m_tribeName));
-        const auto& tribe = name->GetTribeTypeReference();
-        const bool custom = name->GetTurnsToWarriorSpawn().IsValid();
-        m_turnsBetweenWarriorSpawn = Rules::Economic::Get().AdjustForGameSpeed(
-        custom ? name->GetTurnsToWarriorSpawn().Get() : tribe->GetTurnsToWarriorSpawn());
-    } else {
-        m_turnsBetweenWarriorSpawn = Rules::Economic::Get().AdjustForGameSpeed(rate);
-    }
-}
-
-// Linux XP2 RVA 0x2826980
-bool Instance::CreateMeleeUnit(const PlotCoord & location, int range) {
-    const BarbarianTribeTypes tribe = BarbarianTribeTypes(Definitions::GetBarbarianTribeNameDefinitions().At(uint(m_tribeName))->GetTribeTypeReference()->GetCollectionIndex());
-    const auto * const & tribeDef = Definitions::GetBarbarianTribeDefinitions().At(uint(tribe));
-    const char * const & meleeTag = tribeDef->GetMeleeTag();
-    auto units = CreateUnits(meleeTag, location, range, 1, false);
-    m_numStandardMilitaryUnits += units.size();
-    return units.size() > 0;
-}
-
-// Linux XP2 RVA 0x2826a20
-bool Instance::CreateRangedUnit(const PlotCoord & location, int range) {
-    const BarbarianTribeTypes tribe = BarbarianTribeTypes(Definitions::GetBarbarianTribeNameDefinitions().At(uint(m_tribeName))->GetTribeTypeReference()->GetCollectionIndex());
-    const auto * const & tribeDef = Definitions::GetBarbarianTribeDefinitions().At(uint(tribe));
-    const char * const & rangedTag = tribeDef->GetRangedTag();
-    auto units = CreateUnits(rangedTag, location, range, 1, false);
-    m_numStandardMilitaryUnits += units.size();
-    return units.size() > 0;
-}
-
-// Linux XP2 RVA 0x2826ac0
-bool Instance::CreateSiegeUnit(const PlotCoord & location, int range) {
-    const auto* name = Definitions::GetBarbarianTribeNameDefinitions().At(uint(m_tribeName));
-    const auto index = name->GetTribeTypeReference()->GetCollectionIndex();
-    const auto* tribe = Definitions::GetBarbarianTribeDefinitions().At(index);
-    const char* tag = tribe->GetSiegeTag();
-    auto units = CreateUnits(tag, location, range, 1, false);
-    return units.size() > 0;
-}
-
-// Linux XP2 RVA 0x2826b60
-bool Instance::CreateSupportUnit(const PlotCoord & location, int range) {
-    const auto* name = Definitions::GetBarbarianTribeNameDefinitions().At(uint(m_tribeName));
-    const auto index = name->GetTribeTypeReference()->GetCollectionIndex();
-    const auto* tribe = Definitions::GetBarbarianTribeDefinitions().At(index);
-    const char* tag = tribe->GetSupportTag();
-    if (!tag) return false;
-    auto units = CreateUnits(tag, location, range, 1, false);
-    return units.size() > 0;
-}
-
-// Linux XP2 RVA 0x2827500
-void Instance::OnUnitDied(const Unit::Instance * unit) {
-    if (unit->GetOwner() != m_player->GetID()) {
-        m_boldness += Context::Globals::GetParameters()->BARBARIAN_BOLDNESS_PER_KILL();
-    } else if (unit->GetAIType() == UnitAITypes::UNITAI_EXPLORE) {
-        --m_curNumScouts;
-        m_turnsSinceScoutDeath = 0;
-        m_boldness += Context::Globals::GetParameters()->BARBARIAN_BOLDNESS_PER_SCOUT_LOST();
-    } else {
-        if (unit->GetFormationClass() != FormationClassTypes::FORMATION_CLASS_SUPPORT) --m_numStandardMilitaryUnits;
-        m_boldness += Context::Globals::GetParameters()->BARBARIAN_BOLDNESS_PER_UNIT_LOST();
-    }
-}
-
-// Linux XP2 RVA 0x28289b0
-void Instance::ClanPlayerStats::AddHiredUnit(UnitTypes eUnitType) {
-    for (auto type : m_aUnitTypesHired)
-        if (type == eUnitType) return;
-    m_aUnitTypesHired.push_back(eUnitType);
-}
-
-// Linux XP2 RVA 0x2825bc0
-bool Instance::CreateScouts(const PlotCoord & location, int range, int num) {
-    const auto* name = Definitions::GetBarbarianTribeNameDefinitions().At(uint(m_tribeName));
-    const auto index = name->GetTribeTypeReference()->GetCollectionIndex();
-    const auto* tribe = Definitions::GetBarbarianTribeDefinitions().At(index);
-    auto units = CreateUnits(tribe->GetScoutTag(), location, range, num, false);
-    for (auto* unit : units) unit->SetAIType(UnitAITypes::UNITAI_EXPLORE);
-    m_curNumScouts += units.size();
-    return units.size() != 0;
-}
-
-// Linux XP2 RVA 0x28276a0
-const Definition::BarbarianAttackForce * Instance::GetAttackForceForTribe(HandicapTypes targetHandicap, bool raidingForce) const {
-    for (const auto& attackForce : Definitions::GetBarbarianTribeNameDefinitions().At(uint(m_tribeName))->GetAttackCollection()) {
-        if (attackForce && attackForce->IsRaidingForce() == raidingForce) {
-            if (int(targetHandicap) == -1 ||
-                ((!attackForce->GetMinDifficultyReference() ||
-                  int(attackForce->GetMinDifficultyReference()->GetCollectionIndex()) <= int(targetHandicap)) &&
-                 (!attackForce->GetMaxDifficultyReference() ||
-                  int(attackForce->GetMaxDifficultyReference()->GetCollectionIndex()) >= int(targetHandicap)))) {
-                return attackForce;
-            }
-        }
-    }
-    for (const auto& attackForce : Definitions::GetBarbarianTribeNameDefinitions().At(uint(m_tribeName))->GetTribeTypeReference()->GetAttackCollection()) {
-        if (attackForce && attackForce->IsRaidingForce() == raidingForce) {
-            if (int(targetHandicap) == -1 ||
-                ((!attackForce->GetMinDifficultyReference() ||
-                  int(attackForce->GetMinDifficultyReference()->GetCollectionIndex()) <= int(targetHandicap)) &&
-                 (!attackForce->GetMaxDifficultyReference() ||
-                  int(attackForce->GetMaxDifficultyReference()->GetCollectionIndex()) >= int(targetHandicap)))) {
-                return attackForce;
-            }
-        }
-    }
-    return nullptr;
-}
-
-// Linux XP2 RVA 0x2827590
-void Instance::AdjustForceNeeded(uint & numMelee, uint & numRanged, uint & numSiege, uint & numSupport, HandicapTypes handicap, bool raidingForce) const {
-    const auto* force = GetAttackForceForTribe(handicap, raidingForce);
-    if (!force) return;
-    numMelee = force->GetNumMeleeUnits();
-    numRanged = force->GetNumRangeUnits();
-    numSiege = force->GetNumSiegeUnits();
-    numSupport = force->GetNumSupportUnits();
-    if (numMelee > 0 && !HasUnit(force->GetMeleeTag())) numMelee = 0;
-    if (numRanged > 0 && !HasUnit(force->GetRangeTag())) numRanged = 0;
-    if (numSiege > 0 && !HasUnit(force->GetSiegeTag())) numSiege = 0;
-    if (numSupport > 0 && !HasUnit(force->GetSupportTag())) numSupport = 0;
-}
-
-// Linux XP2 RVA 0x2827830
-bool Instance::HasUnit(const char * tag) const {
-    const auto * const & globalTags = Context::Globals::GetTags();
-    if (tag) {
-        for (const auto & unitDef : Definitions::GetUnitDefinitions()) {
-            if (globalTags->HasTag(unitDef->GetTypeHash(), tag)) {
-                if (m_player->GetUnits().CanEverTrain(static_cast<UnitTypes>(unitDef->GetCollectionIndex()))) {
-                    if (!unitDef->GetPrereqTechReference() ||
-                        m_player->GetTechs().HasTech(static_cast<TechTypes>(unitDef->GetPrereqTechReference()->GetCollectionIndex()))) {
-                        if (!unitDef->GetPrereqCivicReference() ||
-                            m_player->GetCulture().HasCivic(static_cast<CivicTypes>(unitDef->GetPrereqCivicReference()->GetCollectionIndex()))) {
-                            return true;
-                        }
-                    }
-                }
-            }
-        }
-    }
-    return false;
-}
 
 // Linux XP2 RVA 0x28256e0
 void Instance::Initialize(Player::Instance * player, int index, BarbarianNameTypes tribeType,
@@ -581,85 +623,188 @@ void Instance::Initialize(Player::Instance * player, int index, BarbarianNameTyp
     RecalculateLocalFoodYield();
 }
 
-// Linux XP2 RVA 0x2825a00
-bool Instance::CreateDefender(const PlotCoord & location) {
-    const auto * tribeName = Definitions::GetBarbarianTribeNameDefinitions().At(uint(m_tribeName));
-    const BarbarianTribeTypes tribe =
-        BarbarianTribeTypes(tribeName->GetTribeTypeReference()->GetCollectionIndex());
-    const auto & tribeDef = Definitions::GetBarbarianTribeDefinitions().At(uint(tribe));
-    const char * const & defenderTag = tribeDef->GetDefenderTag();
-    auto * log = Context::Globals::GetLogging()->GetLogFile(0xde69960au);
-    ::Types::Vector<Unit::Instance *, ::Types::LinearAlloc::Default<1, 0> > units =
-        CreateUnits(defenderTag, location, 0, 1, false);
-    const int iGameTurn = Context::Globals::GetGame()->GetCurrentGameTurn();
-    for (Unit::Instance *& unit : units) {
-        unit->SetAIType(UnitAITypes::UNITAI_DEFENDER);
-        if (log && log->IsEnabled()) {
-            log->Message("%d, %s, %s, %d-%d", iGameTurn,
-                         Definitions::GetBarbarianTribeNameDefinitions().At(uint(m_tribeName))->GetTribeDisplayName(),
-                         unit->GetDefinition()->GetUnitType(), unit->GetLocation().x, unit->GetLocation().y);
-        }
-    }
-    return units.size() != 0;
+// Linux XP2 RVA 0x2825f10
+void Instance::Uninitialize() {
+    Reset();
+    m_aPlayerBribeTurnsRemaining.clear();
+    m_aClanPlayerStats.clear();
+    m_aInciteTargets.clear();
 }
 
-// Linux XP2 RVA 0x2826c10
-bool Instance::StartCityAttackBehaviorTree(const AI::GameModifierAnalysis & trigger) {
-    if (m_raidingBehaviorTree == IDType(-1) && m_cityAttackBehaviorTree == IDType(-1)) {
-        const char * opName = Definitions::GetBarbarianTribeNameDefinitions().At(uint(m_tribeName))->GetTribeTypeReference()->GetCityAttackOperation();
-
-        auto & militaryAi = m_player->GetMilitaryAI();
-        const uint opHash = Utilities::MakeHash(opName);
-        auto * op = militaryAi.StartMilitaryOperation(opHash, trigger.City->GetLocation(), true);
-        if (op) {
-            op->SetTargetAndRallyPoints(trigger.City->GetLocation(), m_campLocation);
-            op->SetEnemyPlayer(trigger.City->GetOwner());
-            auto * tree = m_player->GetBehaviorTreeManager().FindById(op->GetTreeManagerId());
-            if (tree) {
-                tree->AssignTrigger(trigger);
-
-                String::Basic treeOwner;
-                treeOwner.Format("Tribe %d", m_tribeIndex);
-                tree->ChangeOwnerName(treeOwner);
-                m_cityAttackBehaviorTree = tree->GetTreeId();
-            }
-            Context::Globals::GetGame()->GetSignals().OnBarbarianInvasionStarted.Dispatch(m_tribeName, trigger.City);
-            return true;
+// Linux XP2 RVA 0x2825fb0
+UnitTypes Instance::FindBestAvailableUnit(const char * pTag) const {
+    const auto* tags = Context::Globals::GetTags();
+    const auto& manager = Manager::Get();
+    GetTribeType();
+    auto best = UnitTypes(-1);
+    int strength = 0;
+    if (!pTag) return best;
+    const auto& definitions = Definitions::GetUnitDefinitions();
+    auto unit = definitions.begin();
+    const auto end = definitions.end();
+    for (; unit != end; ++unit) {
+        if (!tags->HasTag((*unit)->GetTypeHash(), pTag)) continue;
+        const auto type = UnitTypes((*unit)->GetCollectionIndex());
+        bool eligible = manager.CanTribeTrainUnitNow(m_tribeIndex, type);
+        if (manager.GetClansManager().IsActive())
+            eligible |= manager.GetClansManager().CanTribeTrainUnit(this, type);
+        if (eligible && (int(best) == -1 || (*unit)->GetCombat() > strength)) {
+            strength = (*unit)->GetCombat();
+            best = type;
         }
     }
-    return false;
+    return best;
 }
 
-// Linux XP2 RVA 0x2826d80
-bool Instance::StartRaidingBehaviorTree(const AI::GameModifierAnalysis & trigger) {
-    if (m_raidingBehaviorTree == IDType(-1) && m_cityAttackBehaviorTree == IDType(-1)) {
-        const auto * name = Definitions::GetBarbarianTribeNameDefinitions().At(uint(m_tribeName));
-        const char * treeName = name->GetRaidingBehaviorTree();
-        if (!treeName) {
-            const auto * fallbackName = Definitions::GetBarbarianTribeNameDefinitions().At(uint(m_tribeName));
-            treeName = fallbackName->GetTribeTypeReference()->GetRaidingBehaviorTree();
-        }
-        auto & military = m_player->GetMilitaryAI();
-        const uint treeHash = Utilities::MakeHash(treeName);
-        auto * started = military.StartMilitaryOperation(treeHash, trigger.City->GetLocation(), true);
-        if (started) {
-            started->SetTargetAndRallyPoints(trigger.City->GetLocation(), m_campLocation);
-            auto & behaviorManager = m_player->GetBehaviorTreeManager();
-            auto * behaviorTree = behaviorManager.FindById(started->GetTreeManagerId());
-            if (behaviorTree) {
-                behaviorTree->AssignTrigger(trigger);
-                String::Basic ownerName;
-                ownerName.Format("Tribe %d", m_tribeIndex);
-                behaviorTree->ChangeOwnerName(ownerName);
-                m_raidingBehaviorTree = behaviorTree->GetTreeId();
-            }
-            ResetRaidScore();
-            Context::Globals::GetGame()->GetSignals().OnBarbarianRaidStarted.Dispatch(m_tribeName, trigger.City);
-        }
-        return started != nullptr;
-    }
-    return false;
+// Linux XP2 RVA 0x2825470
+AutoVariableString Instance::toString() const {
+    AutoVariableString text;
+    text.reserve(0x100);
+    text.sprintf("Tribe: %d, name: %s, %s, Location: %d %d, Boldness: %d, Scouts: %d of %d, Next Warrior: %d of %d",
+        m_tribeIndex,
+        Definitions::GetBarbarianTribeNameDefinitions().At(static_cast<uint>(m_tribeName))->GetTribeNameType(),
+        (m_living ? "Living" : "Dead"), m_campLocation.x, m_campLocation.y, m_boldness,
+        m_curNumScouts, m_maxNumScouts, m_turnsSinceLastWarriorSpawn, m_turnsBetweenWarriorSpawn);
+    text.append_sprintf(", %d military of %d",
+        m_numStandardMilitaryUnits, m_maxStandardMilitaryUnits);
+    text.append_sprintf(", scout died %d, Raiding: %d and %d, Trees: %d and %d, Cities: ",
+        m_turnsSinceScoutDeath, m_raidingScore, m_turnsInEnemyTerritory, m_scoutingBehaviorTree,
+        m_raidingBehaviorTree);
+    text << m_scoutedCities;
+    text << m_raidedCities;
+    text.append_sprintf(", [Clans Mode] Last Tech Steal turn: %d, Conversion Points: %i ",
+        m_iTechStealTurnsCooldown, m_iConversionPoints);
+    text << m_clanTechs;
+    return text;
 }
+
+Instance::Instance() = default;
+
+const Instance::ClanPlayerStats & Instance::GetStats(PlayerTypes ePlayer) const {
+    return m_aClanPlayerStats[uint(ePlayer)];
+}
+
+Instance::ClanPlayerStats & Instance::EditStats(PlayerTypes ePlayer) {
+    return m_aClanPlayerStats[uint(ePlayer)];
+}
+
+void Instance::Reset() {
+    auto& trees = m_player->GetBehaviorTreeManager();
+    trees.RemoveTree(m_scoutingBehaviorTree);
+    m_scoutingBehaviorTree = IDType(-1);
+    trees.RemoveTree(m_raidingBehaviorTree);
+    m_raidingBehaviorTree = IDType(-1);
+    trees.RemoveTree(m_cityAttackBehaviorTree);
+    m_cityAttackBehaviorTree = IDType(-1);
+    m_aPlayerBribeTurnsRemaining.clear();
+    m_aPlayerBribeTurnsRemaining.resize(64);
+    m_aClanPlayerStats.clear();
+    m_aClanPlayerStats.resize(64);
+    m_aInciteTargets.clear();
+    m_iLocalFoodYield = 0;
+}
+
+const Definition::BarbarianTribeName * Instance::GetTribeNameReference() const {
+    if (int(m_tribeName) == -1) return nullptr;
+    return Definitions::GetBarbarianTribeNameDefinitions().At(uint(m_tribeName));
+}
+
+void Instance::ChangeConversionPoints(int iDelta) {
+    if (!IsConversionEnabled()) return;
+    const int next = int(unsigned(m_iConversionPoints) + unsigned(iDelta));
+    SetConversionPoints(next < 0 ? 0 : next);
+}
+
+PlayerTypes Instance::SelectInciteTarget(PlayerTypes eByPlayer) const {
+    const auto & kTargetsForPlayer = GetAvailableInciteTargetsForPlayer(eByPlayer);
+    const auto first = kTargetsForPlayer.begin();
+    if (first != kTargetsForPlayer.end()) return first->m_Element;
+    return PlayerTypes::NO_PLAYER;
+}
+
+Unit::Instance * Instance::FindFirstRansomUnit(PlayerTypes ePlayer) const {
+    for (Unit::Instance & unit : m_player->EditUnits()) {
+        if (unit.GetBarbarianTribeIndex() != m_tribeIndex) continue;
+        if (unit.IsDead() || unit.IsDelayedDeath() || unit.IsCombat()) continue;
+        if (unit.GetOriginalOwner() == ePlayer) return &unit;
+    }
+    return nullptr;
+}
+
+::Types::Vector<Unit::Instance *, ::Types::LinearAlloc::Default<1, 0> > Instance::CreateUnits(
+    const char * tag, const PlotCoord & location, int range, int numUnits, bool bUnitTypeNotTag) {
+    UnitTypes bestUnit = static_cast<UnitTypes>(-1);
+    DomainTypes domain;
+    ::Types::Vector<Unit::Instance *, ::Types::LinearAlloc::Default<1, 0> > createdUnits;
+    if (tag) {
+        if (!bUnitTypeNotTag) {
+            bestUnit = FindBestAvailableUnit(tag);
+        } else {
+            const auto * pUnit = Definitions::GetUnitDefinitions().Find(tag);
+            if (pUnit) bestUnit = static_cast<UnitTypes>(pUnit->GetCollectionIndex());
+        }
+        if (int(bestUnit) != -1) {
+            const auto * const pkUnitInfo = Definitions::GetUnitDefinitions().At(uint(bestUnit));
+            domain = Definition::Utility::NameToDomainType(pkUnitInfo->GetDomainHash());
+            int numSpawned = 0;
+            int numToSpawn = numUnits;
+            // Linux XP2 RVA 0x2828c30
+            auto unitPlacer = [&numSpawned, &createdUnits, numToSpawn, domain, bestUnit, this](const Map::Plot::Instance * plot) {
+                if (numSpawned >= numToSpawn || plot->IsImpassable() ||
+                    int(plot->GetCityAttributes().GetDistrictType()) != -1 || plot->GetUnitCount() != 0 ||
+                    plot->IsWater() != (domain == static_cast<DomainTypes>(0))) return;
+                auto * unit = Unit::Manager::Edit().InitUnit(m_player, bestUnit, PlotCoord());
+                if (!unit) return;
+                unit->SetBarbarianTribeIndex(m_tribeIndex);
+                PlotCoord kSpawnLoc;
+                if (Unit::Placement::IsValidLocation(unit, plot->GetLocation(), 16, &kSpawnLoc, 2, {})) {
+                    Unit::Placement::Set(unit, kSpawnLoc, 1, 0);
+                    createdUnits.push_back(unit);
+                    ++numSpawned;
+                    Context::Globals::GetGame()->GetSignals().OnUnitInitialized.Dispatch(unit, nullptr);
+                    const int turn = Context::Globals::GetGame()->GetCurrentGameTurn();
+                    if (auto * log = Context::Globals::GetLogging()->GetLogFile(0x94da6ae3u))
+                        log->Message("%i, %i, %s", turn, m_tribeIndex, unit->GetDefinition()->GetName());
+                } else {
+                    Unit::Manager::Edit().Kill(unit, true, PlayerTypes(-1));
+                }
+            };
+            Context::Globals::GetMap()->IterateNeighbors(location, uint(range), unitPlacer);
+        }
+    }
+    return createdUnits;
+}
+
+void Instance::ExpelTribeUnitsFromPlayerTerritory(PlayerTypes ePlayer) {
+    std::function<bool(const Map::Plot::Instance *, const Unit::Instance *, const Definition::Unit *)> pFunc = [ePlayer](
+        const Map::Plot::Instance * plot, const Unit::Instance *, const Definition::Unit *) {
+        return plot->GetOwner() == ePlayer;
+    };
+    Manager & kBarbarianManager = Manager::Edit();
+    const ClansManager & kBarbClanManager = Manager::Get().GetClansManager();
+    Player::Instance & kBarbPlayer = Context::Globals::EditPlayer(kBarbarianManager.GetPlayer()->GetID());
+    Player::Units & kBarbUnits = kBarbPlayer.EditUnits();
+    for (Unit::Instance & kUnitID : kBarbUnits) {
+        Unit::Instance * pkUnit = kBarbUnits.Find(kUnitID.GetID());
+        if (pkUnit->GetBarbarianTribeIndex() != m_tribeIndex) continue;
+        if (kBarbClanManager.IsClanExcludeUnitType(pkUnit->GetType())) continue;
+        if (!pkUnit->GetPlot() || pkUnit->GetPlot()->GetOwner() != ePlayer) continue;
+        PlotCoord alternateLocation;
+        if (int(Unit::Placement::IsValidLocation(pkUnit->GetFormation(), pkUnit->GetLocation(),
+                0x20, &alternateLocation, INT_MAX, pFunc)) != 2) continue;
+        Unit::Placement::Set(pkUnit->EditFormation(), alternateLocation, 1, 0);
+        Unit::Operations::Manager::Edit().Clear(pkUnit);
+        Unit::Operations::Manager::Edit().SetActivityType(pkUnit, UnitActivityTypes::ACTIVITY_AWAKE);
+    }
+}
+
+} // namespace GameCore::Barbarian
+
+// Linux XP2 RVA 0x2825220
+void GameCore::Barbarian::Instance::InitializeSignals() {
+}
+
+namespace GameCore::Barbarian {
 
 // Linux XP2 RVA 0x2826130
 void Instance::OnTurnActivate() {
@@ -838,6 +983,73 @@ void Instance::OnCitySpotted(const Unit::Instance * unit, const City::Instance *
     }
 }
 
+// Linux XP2 RVA 0x2827500
+void Instance::OnUnitDied(const Unit::Instance * unit) {
+    if (unit->GetOwner() != m_player->GetID()) {
+        m_boldness += Context::Globals::GetParameters()->BARBARIAN_BOLDNESS_PER_KILL();
+    } else if (unit->GetAIType() == UnitAITypes::UNITAI_EXPLORE) {
+        --m_curNumScouts;
+        m_turnsSinceScoutDeath = 0;
+        m_boldness += Context::Globals::GetParameters()->BARBARIAN_BOLDNESS_PER_SCOUT_LOST();
+    } else {
+        if (unit->GetFormationClass() != FormationClassTypes::FORMATION_CLASS_SUPPORT) --m_numStandardMilitaryUnits;
+        m_boldness += Context::Globals::GetParameters()->BARBARIAN_BOLDNESS_PER_UNIT_LOST();
+    }
+}
+
+// Linux XP2 RVA 0x2827580
+void Instance::SetRequiredSpawn(const ::Types::Vector<::String::BasicT<::Platform::StaticHeapAllocator<5, 0>, ::String::ASCII>, ::Types::LinearAlloc::Default<1, 0> > & neededUnitTags) {
+    m_neededUnitTags = neededUnitTags;
+}
+
+// Linux XP2 RVA 0x2827590
+void Instance::AdjustForceNeeded(uint & numMelee, uint & numRanged, uint & numSiege, uint & numSupport, HandicapTypes handicap, bool raidingForce) const {
+    const auto* force = GetAttackForceForTribe(handicap, raidingForce);
+    if (!force) return;
+    numMelee = force->GetNumMeleeUnits();
+    numRanged = force->GetNumRangeUnits();
+    numSiege = force->GetNumSiegeUnits();
+    numSupport = force->GetNumSupportUnits();
+    if (numMelee > 0 && !HasUnit(force->GetMeleeTag())) numMelee = 0;
+    if (numRanged > 0 && !HasUnit(force->GetRangeTag())) numRanged = 0;
+    if (numSiege > 0 && !HasUnit(force->GetSiegeTag())) numSiege = 0;
+    if (numSupport > 0 && !HasUnit(force->GetSupportTag())) numSupport = 0;
+}
+
+// Linux XP2 RVA 0x2827970
+const City::Instance * Instance::GetNearestPlayerCity(int iMaxDistance, PlayerTypes eOwner) const {
+    const City::Instance * nearest = nullptr;
+    int bestDistance = iMaxDistance + 1;
+    auto cityId = m_scoutedCities.begin();
+    const auto scoutedEnd = m_scoutedCities.end();
+    for (; cityId != scoutedEnd; ++cityId) {
+        Player::ComponentID id(*cityId);
+        if (eOwner != PlayerTypes(-1) && id.GetOwner() != eOwner) continue;
+        const auto * city = City::CManager::GetCity(id);
+        if (!city) continue;
+        const int distance = Context::Globals::GetMap()->GetPlotDistance(city->GetLocation(), m_campLocation);
+        if (distance < bestDistance) {
+            nearest = City::CManager::GetCity(city->GetComponentID());
+            bestDistance = distance;
+        }
+    }
+    auto raidedCityId = m_raidedCities.begin();
+    const auto raidedEnd = m_raidedCities.end();
+    for (; raidedCityId != raidedEnd; ++raidedCityId) {
+        Player::ComponentID id(*raidedCityId);
+        if (eOwner != PlayerTypes(-1) && id.GetOwner() != eOwner) continue;
+        const auto * city = City::CManager::GetCity(id);
+        if (!city) continue;
+        const int distance = Context::Globals::GetMap()->GetPlotDistance(city->GetLocation(), m_campLocation);
+        if (distance < bestDistance) {
+            nearest = City::CManager::GetCity(city->GetComponentID());
+            bestDistance = distance;
+        }
+    }
+    if (nearest) return nearest;
+    return Rules::Cities::Shared::Instance::GetNearestPlayerCity(eOwner, m_campLocation, iMaxDistance);
+}
+
 // Linux XP2 RVA 0x2827ba0
 void Instance::ExpelForeignUnitsFromCamp() {
     Map::Instance & kMap = Map::EditInstance();
@@ -882,167 +1094,79 @@ void Instance::ExpelForeignUnitsFromCamp() {
     }
 }
 
-// Linux XP2 RVA 0x2825470
-AutoVariableString Instance::toString() const {
-    AutoVariableString text;
-    text.reserve(0x100);
-    text.sprintf("Tribe: %d, name: %s, %s, Location: %d %d, Boldness: %d, Scouts: %d of %d, Next Warrior: %d of %d",
-        m_tribeIndex,
-        Definitions::GetBarbarianTribeNameDefinitions().At(static_cast<uint>(m_tribeName))->GetTribeNameType(),
-        (m_living ? "Living" : "Dead"), m_campLocation.x, m_campLocation.y, m_boldness,
-        m_curNumScouts, m_maxNumScouts, m_turnsSinceLastWarriorSpawn, m_turnsBetweenWarriorSpawn);
-    text.append_sprintf(", %d military of %d",
-        m_numStandardMilitaryUnits, m_maxStandardMilitaryUnits);
-    text.append_sprintf(", scout died %d, Raiding: %d and %d, Trees: %d and %d, Cities: ",
-        m_turnsSinceScoutDeath, m_raidingScore, m_turnsInEnemyTerritory, m_scoutingBehaviorTree,
-        m_raidingBehaviorTree);
-    text << m_scoutedCities;
-    text << m_raidedCities;
-    text.append_sprintf(", [Clans Mode] Last Tech Steal turn: %d, Conversion Points: %i ",
-        m_iTechStealTurnsCooldown, m_iConversionPoints);
-    text << m_clanTechs;
-    return text;
-}
-
-} // namespace GameCore::Barbarian
-
-// Linux XP2 RVA 0x2825420
-AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Barbarian::Instance & readFrom) {
-    saveTo += readFrom.toString();
-    return saveTo;
-}
-
-namespace GameCore::Barbarian {
-Instance::Instance() = default;
-}
-
-namespace GameCore::Barbarian {
-
-const Instance::ClanPlayerStats & Instance::GetStats(PlayerTypes ePlayer) const {
-    return m_aClanPlayerStats[uint(ePlayer)];
-}
-
-Instance::ClanPlayerStats & Instance::EditStats(PlayerTypes ePlayer) {
-    return m_aClanPlayerStats[uint(ePlayer)];
-}
-
-void Instance::Reset() {
-    auto& trees = m_player->GetBehaviorTreeManager();
-    trees.RemoveTree(m_scoutingBehaviorTree);
-    m_scoutingBehaviorTree = IDType(-1);
-    trees.RemoveTree(m_raidingBehaviorTree);
-    m_raidingBehaviorTree = IDType(-1);
-    trees.RemoveTree(m_cityAttackBehaviorTree);
-    m_cityAttackBehaviorTree = IDType(-1);
-    m_aPlayerBribeTurnsRemaining.clear();
-    m_aPlayerBribeTurnsRemaining.resize(64);
-    m_aClanPlayerStats.clear();
-    m_aClanPlayerStats.resize(64);
-    m_aInciteTargets.clear();
-    m_iLocalFoodYield = 0;
-}
-
-const Definition::BarbarianTribeName * Instance::GetTribeNameReference() const {
-    if (int(m_tribeName) == -1) return nullptr;
-    return Definitions::GetBarbarianTribeNameDefinitions().At(uint(m_tribeName));
-}
-
-void Instance::ChangeConversionPoints(int iDelta) {
-    if (!IsConversionEnabled()) return;
-    const int next = int(unsigned(m_iConversionPoints) + unsigned(iDelta));
-    SetConversionPoints(next < 0 ? 0 : next);
-}
-
-PlayerTypes Instance::SelectInciteTarget(PlayerTypes eByPlayer) const {
-    const auto & kTargetsForPlayer = GetAvailableInciteTargetsForPlayer(eByPlayer);
-    const auto first = kTargetsForPlayer.begin();
-    if (first != kTargetsForPlayer.end()) return first->m_Element;
-    return PlayerTypes::NO_PLAYER;
-}
-
-Unit::Instance * Instance::FindFirstRansomUnit(PlayerTypes ePlayer) const {
-    for (Unit::Instance & unit : m_player->EditUnits()) {
-        if (unit.GetBarbarianTribeIndex() != m_tribeIndex) continue;
-        if (unit.IsDead() || unit.IsDelayedDeath() || unit.IsCombat()) continue;
-        if (unit.GetOriginalOwner() == ePlayer) return &unit;
-    }
-    return nullptr;
-}
-
-::Types::Vector<Unit::Instance *, ::Types::LinearAlloc::Default<1, 0> > Instance::CreateUnits(
-    const char * tag, const PlotCoord & location, int range, int numUnits, bool bUnitTypeNotTag) {
-    UnitTypes bestUnit = static_cast<UnitTypes>(-1);
-    DomainTypes domain;
-    ::Types::Vector<Unit::Instance *, ::Types::LinearAlloc::Default<1, 0> > createdUnits;
-    if (tag) {
-        if (!bUnitTypeNotTag) {
-            bestUnit = FindBestAvailableUnit(tag);
-        } else {
-            const auto * pUnit = Definitions::GetUnitDefinitions().Find(tag);
-            if (pUnit) bestUnit = static_cast<UnitTypes>(pUnit->GetCollectionIndex());
-        }
-        if (int(bestUnit) != -1) {
-            const auto * const pkUnitInfo = Definitions::GetUnitDefinitions().At(uint(bestUnit));
-            domain = Definition::Utility::NameToDomainType(pkUnitInfo->GetDomainHash());
-            int numSpawned = 0;
-            int numToSpawn = numUnits;
-            // Linux XP2 RVA 0x2828c30
-            auto unitPlacer = [&numSpawned, &createdUnits, numToSpawn, domain, bestUnit, this](const Map::Plot::Instance * plot) {
-                if (numSpawned >= numToSpawn || plot->IsImpassable() ||
-                    int(plot->GetCityAttributes().GetDistrictType()) != -1 || plot->GetUnitCount() != 0 ||
-                    plot->IsWater() != (domain == static_cast<DomainTypes>(0))) return;
-                auto * unit = Unit::Manager::Edit().InitUnit(m_player, bestUnit, PlotCoord());
-                if (!unit) return;
-                unit->SetBarbarianTribeIndex(m_tribeIndex);
-                PlotCoord kSpawnLoc;
-                if (Unit::Placement::IsValidLocation(unit, plot->GetLocation(), 16, &kSpawnLoc, 2, {})) {
-                    Unit::Placement::Set(unit, kSpawnLoc, 1, 0);
-                    createdUnits.push_back(unit);
-                    ++numSpawned;
-                    Context::Globals::GetGame()->GetSignals().OnUnitInitialized.Dispatch(unit, nullptr);
-                    const int turn = Context::Globals::GetGame()->GetCurrentGameTurn();
-                    if (auto * log = Context::Globals::GetLogging()->GetLogFile(0x94da6ae3u))
-                        log->Message("%i, %i, %s", turn, m_tribeIndex, unit->GetDefinition()->GetName());
-                } else {
-                    Unit::Manager::Edit().Kill(unit, true, PlayerTypes(-1));
-                }
-            };
-            Context::Globals::GetMap()->IterateNeighbors(location, uint(range), unitPlacer);
+// Linux XP2 RVA 0x2825a00
+bool Instance::CreateDefender(const PlotCoord & location) {
+    const auto * tribeName = Definitions::GetBarbarianTribeNameDefinitions().At(uint(m_tribeName));
+    const BarbarianTribeTypes tribe =
+        BarbarianTribeTypes(tribeName->GetTribeTypeReference()->GetCollectionIndex());
+    const auto & tribeDef = Definitions::GetBarbarianTribeDefinitions().At(uint(tribe));
+    const char * const & defenderTag = tribeDef->GetDefenderTag();
+    auto * log = Context::Globals::GetLogging()->GetLogFile(0xde69960au);
+    ::Types::Vector<Unit::Instance *, ::Types::LinearAlloc::Default<1, 0> > units =
+        CreateUnits(defenderTag, location, 0, 1, false);
+    const int iGameTurn = Context::Globals::GetGame()->GetCurrentGameTurn();
+    for (Unit::Instance *& unit : units) {
+        unit->SetAIType(UnitAITypes::UNITAI_DEFENDER);
+        if (log && log->IsEnabled()) {
+            log->Message("%d, %s, %s, %d-%d", iGameTurn,
+                         Definitions::GetBarbarianTribeNameDefinitions().At(uint(m_tribeName))->GetTribeDisplayName(),
+                         unit->GetDefinition()->GetUnitType(), unit->GetLocation().x, unit->GetLocation().y);
         }
     }
-    return createdUnits;
+    return units.size() != 0;
 }
 
-void Instance::ExpelTribeUnitsFromPlayerTerritory(PlayerTypes ePlayer) {
-    std::function<bool(const Map::Plot::Instance *, const Unit::Instance *, const Definition::Unit *)> pFunc = [ePlayer](
-        const Map::Plot::Instance * plot, const Unit::Instance *, const Definition::Unit *) {
-        return plot->GetOwner() == ePlayer;
-    };
-    Manager & kBarbarianManager = Manager::Edit();
-    const ClansManager & kBarbClanManager = Manager::Get().GetClansManager();
-    Player::Instance & kBarbPlayer = Context::Globals::EditPlayer(kBarbarianManager.GetPlayer()->GetID());
-    Player::Units & kBarbUnits = kBarbPlayer.EditUnits();
-    for (Unit::Instance & kUnitID : kBarbUnits) {
-        Unit::Instance * pkUnit = kBarbUnits.Find(kUnitID.GetID());
-        if (pkUnit->GetBarbarianTribeIndex() != m_tribeIndex) continue;
-        if (kBarbClanManager.IsClanExcludeUnitType(pkUnit->GetType())) continue;
-        if (!pkUnit->GetPlot() || pkUnit->GetPlot()->GetOwner() != ePlayer) continue;
-        PlotCoord alternateLocation;
-        if (int(Unit::Placement::IsValidLocation(pkUnit->GetFormation(), pkUnit->GetLocation(),
-                0x20, &alternateLocation, INT_MAX, pFunc)) != 2) continue;
-        Unit::Placement::Set(pkUnit->EditFormation(), alternateLocation, 1, 0);
-        Unit::Operations::Manager::Edit().Clear(pkUnit);
-        Unit::Operations::Manager::Edit().SetActivityType(pkUnit, UnitActivityTypes::ACTIVITY_AWAKE);
-    }
+// Linux XP2 RVA 0x2826980
+bool Instance::CreateMeleeUnit(const PlotCoord & location, int range) {
+    const BarbarianTribeTypes tribe = BarbarianTribeTypes(Definitions::GetBarbarianTribeNameDefinitions().At(uint(m_tribeName))->GetTribeTypeReference()->GetCollectionIndex());
+    const auto * const & tribeDef = Definitions::GetBarbarianTribeDefinitions().At(uint(tribe));
+    const char * const & meleeTag = tribeDef->GetMeleeTag();
+    auto units = CreateUnits(meleeTag, location, range, 1, false);
+    m_numStandardMilitaryUnits += units.size();
+    return units.size() > 0;
 }
 
-} // namespace GameCore::Barbarian
-
-// Linux XP2 RVA 0x2825220
-void GameCore::Barbarian::Instance::InitializeSignals() {
+// Linux XP2 RVA 0x2826a20
+bool Instance::CreateRangedUnit(const PlotCoord & location, int range) {
+    const BarbarianTribeTypes tribe = BarbarianTribeTypes(Definitions::GetBarbarianTribeNameDefinitions().At(uint(m_tribeName))->GetTribeTypeReference()->GetCollectionIndex());
+    const auto * const & tribeDef = Definitions::GetBarbarianTribeDefinitions().At(uint(tribe));
+    const char * const & rangedTag = tribeDef->GetRangedTag();
+    auto units = CreateUnits(rangedTag, location, range, 1, false);
+    m_numStandardMilitaryUnits += units.size();
+    return units.size() > 0;
 }
 
-namespace GameCore::Barbarian {
+// Linux XP2 RVA 0x2826ac0
+bool Instance::CreateSiegeUnit(const PlotCoord & location, int range) {
+    const auto* name = Definitions::GetBarbarianTribeNameDefinitions().At(uint(m_tribeName));
+    const auto index = name->GetTribeTypeReference()->GetCollectionIndex();
+    const auto* tribe = Definitions::GetBarbarianTribeDefinitions().At(index);
+    const char* tag = tribe->GetSiegeTag();
+    auto units = CreateUnits(tag, location, range, 1, false);
+    return units.size() > 0;
+}
+
+// Linux XP2 RVA 0x2826b60
+bool Instance::CreateSupportUnit(const PlotCoord & location, int range) {
+    const auto* name = Definitions::GetBarbarianTribeNameDefinitions().At(uint(m_tribeName));
+    const auto index = name->GetTribeTypeReference()->GetCollectionIndex();
+    const auto* tribe = Definitions::GetBarbarianTribeDefinitions().At(index);
+    const char* tag = tribe->GetSupportTag();
+    if (!tag) return false;
+    auto units = CreateUnits(tag, location, range, 1, false);
+    return units.size() > 0;
+}
+
+// Linux XP2 RVA 0x2825bc0
+bool Instance::CreateScouts(const PlotCoord & location, int range, int num) {
+    const auto* name = Definitions::GetBarbarianTribeNameDefinitions().At(uint(m_tribeName));
+    const auto index = name->GetTribeTypeReference()->GetCollectionIndex();
+    const auto* tribe = Definitions::GetBarbarianTribeDefinitions().At(index);
+    auto units = CreateUnits(tribe->GetScoutTag(), location, range, num, false);
+    for (auto* unit : units) unit->SetAIType(UnitAITypes::UNITAI_EXPLORE);
+    m_curNumScouts += units.size();
+    return units.size() != 0;
+}
 
 // Linux XP2 RVA 0x2825cd0
 bool Instance::CreateBonusUnits(const PlotCoord & location, int range) {
@@ -1057,81 +1181,14 @@ bool Instance::CreateBonusUnits(const PlotCoord & location, int range) {
     return count != 0;
 }
 
-// Linux XP2 RVA 0x2825fb0
-UnitTypes Instance::FindBestAvailableUnit(const char * pTag) const {
-    const auto* tags = Context::Globals::GetTags();
-    const auto& manager = Manager::Get();
-    GetTribeType();
-    auto best = UnitTypes(-1);
-    int strength = 0;
-    if (!pTag) return best;
-    const auto& definitions = Definitions::GetUnitDefinitions();
-    auto unit = definitions.begin();
-    const auto end = definitions.end();
-    for (; unit != end; ++unit) {
-        if (!tags->HasTag((*unit)->GetTypeHash(), pTag)) continue;
-        const auto type = UnitTypes((*unit)->GetCollectionIndex());
-        bool eligible = manager.CanTribeTrainUnitNow(m_tribeIndex, type);
-        if (manager.GetClansManager().IsActive())
-            eligible |= manager.GetClansManager().CanTribeTrainUnit(this, type);
-        if (eligible && (int(best) == -1 || (*unit)->GetCombat() > strength)) {
-            strength = (*unit)->GetCombat();
-            best = type;
-        }
-    }
-    return best;
+// Linux XP2 RVA 0x28281c0
+void Instance::SetRampageTarget(PlayerTypes ePlayer) {
+    if (m_rampageTarget != ePlayer) m_rampageTarget = ePlayer;
 }
 
 // Linux XP2 RVA 0x28267b0
 bool Instance::IsConversionEnabled() const {
     return m_iConversionPoints >= 0;
-}
-
-// Linux XP2 RVA 0x28267c0
-void Instance::StealTech(TechTypes eTech) {
-    if (HasClanTech(eTech)) return;
-    SetHasClanTech(eTech, true);
-    m_iTechStealTurnsCooldown = Context::Globals::GetGame()->GetCurrentGameTurn();
-    Context::Globals::GetGame()->GetSignals().OnBarbarianTribeStoleTech.Dispatch(this, eTech);
-}
-
-// Linux XP2 RVA 0x2827970
-const City::Instance * Instance::GetNearestPlayerCity(int iMaxDistance, PlayerTypes eOwner) const {
-    const City::Instance * nearest = nullptr;
-    int bestDistance = iMaxDistance + 1;
-    auto cityId = m_scoutedCities.begin();
-    const auto scoutedEnd = m_scoutedCities.end();
-    for (; cityId != scoutedEnd; ++cityId) {
-        Player::ComponentID id(*cityId);
-        if (eOwner != PlayerTypes(-1) && id.GetOwner() != eOwner) continue;
-        const auto * city = City::CManager::GetCity(id);
-        if (!city) continue;
-        const int distance = Context::Globals::GetMap()->GetPlotDistance(city->GetLocation(), m_campLocation);
-        if (distance < bestDistance) {
-            nearest = City::CManager::GetCity(city->GetComponentID());
-            bestDistance = distance;
-        }
-    }
-    auto raidedCityId = m_raidedCities.begin();
-    const auto raidedEnd = m_raidedCities.end();
-    for (; raidedCityId != raidedEnd; ++raidedCityId) {
-        Player::ComponentID id(*raidedCityId);
-        if (eOwner != PlayerTypes(-1) && id.GetOwner() != eOwner) continue;
-        const auto * city = City::CManager::GetCity(id);
-        if (!city) continue;
-        const int distance = Context::Globals::GetMap()->GetPlotDistance(city->GetLocation(), m_campLocation);
-        if (distance < bestDistance) {
-            nearest = City::CManager::GetCity(city->GetComponentID());
-            bestDistance = distance;
-        }
-    }
-    if (nearest) return nearest;
-    return Rules::Cities::Shared::Instance::GetNearestPlayerCity(eOwner, m_campLocation, iMaxDistance);
-}
-
-// Linux XP2 RVA 0x28281c0
-void Instance::SetRampageTarget(PlayerTypes ePlayer) {
-    if (m_rampageTarget != ePlayer) m_rampageTarget = ePlayer;
 }
 
 // Linux XP2 RVA 0x28281d0
@@ -1143,6 +1200,137 @@ void Instance::SetConversionEnabled(bool bEnable) {
         m_iConversionPoints = -1;
         Reporting::Event::Send(0xb0c7744cu, m_campLocation, m_tribeIndex);
     }
+}
+
+// Linux XP2 RVA 0x2826d80
+bool Instance::StartRaidingBehaviorTree(const AI::GameModifierAnalysis & trigger) {
+    if (m_raidingBehaviorTree == IDType(-1) && m_cityAttackBehaviorTree == IDType(-1)) {
+        const auto * name = Definitions::GetBarbarianTribeNameDefinitions().At(uint(m_tribeName));
+        const char * treeName = name->GetRaidingBehaviorTree();
+        if (!treeName) {
+            const auto * fallbackName = Definitions::GetBarbarianTribeNameDefinitions().At(uint(m_tribeName));
+            treeName = fallbackName->GetTribeTypeReference()->GetRaidingBehaviorTree();
+        }
+        auto & military = m_player->GetMilitaryAI();
+        const uint treeHash = Utilities::MakeHash(treeName);
+        auto * started = military.StartMilitaryOperation(treeHash, trigger.City->GetLocation(), true);
+        if (started) {
+            started->SetTargetAndRallyPoints(trigger.City->GetLocation(), m_campLocation);
+            auto & behaviorManager = m_player->GetBehaviorTreeManager();
+            auto * behaviorTree = behaviorManager.FindById(started->GetTreeManagerId());
+            if (behaviorTree) {
+                behaviorTree->AssignTrigger(trigger);
+                String::Basic ownerName;
+                ownerName.Format("Tribe %d", m_tribeIndex);
+                behaviorTree->ChangeOwnerName(ownerName);
+                m_raidingBehaviorTree = behaviorTree->GetTreeId();
+            }
+            ResetRaidScore();
+            Context::Globals::GetGame()->GetSignals().OnBarbarianRaidStarted.Dispatch(m_tribeName, trigger.City);
+        }
+        return started != nullptr;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x2826c10
+bool Instance::StartCityAttackBehaviorTree(const AI::GameModifierAnalysis & trigger) {
+    if (m_raidingBehaviorTree == IDType(-1) && m_cityAttackBehaviorTree == IDType(-1)) {
+        const char * opName = Definitions::GetBarbarianTribeNameDefinitions().At(uint(m_tribeName))->GetTribeTypeReference()->GetCityAttackOperation();
+
+        auto & militaryAi = m_player->GetMilitaryAI();
+        const uint opHash = Utilities::MakeHash(opName);
+        auto * op = militaryAi.StartMilitaryOperation(opHash, trigger.City->GetLocation(), true);
+        if (op) {
+            op->SetTargetAndRallyPoints(trigger.City->GetLocation(), m_campLocation);
+            op->SetEnemyPlayer(trigger.City->GetOwner());
+            auto * tree = m_player->GetBehaviorTreeManager().FindById(op->GetTreeManagerId());
+            if (tree) {
+                tree->AssignTrigger(trigger);
+
+                String::Basic treeOwner;
+                treeOwner.Format("Tribe %d", m_tribeIndex);
+                tree->ChangeOwnerName(treeOwner);
+                m_cityAttackBehaviorTree = tree->GetTreeId();
+            }
+            Context::Globals::GetGame()->GetSignals().OnBarbarianInvasionStarted.Dispatch(m_tribeName, trigger.City);
+            return true;
+        }
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x28276a0
+const Definition::BarbarianAttackForce * Instance::GetAttackForceForTribe(HandicapTypes targetHandicap, bool raidingForce) const {
+    for (const auto& attackForce : Definitions::GetBarbarianTribeNameDefinitions().At(uint(m_tribeName))->GetAttackCollection()) {
+        if (attackForce && attackForce->IsRaidingForce() == raidingForce) {
+            if (int(targetHandicap) == -1 ||
+                ((!attackForce->GetMinDifficultyReference() ||
+                  int(attackForce->GetMinDifficultyReference()->GetCollectionIndex()) <= int(targetHandicap)) &&
+                 (!attackForce->GetMaxDifficultyReference() ||
+                  int(attackForce->GetMaxDifficultyReference()->GetCollectionIndex()) >= int(targetHandicap)))) {
+                return attackForce;
+            }
+        }
+    }
+    for (const auto& attackForce : Definitions::GetBarbarianTribeNameDefinitions().At(uint(m_tribeName))->GetTribeTypeReference()->GetAttackCollection()) {
+        if (attackForce && attackForce->IsRaidingForce() == raidingForce) {
+            if (int(targetHandicap) == -1 ||
+                ((!attackForce->GetMinDifficultyReference() ||
+                  int(attackForce->GetMinDifficultyReference()->GetCollectionIndex()) <= int(targetHandicap)) &&
+                 (!attackForce->GetMaxDifficultyReference() ||
+                  int(attackForce->GetMaxDifficultyReference()->GetCollectionIndex()) >= int(targetHandicap)))) {
+                return attackForce;
+            }
+        }
+    }
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x2825950
+void Instance::SetWarriorSpawnRate(int rate) {
+    if (rate <= 0) {
+        const auto* name = Definitions::GetBarbarianTribeNameDefinitions().At(uint(m_tribeName));
+        const auto& tribe = name->GetTribeTypeReference();
+        const bool custom = name->GetTurnsToWarriorSpawn().IsValid();
+        m_turnsBetweenWarriorSpawn = Rules::Economic::Get().AdjustForGameSpeed(
+        custom ? name->GetTurnsToWarriorSpawn().Get() : tribe->GetTurnsToWarriorSpawn());
+    } else {
+        m_turnsBetweenWarriorSpawn = Rules::Economic::Get().AdjustForGameSpeed(rate);
+    }
+}
+
+// Linux XP2 RVA 0x2827830
+bool Instance::HasUnit(const char * tag) const {
+    const auto * const & globalTags = Context::Globals::GetTags();
+    if (tag) {
+        for (const auto & unitDef : Definitions::GetUnitDefinitions()) {
+            if (globalTags->HasTag(unitDef->GetTypeHash(), tag)) {
+                if (m_player->GetUnits().CanEverTrain(static_cast<UnitTypes>(unitDef->GetCollectionIndex()))) {
+                    if (!unitDef->GetPrereqTechReference() ||
+                        m_player->GetTechs().HasTech(static_cast<TechTypes>(unitDef->GetPrereqTechReference()->GetCollectionIndex()))) {
+                        if (!unitDef->GetPrereqCivicReference() ||
+                            m_player->GetCulture().HasCivic(static_cast<CivicTypes>(unitDef->GetPrereqCivicReference()->GetCollectionIndex()))) {
+                            return true;
+                        }
+                    }
+                }
+            }
+        }
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x2825de0
+void Instance::RecalculateLocalFoodYield() {
+    m_iLocalFoodYield = 0;
+    Context::Globals::GetMap()->IterateNeighbors(m_campLocation, 1,
+        // Linux XP2 RVA 0x2828f20
+        [this](const Map::Plot::Instance* plot) {
+            if (plot && plot->GetOwner() == PlayerTypes::NO_PLAYER)
+                m_iLocalFoodYield += plot->GetYield(YIELD_FOOD);
+        });
+    m_iLocalFoodYield = m_iLocalFoodYield > 1 ? m_iLocalFoodYield : 1;
 }
 
 // Linux XP2 RVA 0x28282e0
@@ -1160,6 +1348,14 @@ void Instance::SetHasClanTech(TechTypes eTech, bool bAdd) {
         for (auto it = m_clanTechs.rbegin(); it != m_clanTechs.rend(); it++)
             if (*it == eTech) m_clanTechs.erase(it);
     }
+}
+
+// Linux XP2 RVA 0x28267c0
+void Instance::StealTech(TechTypes eTech) {
+    if (HasClanTech(eTech)) return;
+    SetHasClanTech(eTech, true);
+    m_iTechStealTurnsCooldown = Context::Globals::GetGame()->GetCurrentGameTurn();
+    Context::Globals::GetGame()->GetSignals().OnBarbarianTribeStoleTech.Dispatch(this, eTech);
 }
 
 // Linux XP2 RVA 0x2828420
@@ -1187,6 +1383,17 @@ void Instance::SetPlayerBribeTurnsRemaining(PlayerTypes ePlayer, int iTurns) {
     }
 }
 
+// Linux XP2 RVA 0x28286b0
+void Instance::ChangePlayerBribeTurnsRemaining(PlayerTypes ePlayer, int iDelta) {
+    const int index = int(ePlayer);
+    if (index < 0 || index >= int(m_aPlayerBribeTurnsRemaining.size())) return;
+    const int next = int(unsigned(m_aPlayerBribeTurnsRemaining[index]) + unsigned(iDelta));
+    auto turns = next;
+    if (next < 0)
+        turns = 0;
+    SetPlayerBribeTurnsRemaining(ePlayer, turns);
+}
+
 // Linux XP2 RVA 0x28285b0
 PlayerTypes Instance::GetRaidingTarget() const {
     const auto& trees = m_player->GetBehaviorTreeManager();
@@ -1211,17 +1418,6 @@ PlayerTypes Instance::GetAttackTarget() const {
         }
     }
     return PlayerTypes::NO_PLAYER;
-}
-
-// Linux XP2 RVA 0x28286b0
-void Instance::ChangePlayerBribeTurnsRemaining(PlayerTypes ePlayer, int iDelta) {
-    const int index = int(ePlayer);
-    if (index < 0 || index >= int(m_aPlayerBribeTurnsRemaining.size())) return;
-    const int next = int(unsigned(m_aPlayerBribeTurnsRemaining[index]) + unsigned(iDelta));
-    auto turns = next;
-    if (next < 0)
-        turns = 0;
-    SetPlayerBribeTurnsRemaining(ePlayer, turns);
 }
 
 // Linux XP2 RVA 0x2828810
@@ -1255,6 +1451,13 @@ const Utilities::WeightedVector<PlayerTypes, 1> Instance::GetAvailableInciteTarg
     return aResults;
 }
 
+// Linux XP2 RVA 0x28289b0
+void Instance::ClanPlayerStats::AddHiredUnit(UnitTypes eUnitType) {
+    for (auto type : m_aUnitTypesHired)
+        if (type == eUnitType) return;
+    m_aUnitTypesHired.push_back(eUnitType);
+}
+
 BarbarianTribeTypes Instance::GetTribeType() const {
     const auto* name = Definitions::GetBarbarianTribeNameDefinitions().At(uint(m_tribeName));
     if (!name) return BarbarianTribeTypes(-1);
@@ -1281,6 +1484,9 @@ int Instance::GetPlayerBribeTurnsRemaining(PlayerTypes ePlayer) const {
 } // namespace GameCore::Barbarian
 
 // Linux XP2 RVA 0x2708f60
+
 namespace GameCore::Utilities {
+
 template WeightedVector<PlayerTypes, 1>::const_iterator WeightedVector<PlayerTypes, 1>::begin() const;
-}
+
+} // namespace GameCore::Utilities

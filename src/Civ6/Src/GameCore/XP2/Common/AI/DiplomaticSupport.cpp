@@ -1,181 +1,519 @@
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierDefinition.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Modifier.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_DiplomacyBlackboard.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ModifierSystem.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_DiplomaticAction.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Alliance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Diplomatic.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Economic.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Diplomacy_Types.h"
+
 #include "CivTech/Libs/Types/Types_Vector.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Military.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Influence.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameCoreTypes_Conversion.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/DiplomaticSupport.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/DiplomaticState.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/GlobalAi.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Value_Manager.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Action_SetDenounced.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Action_SetFriend.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Action_SetWarState.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Manager.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.h"
+
 #include "Civ6/Src/GameCore/Shared/GameAttribute.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Control_Instance.h"
+
 #include "CivTech/Libs/Localization/include/Localization.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Trade_Graph.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Core_Component_Container.h"
+
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariable.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/DiplomaticActions.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BoostSupport.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Utilities_ListManagement.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/AiTypes.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Action.h"
+
 #include "Civ6/Src/GameCore/Shared/Optional.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ParentPtr.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+
 #include "Civ6/Src/GameCore/Shared/Random.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_FactoryRepository.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Memory.h"
+
 #include "CivTech/Libs/Platform/MultiPlatform/Platform_TBBJobManager.h"
+
 #include "CivTech/Libs/Types/Types_BaseMath.h"
+
 #include "CivTech/Libs/Types/Types_FastDelegate.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchive.h"
+
 #include "CivTech/Libs/String/Common/String_PaletteAllocator.h"
+
 #include "CivTech/Libs/String/Common/String_Basic.h"
+
 #include "CivTech/Libs/Types/Types_BitField.h"
+
 #include "CivTech/Libs/Types/Types_Array.h"
+
 #include "CivTech/Libs/Types/Types_Pair.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/SiteEvaluator.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/EspionageManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/ReligiousManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/UnitProduction.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+
 #include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
 #include "CivTech/Libs/Database/include/Database_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_DatabaseUtility.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_MetaDataProvider.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ModifierLibrary.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TextProvider.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_JobManager.h"
 
-namespace GameCore { extern YieldTypes YIELD_GOLD; }
+namespace GameCore {
+
+ extern YieldTypes YIELD_GOLD;
+
+} // namespace GameCore
 
 namespace GameCore::AI {
 
 extern DiplomaticActions INDEX_DIPLOACTION_RESIDENT_EMBASSY;
+
 extern DiplomaticActions INDEX_DIPLOACTION_DEMAND_TRIBUTE;
+
 extern DiplomaticActions INDEX_DIPLOACTION_OPEN_BORDERS;
+
 extern DiplomaticActions INDEX_DIPLOACTION_DEFENSIVE_PACT;
+
 extern DiplomaticActions INDEX_DIPLOACTION_JOINT_WAR;
+
 extern DiplomaticActions INDEX_DIPLOACTION_THIRD_PARTY_WAR;
+
 extern DiplomaticActions INDEX_DIPLOACTION_RESEARCH_AGREEMENT;
+
 extern DiplomaticActions INDEX_DIPLOACTION_REQUEST_ASSISTANCE;
+
 extern DiplomaticActions INDEX_DIPLOACTION_DENOUNCE;
+
 extern DiplomaticActions INDEX_DIPLOACTION_MAKE_PEACE;
+
 extern DiplomaticActions INDEX_DIPLOACTION_DIPLOMATIC_DELEGATION;
+
 extern DiplomaticActions INDEX_DIPLOACTION_ALLIANCE;
+
 extern DiplomaticActions INDEX_DIPLOACTION_DECLARE_FRIENDSHIP;
+
 extern DiplomaticActions INDEX_DIPLOACTION_GRANT_INFLUENCE_TOKEN;
+
 extern DiplomaticActions INDEX_DIPLOACTION_GIFT_UNIT;
+
 extern DiplomaticActions INDEX_DIPLOACTION_MILITARY_REQUEST;
+
 extern DiplomaticActions INDEX_DIPLOACTION_DECLARE_WAR_MINOR_CIV;
+
 extern DiplomaticActions INDEX_DIPLOACTION_DECLARE_SURPRISE_WAR;
+
 extern DiplomaticActions INDEX_DIPLOACTION_DECLARE_FORMAL_WAR;
+
 extern DiplomaticActions INDEX_DIPLOACTION_DECLARE_HOLY_WAR;
+
 extern DiplomaticActions INDEX_DIPLOACTION_DECLARE_LIBERATION_WAR;
+
 extern DiplomaticActions INDEX_DIPLOACTION_DECLARE_RECONQUEST_WAR;
+
 extern DiplomaticActions INDEX_DIPLOACTION_DECLARE_PROTECTORATE_WAR;
+
 extern DiplomaticActions INDEX_DIPLOACTION_DECLARE_COLONIAL_WAR;
+
 extern DiplomaticActions INDEX_DIPLOACTION_DECLARE_TERRITORIAL_WAR;
+
 extern DiplomaticActions INDEX_DIPLOACTION_DECLARE_GOLDEN_AGE_WAR;
+
 extern DiplomaticActions INDEX_DIPLOACTION_DECLARE_WAR_OF_RETRIBUTION;
+
 extern DiplomaticActions INDEX_DIPLOACTION_DECLARE_IDEOLOGICAL_WAR;
+
 extern DiplomaticActions INDEX_DIPLOACTION_PROPOSE_TRADE;
+
 extern DiplomaticActions INDEX_DIPLOACTION_ALLIANCE_RESEARCH;
+
 extern DiplomaticActions INDEX_DIPLOACTION_ALLIANCE_MILITARY;
+
 extern DiplomaticActions INDEX_DIPLOACTION_ALLIANCE_ECONOMIC;
+
 extern DiplomaticActions INDEX_DIPLOACTION_ALLIANCE_CULTURAL;
+
 extern DiplomaticActions INDEX_DIPLOACTION_ALLIANCE_RELIGIOUS;
+
 extern DiplomaticActions INDEX_DIPLOACTION_ALLIANCE_TEAMUP;
+
 extern DiplomaticActions INDEX_DIPLOACTION_VIEW_TRADE;
+
 extern DiplomaticActions INDEX_DIPLOACTION_VIEW_DEMAND;
+
 extern DiplomaticActions INDEX_DIPLOACTION_USE_NUCLEAR_WEAPON;
+
 extern DiplomaticActions INDEX_DIPLOACTION_LIBERATE_CITY;
+
 extern DiplomaticActions INDEX_DIPLOACTION_KEEP_PROMISE_DONT_SPY;
+
 extern DiplomaticActions INDEX_DIPLOACTION_KEEP_PROMISE_DONT_CONVERT;
+
 extern DiplomaticActions INDEX_DIPLOACTION_KEEP_PROMISE_DONT_DIG_ARTIFACTS;
+
 extern DiplomaticActions INDEX_DIPLOACTION_KEEP_PROMISE_DONT_SETTLE_TOO_NEAR;
+
 extern DiplomaticActions INDEX_DIPLOACTION_KEEP_DONT_ATTACK_CITY_STATE;
+
 extern DiplomaticActions INDEX_DIPLOACTION_KEEP_DONT_ATTACK_ALLY;
+
 extern DiplomaticActions INDEX_DIPLOACTION_PROPOSE_PEACE_DEAL;
 
 extern DiplomaticStates INDEX_DIPLO_STATE_ALLIED;
+
 extern DiplomaticStates INDEX_DIPLO_STATE_DECLARED_FRIEND;
+
 extern DiplomaticStates INDEX_DIPLO_STATE_FRIENDLY;
+
 extern DiplomaticStates INDEX_DIPLO_STATE_NEUTRAL;
+
 extern DiplomaticStates INDEX_DIPLO_STATE_UNFRIENDLY;
+
 extern DiplomaticStates INDEX_DIPLO_STATE_DENOUNCED;
+
 extern DiplomaticStates INDEX_DIPLO_STATE_WAR;
+
 extern DiplomaticStates INDEX_DIPLO_STATE_NO_INFLUENCE;
+
 extern DiplomaticStates INDEX_DIPLO_STATE_INFLUENTIAL;
+
 extern DiplomaticStates INDEX_DIPLO_STATE_MAX_INFLUENCE;
+
 extern DiplomaticStates INDEX_DIPLO_STATE_WAR_WITH_MINOR;
+
 extern DiplomaticStates INDEX_DIPLO_STATE_AWARE;
+
 extern DiplomaticStates INDEX_DIPLO_STATE_PATRON;
+
 extern DiplomaticStates INDEX_DIPLO_STATE_PROTECTOR;
+
 extern DiplomaticStates INDEX_DIPLO_STATE_WAR_WITH_MAJOR;
+
 extern DiplomaticStates INDEX_DIPLO_STATE_MINOR_MINOR;
+
 extern DiplomaticStates INDEX_DIPLO_STATE_MINOR_MINOR_WAR;
 
-// Linux XP2 RVA 0x209bab0
-bool DiplomaticSupport::ReadyForWar(const GameCore::Player::Instance & owner, const GameCore::Player::Instance & opponent) {
-    return false;
-}
+} // namespace GameCore::AI
 
-// Linux XP2 RVA 0x209be50
-bool DiplomaticSupport::DeclaredFriend(const GameCore::Player::Instance & owner, const GameCore::Player::Instance & opponent) {
-    return owner.GetDiplomacy().HasDeclaredFriendship(opponent.GetID());
-}
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building_XP2.h"
 
-// Linux XP2 RVA 0x209c900
-bool DiplomaticSupport::OnWarDeclared(GameCore::Player::Instance & diplo, const GameCore::Player::Instance &) {
-    return true;
-}
+#include "Civ6/Src/GameCore/XP2/Common/AI/CivKnowledge.h"
 
-// Linux XP2 RVA 0x209c910
-void DiplomaticSupport::Uninitialize() {
-    m_conditionFunctions.clear();
-    m_transitionFunctions.clear();
-}
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.h"
 
-// Linux XP2 RVA 0x209c930
-void DiplomaticSupport::SetupFunctions(GameCore::AI::DiplomaticTransition & state) const {
-    state.m_condition = nullptr;
-    if (state.m_conditionHash != UINT32_MAX && m_conditionFunctions.count(state.m_conditionHash)) {
-        state.m_condition = &m_conditionFunctions.find(state.m_conditionHash)->second;
-    }
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.h"
 
-    state.m_transition = nullptr;
-    if (state.m_transitionHash != UINT32_MAX && m_transitionFunctions.count(state.m_transitionHash)) {
-        state.m_transition = &m_transitionFunctions.find(state.m_transitionHash)->second;
-    }
-}
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitPromotionClass.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/CultureAi.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/Espionage.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/GameEffects.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/GrandStrategic.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/Targets.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/City_BuildQueue.h"
+
+#include "Civ6/Src/GameCore/Core/Common/City_Utility.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civic.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Feature.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatPersonClass.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatWorkObjectType.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Policy.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Project.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resource.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Strategy.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Victory.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/District_Instance.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Game_GreatPeople.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Game_Religion.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.h"
+
+#include "CivTech/Libs/Types/Types_ptr64.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Plot_CityAttributes.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Cities.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Culture.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Districts.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_GreatPeoplePoints.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Resources.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Stats.h"
+
+#include "Civ6/Src/GameCore/Interfaces/RecycledIDContainer.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Core_Component.h"
+
+#include "Civ6/Src/GameCore/Shared/Utilities.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/City_Buildings.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/City_Culture.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/City_Districts.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/City_Growth.h"
+
+#include "Civ6/Src/GameCore/Core/Common/City_IInstance.h"
+
+#include "Civ6/Src/GameCore/Shared/Base/CityOperations/City_Operations_Build.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/City_Placement.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/City_Power.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/City_Religion.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/City_Resources.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement_ValidResource.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement.h"
+
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+
+#include "Civ6/Src/GameCore/Shared/SharedParameters.h"
+
+#include "Civ6/Src/GameCore/Shared/Utilities_Queue.h"
+
+#include "Civ6/Src/GameCore/Shared/Utilities_WeightedVector.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/VictoryStrategy.h"
+
+#include "Civ6/Src/GameCore/Core/Common/City_CInstance.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/City_Citizens.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/City_Combat.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/City_CulturalIdentity.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/City_Gold.h"
+
+#include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_BaseHandler.h"
+
+#include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_Request.h"
+
+#include "Civ6/Src/GameCore/Interfaces/GameCore_Plot_Reflection.h"
+
+#include <algorithm>
+
+#include <limits>
+
+#include <map>
+
+#include <utility>
+
+namespace GameCore::AI {
+
+// Initialize assigns these from the rules database.
+DiplomaticActions INDEX_DIPLOACTION_ALLIANCE;
+
+DiplomaticActions INDEX_DIPLOACTION_ALLIANCE_CULTURAL;
+
+DiplomaticActions INDEX_DIPLOACTION_ALLIANCE_ECONOMIC;
+
+DiplomaticActions INDEX_DIPLOACTION_ALLIANCE_MILITARY;
+
+DiplomaticActions INDEX_DIPLOACTION_ALLIANCE_RELIGIOUS;
+
+DiplomaticActions INDEX_DIPLOACTION_ALLIANCE_RESEARCH;
+
+DiplomaticActions INDEX_DIPLOACTION_ALLIANCE_TEAMUP;
+
+DiplomaticActions INDEX_DIPLOACTION_DECLARE_COLONIAL_WAR;
+
+DiplomaticActions INDEX_DIPLOACTION_DECLARE_FORMAL_WAR;
+
+DiplomaticActions INDEX_DIPLOACTION_DECLARE_FRIENDSHIP;
+
+DiplomaticActions INDEX_DIPLOACTION_DECLARE_GOLDEN_AGE_WAR;
+
+DiplomaticActions INDEX_DIPLOACTION_DECLARE_HOLY_WAR;
+
+DiplomaticActions INDEX_DIPLOACTION_DECLARE_IDEOLOGICAL_WAR;
+
+DiplomaticActions INDEX_DIPLOACTION_DECLARE_LIBERATION_WAR;
+
+DiplomaticActions INDEX_DIPLOACTION_DECLARE_PROTECTORATE_WAR;
+
+DiplomaticActions INDEX_DIPLOACTION_DECLARE_RECONQUEST_WAR;
+
+DiplomaticActions INDEX_DIPLOACTION_DECLARE_SURPRISE_WAR;
+
+DiplomaticActions INDEX_DIPLOACTION_DECLARE_TERRITORIAL_WAR;
+
+DiplomaticActions INDEX_DIPLOACTION_DECLARE_WAR_MINOR_CIV;
+
+DiplomaticActions INDEX_DIPLOACTION_DECLARE_WAR_OF_RETRIBUTION;
+
+DiplomaticActions INDEX_DIPLOACTION_DEFENSIVE_PACT;
+
+DiplomaticActions INDEX_DIPLOACTION_DEMAND_TRIBUTE;
+
+DiplomaticActions INDEX_DIPLOACTION_DENOUNCE;
+
+DiplomaticActions INDEX_DIPLOACTION_DIPLOMATIC_DELEGATION;
+
+DiplomaticActions INDEX_DIPLOACTION_GIFT_UNIT;
+
+DiplomaticActions INDEX_DIPLOACTION_GRANT_INFLUENCE_TOKEN;
+
+DiplomaticActions INDEX_DIPLOACTION_JOINT_WAR;
+
+DiplomaticActions INDEX_DIPLOACTION_KEEP_DONT_ATTACK_ALLY;
+
+DiplomaticActions INDEX_DIPLOACTION_KEEP_DONT_ATTACK_CITY_STATE;
+
+DiplomaticActions INDEX_DIPLOACTION_KEEP_PROMISE_DONT_CONVERT;
+
+DiplomaticActions INDEX_DIPLOACTION_KEEP_PROMISE_DONT_DIG_ARTIFACTS;
+
+DiplomaticActions INDEX_DIPLOACTION_KEEP_PROMISE_DONT_SETTLE_TOO_NEAR;
+
+DiplomaticActions INDEX_DIPLOACTION_KEEP_PROMISE_DONT_SPY;
+
+DiplomaticActions INDEX_DIPLOACTION_LIBERATE_CITY;
+
+DiplomaticActions INDEX_DIPLOACTION_MAKE_PEACE;
+
+DiplomaticActions INDEX_DIPLOACTION_MILITARY_REQUEST;
+
+DiplomaticActions INDEX_DIPLOACTION_OPEN_BORDERS;
+
+DiplomaticActions INDEX_DIPLOACTION_PROPOSE_PEACE_DEAL;
+
+DiplomaticActions INDEX_DIPLOACTION_PROPOSE_TRADE;
+
+DiplomaticActions INDEX_DIPLOACTION_REQUEST_ASSISTANCE;
+
+DiplomaticActions INDEX_DIPLOACTION_RESEARCH_AGREEMENT;
+
+DiplomaticActions INDEX_DIPLOACTION_RESIDENT_EMBASSY;
+
+DiplomaticActions INDEX_DIPLOACTION_THIRD_PARTY_WAR;
+
+DiplomaticActions INDEX_DIPLOACTION_USE_NUCLEAR_WEAPON;
+
+DiplomaticActions INDEX_DIPLOACTION_VIEW_DEMAND;
+
+DiplomaticActions INDEX_DIPLOACTION_VIEW_TRADE;
 
 // Linux XP2 RVA 0x209ac70
 void DiplomaticSupport::Initialize() {
@@ -285,6 +623,25 @@ void DiplomaticSupport::Initialize() {
 #undef SET_DIPLO_STATE
 }
 
+// Linux XP2 RVA 0x209c910
+void DiplomaticSupport::Uninitialize() {
+    m_conditionFunctions.clear();
+    m_transitionFunctions.clear();
+}
+
+// Linux XP2 RVA 0x209c930
+void DiplomaticSupport::SetupFunctions(GameCore::AI::DiplomaticTransition & state) const {
+    state.m_condition = nullptr;
+    if (state.m_conditionHash != UINT32_MAX && m_conditionFunctions.count(state.m_conditionHash)) {
+        state.m_condition = &m_conditionFunctions.find(state.m_conditionHash)->second;
+    }
+
+    state.m_transition = nullptr;
+    if (state.m_transitionHash != UINT32_MAX && m_transitionFunctions.count(state.m_transitionHash)) {
+        state.m_transition = &m_transitionFunctions.find(state.m_transitionHash)->second;
+    }
+}
+
 // Linux XP2 RVA 0x209b870
 bool DiplomaticSupport::AtWar(const GameCore::Player::Instance & owner, const GameCore::Player::Instance & opponent) {
     return owner.IsAtWarWith(opponent.GetID());
@@ -295,80 +652,39 @@ bool DiplomaticSupport::AtPeace(const GameCore::Player::Instance & owner, const 
     return !owner.IsAtWarWith(opponent.GetID());
 }
 
-// Linux XP2 RVA 0x209be80
-bool DiplomaticSupport::HasMaxInfluence(const GameCore::Player::Instance & owner, const GameCore::Player::Instance & opponent) {
-    return opponent.GetInfluence().GetSuzerain() == owner.GetID();
-}
-
-// Linux XP2 RVA 0x209beb0
-bool DiplomaticSupport::NotMaxInfluence(const GameCore::Player::Instance & owner, const GameCore::Player::Instance & opponent) {
-    return opponent.GetInfluence().GetSuzerain() != owner.GetID();
-}
-
-// Initialize assigns these from the rules database.
-DiplomaticActions INDEX_DIPLOACTION_ALLIANCE;
-DiplomaticActions INDEX_DIPLOACTION_ALLIANCE_CULTURAL;
-DiplomaticActions INDEX_DIPLOACTION_ALLIANCE_ECONOMIC;
-DiplomaticActions INDEX_DIPLOACTION_ALLIANCE_MILITARY;
-DiplomaticActions INDEX_DIPLOACTION_ALLIANCE_RELIGIOUS;
-DiplomaticActions INDEX_DIPLOACTION_ALLIANCE_RESEARCH;
-DiplomaticActions INDEX_DIPLOACTION_ALLIANCE_TEAMUP;
-DiplomaticActions INDEX_DIPLOACTION_DECLARE_COLONIAL_WAR;
-DiplomaticActions INDEX_DIPLOACTION_DECLARE_FORMAL_WAR;
-DiplomaticActions INDEX_DIPLOACTION_DECLARE_FRIENDSHIP;
-DiplomaticActions INDEX_DIPLOACTION_DECLARE_GOLDEN_AGE_WAR;
-DiplomaticActions INDEX_DIPLOACTION_DECLARE_HOLY_WAR;
-DiplomaticActions INDEX_DIPLOACTION_DECLARE_IDEOLOGICAL_WAR;
-DiplomaticActions INDEX_DIPLOACTION_DECLARE_LIBERATION_WAR;
-DiplomaticActions INDEX_DIPLOACTION_DECLARE_PROTECTORATE_WAR;
-DiplomaticActions INDEX_DIPLOACTION_DECLARE_RECONQUEST_WAR;
-DiplomaticActions INDEX_DIPLOACTION_DECLARE_SURPRISE_WAR;
-DiplomaticActions INDEX_DIPLOACTION_DECLARE_TERRITORIAL_WAR;
-DiplomaticActions INDEX_DIPLOACTION_DECLARE_WAR_MINOR_CIV;
-DiplomaticActions INDEX_DIPLOACTION_DECLARE_WAR_OF_RETRIBUTION;
-DiplomaticActions INDEX_DIPLOACTION_DEFENSIVE_PACT;
-DiplomaticActions INDEX_DIPLOACTION_DEMAND_TRIBUTE;
-DiplomaticActions INDEX_DIPLOACTION_DENOUNCE;
-DiplomaticActions INDEX_DIPLOACTION_DIPLOMATIC_DELEGATION;
-DiplomaticActions INDEX_DIPLOACTION_GIFT_UNIT;
-DiplomaticActions INDEX_DIPLOACTION_GRANT_INFLUENCE_TOKEN;
-DiplomaticActions INDEX_DIPLOACTION_JOINT_WAR;
-DiplomaticActions INDEX_DIPLOACTION_KEEP_DONT_ATTACK_ALLY;
-DiplomaticActions INDEX_DIPLOACTION_KEEP_DONT_ATTACK_CITY_STATE;
-DiplomaticActions INDEX_DIPLOACTION_KEEP_PROMISE_DONT_CONVERT;
-DiplomaticActions INDEX_DIPLOACTION_KEEP_PROMISE_DONT_DIG_ARTIFACTS;
-DiplomaticActions INDEX_DIPLOACTION_KEEP_PROMISE_DONT_SETTLE_TOO_NEAR;
-DiplomaticActions INDEX_DIPLOACTION_KEEP_PROMISE_DONT_SPY;
-DiplomaticActions INDEX_DIPLOACTION_LIBERATE_CITY;
-DiplomaticActions INDEX_DIPLOACTION_MAKE_PEACE;
-DiplomaticActions INDEX_DIPLOACTION_MILITARY_REQUEST;
-DiplomaticActions INDEX_DIPLOACTION_OPEN_BORDERS;
-DiplomaticActions INDEX_DIPLOACTION_PROPOSE_PEACE_DEAL;
 DiplomaticStates INDEX_DIPLO_STATE_ALLIED;
+
 DiplomaticStates INDEX_DIPLO_STATE_DECLARED_FRIEND;
+
 DiplomaticStates INDEX_DIPLO_STATE_FRIENDLY;
+
 DiplomaticStates INDEX_DIPLO_STATE_NEUTRAL;
+
 DiplomaticStates INDEX_DIPLO_STATE_UNFRIENDLY;
+
 DiplomaticStates INDEX_DIPLO_STATE_DENOUNCED;
+
 DiplomaticStates INDEX_DIPLO_STATE_WAR;
+
 DiplomaticStates INDEX_DIPLO_STATE_NO_INFLUENCE;
+
 DiplomaticStates INDEX_DIPLO_STATE_INFLUENTIAL;
+
 DiplomaticStates INDEX_DIPLO_STATE_MAX_INFLUENCE;
+
 DiplomaticStates INDEX_DIPLO_STATE_WAR_WITH_MINOR;
+
 DiplomaticStates INDEX_DIPLO_STATE_AWARE;
+
 DiplomaticStates INDEX_DIPLO_STATE_PATRON;
+
 DiplomaticStates INDEX_DIPLO_STATE_PROTECTOR;
+
 DiplomaticStates INDEX_DIPLO_STATE_WAR_WITH_MAJOR;
+
 DiplomaticStates INDEX_DIPLO_STATE_MINOR_MINOR;
+
 DiplomaticStates INDEX_DIPLO_STATE_MINOR_MINOR_WAR;
-DiplomaticActions INDEX_DIPLOACTION_PROPOSE_TRADE;
-DiplomaticActions INDEX_DIPLOACTION_REQUEST_ASSISTANCE;
-DiplomaticActions INDEX_DIPLOACTION_RESEARCH_AGREEMENT;
-DiplomaticActions INDEX_DIPLOACTION_RESIDENT_EMBASSY;
-DiplomaticActions INDEX_DIPLOACTION_THIRD_PARTY_WAR;
-DiplomaticActions INDEX_DIPLOACTION_USE_NUCLEAR_WEAPON;
-DiplomaticActions INDEX_DIPLOACTION_VIEW_DEMAND;
-DiplomaticActions INDEX_DIPLOACTION_VIEW_TRADE;
 
 // Linux XP2 RVA 0x209b8b0
 bool DiplomaticSupport::CanDenounce(const Player::Instance& owner, const Player::Instance& opponent) {
@@ -390,6 +706,11 @@ bool DiplomaticSupport::CanGoToWar(const Player::Instance& owner, const Player::
                DiplomaticPreference::DISFAVORED &&
            diplomaticAI.DealValue(INDEX_DIPLOACTION_DECLARE_FORMAL_WAR, opponent.GetID()) >= FixedPoint(0) &&
            owner.GetDiplomacy().CanDeclareWarOn(opponent.GetID(), WarTypes::FORMAL_WAR, false, false, -1, nullptr)) return true;
+    return false;
+}
+
+// Linux XP2 RVA 0x209bab0
+bool DiplomaticSupport::ReadyForWar(const GameCore::Player::Instance & owner, const GameCore::Player::Instance & opponent) {
     return false;
 }
 
@@ -436,6 +757,21 @@ bool DiplomaticSupport::CanOfferAlliance(const Player::Instance& owner, const Pl
             return true;
     }
     return false;
+}
+
+// Linux XP2 RVA 0x209be50
+bool DiplomaticSupport::DeclaredFriend(const GameCore::Player::Instance & owner, const GameCore::Player::Instance & opponent) {
+    return owner.GetDiplomacy().HasDeclaredFriendship(opponent.GetID());
+}
+
+// Linux XP2 RVA 0x209be80
+bool DiplomaticSupport::HasMaxInfluence(const GameCore::Player::Instance & owner, const GameCore::Player::Instance & opponent) {
+    return opponent.GetInfluence().GetSuzerain() == owner.GetID();
+}
+
+// Linux XP2 RVA 0x209beb0
+bool DiplomaticSupport::NotMaxInfluence(const GameCore::Player::Instance & owner, const GameCore::Player::Instance & opponent) {
+    return opponent.GetInfluence().GetSuzerain() != owner.GetID();
 }
 
 // Linux XP2 RVA 0x209bee0
@@ -489,21 +825,6 @@ bool DiplomaticSupport::MakePeace(
     return true;
 }
 
-// Linux XP2 RVA 0x209c4a0
-bool DiplomaticSupport::OnDeclareFriendship(
-    GameCore::Player::Instance & owner, const GameCore::Player::Instance & other) {
-    if (owner.GetDiplomacy().IsDiplomaticActionValid(
-        INDEX_DIPLOACTION_DECLARE_FRIENDSHIP, other.GetID(), false, false, false, nullptr, true) &&
-        !Diplomacy::Manager::HasPendingSessionStatements(
-            owner.GetID(), other.GetID(), static_cast<Diplomacy::DiplomacyDirection>(2))) {
-        Diplomacy::Manager::SendAction(
-            Diplomacy::Action::SetFriend::Create(owner.GetID(), other.GetID(), true, false));
-        owner.EditDiplomacy().SetLastTurnOfferedDeal(
-        other.GetID(), Context::Globals::GetGame()->GetCurrentGameTurn());
-    }
-    return false;
-}
-
 // Linux XP2 RVA 0x209c220
 bool DiplomaticSupport::OnDenouncePlayer(
     GameCore::Player::Instance & owner, const GameCore::Player::Instance & other) {
@@ -526,6 +847,21 @@ bool DiplomaticSupport::OnDenouncePlayer(
         Diplomacy::Action::SetDenounced::Create(owner.GetID(), other.GetID(), true, &info));
     owner.GetMilitaryAI().PrepareForWarWith(other.GetID(), true);
     return true;
+}
+
+// Linux XP2 RVA 0x209c4a0
+bool DiplomaticSupport::OnDeclareFriendship(
+    GameCore::Player::Instance & owner, const GameCore::Player::Instance & other) {
+    if (owner.GetDiplomacy().IsDiplomaticActionValid(
+        INDEX_DIPLOACTION_DECLARE_FRIENDSHIP, other.GetID(), false, false, false, nullptr, true) &&
+        !Diplomacy::Manager::HasPendingSessionStatements(
+            owner.GetID(), other.GetID(), static_cast<Diplomacy::DiplomacyDirection>(2))) {
+        Diplomacy::Manager::SendAction(
+            Diplomacy::Action::SetFriend::Create(owner.GetID(), other.GetID(), true, false));
+        owner.EditDiplomacy().SetLastTurnOfferedDeal(
+        other.GetID(), Context::Globals::GetGame()->GetCurrentGameTurn());
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x209c580
@@ -574,80 +910,12 @@ bool DiplomaticSupport::OnOfferAlliance(
     return false;
 }
 
-DiplomaticSupport::DiplomaticSupport() = default;
+// Linux XP2 RVA 0x209c900
+bool DiplomaticSupport::OnWarDeclared(GameCore::Player::Instance & diplo, const GameCore::Player::Instance &) {
+    return true;
 }
 
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building_XP2.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/CivKnowledge.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitPromotionClass.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/CultureAi.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/Espionage.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/GameEffects.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/GrandStrategic.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/Targets.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_BuildQueue.h"
-#include "Civ6/Src/GameCore/Core/Common/City_Utility.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civic.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Feature.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatPersonClass.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatWorkObjectType.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Policy.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Project.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resource.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Strategy.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Victory.h"
-#include "Civ6/Src/GameCore/XP2/Common/District_Instance.h"
-#include "Civ6/Src/GameCore/XP2/Common/Game_GreatPeople.h"
-#include "Civ6/Src/GameCore/XP2/Common/Game_Religion.h"
-#include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.h"
-#include "CivTech/Libs/Types/Types_ptr64.h"
-#include "Civ6/Src/GameCore/Core/Common/Plot_CityAttributes.h"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Cities.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Culture.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Districts.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_GreatPeoplePoints.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Resources.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Stats.h"
-#include "Civ6/Src/GameCore/Interfaces/RecycledIDContainer.h"
-#include "Civ6/Src/GameCore/Core/Common/Core_Component.h"
-#include "Civ6/Src/GameCore/Shared/Utilities.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_Buildings.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_Culture.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_Districts.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_Growth.h"
-#include "Civ6/Src/GameCore/Core/Common/City_IInstance.h"
-#include "Civ6/Src/GameCore/Shared/Base/CityOperations/City_Operations_Build.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_Placement.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_Power.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_Religion.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_Resources.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement_ValidResource.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
-#include "Civ6/Src/GameCore/Shared/SharedParameters.h"
-#include "Civ6/Src/GameCore/Shared/Utilities_Queue.h"
-#include "Civ6/Src/GameCore/Shared/Utilities_WeightedVector.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/VictoryStrategy.h"
-#include "Civ6/Src/GameCore/Core/Common/City_CInstance.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_Citizens.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_Combat.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_CulturalIdentity.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_Gold.h"
-#include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_BaseHandler.h"
-#include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_Request.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_Plot_Reflection.h"
-
-#include <algorithm>
-#include <limits>
-#include <map>
-#include <utility>
-
-namespace GameCore::AI {
+DiplomaticSupport::DiplomaticSupport() = default;
 
 // Linux XP2 RVA 0x209ca10
 void CongressSupport::Initialize() {
@@ -763,6 +1031,70 @@ bool CongressSupport::FindTarget(uint hash, const GameCore::Player::Instance & o
            m_selectorFunctions.find(hash)->second(owner, option, output);
 }
 
+// Linux XP2 RVA 0x209d040
+bool CongressSupport::BorderControlTarget(const GameCore::Player::Instance& owner, int option, GameCore::AI::GameModifierAnalysis& output) {
+    if (option == 1) {
+        output.Opponent = owner.GetID();
+        return true;
+    }
+    if (option == 2) {
+        const int iThreshold = std::numeric_limits<int>::max();
+        for (const auto& pPlayer : Player::Manager::GetInstance().GetAliveMajors()) {
+            if (pPlayer != &owner && owner.GetDiplomacy().HasMet(pPlayer->GetID()) &&
+                !owner.GetDiplomacy().AreAdjacentEmpires(pPlayer->GetID()) &&
+                pPlayer->GetStats().GetPopulation() < iThreshold) {
+                output.Opponent = pPlayer->GetID();
+                pPlayer->GetStats().GetPopulation();
+            }
+        }
+        return true;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x209e310
+bool CongressSupport::MigrationTarget(const GameCore::Player::Instance& owner, int option, GameCore::AI::GameModifierAnalysis& output) {
+    if (option == 1) {
+        if (GetNumCitiesWithLoyaltyIssues(owner) < 1 &&
+            GetNumCitiesWithHousingRoom(owner) * 2 > static_cast<int>(owner.GetCities().GetCount())) {
+            output.Opponent = owner.GetID();
+            return true;
+        }
+        int iThreshold = -10000;
+        for (const PlayerTypes ePlayer : Context::Globals::GetPlayerManager().GetAliveMajorIDs()) {
+            const auto& player = Context::Globals::GetPlayer(ePlayer);
+            if (owner.GetDiplomacy().HasAllied(ePlayer) || owner.GetDiplomacy().HasDeclaredFriendship(ePlayer)) {
+                const int iHousingRoom = GetNumCitiesWithHousingRoom(player);
+                const int iScore = iHousingRoom - GetNumCitiesWithLoyaltyIssues(player) * 3;
+                if (iScore > iThreshold) {
+                    output.Opponent = ePlayer;
+                    iThreshold = iScore;
+                }
+            }
+        }
+        return true;
+    }
+    if (option == 2) {
+        if (GetNumCitiesWithLoyaltyIssues(owner) > 0) {
+            output.Opponent = owner.GetID();
+            return true;
+        }
+        int iThreshold = -10000;
+        for (const PlayerTypes ePlayer : Context::Globals::GetPlayerManager().GetAliveMajorIDs()) {
+            const auto& player = Context::Globals::GetPlayer(ePlayer);
+            if (owner.GetDiplomacy().HasAllied(ePlayer) || owner.GetDiplomacy().HasDeclaredFriendship(ePlayer)) {
+                const int iScore = GetNumCitiesWithLoyaltyIssues(player);
+                if (iScore > iThreshold) {
+                    output.Opponent = ePlayer;
+                    iThreshold = iScore;
+                }
+            }
+        }
+        return true;
+    }
+    return false;
+}
+
 // Linux XP2 RVA 0x209e4f0
 bool CongressSupport::MinorCivBonus(const GameCore::Player::Instance& owner, int option, GameCore::AI::GameModifierAnalysis& output) {
     using BonusCounts = IndexList<int, Definition::DefinitionCollectionWithTypeIndex<Definition::MinorCivBonus>,
@@ -849,6 +1181,26 @@ bool CongressSupport::MostCommonLuxury(const GameCore::Player::Instance& owner, 
     return false;
 }
 
+// Linux XP2 RVA 0x209eae0
+bool CongressSupport::PlayerOrDiploLeader(const GameCore::Player::Instance& owner, int option, GameCore::AI::GameModifierAnalysis& output) {
+    if (option == 1) {
+        output.Opponent = owner.GetID();
+        return true;
+    }
+    if (option == 2) {
+        int iThreshold = -1;
+        for (const auto& pPlayer : Player::Manager::GetInstance().GetAliveMajors()) {
+            if (pPlayer != &owner && owner.GetDiplomacy().HasMet(pPlayer->GetID()) &&
+                pPlayer->GetStats().GetDiplomaticVictoryPoints().Value().AsInt() > iThreshold) {
+                output.Opponent = pPlayer->GetID();
+                iThreshold = pPlayer->GetStats().GetDiplomaticVictoryPoints().Value().AsInt();
+            }
+        }
+        return true;
+    }
+    return false;
+}
+
 // Linux XP2 RVA 0x209f6d0
 bool CongressSupport::ReligiousTarget(const GameCore::Player::Instance& owner, int option, GameCore::AI::GameModifierAnalysis& output) {
     output.Religion = static_cast<ReligionTypes>(-1);
@@ -866,6 +1218,33 @@ bool CongressSupport::ReligiousTarget(const GameCore::Player::Instance& owner, i
         }
     }
     return output.Religion != static_cast<ReligionTypes>(-1);
+}
+
+// Linux XP2 RVA 0x209f7d0
+bool CongressSupport::SpyOperation(const GameCore::Player::Instance & owner, int, GameCore::AI::GameModifierAnalysis & output) {
+    output.UnitOperation = owner.GetEspionageAI().GetMostUsedSpyMission();
+    return output.UnitOperation != static_cast<UnitOperationTypes>(-1);
+}
+
+// Linux XP2 RVA 0x209f7f0
+bool CongressSupport::TradingPartners(const GameCore::Player::Instance& owner, int option, GameCore::AI::GameModifierAnalysis& output) {
+    output.Opponent = static_cast<PlayerTypes>(-1);
+    GameCore::FixedPoint xThreshold(0);
+    for (const PlayerTypes ePlayer : Context::Globals::GetPlayerManager().GetAliveMajorIDs()) {
+        if (ePlayer == owner.GetID() || !owner.GetDiplomacy().HasMet(ePlayer)) {
+            continue;
+        }
+        const GameCore::FixedPoint xModifier = owner.GetDiplomacy().GetBlackboard().GetDiplomaticModifier(ePlayer, static_cast<DiplomaticVisibilityTypes>(-1));
+        if (option == 1 && (owner.GetDiplomacy().IsAtWarWith(ePlayer) || xModifier < xThreshold)) {
+            continue;
+        }
+        if (option == 2 && (owner.GetDiplomacy().HasAllied(ePlayer) || xModifier > xThreshold)) {
+            continue;
+        }
+        xThreshold = xModifier;
+        output.Opponent = ePlayer;
+    }
+    return output.Opponent != static_cast<PlayerTypes>(-1);
 }
 
 // Linux XP2 RVA 0x209dfc0
@@ -945,6 +1324,26 @@ bool CongressSupport::Government(const GameCore::Player::Instance& owner, int op
         }
     }
     return output.Government != static_cast<GovernmentTypes>(-1);
+}
+
+// Linux XP2 RVA 0x209e220
+bool CongressSupport::GrievancesType(const GameCore::Player::Instance& owner, int option, GameCore::AI::GameModifierAnalysis& output) {
+    if (option == 1) {
+        int iThreshold = 0;
+        const auto& diplomacy = owner.GetDiplomacy();
+        for (const PlayerTypes ePlayer : Player::Manager::GetInstance().GetAliveMajorIDs()) {
+            if (ePlayer != owner.GetID() && (diplomacy.IsAtWarWith(ePlayer) || diplomacy.HasDenounced(ePlayer))) {
+                const int iGrievances = diplomacy.GetGrievancesFromPlayer(ePlayer);
+                if (iGrievances > iThreshold) {
+                    output.Opponent = ePlayer;
+                    iThreshold = iGrievances;
+                }
+            }
+        }
+    } else if (option == 2) {
+        output.Opponent = owner.GetID();
+    }
+    return output.Opponent != static_cast<PlayerTypes>(-1);
 }
 
 // Linux XP2 RVA 0x209f000
@@ -1182,6 +1581,36 @@ bool CongressSupport::GreatPersonPatronage(const GameCore::Player::Instance& own
     return output.GreatPersonClass != static_cast<GreatPersonClassTypes>(-1);
 }
 
+// Linux XP2 RVA 0x209f950
+bool CongressSupport::UnitBuildYield(const GameCore::Player::Instance& owner, int option, GameCore::AI::GameModifierAnalysis& output) {
+    struct YieldPerTurn {
+        YieldPerTurn(GameCore::YieldTypes eYield, GameCore::FixedPoint xAmount) : m_eYield(eYield), m_xAmount(xAmount) {}
+
+        GameCore::YieldTypes m_eYield;
+        GameCore::FixedPoint m_xAmount;
+    };
+
+    output.Yield = static_cast<YieldTypes>(-1);
+    ::Types::Vector<YieldPerTurn, ::Types::LinearAlloc::Default<1, 0>> yields;
+    yields.push_back(YieldPerTurn(static_cast<YieldTypes>(1), owner.GetStats().GetYield(static_cast<YieldTypes>(1), true)));
+    yields.push_back(YieldPerTurn(static_cast<YieldTypes>(2), owner.GetYieldRate(static_cast<YieldTypes>(2))));
+    yields.push_back(YieldPerTurn(static_cast<YieldTypes>(5), owner.GetYieldRate(static_cast<YieldTypes>(5))));
+    YieldPerTurn* pBest = nullptr;
+    if (option == 1) {
+        pBest = std::max_element(yields.begin(), yields.end(), [](const YieldPerTurn& lhs, const YieldPerTurn& rhs) {
+            return lhs.m_xAmount > rhs.m_xAmount;
+        });
+    } else if (option == 2) {
+        pBest = std::min_element(yields.begin(), yields.end(), [](const YieldPerTurn& lhs, const YieldPerTurn& rhs) {
+            return lhs.m_xAmount > rhs.m_xAmount;
+        });
+    }
+    if (pBest && pBest != yields.end()) {
+        output.Yield = pBest->m_eYield;
+    }
+    return output.Yield != static_cast<YieldTypes>(-1);
+}
+
 // Linux XP2 RVA 0x209fb50
 bool CongressSupport::UnitPromotionClass(const GameCore::Player::Instance& owner, int option, GameCore::AI::GameModifierAnalysis& output) {
     IndexList<int, Definition::DefinitionCollectionWithTypeIndex<Definition::UnitPromotionClass>,
@@ -1290,167 +1719,6 @@ bool CongressSupport::PowerBuilding(const GameCore::Player::Instance& owner, int
         }
     }
     return output.Building != static_cast<BuildingTypes>(-1);
-}
-
-// Linux XP2 RVA 0x209d040
-bool CongressSupport::BorderControlTarget(const GameCore::Player::Instance& owner, int option, GameCore::AI::GameModifierAnalysis& output) {
-    if (option == 1) {
-        output.Opponent = owner.GetID();
-        return true;
-    }
-    if (option == 2) {
-        const int iThreshold = std::numeric_limits<int>::max();
-        for (const auto& pPlayer : Player::Manager::GetInstance().GetAliveMajors()) {
-            if (pPlayer != &owner && owner.GetDiplomacy().HasMet(pPlayer->GetID()) &&
-                !owner.GetDiplomacy().AreAdjacentEmpires(pPlayer->GetID()) &&
-                pPlayer->GetStats().GetPopulation() < iThreshold) {
-                output.Opponent = pPlayer->GetID();
-                pPlayer->GetStats().GetPopulation();
-            }
-        }
-        return true;
-    }
-    return false;
-}
-
-// Linux XP2 RVA 0x209e220
-bool CongressSupport::GrievancesType(const GameCore::Player::Instance& owner, int option, GameCore::AI::GameModifierAnalysis& output) {
-    if (option == 1) {
-        int iThreshold = 0;
-        const auto& diplomacy = owner.GetDiplomacy();
-        for (const PlayerTypes ePlayer : Player::Manager::GetInstance().GetAliveMajorIDs()) {
-            if (ePlayer != owner.GetID() && (diplomacy.IsAtWarWith(ePlayer) || diplomacy.HasDenounced(ePlayer))) {
-                const int iGrievances = diplomacy.GetGrievancesFromPlayer(ePlayer);
-                if (iGrievances > iThreshold) {
-                    output.Opponent = ePlayer;
-                    iThreshold = iGrievances;
-                }
-            }
-        }
-    } else if (option == 2) {
-        output.Opponent = owner.GetID();
-    }
-    return output.Opponent != static_cast<PlayerTypes>(-1);
-}
-
-// Linux XP2 RVA 0x209e310
-bool CongressSupport::MigrationTarget(const GameCore::Player::Instance& owner, int option, GameCore::AI::GameModifierAnalysis& output) {
-    if (option == 1) {
-        if (GetNumCitiesWithLoyaltyIssues(owner) < 1 &&
-            GetNumCitiesWithHousingRoom(owner) * 2 > static_cast<int>(owner.GetCities().GetCount())) {
-            output.Opponent = owner.GetID();
-            return true;
-        }
-        int iThreshold = -10000;
-        for (const PlayerTypes ePlayer : Context::Globals::GetPlayerManager().GetAliveMajorIDs()) {
-            const auto& player = Context::Globals::GetPlayer(ePlayer);
-            if (owner.GetDiplomacy().HasAllied(ePlayer) || owner.GetDiplomacy().HasDeclaredFriendship(ePlayer)) {
-                const int iHousingRoom = GetNumCitiesWithHousingRoom(player);
-                const int iScore = iHousingRoom - GetNumCitiesWithLoyaltyIssues(player) * 3;
-                if (iScore > iThreshold) {
-                    output.Opponent = ePlayer;
-                    iThreshold = iScore;
-                }
-            }
-        }
-        return true;
-    }
-    if (option == 2) {
-        if (GetNumCitiesWithLoyaltyIssues(owner) > 0) {
-            output.Opponent = owner.GetID();
-            return true;
-        }
-        int iThreshold = -10000;
-        for (const PlayerTypes ePlayer : Context::Globals::GetPlayerManager().GetAliveMajorIDs()) {
-            const auto& player = Context::Globals::GetPlayer(ePlayer);
-            if (owner.GetDiplomacy().HasAllied(ePlayer) || owner.GetDiplomacy().HasDeclaredFriendship(ePlayer)) {
-                const int iScore = GetNumCitiesWithLoyaltyIssues(player);
-                if (iScore > iThreshold) {
-                    output.Opponent = ePlayer;
-                    iThreshold = iScore;
-                }
-            }
-        }
-        return true;
-    }
-    return false;
-}
-
-// Linux XP2 RVA 0x209eae0
-bool CongressSupport::PlayerOrDiploLeader(const GameCore::Player::Instance& owner, int option, GameCore::AI::GameModifierAnalysis& output) {
-    if (option == 1) {
-        output.Opponent = owner.GetID();
-        return true;
-    }
-    if (option == 2) {
-        int iThreshold = -1;
-        for (const auto& pPlayer : Player::Manager::GetInstance().GetAliveMajors()) {
-            if (pPlayer != &owner && owner.GetDiplomacy().HasMet(pPlayer->GetID()) &&
-                pPlayer->GetStats().GetDiplomaticVictoryPoints().Value().AsInt() > iThreshold) {
-                output.Opponent = pPlayer->GetID();
-                iThreshold = pPlayer->GetStats().GetDiplomaticVictoryPoints().Value().AsInt();
-            }
-        }
-        return true;
-    }
-    return false;
-}
-
-// Linux XP2 RVA 0x209f7d0
-bool CongressSupport::SpyOperation(const GameCore::Player::Instance & owner, int, GameCore::AI::GameModifierAnalysis & output) {
-    output.UnitOperation = owner.GetEspionageAI().GetMostUsedSpyMission();
-    return output.UnitOperation != static_cast<UnitOperationTypes>(-1);
-}
-
-// Linux XP2 RVA 0x209f7f0
-bool CongressSupport::TradingPartners(const GameCore::Player::Instance& owner, int option, GameCore::AI::GameModifierAnalysis& output) {
-    output.Opponent = static_cast<PlayerTypes>(-1);
-    GameCore::FixedPoint xThreshold(0);
-    for (const PlayerTypes ePlayer : Context::Globals::GetPlayerManager().GetAliveMajorIDs()) {
-        if (ePlayer == owner.GetID() || !owner.GetDiplomacy().HasMet(ePlayer)) {
-            continue;
-        }
-        const GameCore::FixedPoint xModifier = owner.GetDiplomacy().GetBlackboard().GetDiplomaticModifier(ePlayer, static_cast<DiplomaticVisibilityTypes>(-1));
-        if (option == 1 && (owner.GetDiplomacy().IsAtWarWith(ePlayer) || xModifier < xThreshold)) {
-            continue;
-        }
-        if (option == 2 && (owner.GetDiplomacy().HasAllied(ePlayer) || xModifier > xThreshold)) {
-            continue;
-        }
-        xThreshold = xModifier;
-        output.Opponent = ePlayer;
-    }
-    return output.Opponent != static_cast<PlayerTypes>(-1);
-}
-
-// Linux XP2 RVA 0x209f950
-bool CongressSupport::UnitBuildYield(const GameCore::Player::Instance& owner, int option, GameCore::AI::GameModifierAnalysis& output) {
-    struct YieldPerTurn {
-        YieldPerTurn(GameCore::YieldTypes eYield, GameCore::FixedPoint xAmount) : m_eYield(eYield), m_xAmount(xAmount) {}
-
-        GameCore::YieldTypes m_eYield;
-        GameCore::FixedPoint m_xAmount;
-    };
-
-    output.Yield = static_cast<YieldTypes>(-1);
-    ::Types::Vector<YieldPerTurn, ::Types::LinearAlloc::Default<1, 0>> yields;
-    yields.push_back(YieldPerTurn(static_cast<YieldTypes>(1), owner.GetStats().GetYield(static_cast<YieldTypes>(1), true)));
-    yields.push_back(YieldPerTurn(static_cast<YieldTypes>(2), owner.GetYieldRate(static_cast<YieldTypes>(2))));
-    yields.push_back(YieldPerTurn(static_cast<YieldTypes>(5), owner.GetYieldRate(static_cast<YieldTypes>(5))));
-    YieldPerTurn* pBest = nullptr;
-    if (option == 1) {
-        pBest = std::max_element(yields.begin(), yields.end(), [](const YieldPerTurn& lhs, const YieldPerTurn& rhs) {
-            return lhs.m_xAmount > rhs.m_xAmount;
-        });
-    } else if (option == 2) {
-        pBest = std::min_element(yields.begin(), yields.end(), [](const YieldPerTurn& lhs, const YieldPerTurn& rhs) {
-            return lhs.m_xAmount > rhs.m_xAmount;
-        });
-    }
-    if (pBest && pBest != yields.end()) {
-        output.Yield = pBest->m_eYield;
-    }
-    return output.Yield != static_cast<YieldTypes>(-1);
 }
 
 // Linux XP2 RVA 0x209fea0

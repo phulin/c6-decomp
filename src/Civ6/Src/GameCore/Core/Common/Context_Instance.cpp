@@ -1,414 +1,682 @@
 #include "Civ6/Src/GameCore/Core/Common/Context_Instance.h"
+
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
+
 #include "Civ6/Src/GameCore/Shared/DatabaseLogger.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_IUtility.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ILogging.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Initializer.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/CityBuild.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/CityAIManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Control_Factory.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Military.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Value_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Analysis/Analysis_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/BarbarianTribe_Manager.h"
+
 #include "Civ6/Src/GameCore/Core/Cache/Cache_Context_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/World_Congress.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Context_Achievements.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building_XP2.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District_XP2.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Repository.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Yield.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Emergency_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Archaeology.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Game_Capabilities.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Climate.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Diplomacy.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Game_EconomicManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Eras.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_FalloutManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_GossipManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_GreatPeople.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Game_HeroesManager.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_NameManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Religion.h"
+
 #include "Civ6/Src/GameCore/Shared/XP1/Game_SecretSocietyManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Stats.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_VictoryManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Summary.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Lua/Lua_GameSignals.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
+
 #include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_River_Manager.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Messages/Messages_Manager.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/ObjectPairingManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Culture.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Religion.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Quests_Manager.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Notifications/Notification_Manager.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Rules_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Rules_Placement.h"
+
 #include "Civ6/Src/GameCore/Shared/Scripting_Manager.h"
+
 #include "Civ6/Src/GameCore/Shared/Tag_Repository.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Trade_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Tutorial_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Unit_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_RockBand.h"
+
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Yield_Monitor.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_DatabaseWriter.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ModifierSystem.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Modifiers_DynamicModifier.h"
+
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Log.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
 
 static constexpr const char* kSourceFile = C6_GAME_FILE(R"(Core\Common\Context_Instance.cpp)", "Core/Common/Context_Instance.cpp");
 
 #include "CivTech/Libs/Platform/Common/Platform_String.h"
+
 #include "Civ6/Src/GameCore/Shared/Reflection_BaseInstance.h"
+
 #include "CivTech/Libs/String/Common/String_Buffer.h"
+
 #include "CivTech/Libs/String/Common/String_Palette.h"
+
 #include "CivTech/Libs/Types/Types_GUID.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Control_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Region.h"
+
 #include "CivTech/Libs/Localization/include/Localization.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Core_Component.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Core_Component_Container.h"
+
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTreeUtility.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/Blackboard.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Control_Contract.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/SiteEvaluator.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Trade.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Manager.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_BuildQueue.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Buildings.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Culture.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Districts.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Growth.h"
+
 #include "Civ6/Src/GameCore/Core/Common/City_IInstance.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/CityOperations/City_Operations_Build.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Power.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Religion.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Resources.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Configuration_Game.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Configuration_Player.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/World_Congress_Resolutions.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_GameComponentID.h"
+
 #include "Civ6/Src/GameCore/Shared/GameSummary_NewRepository.h"
+
 #include "Civ6/Src/GameCore/Shared/GameCore_IndexTypes_Serializer.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.inl"
+
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
+
 #include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_Sparse_Plot_Vector.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_UnitContainer.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+
 #include "Civ6/Src/GameCore/Shared/Random.h"
+
 #include "Civ6/Src/GameCore/Shared/GameSummary_Repository.h"
+
 #include "Civ6/Src/GameCore/Shared/SharedParameters.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Archaeology.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Espionage.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Experience.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_GreatPerson.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariable.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Hero.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Unit_IInstance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Religion.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities_Queue.h"
+
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Command_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_ExternalTypes.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_FactoryRepository.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Memory.h"
+
 #include "CivTech/Libs/FileSystem/Common/Path_Buffer.h"
+
 #include "CivTech/Libs/Platform/MultiPlatform/Platform_TBBJobManager.h"
+
 #include "CivTech/Libs/Types/Types_BaseMath.h"
+
 #include "CivTech/Libs/Types/Types_FastDelegate.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchive.h"
+
 #include "CivTech/Libs/String/Common/String_Basic.h"
+
 #include "CivTech/Libs/Types/Types_BlockAllocator.h"
+
 #include "CivTech/Libs/Types/Types_Vector.h"
+
 #include "CivTech/Libs/Types/Types_HashTable.h"
+
 #include "CivTech/Libs/Types/Types_List.h"
+
 #include "CivTech/Libs/Types/Types_Pair.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+
 #include "CivTech/Libs/Database/include/Database_Interfaces.h"
+
 #include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesContainers.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/BarbarianClans_Manager.h"
+
 #include "Civ6/Src/GameCore/Core/Cache/Cache_BarbarianTribe_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_Culture.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Culture.h"
+
 #include "Civ6/Src/GameCore/Core/Cache/Cache_Game_EconomicManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_Gossip_Manager.h"
+
 #include "EASTL/list.h"
+
 #include "Civ6/Src/GameCore/Core/Cache/Cache_Game_HeroesManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_Techs.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Techs.h"
+
 #include "Civ6/Src/GameCore/Core/Common/City_CInstance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Citizens.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Combat.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_CulturalIdentity.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Gold.h"
+
 #include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_BaseHandler.h"
+
 #include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_Request.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Configuration_Map.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/BarbarianTribe_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Item_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/District_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Formation_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Governor_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Continent.h"
+
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Landmass.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Rules_Buildings.h"
+
 #include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_Feature_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Game_CapabilityTypes.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Eras.h"
+
 #include "WIP/ASL.Shared/Public/Emu/MSVC/Override/algorithm"
+
 #include "EASTL/string.h"
+
 #include "Civ6/Src/GameCore/Core/Common/City_CManager.h"
+
 #include "Civ6/Src/GameCore/Core/Common/City_Utility.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Combat_Results.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civilization.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Continent.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Difficulty.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_EmergencyAlliance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Era.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Feature.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Governor.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GovernorPromotion.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatPersonIndividual.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatWork.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Happiness.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_HeroClass.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Leader.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Map.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_NamedVolcano.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Policy.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Policy_XP1.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Project.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomEvent.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Religion.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resolution.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_ResolutionEffect.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resource.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Route.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Technology.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitPromotion.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Converter.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Victory.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_WMD.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_DealTypes.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_NationalParks.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_RandomEvents.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_CityContainer.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_CityPlots.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Plot_CityAttributes.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Cities.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Districts.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Governors.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Influence.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Resources.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Scoring.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Stats.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Techs.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Trade.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Units.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Trade_Route.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameCoreTypes_Conversion.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Unit_CManager.h"
+
 #include "WIP/ASL.Shared/Public/Emu/MSVC/ASL.MSVCXhash2012.h"
+
 #include "WIP/ASL.Shared/Public/Emu/MSVC/Override/unordered_map"
+
 #include "WIP/ASL.Shared/Public/Emu/MSVC/Override/unordered_set"
+
 #include "Civ6/Src/GameCore/Interfaces/RecycledIDContainer.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+
 #include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Events.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Gossip.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_NameManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/Map_Generator.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_Utility.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/MapAnalysis.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Agenda.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_AgendaPreferredLeader.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_AgendaTag.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomAgenda.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomAgenda_XP2.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_StartEra.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities_WeightedVector.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/DiplomaticActions.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/GlobalAi.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/GrandStrategic.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Control_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Boost_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Configuration_Utility.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomAgendaInEra.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Visibility.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/FreeCities_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Calendar.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_IErrors.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_IScriptSystem.h"
+
 #include "Civ6/Src/GameCore/Core/Lua/Lua_Utility.h"
+
 #include "Civ6/Src/GameCore/Core/Lua/Lua_DynamicPropertiesHelpers.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/Start_Positioner.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Initializer.h"
+
 #include "Civ6/Src/GameCore/XP2/UnitTests/UnitTest_Game.h"
+
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Player_Serializer.h"
+
 #include "CivTech/Libs/String/Common/String_Base.h"
+
 #include "CivTech/Libs/Telemetry/src/Telemetry.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Game_IInstance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Improvement_Builder.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Improvement_Yields.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_EventManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GovernorPromotionCondition.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_SecretSociety.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Notifications/Notification_Instance.h"
+
 #include "Civ6/Src/GameCore/Shared/Reporting_Notification.h"
+
 #include "Civ6/Src/GameCore/Shared/Reporting_Event.h"
+
 #include "Civ6/Src/GameCore/Shared/Reporting_Value.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_GameEras_Reflection.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Types.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_NamedRiver.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/Terrain_Builder.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_DiplomacyBlackboard.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Trade_Graph.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Unit_CInstance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Queue.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Trade.h"
+
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Value_Manager.h"
+
 #include "CivTech/SDKSources/HavokScript/source/lua.h"
+
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Mod_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_DatabaseUtility.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Modifier.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_MetaDataProvider.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ModifierLibrary.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TextProvider.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_JobManager.h"
+
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Player_Manager.h"
+
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Unit_Manager.h"
 
 namespace Data {
+
 ::Serialization::OStream& operator<<(::Serialization::OStream&, const TypedVariantMap&);
+
 ::Serialization::IStream& operator>>(::Serialization::IStream&, TypedVariantMap&);
-}
+
+} // namespace Data
 
 namespace Serialization {
+
 OStream& operator<<(OStream&, const GameCore::Game::Instance&);
+
 OStream& operator<<(OStream&, const GameCore::Tutorial::Instance&);
+
 OStream& operator<<(OStream&, const GameCore::Context::Achievements&);
+
 IStream& operator>>(IStream&, GameCore::Game::Instance&);
+
 IStream& operator>>(IStream&, GameCore::Tutorial::Instance&);
+
 IStream& operator>>(IStream&, GameCore::Context::Achievements&);
-}
+
+} // namespace Serialization
 
 namespace GameCore::Configuration::Game {
+
 ::Serialization::IStream& operator>>(::Serialization::IStream&, Instance&);
-}
+
+} // namespace GameCore::Configuration::Game
 
 namespace Database {
+
 IDatabaseConnection1* CreateConnection(const char*, int, IDatabaseLogger*);
-}
+
+} // namespace Database
 
 void FAutoArchive_ShutdownClassNameMap();
 
 namespace GameCore::Context {
+
 static const int CurrentVersion = 5;
-}
 
-// Linux XP2 RVA 0x290c000
-GameCore::Context::Instance::Instance()
-    : m_Initialized(false), m_pkGame(nullptr), m_pkParameters(nullptr), m_uiReflectionID(0),
-      m_pkTutorial(nullptr), m_pkWorldBuilder(nullptr), m_pkCacheContext(nullptr), m_bIsLoading(false) {
-    m_Achievements.reset(new Achievements(this));
-}
+} // namespace GameCore::Context
 
-// Linux XP2 RVA 0x290c910
-bool GameCore::Context::Instance::IsInitialized() const {
-    return m_Initialized;
-}
+#include "Civ6/Src/GameCore/XP2/UnitTests/GameplayDatabaseTests.h"
 
-// Linux XP2 RVA 0x290cd40
-bool GameCore::Context::Instance::RestoreVisualState() { { if (m_pkGame) return m_pkGame->RestoreVisualState(); return false; } }
-
-// Linux XP2 RVA 0x290cd60
-bool GameCore::Context::Instance::InitializeVisualState() { { if (m_pkGame) return m_pkGame->InitializeVisualState(); return false; } }
+#include "Civ6/Src/GameCore/XP2/UnitTests/SimpleUnitTest.h"
 
 namespace GameCore::Context {
-
-// Linux XP2 RVA 0x290c920
-::Database::IDatabaseConnection1 * Instance::GetConfigurationDatabase() {
-    return m_pConfigurationDatabase.get();
-}
-
-// Linux XP2 RVA 0x290c930
-::Database::IDatabaseConnection1 * Instance::GetGameplayDatabase() {
-    return m_pGameplayDatabase.get();
-}
-
-// Linux XP2 RVA 0x290c9b0
-const GameCore::Definition::Repository * Instance::GetDefinitions() const {
-    return m_pkDefinitions.get();
-}
-
-// Linux XP2 RVA 0x290d590
-GameCore::Tutorial::Instance * Instance::CreateTutorial() {
-    return new (Platform::GetMemBlockType(),
-        kSourceFile,
-        C6_SOURCE_LINE(630, 625), 51, 0) Tutorial::Instance(this);
-}
-
-// Linux XP2 RVA 0x290d610
-GameCore::Scripting::Manager * Instance::CreateScriptingManager() {
-    return new (Platform::GetMemBlockType(),
-        kSourceFile,
-        C6_SOURCE_LINE(636, 631), 51, 0) GameCore::Scripting::Manager;
-}
-
-// Linux XP2 RVA 0x290d680
-GameCore::WorldBuilder::Manager * Instance::CreateWorldBuilderManager() {
-    return new (Platform::GetMemBlockType(),
-        kSourceFile,
-        642, 51, 0) WorldBuilder::Manager;
-}
-
-// Linux XP2 RVA 0x290c9c0
-const GameCore::Game::Capabilities::Manager * Instance::GetCapabilities() const {
-    return m_pkCapabilities.get();
-}
-
-// Linux XP2 RVA 0x290c9d0
-GameCore::Game::Capabilities::Manager * Instance::EditCapabilities() {
-    return m_pkCapabilities.get();
-}
 
 // Linux XP2 RVA 0x290bbf0
 GameCore::Serializer::Result Instance::Write(::Serialization::OStream& saveTo) const {
@@ -497,6 +765,17 @@ GameCore::Serializer::Result Instance::ReadMetaData(const ::Data::TypedVariantMa
     return eResult;
 }
 
+} // namespace GameCore::Context
+
+// Linux XP2 RVA 0x290c000
+GameCore::Context::Instance::Instance()
+    : m_Initialized(false), m_pkGame(nullptr), m_pkParameters(nullptr), m_uiReflectionID(0),
+      m_pkTutorial(nullptr), m_pkWorldBuilder(nullptr), m_pkCacheContext(nullptr), m_bIsLoading(false) {
+    m_Achievements.reset(new Achievements(this));
+}
+
+namespace GameCore::Context {
+
 // Linux XP2 RVA 0x290c320
 bool Instance::Initialize() {
     if (m_Initialized) return true;
@@ -553,20 +832,23 @@ void Instance::Uninitialize() {
     Globals::SetEngineUtility(nullptr);
 }
 
-// Linux XP2 RVA 0x290c5d0
-void Instance::UnRegisterAutoArchiveTypes() {
-    auto* engineUtility = Globals::GetEngineUtility();
-    if (!engineUtility) return;
-    engineUtility->GetAutoArchiveFactory()->UnRegisterAutoArchiveType(AutoVariableString("Unit"));
-    engineUtility->GetAutoArchiveFactory()->UnRegisterAutoArchiveType(AutoVariableString("Formation"));
-    engineUtility->GetAutoArchiveFactory()->UnRegisterAutoArchiveType(AutoVariableString("City::Instance"));
-    engineUtility->GetAutoArchiveFactory()->UnRegisterAutoArchiveType(AutoVariableString("Trade::Edge"));
-    engineUtility->GetAutoArchiveFactory()->UnRegisterAutoArchiveType(AutoVariableString("Control::Contract"));
-    engineUtility->GetAutoArchiveFactory()->UnRegisterAutoArchiveType(AutoVariableString("District::Instance"));
-    engineUtility->GetAutoArchiveFactory()->UnRegisterAutoArchiveType(AutoVariableString("AI::CityBuild"));
-    engineUtility->GetAutoArchiveFactory()->UnRegisterAutoArchiveType(AutoVariableString("BehaviorTree"));
-    engineUtility->GetAutoArchiveFactory()->UnRegisterAutoArchiveType(AutoVariableString("AI::Operation"));
-    engineUtility->GetAutoArchiveFactory()->UnRegisterAutoArchiveType(AutoVariableString("DynamicModifier"));
+} // namespace GameCore::Context
+
+// Linux XP2 RVA 0x290c910
+bool GameCore::Context::Instance::IsInitialized() const {
+    return m_Initialized;
+}
+
+namespace GameCore::Context {
+
+// Linux XP2 RVA 0x290c920
+::Database::IDatabaseConnection1 * Instance::GetConfigurationDatabase() {
+    return m_pConfigurationDatabase.get();
+}
+
+// Linux XP2 RVA 0x290c930
+::Database::IDatabaseConnection1 * Instance::GetGameplayDatabase() {
+    return m_pGameplayDatabase.get();
 }
 
 // Linux XP2 RVA 0x290c940
@@ -574,6 +856,32 @@ bool Instance::InitializeDatabase(::Database::IDatabaseConnection1* db) const {
     GameEffects::DatabaseWriter writer(db);
     writer.Write();
     return true;
+}
+
+Instance::~Instance() {}
+
+const GameCore::Tag::Repository * Instance::GetTags() const {
+    return m_pkTags.get();
+}
+
+// Linux XP2 RVA 0x290c980
+bool Instance::ValidateDatabase(Database::IDatabaseConnection1* database) const {
+    return Testing::RunTests(GameplayDatabase_t(database), false);
+}
+
+// Linux XP2 RVA 0x290c9b0
+const GameCore::Definition::Repository * Instance::GetDefinitions() const {
+    return m_pkDefinitions.get();
+}
+
+// Linux XP2 RVA 0x290c9c0
+const GameCore::Game::Capabilities::Manager * Instance::GetCapabilities() const {
+    return m_pkCapabilities.get();
+}
+
+// Linux XP2 RVA 0x290c9d0
+GameCore::Game::Capabilities::Manager * Instance::EditCapabilities() {
+    return m_pkCapabilities.get();
 }
 
 // Linux XP2 RVA 0x290c9f0
@@ -621,37 +929,47 @@ GameCore::WorldBuilder::Manager& Instance::GetWorldBuilder() {
     return *m_pkWorldBuilder;
 }
 
+} // namespace GameCore::Context
+
+// Linux XP2 RVA 0x290cd40
+bool GameCore::Context::Instance::RestoreVisualState() { { if (m_pkGame) return m_pkGame->RestoreVisualState(); return false; } }
+
+// Linux XP2 RVA 0x290cd60
+bool GameCore::Context::Instance::InitializeVisualState() { { if (m_pkGame) return m_pkGame->InitializeVisualState(); return false; } }
+
+namespace GameCore::Context {
+
 // Linux XP2 RVA 0x290cd80
 void Instance::PostInitialize(bool wasLoad) {
     if (m_pkGame) m_pkGame->PostInitialize(wasLoad);
 }
 
-// Linux XP2 RVA 0x290cfc0
-void Instance::RegisterAutoArchiveTypes() {
-    auto* engineUtility = Globals::GetEngineUtility();
-    if (!engineUtility) return;
-    engineUtility->GetAutoArchiveFactory()->RegisterAutoArchiveType(AutoVariableString("Unit"),
-        GameCore::Unit::Manager::CreateUnit, GameCore::Unit::Manager::DestroyUnit);
-    engineUtility->GetAutoArchiveFactory()->RegisterAutoArchiveType(AutoVariableString("Formation"),
-        GameCore::Unit::Manager::CreateFormation, GameCore::Unit::Manager::DestroyFormation);
-    engineUtility->GetAutoArchiveFactory()->RegisterAutoArchiveType(AutoVariableString("City::Instance"),
-        GameCore::City::Manager::CreateCity, GameCore::City::Manager::DestroyCity);
-    engineUtility->GetAutoArchiveFactory()->RegisterAutoArchiveType(AutoVariableString("Trade::Edge"),
-        GameCore::Trade::Manager::CreateEdge, GameCore::Trade::Manager::DestroyEdge);
-    engineUtility->GetAutoArchiveFactory()->RegisterAutoArchiveType(AutoVariableString("Control::Contract"),
-        GameCore::AI::Control::Factory::CreateContract, GameCore::AI::Control::Factory::DestroyContract);
-    engineUtility->GetAutoArchiveFactory()->RegisterAutoArchiveType(AutoVariableString("District::Instance"),
-        GameCore::City::Manager::CreateDistrict, GameCore::City::Manager::DestroyDistrict);
-    engineUtility->GetAutoArchiveFactory()->RegisterAutoArchiveType(AutoVariableString("AI::CityBuild"),
-        GameCore::AI::CityManager::CreateCityBuildAi, GameCore::AI::CityManager::DestroyCityBuildAi);
-    engineUtility->GetAutoArchiveFactory()->RegisterAutoArchiveType(AutoVariableString("BehaviorTree"),
-        GameCore::AI::BehaviorTree::Manager::CreateBehaviorTree,
-        GameCore::AI::BehaviorTree::Manager::DestroyBehaviorTree);
-    engineUtility->GetAutoArchiveFactory()->RegisterAutoArchiveType(AutoVariableString("AI::Operation"),
-        GameCore::AI::Military::CreateOperation, GameCore::AI::Military::DestroyOperation);
-    engineUtility->GetAutoArchiveFactory()->RegisterAutoArchiveType(AutoVariableString("DynamicModifier"),
-        GameEffects::ModifierSystem::CreateDynamicModifier,
-        GameEffects::ModifierSystem::DestroyDynamicModifier);
+// Linux XP2 RVA 0x290cda0
+void Instance::StartupGame() {
+    m_pkDefinitions.reset(new (Platform::GetMemBlockType(),
+        kSourceFile,
+        C6_SOURCE_LINE(529, 524), 51, 0) GameCore::Definition::Repository);
+    m_pkCapabilities.reset(new (Platform::GetMemBlockType(),
+        kSourceFile,
+        C6_SOURCE_LINE(530, 525), 51, 0) GameCore::Game::Capabilities::Manager(m_pGameplayDatabase.get()));
+    m_pkTags.reset(new (Platform::GetMemBlockType(),
+        kSourceFile,
+        C6_SOURCE_LINE(531, 526), 51, 0) GameCore::Tag::Repository(m_pGameplayDatabase.get()));
+    m_pkDefinitions->Initialize(m_pGameplayDatabase.get());
+    GameCore::IndexSerializer::Initialize();
+    if (m_pkGame) return;
+    m_pkGame = CreateGame();
+    Globals::ms_pkCurrentGame = m_pkGame;
+    GameCore::Rules::Manager::Create();
+    m_pkGame->RegisterComponents();
+    m_pkGame->CreateComponents();
+    Globals::ms_pkParameters = &m_pkGame->GetParameters();
+    GetWorldBuilder().Initialize();
+    RegisterAutoArchiveTypes();
+    m_pkTutorial = CreateTutorial();
+    m_pkCacheContext = CreateCacheContext();
+    m_pkCacheContext->Initialize(this);
+    GetTuner().Initialize();
 }
 
 // Linux XP2 RVA 0x290d380
@@ -697,6 +1015,27 @@ GameCore::Game::Instance* Instance::CreateGame() {
         C6_SOURCE_LINE(624, 619), 51, 0) GameCore::Game::Instance(this);
 }
 
+// Linux XP2 RVA 0x290d590
+GameCore::Tutorial::Instance * Instance::CreateTutorial() {
+    return new (Platform::GetMemBlockType(),
+        kSourceFile,
+        C6_SOURCE_LINE(630, 625), 51, 0) Tutorial::Instance(this);
+}
+
+// Linux XP2 RVA 0x290d610
+GameCore::Scripting::Manager * Instance::CreateScriptingManager() {
+    return new (Platform::GetMemBlockType(),
+        kSourceFile,
+        C6_SOURCE_LINE(636, 631), 51, 0) GameCore::Scripting::Manager;
+}
+
+// Linux XP2 RVA 0x290d680
+GameCore::WorldBuilder::Manager * Instance::CreateWorldBuilderManager() {
+    return new (Platform::GetMemBlockType(),
+        kSourceFile,
+        642, 51, 0) WorldBuilder::Manager;
+}
+
 // Linux XP2 RVA 0x290d6f0
 GameCore::Cache::Context::Instance * Instance::CreateCacheContext() {
     return new (Platform::GetMemBlockType(),
@@ -704,54 +1043,48 @@ GameCore::Cache::Context::Instance * Instance::CreateCacheContext() {
         C6_SOURCE_LINE(648, 643), 51, 0) GameCore::Cache::Context::Instance;
 }
 
-Instance::~Instance() {}
+// Linux XP2 RVA 0x290cfc0
+void Instance::RegisterAutoArchiveTypes() {
+    auto* engineUtility = Globals::GetEngineUtility();
+    if (!engineUtility) return;
+    engineUtility->GetAutoArchiveFactory()->RegisterAutoArchiveType(AutoVariableString("Unit"),
+        GameCore::Unit::Manager::CreateUnit, GameCore::Unit::Manager::DestroyUnit);
+    engineUtility->GetAutoArchiveFactory()->RegisterAutoArchiveType(AutoVariableString("Formation"),
+        GameCore::Unit::Manager::CreateFormation, GameCore::Unit::Manager::DestroyFormation);
+    engineUtility->GetAutoArchiveFactory()->RegisterAutoArchiveType(AutoVariableString("City::Instance"),
+        GameCore::City::Manager::CreateCity, GameCore::City::Manager::DestroyCity);
+    engineUtility->GetAutoArchiveFactory()->RegisterAutoArchiveType(AutoVariableString("Trade::Edge"),
+        GameCore::Trade::Manager::CreateEdge, GameCore::Trade::Manager::DestroyEdge);
+    engineUtility->GetAutoArchiveFactory()->RegisterAutoArchiveType(AutoVariableString("Control::Contract"),
+        GameCore::AI::Control::Factory::CreateContract, GameCore::AI::Control::Factory::DestroyContract);
+    engineUtility->GetAutoArchiveFactory()->RegisterAutoArchiveType(AutoVariableString("District::Instance"),
+        GameCore::City::Manager::CreateDistrict, GameCore::City::Manager::DestroyDistrict);
+    engineUtility->GetAutoArchiveFactory()->RegisterAutoArchiveType(AutoVariableString("AI::CityBuild"),
+        GameCore::AI::CityManager::CreateCityBuildAi, GameCore::AI::CityManager::DestroyCityBuildAi);
+    engineUtility->GetAutoArchiveFactory()->RegisterAutoArchiveType(AutoVariableString("BehaviorTree"),
+        GameCore::AI::BehaviorTree::Manager::CreateBehaviorTree,
+        GameCore::AI::BehaviorTree::Manager::DestroyBehaviorTree);
+    engineUtility->GetAutoArchiveFactory()->RegisterAutoArchiveType(AutoVariableString("AI::Operation"),
+        GameCore::AI::Military::CreateOperation, GameCore::AI::Military::DestroyOperation);
+    engineUtility->GetAutoArchiveFactory()->RegisterAutoArchiveType(AutoVariableString("DynamicModifier"),
+        GameEffects::ModifierSystem::CreateDynamicModifier,
+        GameEffects::ModifierSystem::DestroyDynamicModifier);
 }
 
-namespace GameCore::Context {
-
-const GameCore::Tag::Repository * Instance::GetTags() const {
-    return m_pkTags.get();
-}
-
-} // namespace GameCore::Context
-
-#include "Civ6/Src/GameCore/XP2/UnitTests/GameplayDatabaseTests.h"
-
-#include "Civ6/Src/GameCore/XP2/UnitTests/SimpleUnitTest.h"
-
-namespace GameCore::Context {
-
-// Linux XP2 RVA 0x290c980
-bool Instance::ValidateDatabase(Database::IDatabaseConnection1* database) const {
-    return Testing::RunTests(GameplayDatabase_t(database), false);
-}
-
-// Linux XP2 RVA 0x290cda0
-void Instance::StartupGame() {
-    m_pkDefinitions.reset(new (Platform::GetMemBlockType(),
-        kSourceFile,
-        C6_SOURCE_LINE(529, 524), 51, 0) GameCore::Definition::Repository);
-    m_pkCapabilities.reset(new (Platform::GetMemBlockType(),
-        kSourceFile,
-        C6_SOURCE_LINE(530, 525), 51, 0) GameCore::Game::Capabilities::Manager(m_pGameplayDatabase.get()));
-    m_pkTags.reset(new (Platform::GetMemBlockType(),
-        kSourceFile,
-        C6_SOURCE_LINE(531, 526), 51, 0) GameCore::Tag::Repository(m_pGameplayDatabase.get()));
-    m_pkDefinitions->Initialize(m_pGameplayDatabase.get());
-    GameCore::IndexSerializer::Initialize();
-    if (m_pkGame) return;
-    m_pkGame = CreateGame();
-    Globals::ms_pkCurrentGame = m_pkGame;
-    GameCore::Rules::Manager::Create();
-    m_pkGame->RegisterComponents();
-    m_pkGame->CreateComponents();
-    Globals::ms_pkParameters = &m_pkGame->GetParameters();
-    GetWorldBuilder().Initialize();
-    RegisterAutoArchiveTypes();
-    m_pkTutorial = CreateTutorial();
-    m_pkCacheContext = CreateCacheContext();
-    m_pkCacheContext->Initialize(this);
-    GetTuner().Initialize();
+// Linux XP2 RVA 0x290c5d0
+void Instance::UnRegisterAutoArchiveTypes() {
+    auto* engineUtility = Globals::GetEngineUtility();
+    if (!engineUtility) return;
+    engineUtility->GetAutoArchiveFactory()->UnRegisterAutoArchiveType(AutoVariableString("Unit"));
+    engineUtility->GetAutoArchiveFactory()->UnRegisterAutoArchiveType(AutoVariableString("Formation"));
+    engineUtility->GetAutoArchiveFactory()->UnRegisterAutoArchiveType(AutoVariableString("City::Instance"));
+    engineUtility->GetAutoArchiveFactory()->UnRegisterAutoArchiveType(AutoVariableString("Trade::Edge"));
+    engineUtility->GetAutoArchiveFactory()->UnRegisterAutoArchiveType(AutoVariableString("Control::Contract"));
+    engineUtility->GetAutoArchiveFactory()->UnRegisterAutoArchiveType(AutoVariableString("District::Instance"));
+    engineUtility->GetAutoArchiveFactory()->UnRegisterAutoArchiveType(AutoVariableString("AI::CityBuild"));
+    engineUtility->GetAutoArchiveFactory()->UnRegisterAutoArchiveType(AutoVariableString("BehaviorTree"));
+    engineUtility->GetAutoArchiveFactory()->UnRegisterAutoArchiveType(AutoVariableString("AI::Operation"));
+    engineUtility->GetAutoArchiveFactory()->UnRegisterAutoArchiveType(AutoVariableString("DynamicModifier"));
 }
 
 } // namespace GameCore::Context

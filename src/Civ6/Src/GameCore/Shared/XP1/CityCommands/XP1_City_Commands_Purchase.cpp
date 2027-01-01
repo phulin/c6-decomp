@@ -1,133 +1,221 @@
 #include "Civ6/Src/GameCore/XP2/Common/GameCoreTypes_Conversion.h"
+
 #include "Civ6/Src/GameCore/Shared/XP1/CityCommands/XP1_City_Commands_Purchase.h"
+
 #include "Civ6/Src/GameCore/Core/Common/CityCommands/City_Commands_Manager.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
+
 #include "Civ6/Src/GameCore/Core/Common/CityCommands/City_Commands_Request.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_BuildQueue.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Districts.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Gold.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/District_Instance.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals.h"
+
 #include "Civ6/Src/GameCore/Shared/Optional.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Religion.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Treasury.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+
 #include "Civ6/Src/GameCore/Shared/Reporting_Event.h"
+
 #include "Civ6/Src/GameCore/Shared/SharedParameters.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
+
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
 
 static constexpr const char* kSourceFile = C6_GAME_FILE(R"(Shared\XP1\CityCommands\XP1_City_Commands_Purchase.cpp)", "Shared/XP1/CityCommands/XP1_City_Commands_Purchase.cpp");
 
 #include "Civ6/Src/GameCore/XP2/Common/AI/Control_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Region.h"
+
 #include "CivTech/Libs/Localization/include/Localization.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Trade_Graph.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Core_Component.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Core_Component_Container.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariable.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Buildings.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Culture.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Growth.h"
+
 #include "Civ6/Src/GameCore/Core/Common/City_IInstance.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/CityOperations/City_Operations_Build.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Power.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Religion.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Resources.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.inl"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_UnitContainer.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ParentPtr.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+
 #include "Civ6/Src/GameCore/Shared/Random.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Archaeology.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Espionage.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Experience.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_GreatPerson.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Hero.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Unit_IInstance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Religion.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities_Queue.h"
+
 #include "CivTech/Libs/Types/Types_BaseMath.h"
+
 #include "CivTech/Libs/Types/Types_FastDelegate.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchive.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.h"
+
 #include "CivTech/Libs/String/Common/String_Basic.h"
+
 #include "CivTech/Libs/String/Common/String_PaletteAllocator.h"
+
 #include "CivTech/Libs/Types/Types_BlockAllocator.h"
+
 #include "CivTech/Libs/Types/Types_HashTable.h"
+
 #include "CivTech/Libs/Types/Types_Vector.h"
+
 #include "CivTech/Libs/Types/Types_Pair.h"
+
 #include "Civ6/Src/GameCore/Core/Common/City_CInstance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Citizens.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Combat.h"
+
 #include "Civ6/Src/GameCore/Core/Common/CityCommands/City_Commands_BaseHandler.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_CulturalIdentity.h"
+
 #include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_BaseHandler.h"
+
 #include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_Request.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+
 #include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+
 #include "CivTech/Libs/Database/include/Database_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Unit_CInstance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Queue.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_RockBand.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Trade.h"
 
 namespace Serialization {
+
 OStream& operator<<(OStream& saveTo, const GameCore::PlotCoord& location);
+
 IStream& operator>>(IStream& loadFrom, GameCore::PlotCoord& location);
-}
+
+} // namespace Serialization
 
 namespace GameCore {
+
 extern YieldTypes YIELD_GOLD;
-}
+
+} // namespace GameCore
 
 namespace GameCore::City::Commands::XP1 {
 
 static const int CurrentVersion = 1;
 
-// Linux XP2 RVA 0x2821220
-SharedParameters::InstanceRef Purchase::MakeParameters() const {
-    return SharedParameters::InstanceRef(new (Platform::GetMemBlockType(),
+Purchase::Purchase() = default;
+
+// Linux XP2 RVA 0x2820660
+void Purchase::Register() {
+    Manager::Edit().Register(Create());
+}
+
+// Linux XP2 RVA 0x2820690
+GameCore::City::Commands::XP1::Purchase * Purchase::Create() {
+    return new (Platform::GetMemBlockType(),
         kSourceFile,
-        371, 51, 0) ClassParameters());
-}
-
-// Linux XP2 RVA 0x28212b0
-void Purchase::SetParameters(GameCore::DistrictTypes eDistrictType, SharedParameters::Instance* pkParameters) const {
-    auto* parameters = EditParameters(pkParameters);
-    parameters->eDirective = 2;
-    parameters->eDistrictType = eDistrictType;
-}
-
-// Linux XP2 RVA 0x28212d0
-void Purchase::SetParameters(GameCore::DistrictTypes eDistrictType, const GameCore::PlotCoord& kLocation, SharedParameters::Instance* pkParameters) const {
-    auto* parameters = EditParameters(pkParameters);
-    parameters->eDirective = 2;
-    parameters->eDistrictType = eDistrictType;
-    parameters->SetAsLocation(kLocation);
+        38, 51, 0) Purchase();
 }
 
 // Linux XP2 RVA 0x2820720
@@ -211,6 +299,19 @@ bool Purchase::ClassParameters::Read(const Data::TypedVariantMap& parameters) {
     if (const auto* property = parameters.FindVariant(0x7ec3eadfu))
         eMilitaryFormationType = static_cast<MilitaryFormationTypes>(property->GetValue().m_iValue);
     return SharedParameters::SingleLocation::Read(parameters, 0x53777b05u, 0x4a6c4a44u, &kLocation0);
+}
+
+// Linux XP2 RVA 0x28209d0
+AutoVariableString Purchase::ClassParameters::toString() const {
+    if (eDirective == 2) {
+        AutoVariableString result;
+        result.reserve(128);
+        result.sprintf("uiModifiers: %u, eDirective: ORDER_ZONE, eDistrictType: %s (%d), eYieldType: %d, x: %d, y: %d",
+            uiModifiers, GameCore::Types::GetName(eDistrictType), static_cast<int>(eDistrictType),
+            static_cast<int>(eYieldType), kLocation0.x, kLocation0.y);
+        return result;
+    }
+    return GameCore::City::Commands::Purchase::ClassParameters::toString();
 }
 
 // Linux XP2 RVA 0x2820a60
@@ -340,39 +441,27 @@ void Purchase::Start(GameCore::City::Instance* pkCity,
     }
 }
 
-// Linux XP2 RVA 0x28209d0
-AutoVariableString Purchase::ClassParameters::toString() const {
-    if (eDirective == 2) {
-        AutoVariableString result;
-        result.reserve(128);
-        result.sprintf("uiModifiers: %u, eDirective: ORDER_ZONE, eDistrictType: %s (%d), eYieldType: %d, x: %d, y: %d",
-            uiModifiers, GameCore::Types::GetName(eDistrictType), static_cast<int>(eDistrictType),
-            static_cast<int>(eYieldType), kLocation0.x, kLocation0.y);
-        return result;
-    }
-    return GameCore::City::Commands::Purchase::ClassParameters::toString();
-}
-
-Purchase::Purchase() = default;
-}
-
-namespace GameCore::City::Commands::XP1 {
-
-// Linux XP2 RVA 0x2820660
-void Purchase::Register() {
-    Manager::Edit().Register(Create());
-}
-
-// Linux XP2 RVA 0x2820690
-GameCore::City::Commands::XP1::Purchase * Purchase::Create() {
-    return new (Platform::GetMemBlockType(),
+// Linux XP2 RVA 0x2821220
+SharedParameters::InstanceRef Purchase::MakeParameters() const {
+    return SharedParameters::InstanceRef(new (Platform::GetMemBlockType(),
         kSourceFile,
-        38, 51, 0) Purchase();
+        371, 51, 0) ClassParameters());
 }
 
-} // namespace GameCore::City::Commands::XP1
+// Linux XP2 RVA 0x28212b0
+void Purchase::SetParameters(GameCore::DistrictTypes eDistrictType, SharedParameters::Instance* pkParameters) const {
+    auto* parameters = EditParameters(pkParameters);
+    parameters->eDirective = 2;
+    parameters->eDistrictType = eDistrictType;
+}
 
-namespace GameCore::City::Commands::XP1 {
+// Linux XP2 RVA 0x28212d0
+void Purchase::SetParameters(GameCore::DistrictTypes eDistrictType, const GameCore::PlotCoord& kLocation, SharedParameters::Instance* pkParameters) const {
+    auto* parameters = EditParameters(pkParameters);
+    parameters->eDirective = 2;
+    parameters->eDistrictType = eDistrictType;
+    parameters->SetAsLocation(kLocation);
+}
 
 bool Purchase::MakeRequest(GameCore::DistrictTypes eDistrictType, GameCore::City::Commands::Request* pkRequest) {
     const auto* handler = static_cast<const Purchase*>(Manager::Get().GetHandlerFromHash(Types::PURCHASE));

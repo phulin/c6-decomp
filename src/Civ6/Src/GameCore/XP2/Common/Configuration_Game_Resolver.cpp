@@ -1,12 +1,19 @@
 #include <vector>
+
 #include "CivTech/Libs/Platform/Common/Platform_String.h"
+
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
+
 #include "CivTech/Libs/Database/include/Database_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Shared/GameCore_InternalTypes.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Configuration_Game.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Configuration_Utility.h"
 
 #include <memory>
+
 #include <EASTL/utility.h>
 
 namespace GameCore::Configuration::Game::Resolver {
@@ -16,95 +23,185 @@ using CityStateTypeArray = std::vector<unsigned int, std::allocator<unsigned int
 } // namespace GameCore::Configuration::Game::Resolver
 
 #include "Civ6/Src/GameCore/XP2/Common/Configuration_Map.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Configuration_Player.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civilization.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Leader.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ILogging.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities.h"
+
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Manager.h"
+
 #include "CivTech/Libs/FileSystem/Common/Path_Buffer.h"
+
 #include "CivTech/Libs/String/Common/String_Buffer.h"
+
 #include "CivTech/Libs/Types/Types_HashTable.h"
+
 #include "WIP/ASL.Shared/Public/Emu/MSVC/Override/algorithm"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/CityBuild.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Diplomacy.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Culture.h"
+
 #include "Civ6/Src/GameCore/Shared/GameAttribute.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/MapChanges.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTreeData.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTree.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/Blackboard.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/SiteEvaluator.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/BarbarianTribe_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_Gossip_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Trade_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Buildings.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_CulturalIdentity.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Religion.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Growth.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/World_Congress.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Emergency_Manager.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Game_Capabilities.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Climate.h"
+
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Continent.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Types.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_UnitContainer.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Trade_Route.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Sight.h"
+
 #include "CivTech/Libs/Localization/include/Localization.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Trade_Graph.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Core_Component_Container.h"
+
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
+
 #include "Civ6/Src/GameCore/Shared/Optional.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+
 #include "Civ6/Src/GameCore/Shared/Random.h"
+
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Command_Manager.h"
+
 #include "WIP/ASL.Shared/Public/Emu/MSVC/ASL.MSVCXhash2012.h"
+
 #include "WIP/ASL.Shared/Public/Emu/MSVC/Override/unordered_map"
+
 #include "WIP/ASL.Shared/Public/Emu/MSVC/Override/unordered_set"
+
 #include "CivTech/Libs/Platform/Common/Platform_Atomics.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Allocators.h"
+
 #include "CivTech/Libs/Types/Types_FastDelegate.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchive.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariable.h"
+
 #include "CivTech/Libs/String/Common/String_Basic.h"
+
 #include "CivTech/Libs/String/Common/String_PaletteAllocator.h"
+
 #include "CivTech/Libs/String/Common/String_Palette.h"
+
 #include "CivTech/Libs/Types/Types_Array.h"
+
 #include "CivTech/Libs/Types/Types_List.h"
+
 #include "CivTech/Libs/Types/Types_Vector.h"
+
 #include "CivTech/Libs/Types/Types_Pair.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+
 #include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
+
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Value_Manager.h"
+
 #include "CivTech/SDKSources/HavokScript/source/lua.h"
+
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Mod_Manager.h"
 
 #include <algorithm>
+
 #include <set>
 
 namespace Platform {
+
 bool StringToGUID(::Types::GUID*, const char*);
+
 int strcmp(const char*, const char*);
-}
+
+} // namespace Platform
 
 namespace GameCore::Configuration::Game::Resolver {
 
+static void AddCityStates(GameCore::Configuration::Game::Instance& kConfig, unsigned int iNumCityStates);
+
 static void AddCityStates(GameCore::Configuration::Game::Instance&, unsigned int);
+
+static void GetShuffledAvailableCityStates(GameCore::Configuration::Game::Instance& kConfig,
+                                           std::vector<unsigned int>& out);
+
 static void GetShuffledAvailableCityStates(GameCore::Configuration::Game::Instance&, std::vector<unsigned int>&);
+
+static void GetPossibleCityStates(GameCore::Configuration::Game::Instance& kConfig,
+                                  CityStateTypeArray& out);
+
 static void GetPossibleCityStates(GameCore::Configuration::Game::Instance&, CityStateTypeArray&);
 
 // Linux XP2 RVA 0x28e6f60
@@ -139,114 +236,6 @@ bool NO_BARBARIANS(GameCore::Configuration::Game::Instance& kConfig) {
                 kPlayerConfig.SetCivilizationAdjective(pkBarbarianCiv->GetAdjective());
                 if (noBarbarians)
                     kPlayerConfig.SetAgendaTypeName("NO_BARBARIAN_TRIBES");
-                else
-                    kPlayerConfig.SetAgendaTypeName(nullptr);
-                break;
-            }
-        }
-    }
-    return true;
-}
-
-// Linux XP2 RVA 0x28e7180
-bool CITY_STATE_COUNT(GameCore::Configuration::Game::Instance& kConfig) {
-    if (kConfig.IsWorldBuilderEditor()) return true;
-
-    int iCityStateCount;
-    if (kConfig.GetGameValues().FindVariant(
-        GameCore::Utilities::MakeHash("CITY_STATE_COUNT"))) {
-        iCityStateCount = static_cast<int>(*kConfig.GetGameValues().FindVariant(
-        GameCore::Utilities::MakeHash("CITY_STATE_COUNT")));
-    } else {
-        iCityStateCount = 0;
-        if (!kConfig.GetMapConfiguration().IsWorldBuilder()) {
-            iCityStateCount = (kConfig.GetParticipatingPlayerCount(false) - kConfig.GetHiddenPlayerCount()) * 150 / 100;
-        }
-    }
-
-    bool bFound = false;
-    for (auto itr = kConfig.EditPlayers().begin(); itr != kConfig.EditPlayers().end(); ++itr) {
-        GameCore::Configuration::Player::Instance& kPlayerConfig = *itr;
-        if (!kPlayerConfig.IsInUse()) continue;
-        if (kPlayerConfig.GetCivilizationLevelTypeID() == GameCore::CivilizationLevelTypes::CIVILIZATION_LEVEL_CITY_STATE) {
-            --iCityStateCount;
-            bFound = true;
-        }
-    }
-    if (iCityStateCount > 0 && !bFound) AddCityStates(kConfig, static_cast<unsigned int>(iCityStateCount));
-    return true;
-}
-
-// Linux XP2 RVA 0x28e7460
-bool RandomCityStates(GameCore::Configuration::Game::Instance& kConfig) {
-    std::vector<unsigned int> kCityStates;
-    GetShuffledAvailableCityStates(kConfig, kCityStates);
-    unsigned int uiIndex = 0;
-    GameCore::Interfaces::ILogFile1* log = GameCore::Context::Globals::GetLogFile();
-    if (log) log->Message("Resolving Random City States for Game.");
-
-    for (auto itr = kConfig.EditPlayers().begin(); itr != kConfig.EditPlayers().end(); ++itr) {
-        GameCore::Configuration::Player::Instance& kPlayerConfig = *itr;
-        if (kPlayerConfig.IsInUse() &&
-            kPlayerConfig.GetCivilizationLevelTypeID() ==
-                GameCore::CivilizationLevelTypes::CIVILIZATION_LEVEL_CITY_STATE &&
-            (kPlayerConfig.GetCivilizationTypeID() == GameCore::CivilizationTypes::CIVILIZATION_RANDOM ||
-             kPlayerConfig.GetCivilizationTypeID() == GameCore::CivilizationTypes::NO_CIVILIZATION)) {
-            if (uiIndex < static_cast<unsigned int>(kCityStates.size())) {
-                const auto& kCivs = GameCore::Definitions::GetCivilizationDefinitions();
-                const GameCore::Definition::Civilization* pCiv = kCivs.At(kCityStates[uiIndex++]);
-                kPlayerConfig.SetSlotStatus(GameCore::SlotStatus::SS_COMPUTER);
-                kPlayerConfig.SetLeaderTypeName(nullptr);
-                kPlayerConfig.SetCivilizationTypeName(nullptr);
-                kPlayerConfig.SetCivilizationTypeName(pCiv->GetTypeName());
-                kPlayerConfig.SetHidden(true);
-                kPlayerConfig.SetCivilizationDescription(pCiv->GetDescription());
-                kPlayerConfig.SetCivilizationShortDescription(pCiv->GetName());
-                kPlayerConfig.SetCivilizationDefaults();
-                if (log) {
-                    log->Message("Player %i: Civilization - %s (%i)", kPlayerConfig.GetID(),
-                                 kPlayerConfig.GetCivilizationTypeName(false), kPlayerConfig.GetCivilizationTypeID());
-                }
-            } else {
-                kPlayerConfig.SetSlotStatus(GameCore::SlotStatus::SS_CLOSED);
-            }
-        }
-    }
-    return true;
-}
-
-// Linux XP2 RVA 0x28e7840
-bool FREE_CITIES(GameCore::Configuration::Game::Instance& kConfig) {
-    const GameCore::CivilizationTypes idFreeCitiesId =
-        static_cast<GameCore::CivilizationTypes>(GameCore::Utilities::MakeHash("CIVILIZATION_FREE_CITIES"));
-    const Data::TypedVariantManager* manager = kConfig.GetGameValues().GetManager();
-    const Data::TypedVariant& noFreeCities =
-        kConfig.GetGameValues().GetVariant(manager->CreateKey("GAME_NO_FREE_CITIES"));
-    bool bFound = false;
-    for (const GameCore::Configuration::Player::Instance* pkPlayerConfig : kConfig.GetParticipants()) {
-        if (pkPlayerConfig->GetCivilizationTypeID() == idFreeCitiesId) {
-            bFound = true;
-            break;
-        }
-    }
-    if (!bFound) {
-        const GameCore::Definition::CivilizationCollection& kCivCollection =
-            GameCore::Definitions::GetCivilizationDefinitions();
-        const GameCore::Definition::Civilization* pkFreeCitiesCiv =
-            kCivCollection.Find(static_cast<unsigned int>(idFreeCitiesId));
-        if (pkFreeCitiesCiv) {
-            for (auto itr = kConfig.EditPlayers().rbegin(); itr != kConfig.EditPlayers().rend(); ++itr) {
-                GameCore::Configuration::Player::Instance& kPlayerConfig = *itr;
-                if (kPlayerConfig.IsInUse()) continue;
-                kPlayerConfig.SetSlotStatus(GameCore::SlotStatus::SS_COMPUTER);
-                kPlayerConfig.SetCivilizationTypeName("CIVILIZATION_FREE_CITIES");
-                kPlayerConfig.SetHidden(true);
-                kPlayerConfig.SetCivilizationDescription(pkFreeCitiesCiv->GetDescription());
-                kPlayerConfig.SetCivilizationShortDescription(pkFreeCitiesCiv->GetName());
-                kPlayerConfig.SetCivilizationLevelTypeName(pkFreeCitiesCiv->GetStartingCivilizationLevelType());
-                kPlayerConfig.SetLeaderTypeName("LEADER_FREE_CITIES");
-                if (noFreeCities)
-                    kPlayerConfig.SetAgendaTypeName("NO_FREE_CITIES");
                 else
                     kPlayerConfig.SetAgendaTypeName(nullptr);
                 break;
@@ -499,6 +488,37 @@ static void GetPossibleCityStates(GameCore::Configuration::Game::Instance& kConf
     out.erase(newEnd, out.end());
 }
 
+// Linux XP2 RVA 0x28e7690
+static void GetShuffledAvailableCityStates(GameCore::Configuration::Game::Instance& kConfig,
+                                           std::vector<unsigned int>& out) {
+    const GameCore::Definition::CivilizationCollection& kCivs = GameCore::Definitions::GetCivilizationDefinitions();
+    CityStateTypeArray kCityStates;
+    GetPossibleCityStates(kConfig, kCityStates);
+    out.clear();
+    out.reserve(kCityStates.size());
+    for (unsigned int& civ : kCityStates) {
+        bool bExists = false;
+        GameCore::Configuration::Game::PlayerInstanceList& kPlayers = kConfig.EditPlayers();
+        for (auto itr = kPlayers.begin(); itr != kPlayers.end(); ++itr) {
+            GameCore::Configuration::Player::Instance& kPlayerConfig = *itr;
+            if (!kPlayerConfig.IsInUse()) continue;
+            if (kPlayerConfig.GetCivilizationLevelTypeID() !=
+                GameCore::CivilizationLevelTypes::CIVILIZATION_LEVEL_CITY_STATE) continue;
+            if (static_cast<unsigned int>(kPlayerConfig.GetCivilizationTypeID()) ==
+                kCivs.At(civ)->GetCivilizationTypeHash()) {
+                bExists = true;
+                break;
+            }
+        }
+        if (!bExists) out.push_back(kCivs.At(civ)->GetCollectionIndex());
+    }
+
+    if (GameCore::Context::Globals::GetGame()) {
+        GameCore::Utilities::ShuffleArray<unsigned int>(out.data(), static_cast<int>(out.size()),
+            GameCore::Context::Globals::GetGame()->GetSyncRandom());
+    }
+}
+
 // Linux XP2 RVA 0x28e72b0
 static void AddCityStates(GameCore::Configuration::Game::Instance& kConfig, unsigned int iNumCityStates) {
     GameCore::Interfaces::ILogFile1* log = GameCore::Context::Globals::GetLogFile();
@@ -532,35 +552,112 @@ static void AddCityStates(GameCore::Configuration::Game::Instance& kConfig, unsi
     }
 }
 
-// Linux XP2 RVA 0x28e7690
-static void GetShuffledAvailableCityStates(GameCore::Configuration::Game::Instance& kConfig,
-                                           std::vector<unsigned int>& out) {
-    const GameCore::Definition::CivilizationCollection& kCivs = GameCore::Definitions::GetCivilizationDefinitions();
-    CityStateTypeArray kCityStates;
-    GetPossibleCityStates(kConfig, kCityStates);
-    out.clear();
-    out.reserve(kCityStates.size());
-    for (unsigned int& civ : kCityStates) {
-        bool bExists = false;
-        GameCore::Configuration::Game::PlayerInstanceList& kPlayers = kConfig.EditPlayers();
-        for (auto itr = kPlayers.begin(); itr != kPlayers.end(); ++itr) {
-            GameCore::Configuration::Player::Instance& kPlayerConfig = *itr;
-            if (!kPlayerConfig.IsInUse()) continue;
-            if (kPlayerConfig.GetCivilizationLevelTypeID() !=
-                GameCore::CivilizationLevelTypes::CIVILIZATION_LEVEL_CITY_STATE) continue;
-            if (static_cast<unsigned int>(kPlayerConfig.GetCivilizationTypeID()) ==
-                kCivs.At(civ)->GetCivilizationTypeHash()) {
-                bExists = true;
+// Linux XP2 RVA 0x28e7180
+bool CITY_STATE_COUNT(GameCore::Configuration::Game::Instance& kConfig) {
+    if (kConfig.IsWorldBuilderEditor()) return true;
+
+    int iCityStateCount;
+    if (kConfig.GetGameValues().FindVariant(
+        GameCore::Utilities::MakeHash("CITY_STATE_COUNT"))) {
+        iCityStateCount = static_cast<int>(*kConfig.GetGameValues().FindVariant(
+        GameCore::Utilities::MakeHash("CITY_STATE_COUNT")));
+    } else {
+        iCityStateCount = 0;
+        if (!kConfig.GetMapConfiguration().IsWorldBuilder()) {
+            iCityStateCount = (kConfig.GetParticipatingPlayerCount(false) - kConfig.GetHiddenPlayerCount()) * 150 / 100;
+        }
+    }
+
+    bool bFound = false;
+    for (auto itr = kConfig.EditPlayers().begin(); itr != kConfig.EditPlayers().end(); ++itr) {
+        GameCore::Configuration::Player::Instance& kPlayerConfig = *itr;
+        if (!kPlayerConfig.IsInUse()) continue;
+        if (kPlayerConfig.GetCivilizationLevelTypeID() == GameCore::CivilizationLevelTypes::CIVILIZATION_LEVEL_CITY_STATE) {
+            --iCityStateCount;
+            bFound = true;
+        }
+    }
+    if (iCityStateCount > 0 && !bFound) AddCityStates(kConfig, static_cast<unsigned int>(iCityStateCount));
+    return true;
+}
+
+// Linux XP2 RVA 0x28e7460
+bool RandomCityStates(GameCore::Configuration::Game::Instance& kConfig) {
+    std::vector<unsigned int> kCityStates;
+    GetShuffledAvailableCityStates(kConfig, kCityStates);
+    unsigned int uiIndex = 0;
+    GameCore::Interfaces::ILogFile1* log = GameCore::Context::Globals::GetLogFile();
+    if (log) log->Message("Resolving Random City States for Game.");
+
+    for (auto itr = kConfig.EditPlayers().begin(); itr != kConfig.EditPlayers().end(); ++itr) {
+        GameCore::Configuration::Player::Instance& kPlayerConfig = *itr;
+        if (kPlayerConfig.IsInUse() &&
+            kPlayerConfig.GetCivilizationLevelTypeID() ==
+                GameCore::CivilizationLevelTypes::CIVILIZATION_LEVEL_CITY_STATE &&
+            (kPlayerConfig.GetCivilizationTypeID() == GameCore::CivilizationTypes::CIVILIZATION_RANDOM ||
+             kPlayerConfig.GetCivilizationTypeID() == GameCore::CivilizationTypes::NO_CIVILIZATION)) {
+            if (uiIndex < static_cast<unsigned int>(kCityStates.size())) {
+                const auto& kCivs = GameCore::Definitions::GetCivilizationDefinitions();
+                const GameCore::Definition::Civilization* pCiv = kCivs.At(kCityStates[uiIndex++]);
+                kPlayerConfig.SetSlotStatus(GameCore::SlotStatus::SS_COMPUTER);
+                kPlayerConfig.SetLeaderTypeName(nullptr);
+                kPlayerConfig.SetCivilizationTypeName(nullptr);
+                kPlayerConfig.SetCivilizationTypeName(pCiv->GetTypeName());
+                kPlayerConfig.SetHidden(true);
+                kPlayerConfig.SetCivilizationDescription(pCiv->GetDescription());
+                kPlayerConfig.SetCivilizationShortDescription(pCiv->GetName());
+                kPlayerConfig.SetCivilizationDefaults();
+                if (log) {
+                    log->Message("Player %i: Civilization - %s (%i)", kPlayerConfig.GetID(),
+                                 kPlayerConfig.GetCivilizationTypeName(false), kPlayerConfig.GetCivilizationTypeID());
+                }
+            } else {
+                kPlayerConfig.SetSlotStatus(GameCore::SlotStatus::SS_CLOSED);
+            }
+        }
+    }
+    return true;
+}
+
+// Linux XP2 RVA 0x28e7840
+bool FREE_CITIES(GameCore::Configuration::Game::Instance& kConfig) {
+    const GameCore::CivilizationTypes idFreeCitiesId =
+        static_cast<GameCore::CivilizationTypes>(GameCore::Utilities::MakeHash("CIVILIZATION_FREE_CITIES"));
+    const Data::TypedVariantManager* manager = kConfig.GetGameValues().GetManager();
+    const Data::TypedVariant& noFreeCities =
+        kConfig.GetGameValues().GetVariant(manager->CreateKey("GAME_NO_FREE_CITIES"));
+    bool bFound = false;
+    for (const GameCore::Configuration::Player::Instance* pkPlayerConfig : kConfig.GetParticipants()) {
+        if (pkPlayerConfig->GetCivilizationTypeID() == idFreeCitiesId) {
+            bFound = true;
+            break;
+        }
+    }
+    if (!bFound) {
+        const GameCore::Definition::CivilizationCollection& kCivCollection =
+            GameCore::Definitions::GetCivilizationDefinitions();
+        const GameCore::Definition::Civilization* pkFreeCitiesCiv =
+            kCivCollection.Find(static_cast<unsigned int>(idFreeCitiesId));
+        if (pkFreeCitiesCiv) {
+            for (auto itr = kConfig.EditPlayers().rbegin(); itr != kConfig.EditPlayers().rend(); ++itr) {
+                GameCore::Configuration::Player::Instance& kPlayerConfig = *itr;
+                if (kPlayerConfig.IsInUse()) continue;
+                kPlayerConfig.SetSlotStatus(GameCore::SlotStatus::SS_COMPUTER);
+                kPlayerConfig.SetCivilizationTypeName("CIVILIZATION_FREE_CITIES");
+                kPlayerConfig.SetHidden(true);
+                kPlayerConfig.SetCivilizationDescription(pkFreeCitiesCiv->GetDescription());
+                kPlayerConfig.SetCivilizationShortDescription(pkFreeCitiesCiv->GetName());
+                kPlayerConfig.SetCivilizationLevelTypeName(pkFreeCitiesCiv->GetStartingCivilizationLevelType());
+                kPlayerConfig.SetLeaderTypeName("LEADER_FREE_CITIES");
+                if (noFreeCities)
+                    kPlayerConfig.SetAgendaTypeName("NO_FREE_CITIES");
+                else
+                    kPlayerConfig.SetAgendaTypeName(nullptr);
                 break;
             }
         }
-        if (!bExists) out.push_back(kCivs.At(civ)->GetCollectionIndex());
     }
-
-    if (GameCore::Context::Globals::GetGame()) {
-        GameCore::Utilities::ShuffleArray<unsigned int>(out.data(), static_cast<int>(out.size()),
-            GameCore::Context::Globals::GetGame()->GetSyncRandom());
-    }
+    return true;
 }
 
 } // namespace GameCore::Configuration::Game::Resolver

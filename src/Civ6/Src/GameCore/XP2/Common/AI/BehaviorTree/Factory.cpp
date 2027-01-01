@@ -1,106 +1,206 @@
 #include "CivTech/Libs/AutoVariable/FAutoVariable.h"
+
 #include "CivTech/Libs/Database/include/Database_Interfaces.h"
+
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTreeData.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTree.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/Blackboard.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTreeUtility.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/Factory.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/GlobalAi.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_BehaviorTree.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Game_IInstance.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameCoreTypes_Conversion.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
 #include "CivTech/Libs/String/Common/String_Basic.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/CityBuild.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Diplomacy.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Culture.h"
+
 #include "Civ6/Src/GameCore/Shared/GameAttribute.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Religious.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Espionage.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Military.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/BarbarianTribe_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_Gossip_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Trade_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Buildings.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_CulturalIdentity.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Religion.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Growth.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Emergency_Manager.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Game_Capabilities.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Climate.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Governor_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Continent.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Types.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_UnitContainer.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Trade_Route.h"
+
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Value_Manager.h"
+
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Mod_Manager.h"
+
 #include "CivTech/Libs/Localization/include/Localization.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Trade_Graph.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Core_Component.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Core_Component_Container.h"
+
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BoostSupport.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/GameEffects.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Utilities_ListManagement.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/AiTypes.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Configuration_Game.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Configuration_Player.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+
 #include "Civ6/Src/GameCore/Shared/Random.h"
+
 #include "WIP/ASL.Shared/Public/Emu/MSVC/ASL.MSVCXhash2012.h"
+
 #include "WIP/ASL.Shared/Public/Emu/MSVC/Override/unordered_map"
+
 #include "WIP/ASL.Shared/Public/Emu/MSVC/Override/unordered_set"
+
 #include "CivTech/Libs/FileSystem/Common/Path_Buffer.h"
+
 #include "CivTech/Libs/Platform/MultiPlatform/Platform_TBBJobManager.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Atomics.h"
+
 #include "Civ6/Src/GameCore/Interfaces/RecycledIDContainer.h"
+
 #include "CivTech/Libs/Types/Types_BaseMath.h"
+
 #include "CivTech/Libs/Types/Types_FastDelegate.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchive.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.h"
+
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
+
 #include "CivTech/Libs/String/Common/String_PaletteAllocator.h"
+
 #include "CivTech/Libs/String/Common/String_Palette.h"
+
 #include "CivTech/Libs/Types/Types_List.h"
+
 #include "CivTech/Libs/Types/Types_BitField.h"
+
 #include "CivTech/Libs/Types/Types_Vector.h"
+
 #include "CivTech/Libs/Types/Types_Pair.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+
 #include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesContainers.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/SiteEvaluator.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/EspionageManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/ReligiousManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/UnitProduction.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Configuration_Map.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+
 #include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_JobManager.h"
+
 #include <algorithm>
 
 // The local lookup vectors retain cleanup on partial array construction
 // (0x26e18a4) and on allocator failure in their destructor (0x26e1900).
 
 namespace Platform {
+
 double strtod(const char*, char**);
+
 long strtol(const char*, char**, int);
-}
+
+} // namespace Platform
 
 namespace GameCore::AI::BehaviorTree {
+
+uint Factory::ms_uiComponentIndex = ~0u;
+
+// Linux XP2 RVA 0x3c019d0
+uint Factory::ms_uiComponentID;
 
 // Linux XP2 RVA 0x26e0220
 const Factory & Factory::Get() {
@@ -109,16 +209,10 @@ const Factory & Factory::Get() {
     return *pkComponent;
 }
 
-// Linux XP2 RVA 0x26e02e0
-GameCore::AI::BehaviorTree::Factory * Factory::CreateComponent() {
-    return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/Factory.cpp",
-        27, 51, 0) Factory;
-}
-
-// Linux XP2 RVA 0x26e0d00
-void Factory::Uninitialize() {
-    Reset();
+// Linux XP2 RVA 0x26e0240
+Factory & Factory::Edit() {
+    return *static_cast<Factory *>(
+        GameCore::Game::GetInstance().EditComponentByIndex(ms_uiComponentIndex));
 }
 
 // Linux XP2 RVA 0x26e0260
@@ -128,13 +222,15 @@ void Factory::RegisterComponent(const char * pszComponentID,
     ms_uiComponentID = GameCore::Utilities::MakeHash(pszComponentID);
 }
 
-// Linux XP2 RVA 0x26e0d10
-void Factory::Reset() {
-    m_treeCountQuery.reset();
-    m_treeNodesQuery.reset();
-    m_treeNodeDataQuery.reset();
-    delete [] m_protoypeBehaviorTrees;
-    m_protoypeBehaviorTrees = nullptr;
+// Linux XP2 RVA 0x26e02e0
+GameCore::AI::BehaviorTree::Factory * Factory::CreateComponent() {
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/Factory.cpp",
+        27, 51, 0) Factory;
+}
+
+// Linux XP2 RVA 0x26e0350
+Factory::Factory() : m_protoypeBehaviorTrees(nullptr) {
 }
 
 // Linux XP2 RVA 0x26e0450
@@ -168,6 +264,20 @@ void Factory::Initialize(GameCore::Game::IInstance * pkParent) {
                            treeDef->GetTreeName(), "PROTOTYPE TREE", "",
                            m_prototypeManager, nullptr, nullptr);
     }
+}
+
+// Linux XP2 RVA 0x26e0d00
+void Factory::Uninitialize() {
+    Reset();
+}
+
+// Linux XP2 RVA 0x26e0d10
+void Factory::Reset() {
+    m_treeCountQuery.reset();
+    m_treeNodesQuery.reset();
+    m_treeNodeDataQuery.reset();
+    delete [] m_protoypeBehaviorTrees;
+    m_protoypeBehaviorTrees = nullptr;
 }
 
 // Linux XP2 RVA 0x26e0de0
@@ -527,23 +637,6 @@ void Factory::CreateBehaviorTree(BehaviorTree & tree, const ::String::Basic & tr
     delete [] lastSibling;
 }
 
-// Linux XP2 RVA 0x26e1fe0
-Factory::FactoryNodeData::FactoryNodeData(::Database::IDatabaseQuery1 * query) {
-    Index = query->GetInt(0);
-    Type = query->GetInt(1);
-    Tag = query->GetText(2);
-    Default = query->GetText(3);
-}
-
-// Linux XP2 RVA 0x26e1f50
-Factory::FactoryNodeDefinition::FactoryNodeDefinition(::Database::IDatabaseQuery1 * query) {
-    NodeId = query->GetInt(0);
-    NodeJump = query->GetInt(1);
-    NodeType = int(Types::GetIndex(static_cast<NODE_TYPE>(Utilities::MakeHash(query->GetText(2)))));
-    NodeShape = query->GetInt(3);
-    TreeName = query->GetText(4);
-}
-
 // Linux XP2 RVA 0x26e19a0
 void Factory::InitializeData(FactoryNodeData& data, NodeDefinition& definition,
                              Blackboard& blackboard, const char* dataTag) {
@@ -648,24 +741,22 @@ void Factory::InitializeData(FactoryNodeData& data, NodeDefinition& definition,
     }
 }
 
-uint Factory::ms_uiComponentIndex = ~0u;
-
-// Linux XP2 RVA 0x3c019d0
-uint Factory::ms_uiComponentID;
-
-// Linux XP2 RVA 0x26e0240
-Factory & Factory::Edit() {
-    return *static_cast<Factory *>(
-        GameCore::Game::GetInstance().EditComponentByIndex(ms_uiComponentIndex));
+// Linux XP2 RVA 0x26e1f50
+Factory::FactoryNodeDefinition::FactoryNodeDefinition(::Database::IDatabaseQuery1 * query) {
+    NodeId = query->GetInt(0);
+    NodeJump = query->GetInt(1);
+    NodeType = int(Types::GetIndex(static_cast<NODE_TYPE>(Utilities::MakeHash(query->GetText(2)))));
+    NodeShape = query->GetInt(3);
+    TreeName = query->GetText(4);
 }
 
-// Linux XP2 RVA 0x26e0350
-Factory::Factory() : m_protoypeBehaviorTrees(nullptr) {
+// Linux XP2 RVA 0x26e1fe0
+Factory::FactoryNodeData::FactoryNodeData(::Database::IDatabaseQuery1 * query) {
+    Index = query->GetInt(0);
+    Type = query->GetInt(1);
+    Tag = query->GetText(2);
+    Default = query->GetText(3);
 }
-
-} // namespace GameCore::AI::BehaviorTree
-
-namespace GameCore::AI::BehaviorTree {
 
 Factory::~Factory() = default;
 

@@ -1,302 +1,610 @@
 #include <EASTL/vector.h>
+
 #include "CivTech/Libs/AutoVariable/FAutoVariable.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Espionage.h"
+
 #include "Civ6/Src/GameCore/Shared/Serialization_Helpers.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Game_EconomicManager.h"
+
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTreeUtility.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Memory.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Allocators.h"
+
 #include "Civ6/Src/GameCore/Interfaces/RecycledIDContainer.h"
+
 #include "CivTech/Libs/String/Common/String_Base.h"
+
 #include "CivTech/Libs/String/Common/String_Basic.h"
+
 #include "CivTech/Libs/String/Common/String_Buffer.h"
+
 #include "CivTech/Libs/Types/Types_Array.h"
+
 #include "CivTech/Libs/Types/Types_Vector.h"
+
 #include "CivTech/Libs/Types/Types_Pair.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+
 #include "CivTech/Libs/Types/Types_BaseMath.h"
+
 #include "Civ6/Src/GameCore/Shared/GameAttribute.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Control_Instance.h"
+
 #include "CivTech/Libs/Localization/include/Localization.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ParentPtr.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchive.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitOperation.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
+
 #include "Civ6/Src/GameCore/Shared/Optional.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
+
 #include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
 #include "CivTech/Libs/Database/include/Database_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Unit_IInstance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Sight.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_AiScoutUse.h"
+
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Region.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Core_Component.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Core_Component_Container.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/DiplomaticActions.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/CivKnowledge.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTree.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTreeData.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BoostSupport.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/CityBuild.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/CultureAi.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/GameEffects.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Tactical.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Control_Contract.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Diplomatic.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/DiplomaticState.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Espionage.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/GlobalAi.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/GrandStrategic.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Homeland.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Utilities_ListManagement.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Military.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Operation.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/UnitPlanning_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/SiteEvaluator.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Research.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Targets.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Trade.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/AiTypes.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/BarbarianTribe_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/BarbarianTribe_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Ability.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Instance.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_BuildQueue.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Buildings.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Culture.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Districts.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Growth.h"
+
 #include "Civ6/Src/GameCore/Core/Common/City_IInstance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/CityOperations/City_Operations_Build.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Placement.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Power.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Religion.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Resources.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Configuration_Player.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/World_Congress.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/World_Congress_Resolutions.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Boost.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civic.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_DiplomaticAction.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GoodyHut.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_HeroClass.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resource.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement_ValidResource.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Yield.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Action.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Item_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/District_Instance.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_GameComponentID.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Emergency_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Formation_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/FreeCities_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Game_Capabilities.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Climate.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Diplomacy.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Eras.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_GossipManager.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Game_HeroesManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_History_Moment.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_RandomEvents.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Religion.h"
+
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Area.h"
+
 #include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_Feature_Manager.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.inl"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Plot_CityAttributes.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
+
 #include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_River_Manager.h"
+
 #include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_Sparse_Plot_Vector.h"
+
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_StartRegion.h"
+
 #include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_Terrain_Manager.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_UnitContainer.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Messages/Messages_BaseMessage.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Pathfinder_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Pathfinder_NodeVector.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Cities.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Congress.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Culture.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Districts.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Influence.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Religion.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Resources.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Treasury.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Quests_Manager.h"
+
 #include "Civ6/Src/GameCore/Shared/Random.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Notifications/Notification_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Notifications/Notification_Player.h"
+
 #include "Civ6/Src/GameCore/Shared/SharedParameters.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameCoreTypes_Conversion.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Archaeology.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Espionage.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Experience.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_GreatPerson.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Hero.h"
+
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_BaseHandler.h"
+
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Queue.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Religion.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities_Queue.h"
+
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Value_Manager.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Modifiers_DynamicModifier.h"
+
 #include "CivTech/Libs/Math/Common/Math_Hex.h"
+
 #include "WIP/ASL.Shared/Public/Emu/MSVC/ASL.MSVCXhash2012.h"
+
 #include "WIP/ASL.Shared/Public/Emu/MSVC/Override/unordered_map"
+
 #include "WIP/ASL.Shared/Public/Emu/MSVC/Override/unordered_set"
+
 #include "CivTech/Libs/Platform/MultiPlatform/Platform_TBBJobManager.h"
+
 #include "CivTech/Libs/Types/Types_FastDelegate.h"
+
 #include "CivTech/Libs/String/Common/String_PaletteAllocator.h"
+
 #include "CivTech/Libs/Types/Types_BlockAllocator.h"
+
 #include "CivTech/Libs/Types/Types_HashTable.h"
+
 #include "CivTech/Libs/Types/Types_BitField.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/MapChanges.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/Blackboard.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Religious.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Control_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Culture_GreatWorks.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Economic.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/EspionageManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/InfluenceMap.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Moves.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/OperationEvaluator.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/ReligiousManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/UnitProduction.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/VictoryStrategy.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/BarbarianClans_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Visibility_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Cache/Cache_System_EventStream_IComponentManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Archaeology.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Experience.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Manager.h"
+
 #include "Civ6/Src/GameCore/Core/Common/City_CInstance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Citizens.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_CulturalIdentity.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Combat.h"
+
 #include "Civ6/Src/GameCore/Core/Common/CityCommands/City_Commands_BaseHandler.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Gold.h"
+
 #include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_BaseHandler.h"
+
 #include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_Request.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Government.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_ScoringLineItem.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_TurnPhase.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Diplomacy_Types.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Session.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Archaeology.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Culture.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_FalloutManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Gossip.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_NameManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Configuration_Game.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Gossip_Occurrence.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_NationalParks.h"
+
 #include "Civ6/Src/GameCore/Shared/XP1/Game_SecretSocietyManager.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Game_IInstance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ILogging.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Governor_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Improvement_Builder.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Improvement_Yields.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_EventManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Governors.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Governor.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GovernorPromotion.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GovernorPromotionCondition.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Era.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_SecretSociety.h"
+
 #include "Civ6/Src/GameCore/Shared/Reporting_Notification.h"
+
 #include "Civ6/Src/GameCore/Shared/Reporting_Event.h"
+
 #include "Civ6/Src/GameCore/Shared/Reporting_Value.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Stats.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Techs.h"
+
 #include "Civ6/Src/GameCore/Shared/GameSummary_NewRepository.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.h"
+
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Continent.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/MapAnalysis.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_Utility.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Plot_Reflection.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Types.h"
+
 #include "Civ6/Src/GameCore/Core/Common/City_CManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_NamedRiver.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomEvent.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Value_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/Terrain_Builder.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities_WeightedVector.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/Start_Positioner.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Pathfinder_Node.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Pathfinder_TwoLayer.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_DiplomacyBlackboard.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_GreatPeoplePoints.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Player_Heroes.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Improvements.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Player_Operations_Types.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Player_Reflection.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Stats.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Techs.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Trade.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Units.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_WMDs.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerCulture_Reflection.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Rules_Espionage.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Trade_Graph.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Trade_Route.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Unit_CInstance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/UnitCommands/Unit_Commands_BaseHandler.h"
+
 #include "Civ6/Src/GameCore/Core/Common/UnitCommands/Unit_Commands_Request.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Unit_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Placement.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_RockBand.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Trade.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Modifier.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierDefinition.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Requirement.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_RequirementDefinition.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_RequirementSet.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_RequirementSetDefinition.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_JobManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Rules_Economic.h"
+
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Manager.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_SpyListeningPost.h"
+
 #include <algorithm>
 
 namespace Serialization {
 
 static const int CurrentVersion = 17;
+
+} // namespace Serialization
+
+#include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesContainers.h"
+
+#include "Civ6/Src/GameCore/Shared/Serialization_STL.h"
+
+#include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesArray.h"
+
+#include "CivTech/Libs/AutoVariable/ToString_CommonTypes.h"
+
+#include "Civ6/Src/GameCore/Shared/ToString_Helpers.h"
+
+namespace Serialization {
 
 // Linux XP2 RVA 0x2aefe20
 OStream& operator<<(OStream& stream, const GameCore::Player::CapturedSpy& value) {
@@ -379,6 +687,40 @@ IStream& operator>>(IStream& stream, GameCore::Player::CityWithSources& value) {
     return stream;
 }
 
+// Linux XP2 RVA 0x2af01f0
+OStream& operator<<(OStream& stream, const GameCore::Player::MissionHistoryRecord& value) {
+    stream << CurrentVersion;
+    stream << value.m_iNameIndex;
+    WriteIndexToHash(stream, static_cast<unsigned int>(value.m_eOperation), GameCore::Definitions::GetUnitOperationDefinitions());
+    stream << value.m_uiTargetCityID;
+    stream << value.m_eTargetPlayer;
+    stream << value.m_iTargetPlotIndex;
+    stream << value.m_iCompletionTurn;
+    EnumToStream(stream, value.m_eInitialResult);
+    EnumToStream(stream, value.m_eEscapeResult);
+    stream << value.m_iLevelAfterMission;
+    stream << value.m_iLootInfo;
+    return stream;
+}
+
+// Linux XP2 RVA 0x2af02a0
+IStream& operator>>(IStream& stream, GameCore::Player::MissionHistoryRecord& value) {
+    int version;
+    stream >> version;
+    stream >> value.m_iNameIndex;
+    value.m_eOperation = static_cast<GameCore::UnitOperationTypes>(
+        ReadHashToIndexVersioned(stream, GameCore::Definitions::GetUnitOperationDefinitions(), version, 9, -1));
+    stream >> value.m_uiTargetCityID;
+    stream >> value.m_eTargetPlayer;
+    ReadVersioned(stream, value.m_iTargetPlotIndex, version, 15, -1);
+    stream >> value.m_iCompletionTurn;
+    EnumFromStream(stream, value.m_eInitialResult);
+    EnumFromStream(stream, value.m_eEscapeResult);
+    stream >> value.m_iLevelAfterMission;
+    ReadVersioned(stream, value.m_iLootInfo, version, 11, -1);
+    return stream;
+}
+
 // Linux XP2 RVA 0x2af03a0
 OStream& operator<<(OStream& stream, const GameCore::Player::CounterSpyYieldAward& value) {
     stream << CurrentVersion;
@@ -448,52 +790,9 @@ IStream& operator>>(IStream& stream, GameCore::Player::Espionage& value) {
     return stream;
 }
 
-// Linux XP2 RVA 0x2af01f0
-OStream& operator<<(OStream& stream, const GameCore::Player::MissionHistoryRecord& value) {
-    stream << CurrentVersion;
-    stream << value.m_iNameIndex;
-    WriteIndexToHash(stream, static_cast<unsigned int>(value.m_eOperation), GameCore::Definitions::GetUnitOperationDefinitions());
-    stream << value.m_uiTargetCityID;
-    stream << value.m_eTargetPlayer;
-    stream << value.m_iTargetPlotIndex;
-    stream << value.m_iCompletionTurn;
-    EnumToStream(stream, value.m_eInitialResult);
-    EnumToStream(stream, value.m_eEscapeResult);
-    stream << value.m_iLevelAfterMission;
-    stream << value.m_iLootInfo;
-    return stream;
-}
-
-// Linux XP2 RVA 0x2af02a0
-IStream& operator>>(IStream& stream, GameCore::Player::MissionHistoryRecord& value) {
-    int version;
-    stream >> version;
-    stream >> value.m_iNameIndex;
-    value.m_eOperation = static_cast<GameCore::UnitOperationTypes>(
-        ReadHashToIndexVersioned(stream, GameCore::Definitions::GetUnitOperationDefinitions(), version, 9, -1));
-    stream >> value.m_uiTargetCityID;
-    stream >> value.m_eTargetPlayer;
-    ReadVersioned(stream, value.m_iTargetPlotIndex, version, 15, -1);
-    stream >> value.m_iCompletionTurn;
-    EnumFromStream(stream, value.m_eInitialResult);
-    EnumFromStream(stream, value.m_eEscapeResult);
-    stream >> value.m_iLevelAfterMission;
-    ReadVersioned(stream, value.m_iLootInfo, version, 11, -1);
-    return stream;
-}
-
 } // namespace Serialization
 
 namespace GameCore::Player {
-
-// Linux XP2 RVA 0x2af1f30
-void Espionage::ChangeSpyCapacity(int iDelta) {
-    if (m_pPlayer->IsMajor()) {
-        m_iSpyCapacity += iDelta;
-    } else {
-        m_iSpyCapacity = 0;
-    }
-}
 
 // Linux XP2 RVA 0x2af0700
 Espionage::Espionage()
@@ -510,20 +809,6 @@ Espionage::Espionage()
       m_aCounterSpyYieldAward(AutoVariableString("m_aCounterSpyYieldAward"), m_syncArchive),
       m_aTargetCitySpyYieldPercent(AutoVariableString("m_aTargetCitySpyYieldPercent"), m_syncArchive) {
     Reset();
-}
-
-// Linux XP2 RVA 0x2af0d00
-void Espionage::Reset() {
-    m_iSpyCapacity = 0;
-    m_iGlobalOffenseBonus = 0;
-    m_iGlobalDefenseBonus = 0;
-    m_iExtraStealTechBoosts = 0;
-    m_CapturedSpies.edit().clear();
-    m_OffMapSpies.edit().clear();
-    m_CitiesWithSources.edit().clear();
-    m_MissionHistories.edit().clear();
-    m_aCounterSpyYieldAward.edit().clear();
-    m_aTargetCitySpyYieldPercent.edit().clear();
 }
 
 // Linux XP2 RVA 0x2af0f20
@@ -592,35 +877,18 @@ void Espionage::Uninitialize() {
     m_pPlayer = nullptr;
 }
 
-// Linux XP2 RVA 0x2af16b0
-void Espionage::OnCityCaptured(GameCore::PlayerTypes, const GameCore::City::Instance * city) {
-    if (!m_pPlayer->IsAlive()) return;
-    const GameCore::PlayerTypes cityOwner = city->GetOwner();
-    if (cityOwner != m_pPlayer->GetID() &&
-        !m_pPlayer->GetDiplomacy().HasAllied(city->GetOwner())) return;
-    GameCore::Player::Units & units = m_pPlayer->EditUnits();
-    for (GameCore::Unit::Instance & unit : units) {
-        if (unit.GetPlot() &&
-            unit.GetPlot()->GetCityAttributes().GetOwningCity() == city->GetComponentID() &&
-            unit.GetDefinition()->IsSpy()) {
-            const GameCore::UnitOperationTypes operation = unit.GetEspionage().GetOperation();
-            if (operation != static_cast<GameCore::UnitOperationTypes>(-1)) {
-                GameCore::Unit::Operations::Manager::Edit().Clear(&unit);
-                GameCore::Rules::Espionage::Get().AbortMission(operation, &unit);
-            }
-        }
-    }
-}
-
-// Linux XP2 RVA 0x2af1870
-void Espionage::OnPlayerDestroyed(GameCore::Player::Instance * destroyedPlayer) {
-    const GameCore::PlayerTypes destroyedID = destroyedPlayer->GetID();
-    GameCore::Player::CapturedSpyList::iterator newEnd = std::remove_if(
-        m_CapturedSpies.edit().begin(), m_CapturedSpies.edit().end(),
-        [destroyedID](const GameCore::Player::CapturedSpy & spy) {
-            return spy.m_eOwningPlayer == destroyedID;
-        });
-    m_CapturedSpies.edit().erase(newEnd, m_CapturedSpies.edit().end());
+// Linux XP2 RVA 0x2af0d00
+void Espionage::Reset() {
+    m_iSpyCapacity = 0;
+    m_iGlobalOffenseBonus = 0;
+    m_iGlobalDefenseBonus = 0;
+    m_iExtraStealTechBoosts = 0;
+    m_CapturedSpies.edit().clear();
+    m_OffMapSpies.edit().clear();
+    m_CitiesWithSources.edit().clear();
+    m_MissionHistories.edit().clear();
+    m_aCounterSpyYieldAward.edit().clear();
+    m_aTargetCitySpyYieldPercent.edit().clear();
 }
 
 // Linux XP2 RVA 0x2af1ad0
@@ -630,61 +898,21 @@ void Espionage::DoTurn() {
     CheckNotifications();
 }
 
-// Linux XP2 RVA 0x2af1af0
-void Espionage::TurnStartExpireSources() {
-    if (m_CitiesWithSources.get().size()) {
-        auto aTemp = m_CitiesWithSources.edit();
-        m_CitiesWithSources.edit().clear();
-        for (GameCore::Player::CityWithSources & kCity : aTemp) {
-            const int expireTurn = kCity.m_iExpireTurn;
-            if (expireTurn > GameCore::Context::Globals::GetGame()->GetCurrentGameTurn())
-                m_CitiesWithSources.edit().push_back(kCity);
-        }
-    }
-}
-
-// Linux XP2 RVA 0x2af1bc0
-void Espionage::TurnStartReturnSpies() {
-    if (!m_OffMapSpies.get().size()) return;
-    auto aTemp = m_OffMapSpies.edit();
-    m_OffMapSpies.edit().clear();
-    for (GameCore::Player::OffMapSpy & kSpy : aTemp) {
-        const GameCore::City::Instance * pkCity = GameCore::City::CManager::GetCityAt(kSpy.m_kReturnLocation);
-        if (kSpy.m_iReturnTurn != -1 &&
-            (!pkCity ||
-             (kSpy.m_eReturnCityOwner != static_cast<GameCore::PlayerTypes>(-1) &&
-              (pkCity->GetOwner() != kSpy.m_eReturnCityOwner ||
-               GameCore::Context::Globals::GetPlayer(kSpy.m_eReturnCityOwner)
-                   .GetDiplomacy().HasAllied(pkCity->GetOwner()))))) {
-            GameCore::City::Instance * pkCapital = m_pPlayer->GetCities().GetCapitalCity();
-            if (!pkCapital) continue;
-            kSpy.m_kReturnLocation = pkCapital->GetLocation();
-            AddReturningSpy(&kSpy);
-            Localization::String szSummary;
-            szSummary = Localization::Lookup("LOC_NOTIFICATION_SPY_MISSION_ABORTED_TO_CAPITAL");
-            szSummary << EditPlayer().GetNameManager().GetCitizenNameFromIndex(kSpy.m_iNameIndex);
-            Localization::String szMessage;
-            szMessage = Localization::Lookup("LOC_NOTIFICATION_SPY_MISSION_ABORTED_MESSAGE");
-            GameCore::Reporting::Notification::Send(
-                GetPlayer().GetID(), 0xc50ce99b,
-                pkCapital->GetLocation(), szMessage, szSummary);
-            continue;
-        }
-        if (!(kSpy.m_iReturnTurn == -1 ||
-              kSpy.m_iReturnTurn > GameCore::Context::Globals::GetGame()->GetCurrentGameTurn())) {
-            AddReturningSpy(&kSpy);
-            continue;
-        }
-        m_OffMapSpies.edit().push_back(kSpy);
-    }
-}
-
 // Linux XP2 RVA 0x2af1ec0
 void Espionage::CheckNotifications() {
     GameCore::Reporting::Notification::Send(
         GetPlayer().GetID(), 0x23d49db5);
     GameCore::Reporting::Notification::Send(
         GetPlayer().GetID(), 0x652183a2);
+}
+
+// Linux XP2 RVA 0x2af1f30
+void Espionage::ChangeSpyCapacity(int iDelta) {
+    if (m_pPlayer->IsMajor()) {
+        m_iSpyCapacity += iDelta;
+    } else {
+        m_iSpyCapacity = 0;
+    }
 }
 
 // Linux XP2 RVA 0x2af1f90
@@ -768,6 +996,42 @@ void Espionage::MoveSpyOffMap(GameCore::Unit::Instance * pkSpy, int iReturnTurn,
     spyRecord.m_iOldUnitID = pkSpy->GetID();
     m_OffMapSpies.edit().push_back(spyRecord);
     GameCore::Unit::Manager::Edit().Kill(pkSpy, true, static_cast<GameCore::PlayerTypes>(-1));
+}
+
+// Linux XP2 RVA 0x2af1bc0
+void Espionage::TurnStartReturnSpies() {
+    if (!m_OffMapSpies.get().size()) return;
+    auto aTemp = m_OffMapSpies.edit();
+    m_OffMapSpies.edit().clear();
+    for (GameCore::Player::OffMapSpy & kSpy : aTemp) {
+        const GameCore::City::Instance * pkCity = GameCore::City::CManager::GetCityAt(kSpy.m_kReturnLocation);
+        if (kSpy.m_iReturnTurn != -1 &&
+            (!pkCity ||
+             (kSpy.m_eReturnCityOwner != static_cast<GameCore::PlayerTypes>(-1) &&
+              (pkCity->GetOwner() != kSpy.m_eReturnCityOwner ||
+               GameCore::Context::Globals::GetPlayer(kSpy.m_eReturnCityOwner)
+                   .GetDiplomacy().HasAllied(pkCity->GetOwner()))))) {
+            GameCore::City::Instance * pkCapital = m_pPlayer->GetCities().GetCapitalCity();
+            if (!pkCapital) continue;
+            kSpy.m_kReturnLocation = pkCapital->GetLocation();
+            AddReturningSpy(&kSpy);
+            Localization::String szSummary;
+            szSummary = Localization::Lookup("LOC_NOTIFICATION_SPY_MISSION_ABORTED_TO_CAPITAL");
+            szSummary << EditPlayer().GetNameManager().GetCitizenNameFromIndex(kSpy.m_iNameIndex);
+            Localization::String szMessage;
+            szMessage = Localization::Lookup("LOC_NOTIFICATION_SPY_MISSION_ABORTED_MESSAGE");
+            GameCore::Reporting::Notification::Send(
+                GetPlayer().GetID(), 0xc50ce99b,
+                pkCapital->GetLocation(), szMessage, szSummary);
+            continue;
+        }
+        if (!(kSpy.m_iReturnTurn == -1 ||
+              kSpy.m_iReturnTurn > GameCore::Context::Globals::GetGame()->GetCurrentGameTurn())) {
+            AddReturningSpy(&kSpy);
+            continue;
+        }
+        m_OffMapSpies.edit().push_back(kSpy);
+    }
 }
 
 // Linux XP2 RVA 0x2af27b0
@@ -879,6 +1143,19 @@ bool Espionage::IsCityWithSources(GameCore::Player::CityID kID) const {
     return false;
 }
 
+// Linux XP2 RVA 0x2af1af0
+void Espionage::TurnStartExpireSources() {
+    if (m_CitiesWithSources.get().size()) {
+        auto aTemp = m_CitiesWithSources.edit();
+        m_CitiesWithSources.edit().clear();
+        for (GameCore::Player::CityWithSources & kCity : aTemp) {
+            const int expireTurn = kCity.m_iExpireTurn;
+            if (expireTurn > GameCore::Context::Globals::GetGame()->GetCurrentGameTurn())
+                m_CitiesWithSources.edit().push_back(kCity);
+        }
+    }
+}
+
 // Linux XP2 RVA 0x2af2fd0
 int Espionage::GetSourceTurnsRemaining(GameCore::City::Instance * pkCity) const {
     if (pkCity) {
@@ -889,6 +1166,38 @@ int Espionage::GetSourceTurnsRemaining(GameCore::City::Instance * pkCity) const 
         }
     }
     return 0;
+}
+
+// Linux XP2 RVA 0x2af3090
+void Espionage::RemoveCounterSpyYieldAwardPerLevel(GameCore::YieldTypes eYield, int iAmount,
+                                                    int iPerXAmount) {
+    const GameCore::YieldTypes yield = GameCore::Types::GetIndex(eYield);
+    eastl::vector<GameCore::Player::CounterSpyYieldAward, eastl::allocator> aTemp;
+    aTemp = m_aCounterSpyYieldAward.get();
+    m_aCounterSpyYieldAward.edit().clear();
+    bool removed = false;
+    for (auto it = aTemp.begin(); it != aTemp.end(); ++it) {
+        if (removed != true && (it->m_eYieldType == yield || it->m_iAmount == iAmount ||
+                         it->m_iPerXLevel == iPerXAmount)) {
+            removed = true;
+        } else {
+            m_aCounterSpyYieldAward.edit().push_back(*it);
+        }
+    }
+}
+
+// Linux XP2 RVA 0x2af3360
+int Espionage::GetTargetCitySpyYieldPercent(GameCore::YieldTypes eYield) const {
+    if (eYield == static_cast<GameCore::YieldTypes>(-1)) return 0;
+    const GameCore::YieldTypes yield = GameCore::Types::GetIndex(eYield);
+    const auto & entries = m_aTargetCitySpyYieldPercent.get();
+    auto it = eastl::find_if(
+        entries.begin(), entries.end(), [yield](const GameCore::Player::TargetCitySpyYieldPercent & row) {
+            return row.m_eYieldType == yield;
+        });
+    if (!it) return 0;
+    if (it == entries.end()) return 0;
+    return it->m_iPercent;
 }
 
 // Linux XP2 RVA 0x2af3420
@@ -950,6 +1259,26 @@ const GameCore::Unit::Instance * Espionage::GetNextPursuedSpy() const {
     return nullptr;
 }
 
+// Linux XP2 RVA 0x2af16b0
+void Espionage::OnCityCaptured(GameCore::PlayerTypes, const GameCore::City::Instance * city) {
+    if (!m_pPlayer->IsAlive()) return;
+    const GameCore::PlayerTypes cityOwner = city->GetOwner();
+    if (cityOwner != m_pPlayer->GetID() &&
+        !m_pPlayer->GetDiplomacy().HasAllied(city->GetOwner())) return;
+    GameCore::Player::Units & units = m_pPlayer->EditUnits();
+    for (GameCore::Unit::Instance & unit : units) {
+        if (unit.GetPlot() &&
+            unit.GetPlot()->GetCityAttributes().GetOwningCity() == city->GetComponentID() &&
+            unit.GetDefinition()->IsSpy()) {
+            const GameCore::UnitOperationTypes operation = unit.GetEspionage().GetOperation();
+            if (operation != static_cast<GameCore::UnitOperationTypes>(-1)) {
+                GameCore::Unit::Operations::Manager::Edit().Clear(&unit);
+                GameCore::Rules::Espionage::Get().AbortMission(operation, &unit);
+            }
+        }
+    }
+}
+
 // Linux XP2 RVA 0x2af39e0
 void Espionage::AddSpyMission(int iNameIndex, GameCore::UnitOperationTypes eOperation,
                               GameCore::PlayerTypes eTarget, int iPlotIndex, uint cityID,
@@ -991,19 +1320,18 @@ void Espionage::UpdateWithEscapeResult(int iNameIndex, GameCore::UnitOperationTy
     }
 }
 
-} // namespace GameCore::Player
-
-#include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesContainers.h"
-#include "Civ6/Src/GameCore/Shared/Serialization_STL.h"
-#include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesArray.h"
-#include "CivTech/Libs/AutoVariable/ToString_CommonTypes.h"
-#include "Civ6/Src/GameCore/Shared/ToString_Helpers.h"
-
-namespace GameCore::Player {
-Espionage::~Espionage() = default;
+// Linux XP2 RVA 0x2af1870
+void Espionage::OnPlayerDestroyed(GameCore::Player::Instance * destroyedPlayer) {
+    const GameCore::PlayerTypes destroyedID = destroyedPlayer->GetID();
+    GameCore::Player::CapturedSpyList::iterator newEnd = std::remove_if(
+        m_CapturedSpies.edit().begin(), m_CapturedSpies.edit().end(),
+        [destroyedID](const GameCore::Player::CapturedSpy & spy) {
+            return spy.m_eOwningPlayer == destroyedID;
+        });
+    m_CapturedSpies.edit().erase(newEnd, m_CapturedSpies.edit().end());
 }
 
-namespace GameCore::Player {
+Espionage::~Espionage() = default;
 
 void Espionage::AddCounterSpyYieldAwardPerLevel(GameCore::YieldTypes eYield, int iAmount,
                                                  int iPerXAmount) {
@@ -1090,39 +1418,3 @@ AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Pla
     saveTo += readFrom.toString();
     return saveTo;
 }
-
-namespace GameCore::Player {
-
-// Linux XP2 RVA 0x2af3090
-void Espionage::RemoveCounterSpyYieldAwardPerLevel(GameCore::YieldTypes eYield, int iAmount,
-                                                    int iPerXAmount) {
-    const GameCore::YieldTypes yield = GameCore::Types::GetIndex(eYield);
-    eastl::vector<GameCore::Player::CounterSpyYieldAward, eastl::allocator> aTemp;
-    aTemp = m_aCounterSpyYieldAward.get();
-    m_aCounterSpyYieldAward.edit().clear();
-    bool removed = false;
-    for (auto it = aTemp.begin(); it != aTemp.end(); ++it) {
-        if (removed != true && (it->m_eYieldType == yield || it->m_iAmount == iAmount ||
-                         it->m_iPerXLevel == iPerXAmount)) {
-            removed = true;
-        } else {
-            m_aCounterSpyYieldAward.edit().push_back(*it);
-        }
-    }
-}
-
-// Linux XP2 RVA 0x2af3360
-int Espionage::GetTargetCitySpyYieldPercent(GameCore::YieldTypes eYield) const {
-    if (eYield == static_cast<GameCore::YieldTypes>(-1)) return 0;
-    const GameCore::YieldTypes yield = GameCore::Types::GetIndex(eYield);
-    const auto & entries = m_aTargetCitySpyYieldPercent.get();
-    auto it = eastl::find_if(
-        entries.begin(), entries.end(), [yield](const GameCore::Player::TargetCitySpyYieldPercent & row) {
-            return row.m_eYieldType == yield;
-        });
-    if (!it) return 0;
-    if (it == entries.end()) return 0;
-    return it->m_iPercent;
-}
-
-} // namespace GameCore::Player

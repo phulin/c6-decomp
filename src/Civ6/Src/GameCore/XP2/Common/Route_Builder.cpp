@@ -1,104 +1,207 @@
 #include <EASTL/hash_set.h>
+
 #include "Civ6/Src/GameCore/XP2/Common/Route_Builder.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Era.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Route.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Route_XP2.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Technology.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/Start_Positioner.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/MapAnalysis.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Manager.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Map_Route.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Techs.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Trade.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+
 #include "Civ6/Src/GameCore/Shared/Reporting_Event.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Rules_Era.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Rules_Era_Shared.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Trade_Graph.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Trade_Manager.h"
+
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Manager.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Control_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Region.h"
+
 #include "CivTech/Libs/Localization/include/Localization.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Core_Component.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Core_Component_Container.h"
+
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariable.h"
+
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_BuildQueue.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Buildings.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Culture.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Districts.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Growth.h"
+
 #include "Civ6/Src/GameCore/Core/Common/City_IInstance.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/CityOperations/City_Operations_Build.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Power.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Religion.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Resources.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Era_XP2.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_Utility.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.inl"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_UnitContainer.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ParentPtr.h"
+
 #include "Civ6/Src/GameCore/Shared/Random.h"
+
 #include "Civ6/Src/GameCore/Shared/SharedParameters.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities_Queue.h"
+
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Command_Manager.h"
+
 #include "WIP/ASL.Shared/Public/Emu/MSVC/ASL.MSVCXhash2012.h"
+
 #include "WIP/ASL.Shared/Public/Emu/MSVC/Override/unordered_map"
+
 #include "WIP/ASL.Shared/Public/Emu/MSVC/Override/unordered_set"
+
 #include "CivTech/Libs/Platform/MultiPlatform/Platform_TBBJobManager.h"
+
 #include "CivTech/Libs/Types/Types_BaseMath.h"
+
 #include "CivTech/Libs/Types/Types_FastDelegate.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchive.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.h"
+
 #include "CivTech/Libs/String/Common/String_PaletteAllocator.h"
+
 #include "CivTech/Libs/String/Common/String_Basic.h"
+
 #include "CivTech/Libs/Types/Types_BlockAllocator.h"
+
 #include "CivTech/Libs/Types/Types_Vector.h"
+
 #include "CivTech/Libs/Types/Types_HashTable.h"
+
 #include "CivTech/Libs/Types/Types_Pair.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+
 #include "Civ6/Src/GameCore/Core/Common/City_CInstance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Citizens.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Combat.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_CulturalIdentity.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Gold.h"
+
 #include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_BaseHandler.h"
+
 #include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_Request.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+
 #include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
 #include "CivTech/Libs/Database/include/Database_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
+
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Value_Manager.h"
+
 #include "CivTech/SDKSources/HavokScript/source/lua.h"
+
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Mod_Manager.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Plot_CityAttributes.h"
 
 #include <array>
+
 #include <cstdint>
 
 namespace GameCore::Map::Route {
+
+// Linux XP2 RVA 0x2bcd5c0
+void Builder::SetRouteType(const GameCore::PlotCoord& kLocation,
+                           GameCore::RouteTypes eNewValue,
+                           GameCore::PlayerTypes eResponsiblePlayer) {
+    SetRouteType(Context::Globals::EditMap()->EditPlot(kLocation), eNewValue, eResponsiblePlayer);
+}
 
 // Linux XP2 RVA 0x2bcd460
 void Builder::SetRouteType(GameCore::Map::Plot::Instance* pkPlot,
@@ -148,11 +251,9 @@ void Builder::SetRouteType(GameCore::Map::Plot::Instance* pkPlot,
     }
 }
 
-// Linux XP2 RVA 0x2bcd5c0
-void Builder::SetRouteType(const GameCore::PlotCoord& kLocation,
-                           GameCore::RouteTypes eNewValue,
-                           GameCore::PlayerTypes eResponsiblePlayer) {
-    SetRouteType(Context::Globals::EditMap()->EditPlot(kLocation), eNewValue, eResponsiblePlayer);
+// Linux XP2 RVA 0x2bcd910
+void Builder::SetRoutePillaged(const GameCore::PlotCoord& kLocation, bool bPillaged) {
+    SetRoutePillaged(Context::Globals::EditMap()->EditPlot(kLocation), bPillaged);
 }
 
 // Linux XP2 RVA 0x2bcd600
@@ -168,115 +269,6 @@ void Builder::SetRoutePillaged(GameCore::Map::Plot::Instance* pkPlot, bool bPill
                 nConnectivityMask.GetLowBits());
         }
     }
-}
-
-// Linux XP2 RVA 0x2bcd910
-void Builder::SetRoutePillaged(const GameCore::PlotCoord& kLocation, bool bPillaged) {
-    SetRoutePillaged(Context::Globals::EditMap()->EditPlot(kLocation), bPillaged);
-}
-
-// Linux XP2 RVA 0x2bcd6c0
-bool Builder::RestoreVisualState(const GameCore::Map::Plot::Instance* pkPlot, const bool bFull) {
-    const GameCore::RouteTypes eRoute = pkPlot->GetRouteType();
-    if (eRoute != static_cast<GameCore::RouteTypes>(-1)) {
-
-        uint32 NeighborsToUpdate = 0x1c;
-        if (bFull) NeighborsToUpdate = 0x3f;
-        RouteConnectivity nConnectivityMask =
-            CalculateRouteConnectivity(pkPlot, NeighborsToUpdate);
-        auto& kVisManager = Context::Globals::EditMap()->GetPlayerVisibility();
-        if (!kVisManager.AreVisibilityUpdateMessagesDisabled()) {
-            GameCore::Reporting::Event::Send(0x5d0f4014,
-                pkPlot->GetLocation(), nConnectivityMask.GetHighBits(), nConnectivityMask.GetLowBits());
-        }
-
-        for (GameCore::Player::Instance* pkPlayer : GameCore::Player::Manager::GetInstance().GetAlive()) {
-            if (Context::Globals::GetPlayerVisibility(pkPlayer->GetID()).IsVisible(pkPlot->GetLocation())) {
-                kVisManager.SetRevealedRouteType(pkPlayer->GetID(), pkPlot->GetIndex(), eRoute);
-            }
-        }
-
-        kVisManager.SetRevealedRouteType(static_cast<GameCore::PlayerTypes>(1000),
-                                         pkPlot->GetIndex(), eRoute);
-        if (!kVisManager.AreVisibilityUpdateMessagesDisabled() &&
-            kVisManager.GetRevealedRouteType(Context::Globals::GetLocalObserver(), pkPlot->GetIndex()) == eRoute) {
-            GameCore::Reporting::Event::Send(0x33d8725a,
-                pkPlot->GetLocation(), static_cast<int>(kVisManager.GetVisibility(Context::Globals::GetLocalObserver())
-                    .GetRevealedState(static_cast<unsigned int>(pkPlot->GetIndex()))));
-        }
-    }
-    return true;
-}
-
-// Linux XP2 RVA 0x2bcd940
-GameCore::Map::Route::Connections Builder::CalculateRouteConnectivity(
-    const GameCore::Map::Plot::Instance* pkPlot, const uint32 NeighborsToUpdate) {
-    RouteConnectivity nRouteConnectivityMask;
-    if (!pkPlot) return nRouteConnectivityMask;
-    const GameCore::Map::Instance* pkMap = Context::Globals::GetMap();
-    if (!pkMap) return nRouteConnectivityMask;
-
-    GameCore::RouteTypes pNeighboringRoutes[6] = {
-        static_cast<GameCore::RouteTypes>(-1),
-        static_cast<GameCore::RouteTypes>(-1),
-        static_cast<GameCore::RouteTypes>(-1),
-        static_cast<GameCore::RouteTypes>(-1),
-        static_cast<GameCore::RouteTypes>(-1),
-        static_cast<GameCore::RouteTypes>(-1)
-    };
-    for (uint32 nDirection = 0; nDirection != 6; ++nDirection) {
-        const GameCore::Map::Plot::Instance* pkNeighboringPlot =
-            pkMap->GetAdjacentPlot(
-                pkPlot->GetLocation(),
-                static_cast<GameCore::DirectionTypes>(nDirection));
-        if (pkNeighboringPlot)
-            pNeighboringRoutes[nDirection] = pkNeighboringPlot->GetRouteType();
-    }
-
-    for (uint32 nDirIn = 0; nDirIn < 6; ++nDirIn) {
-        if (pNeighboringRoutes[nDirIn] ==
-            static_cast<GameCore::RouteTypes>(-1))
-            continue;
-
-        bool bTwoEdges = false;
-        for (uint32 nDirOut = 0; nDirOut < 6; ++nDirOut) {
-            if (nDirIn != nDirOut &&
-                pNeighboringRoutes[nDirOut] !=
-                    static_cast<GameCore::RouteTypes>(-1)) {
-                const GameCore::DirectionTypes eDirIn =
-                    static_cast<GameCore::DirectionTypes>(nDirIn);
-                const GameCore::DirectionTypes eDirOut =
-                    static_cast<GameCore::DirectionTypes>(nDirOut);
-                nRouteConnectivityMask.SetConnection(eDirIn, eDirOut);
-                bTwoEdges = true;
-            }
-        }
-
-        const GameCore::Map::Plot::Instance* pkNeighboringPlot =
-            pkMap->GetAdjacentPlot(
-                pkPlot->GetLocation(),
-                static_cast<GameCore::DirectionTypes>(nDirIn));
-        if (pkNeighboringPlot &&
-            pkNeighboringPlot->GetRouteType() !=
-                static_cast<GameCore::RouteTypes>(-1) &&
-            (NeighborsToUpdate & (1u << nDirIn))) {
-            RouteConnectivity nNeighboringConnectivityMask =
-                CalculateRouteConnectivity(pkNeighboringPlot, 0);
-            auto& kVisManager = Context::Globals::EditMap()->GetPlayerVisibility();
-            if (!kVisManager.AreVisibilityUpdateMessagesDisabled()) {
-                GameCore::Reporting::Event::Send(
-                    GameCore::Reporting::Event::Type(0x7b65ff2e, 0xa5eea1c0), pkNeighboringPlot->GetLocation(),
-                    nNeighboringConnectivityMask.GetHighBits(),
-                    nNeighboringConnectivityMask.GetLowBits());
-            }
-        }
-
-        if (bTwoEdges) continue;
-        nRouteConnectivityMask.SetBits(
-            (std::uint64_t(nDirIn + 1) << 60) & UINT64_C(0x7000000000000000));
-        break;
-    }
-    return nRouteConnectivityMask;
 }
 
 // Linux XP2 RVA 0x2bcdb70
@@ -470,6 +462,110 @@ void Builder::UpgradePlayerRoutes(GameCore::PlayerTypes ePlayer) {
     }
 }
 
+// Linux XP2 RVA 0x2bcd940
+GameCore::Map::Route::Connections Builder::CalculateRouteConnectivity(
+    const GameCore::Map::Plot::Instance* pkPlot, const uint32 NeighborsToUpdate) {
+    RouteConnectivity nRouteConnectivityMask;
+    if (!pkPlot) return nRouteConnectivityMask;
+    const GameCore::Map::Instance* pkMap = Context::Globals::GetMap();
+    if (!pkMap) return nRouteConnectivityMask;
+
+    GameCore::RouteTypes pNeighboringRoutes[6] = {
+        static_cast<GameCore::RouteTypes>(-1),
+        static_cast<GameCore::RouteTypes>(-1),
+        static_cast<GameCore::RouteTypes>(-1),
+        static_cast<GameCore::RouteTypes>(-1),
+        static_cast<GameCore::RouteTypes>(-1),
+        static_cast<GameCore::RouteTypes>(-1)
+    };
+    for (uint32 nDirection = 0; nDirection != 6; ++nDirection) {
+        const GameCore::Map::Plot::Instance* pkNeighboringPlot =
+            pkMap->GetAdjacentPlot(
+                pkPlot->GetLocation(),
+                static_cast<GameCore::DirectionTypes>(nDirection));
+        if (pkNeighboringPlot)
+            pNeighboringRoutes[nDirection] = pkNeighboringPlot->GetRouteType();
+    }
+
+    for (uint32 nDirIn = 0; nDirIn < 6; ++nDirIn) {
+        if (pNeighboringRoutes[nDirIn] ==
+            static_cast<GameCore::RouteTypes>(-1))
+            continue;
+
+        bool bTwoEdges = false;
+        for (uint32 nDirOut = 0; nDirOut < 6; ++nDirOut) {
+            if (nDirIn != nDirOut &&
+                pNeighboringRoutes[nDirOut] !=
+                    static_cast<GameCore::RouteTypes>(-1)) {
+                const GameCore::DirectionTypes eDirIn =
+                    static_cast<GameCore::DirectionTypes>(nDirIn);
+                const GameCore::DirectionTypes eDirOut =
+                    static_cast<GameCore::DirectionTypes>(nDirOut);
+                nRouteConnectivityMask.SetConnection(eDirIn, eDirOut);
+                bTwoEdges = true;
+            }
+        }
+
+        const GameCore::Map::Plot::Instance* pkNeighboringPlot =
+            pkMap->GetAdjacentPlot(
+                pkPlot->GetLocation(),
+                static_cast<GameCore::DirectionTypes>(nDirIn));
+        if (pkNeighboringPlot &&
+            pkNeighboringPlot->GetRouteType() !=
+                static_cast<GameCore::RouteTypes>(-1) &&
+            (NeighborsToUpdate & (1u << nDirIn))) {
+            RouteConnectivity nNeighboringConnectivityMask =
+                CalculateRouteConnectivity(pkNeighboringPlot, 0);
+            auto& kVisManager = Context::Globals::EditMap()->GetPlayerVisibility();
+            if (!kVisManager.AreVisibilityUpdateMessagesDisabled()) {
+                GameCore::Reporting::Event::Send(
+                    GameCore::Reporting::Event::Type(0x7b65ff2e, 0xa5eea1c0), pkNeighboringPlot->GetLocation(),
+                    nNeighboringConnectivityMask.GetHighBits(),
+                    nNeighboringConnectivityMask.GetLowBits());
+            }
+        }
+
+        if (bTwoEdges) continue;
+        nRouteConnectivityMask.SetBits(
+            (std::uint64_t(nDirIn + 1) << 60) & UINT64_C(0x7000000000000000));
+        break;
+    }
+    return nRouteConnectivityMask;
+}
+
+// Linux XP2 RVA 0x2bcd6c0
+bool Builder::RestoreVisualState(const GameCore::Map::Plot::Instance* pkPlot, const bool bFull) {
+    const GameCore::RouteTypes eRoute = pkPlot->GetRouteType();
+    if (eRoute != static_cast<GameCore::RouteTypes>(-1)) {
+
+        uint32 NeighborsToUpdate = 0x1c;
+        if (bFull) NeighborsToUpdate = 0x3f;
+        RouteConnectivity nConnectivityMask =
+            CalculateRouteConnectivity(pkPlot, NeighborsToUpdate);
+        auto& kVisManager = Context::Globals::EditMap()->GetPlayerVisibility();
+        if (!kVisManager.AreVisibilityUpdateMessagesDisabled()) {
+            GameCore::Reporting::Event::Send(0x5d0f4014,
+                pkPlot->GetLocation(), nConnectivityMask.GetHighBits(), nConnectivityMask.GetLowBits());
+        }
+
+        for (GameCore::Player::Instance* pkPlayer : GameCore::Player::Manager::GetInstance().GetAlive()) {
+            if (Context::Globals::GetPlayerVisibility(pkPlayer->GetID()).IsVisible(pkPlot->GetLocation())) {
+                kVisManager.SetRevealedRouteType(pkPlayer->GetID(), pkPlot->GetIndex(), eRoute);
+            }
+        }
+
+        kVisManager.SetRevealedRouteType(static_cast<GameCore::PlayerTypes>(1000),
+                                         pkPlot->GetIndex(), eRoute);
+        if (!kVisManager.AreVisibilityUpdateMessagesDisabled() &&
+            kVisManager.GetRevealedRouteType(Context::Globals::GetLocalObserver(), pkPlot->GetIndex()) == eRoute) {
+            GameCore::Reporting::Event::Send(0x33d8725a,
+                pkPlot->GetLocation(), static_cast<int>(kVisManager.GetVisibility(Context::Globals::GetLocalObserver())
+                    .GetRevealedState(static_cast<unsigned int>(pkPlot->GetIndex()))));
+        }
+    }
+    return true;
+}
+
 // Linux XP2 RVA 0x2bce230
 bool Builder::RestoreVisualState() {
     const GameCore::Map::IInstance* pkMap = Context::Globals::GetMap();
@@ -586,10 +682,6 @@ bool Builder::FindTwoCitiesConnectedByRoute(
     pkMap->IterateNeighbors(pkPlot, 1, visitNeighbor);
     return bFoundTwoCities;
 }
-
-} // namespace GameCore::Map::Route
-
-namespace GameCore::Map::Route {
 
 bool Builder::RestoreVisibility(const GameCore::Map::Plot::Instance* pkPlot) {
     const GameCore::RouteTypes eRoute = pkPlot->GetRouteType();

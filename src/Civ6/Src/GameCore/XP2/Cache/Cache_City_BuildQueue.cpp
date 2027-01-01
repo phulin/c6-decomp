@@ -1,95 +1,187 @@
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_City_Manager.h"
+
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_IUtility.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+
 #include "Civ6/Src/GameCore/Core/Common/City_CManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Project.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_BuildQueue.h"
+
 #include <cstring>
+
 #include "CivTech/Libs/Types/Types_Vector.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameCoreTypes_Conversion.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_City_BuildQueue.h"
+
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_City_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_City_BuildQueue_EventStream.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_Request.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/MapChanges.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/CityBuild.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/GameEffects.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/SiteEvaluator.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Climate.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Game_EconomicManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_History_Moment.h"
+
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Continent.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Types.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_UnitContainer.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/Terrain_Builder.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Pathfinder_Node.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Resources.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Culture.h"
+
 #include "Civ6/Src/GameCore/Shared/Reflection_BaseInstance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Sight.h"
+
 #include "CivTech/Libs/Localization/include/Localization.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariable.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Buildings.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Culture.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Districts.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Growth.h"
+
 #include "Civ6/Src/GameCore/Core/Common/City_IInstance.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/CityOperations/City_Operations_Build.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Power.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Religion.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Resources.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.h"
+
 #include "Civ6/Src/GameCore/Shared/Optional.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ParentPtr.h"
+
 #include "Civ6/Src/GameCore/Shared/SharedParameters.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities_Queue.h"
+
 #include "CivTech/Libs/Types/Types_BaseMath.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchive.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.h"
+
 #include "CivTech/Libs/String/Common/String_Base.h"
+
 #include "CivTech/Libs/String/Common/String_Basic.h"
+
 #include "CivTech/Libs/String/Common/String_Buffer.h"
+
 #include "CivTech/Libs/String/Common/String_PaletteAllocator.h"
+
 #include "CivTech/Libs/Types/Types_Array.h"
+
 #include "CivTech/Libs/Types/Types_Pair.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Ai_CityBuild.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_City_Buildings.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatWork.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatWorkObjectType.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Culture.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Cities.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_City_Buildings_EventStream.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_City_CulturalIdentity.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_City_Districts.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_City_Growth.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_City_Power.h"
+
 #include "Civ6/Src/GameCore/Core/Common/City_CInstance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Citizens.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Combat.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_CulturalIdentity.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Gold.h"
+
 #include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_BaseHandler.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+
 #include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
 #include "CivTech/Libs/Database/include/Database_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Events.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
 
 namespace GameCore::Cache::City {
@@ -114,285 +206,6 @@ void BuildQueue::Update(const GameCore::City::BuildQueue * pkCityBuildQueue, boo
 // Linux XP2 RVA 0x2709de0
 void BuildQueue::Update(const GameCore::Cache::CityBuildQueue::EventStream::Entry & kEntry, bool bUpdateChildObjects) {
     m_kValues = kEntry.m_kValues;
-}
-
-// Linux XP2 RVA 0x2709df0
-const GameCore::Cache::City::BuildQueueNode * BuildQueue::GetAt(uint uiIndex) const {
-    return uiIndex < m_kValues.m_kQueue.GetSize() ? m_kValues.m_kQueue.GetAt(uiIndex) : nullptr;
-}
-
-// Linux XP2 RVA 0x2709e30
-uint BuildQueue::GetSize() const {
-    return m_kValues.m_kQueue.GetSize();
-}
-
-// Linux XP2 RVA 0x2709e40
-GameCore::Cache::City::Instance * BuildQueue::GetCity() const {
-    return m_pkParent;
-}
-
-// Linux XP2 RVA 0x2709f40
-int BuildQueue::GetUnitProgress(GameCore::UnitTypes eUnit) const {
-    return m_kValues.m_aiUnitProgress[static_cast<int>(eUnit)];
-}
-
-// Linux XP2 RVA 0x2709f60
-int BuildQueue::GetDistrictProgress(GameCore::DistrictTypes eDistrict) const {
-    return m_kValues.m_aiDistrictProgress[static_cast<int>(eDistrict)];
-}
-
-// Linux XP2 RVA 0x2709f80
-int BuildQueue::GetBuildingProgress(GameCore::BuildingTypes eBuilding) const {
-    return m_kValues.m_aiBuildingProgress[static_cast<int>(eBuilding)];
-}
-
-// Linux XP2 RVA 0x2709fa0
-int BuildQueue::GetProjectProgress(GameCore::ProjectTypes eProject) const {
-    return m_kValues.m_aiProjectProgress[static_cast<int>(eProject)];
-}
-
-// Linux XP2 RVA 0x2709fc0
-int BuildQueue::GetUnitCost(GameCore::UnitTypes eUnit) const {
-    return m_kValues.m_aiUnitCost[static_cast<int>(eUnit)];
-}
-
-// Linux XP2 RVA 0x2709fe0
-int BuildQueue::GetUnitCorpsCost(GameCore::UnitTypes eUnit) const {
-    return m_kValues.m_aiUnitCorpsCost[static_cast<int>(eUnit)];
-}
-
-// Linux XP2 RVA 0x270a000
-int BuildQueue::GetUnitArmyCost(GameCore::UnitTypes eUnit) const {
-    return m_kValues.m_aiUnitArmyCost[static_cast<int>(eUnit)];
-}
-
-// Linux XP2 RVA 0x270a020
-int BuildQueue::GetUnitResourceCost(GameCore::UnitTypes eUnit, GameCore::MilitaryFormationTypes eMilitaryFormation) const {
-    const auto& cost = m_kValues.m_aiUnitResourceCost[static_cast<int>(eUnit)];
-    if (eMilitaryFormation == MilitaryFormationTypes(1)) return GetUnitCorpsResourceCost(eUnit);
-    if (eMilitaryFormation == MilitaryFormationTypes(2)) return GetUnitArmyResourceCost(eUnit);
-    return cost;
-}
-
-// Linux XP2 RVA 0x270a0b0
-int BuildQueue::GetBuildingCost(GameCore::BuildingTypes eBuilding) const {
-    return m_kValues.m_aiBuildingCost[static_cast<int>(eBuilding)];
-}
-
-// Linux XP2 RVA 0x270a0d0
-int BuildQueue::GetDistrictCost(GameCore::DistrictTypes eDistrict) const {
-    return m_kValues.m_aiDistrictCost[static_cast<int>(eDistrict)];
-}
-
-// Linux XP2 RVA 0x270a0f0
-int BuildQueue::GetProjectCost(GameCore::ProjectTypes eProject) const {
-    return m_kValues.m_aiProjectCost[static_cast<int>(eProject)];
-}
-
-// Linux XP2 RVA 0x270a110
-uint32 BuildQueue::GetPreviousProductionTypeHash() const {
-    return m_kValues.m_uiPreviousProductionTypeHash;
-}
-
-// Linux XP2 RVA 0x270a350
-uint32 BuildQueue::GetCurrentProductionTypeModifier() const {
-    return m_kValues.m_uiCurrentProductionTypeModifier;
-}
-
-// Linux XP2 RVA 0x270a9e0
-bool BuildQueue::HasProductionProgress(GameCore::UnitTypes eUnit) const {
-    return m_kValues.m_aiUnitProgress[static_cast<int>(eUnit)] > 0;
-}
-
-// Linux XP2 RVA 0x270aa00
-bool BuildQueue::HasProductionProgress(GameCore::DistrictTypes eDistrict) const {
-    return m_kValues.m_aiDistrictProgress[static_cast<int>(eDistrict)] > 0;
-}
-
-// Linux XP2 RVA 0x270aa20
-bool BuildQueue::HasProductionProgress(GameCore::BuildingTypes eBuilding) const {
-    return m_kValues.m_aiBuildingProgress[static_cast<int>(eBuilding)] > 0;
-}
-
-// Linux XP2 RVA 0x270aa40
-bool BuildQueue::HasProductionProgress(GameCore::ProjectTypes eProject) const {
-    return m_kValues.m_aiProjectProgress[static_cast<int>(eProject)] > 0;
-}
-
-// Linux XP2 RVA 0x270b210
-uint BuildQueue::GetConstructionLocationListSize() const {
-    return m_kValues.m_aiConstructionLoc.size();
-}
-
-// Linux XP2 RVA 0x270b220
-uint BuildQueue::GetConstructionLocationList(short * pkBuffer, uint uiBufferSize) const {
-    const auto& plots = m_kValues.m_aiConstructionLoc;
-    if (pkBuffer) {
-        const uint count = uiBufferSize < plots.size() ? uiBufferSize : plots.size();
-        if (count) std::memcpy(pkBuffer, plots.data(), count * sizeof(short));
-        return count;
-    }
-    return plots.size();
-}
-
-// Linux XP2 RVA 0x270b530
-uint BuildQueue::GetBuildingListSize() const {
-    return m_kValues.m_aiBuildingProgress.size();
-}
-
-// Linux XP2 RVA 0x270b600
-uint BuildQueue::GetDistrictListSize() const {
-    return m_kValues.m_aiDistrictProgress.size();
-}
-
-// Linux XP2 RVA 0x270b6d0
-uint BuildQueue::GetProjectListSize() const {
-    return m_kValues.m_aiProjectProgress.size();
-}
-
-// Linux XP2 RVA 0x270aa60
-bool BuildQueue::HasBeenPlaced(GameCore::BuildingTypes eBuilding) const {
-    const int index = static_cast<int>(GameCore::Types::GetIndex(eBuilding));
-    const auto& plots = m_kValues.m_aiConstructionLoc;
-    if (index >= plots.size()) return false;
-    return plots[index] >= 0;
-}
-
-// Linux XP2 RVA 0x270b1a0
-int BuildQueue::GetConstructionPlot(GameCore::BuildingTypes eBuilding) const {
-    const int index = static_cast<int>(GameCore::Types::GetIndex(eBuilding));
-    const auto& plots = m_kValues.m_aiConstructionLoc;
-    if (index >= plots.size()) return -1;
-    return plots[index];
-}
-
-// Linux XP2 RVA 0x270b290
-void BuildQueue::GetUnitsProgress(int * pkBuffer, uint uiBufferSize) const {
-    if (!pkBuffer) return;
-    const auto& values = m_kValues.m_aiUnitProgress;
-    const uint count = uiBufferSize < values.size() ? uiBufferSize : values.size();
-    if (count) std::memcpy(pkBuffer, values.data(), count * sizeof(*pkBuffer));
-}
-
-// Linux XP2 RVA 0x270b2f0
-void BuildQueue::GetUnitsCost(int * pkBuffer, uint uiBufferSize) const {
-    if (!pkBuffer) return;
-    const auto& values = m_kValues.m_aiUnitCost;
-    const uint count = uiBufferSize < values.size() ? uiBufferSize : values.size();
-    if (count) std::memcpy(pkBuffer, values.data(), count * sizeof(*pkBuffer));
-}
-
-// Linux XP2 RVA 0x270b540
-void BuildQueue::GetBuildingsProgress(int * pkBuffer, uint uiBufferSize) const {
-    if (!pkBuffer) return;
-    const auto& values = m_kValues.m_aiBuildingProgress;
-    const uint count = uiBufferSize < values.size() ? uiBufferSize : values.size();
-    if (count) std::memcpy(pkBuffer, values.data(), count * sizeof(*pkBuffer));
-}
-
-// Linux XP2 RVA 0x270b5a0
-void BuildQueue::GetBuildingsCost(int * pkBuffer, uint uiBufferSize) const {
-    if (!pkBuffer) return;
-    const auto& values = m_kValues.m_aiBuildingCost;
-    const uint count = uiBufferSize < values.size() ? uiBufferSize : values.size();
-    if (count) std::memcpy(pkBuffer, values.data(), count * sizeof(*pkBuffer));
-}
-
-// Linux XP2 RVA 0x270b610
-void BuildQueue::GetDistrictsProgress(int * pkBuffer, uint uiBufferSize) const {
-    if (!pkBuffer) return;
-    const auto& values = m_kValues.m_aiDistrictProgress;
-    const uint count = uiBufferSize < values.size() ? uiBufferSize : values.size();
-    if (count) std::memcpy(pkBuffer, values.data(), count * sizeof(*pkBuffer));
-}
-
-// Linux XP2 RVA 0x270b670
-void BuildQueue::GetDistrictsCost(int * pkBuffer, uint uiBufferSize) const {
-    if (!pkBuffer) return;
-    const auto& values = m_kValues.m_aiDistrictCost;
-    const uint count = uiBufferSize < values.size() ? uiBufferSize : values.size();
-    if (count) std::memcpy(pkBuffer, values.data(), count * sizeof(*pkBuffer));
-}
-
-// Linux XP2 RVA 0x270b6e0
-void BuildQueue::GetProjectsProgress(int * pkBuffer, uint uiBufferSize) const {
-    if (!pkBuffer) return;
-    const auto& values = m_kValues.m_aiProjectProgress;
-    const uint count = uiBufferSize < values.size() ? uiBufferSize : values.size();
-    if (count) std::memcpy(pkBuffer, values.data(), count * sizeof(*pkBuffer));
-}
-
-// Linux XP2 RVA 0x270b740
-void BuildQueue::GetProjectsCost(int * pkBuffer, uint uiBufferSize) const {
-    if (!pkBuffer) return;
-    const auto& values = m_kValues.m_aiProjectCost;
-    const uint count = uiBufferSize < values.size() ? uiBufferSize : values.size();
-    if (count) std::memcpy(pkBuffer, values.data(), count * sizeof(*pkBuffer));
-}
-
-// Linux XP2 RVA 0x270ab90
-int BuildQueue::NumEntries(GameCore::UnitTypes eUnit) const {
-    const auto index = GameCore::Types::GetIndex(eUnit);
-    int count = 0;
-    uint i = 0;
-    if (GetSize()) {
-        do {
-            const auto* node = GetAt(i);
-            if (node->eDirective == OrderTypes::ORDER_TRAIN && node->GetUnitType() == index) ++count;
-        } while (++i < GetSize());
-    }
-    return count;
-}
-
-// Linux XP2 RVA 0x270ac10
-int BuildQueue::NumEntries(GameCore::BuildingTypes eBuilding) const {
-    const auto index = GameCore::Types::GetIndex(eBuilding);
-    int count = 0;
-    uint i = 0;
-    if (GetSize()) {
-        do {
-            const auto* node = GetAt(i);
-            if (node->eDirective == OrderTypes::ORDER_CONSTRUCT && node->GetBuildingType() == index) ++count;
-        } while (++i < GetSize());
-    }
-    return count;
-}
-
-// Linux XP2 RVA 0x270ac90
-int BuildQueue::NumEntries(GameCore::DistrictTypes eDistrict) const {
-    const auto index = GameCore::Types::GetIndex(eDistrict);
-    int count = 0;
-    uint i = 0;
-    if (GetSize()) {
-        do {
-            const auto* node = GetAt(i);
-            if (node->eDirective == OrderTypes::ORDER_ZONE && node->GetDistrictType() == index) ++count;
-        } while (++i < GetSize());
-    }
-    return count;
-}
-
-// Linux XP2 RVA 0x270ad10
-int BuildQueue::NumEntries(GameCore::ProjectTypes eProject) const {
-    const auto index = GameCore::Types::GetIndex(eProject);
-    int count = 0;
-    uint i = 0;
-    if (GetSize()) {
-        do {
-            const auto* node = GetAt(i);
-            if (node->eDirective == OrderTypes::ORDER_ADVANCE && node->GetProjectType() == index) ++count;
-        } while (++i < GetSize());
-    }
-    return count;
-}
-
-// Linux XP2 RVA 0x270aef0
-void BuildQueue::GetConstructionsAtLocation(int iPlotIndex, GameCore::Cache::City::BuildQueue::BuildingTypeArray & kBuildings) const {
-    int index = 0;
-    for (short location : m_kValues.m_aiConstructionLoc) {
-        if (location == iPlotIndex) kBuildings.push_back(static_cast<BuildingTypes>(index));
-        ++index;
-    }
 }
 
 // Linux XP2 RVA 0x2709730
@@ -494,129 +307,19 @@ void BuildQueue::Fill(const GameCore::City::BuildQueue * pkCityBuildQueue, GameC
     kValues.m_kQueue = pkCityBuildQueue->GetQueue();
 }
 
-// Linux XP2 RVA 0x270ad90
-int BuildQueue::NumEntries(GameCore::HashID eProductionHash) const {
-    if (!eProductionHash.IsHash()) return 0;
-    if (const auto* item = Definitions::GetBuildingDefinitions().Find(static_cast<uint>(eProductionHash)))
-        return NumEntries(static_cast<BuildingTypes>(item->GetCollectionIndex()));
-    if (const auto* item = Definitions::GetUnitDefinitions().Find(static_cast<uint>(eProductionHash)))
-        return NumEntries(static_cast<UnitTypes>(item->GetCollectionIndex()));
-    if (const auto* item = Definitions::GetDistrictDefinitions().Find(static_cast<uint>(eProductionHash)))
-        return NumEntries(static_cast<DistrictTypes>(item->GetCollectionIndex()));
-    if (const auto* item = Definitions::GetProjectDefinitions().Find(static_cast<uint>(eProductionHash)))
-        return NumEntries(static_cast<ProjectTypes>(item->GetCollectionIndex()));
-    return 0;
+// Linux XP2 RVA 0x2709df0
+const GameCore::Cache::City::BuildQueueNode * BuildQueue::GetAt(uint uiIndex) const {
+    return uiIndex < m_kValues.m_kQueue.GetSize() ? m_kValues.m_kQueue.GetAt(uiIndex) : nullptr;
 }
 
-// Linux XP2 RVA 0x270b130
-int BuildQueue::GetPercentComplete(GameCore::ProjectTypes eType) const {
-    GameCore::Context::Globals::GetEngineUtility()->GetGameCoreLock();
-    int result = -1;
-    if (const GameCore::City::Instance * pkCity = GameCore::City::CManager::GetCity(m_pkParent->GetComponentID())) result = pkCity->GetBuildQueue().GetPercentComplete(eType);
-    GameCore::Context::Globals::GetEngineUtility()->ReleaseGameCoreLock();
-    return result;
+// Linux XP2 RVA 0x2709e30
+uint BuildQueue::GetSize() const {
+    return m_kValues.m_kQueue.GetSize();
 }
 
-// Linux XP2 RVA 0x270b050
-int BuildQueue::GetPercentComplete(GameCore::BuildingTypes eType) const {
-    GameCore::Context::Globals::GetEngineUtility()->GetGameCoreLock();
-    int result = -1;
-    if (const GameCore::City::Instance * pkCity = GameCore::City::CManager::GetCity(m_pkParent->GetComponentID())) result = pkCity->GetBuildQueue().GetPercentComplete(eType);
-    GameCore::Context::Globals::GetEngineUtility()->ReleaseGameCoreLock();
-    return result;
-}
-
-// Linux XP2 RVA 0x270b0c0
-int BuildQueue::GetPercentComplete(GameCore::DistrictTypes eType) const {
-    GameCore::Context::Globals::GetEngineUtility()->GetGameCoreLock();
-    int result = -1;
-    if (const GameCore::City::Instance * pkCity = GameCore::City::CManager::GetCity(m_pkParent->GetComponentID())) result = pkCity->GetBuildQueue().GetPercentComplete(eType);
-    GameCore::Context::Globals::GetEngineUtility()->ReleaseGameCoreLock();
-    return result;
-}
-
-// Linux XP2 RVA 0x270af70
-int BuildQueue::GetPercentComplete(GameCore::HashID eType) const {
-    GameCore::Context::Globals::GetEngineUtility()->GetGameCoreLock();
-    int result = -1;
-    if (const GameCore::City::Instance * pkCity = GameCore::City::CManager::GetCity(m_pkParent->GetComponentID())) result = pkCity->GetBuildQueue().GetPercentComplete(eType);
-    GameCore::Context::Globals::GetEngineUtility()->ReleaseGameCoreLock();
-    return result;
-}
-
-// Linux XP2 RVA 0x270afe0
-int BuildQueue::GetPercentComplete(GameCore::UnitTypes eType) const {
-    GameCore::Context::Globals::GetEngineUtility()->GetGameCoreLock();
-    int result = -1;
-    if (const GameCore::City::Instance * pkCity = GameCore::City::CManager::GetCity(m_pkParent->GetComponentID())) result = pkCity->GetBuildQueue().GetPercentComplete(eType);
-    GameCore::Context::Globals::GetEngineUtility()->ReleaseGameCoreLock();
-    return result;
-}
-
-// Linux XP2 RVA 0x270a270
-GameCore::UnitTypes BuildQueue::GetCurrentProductionUnit() const {
-    if (GameCore::Context::Globals::GetEngineUtility()->TryGameCoreLock()) {
-        GameCore::UnitTypes result = GameCore::UnitTypes(-1);
-        if (const GameCore::City::Instance * pkCity = GameCore::City::CManager::GetCity(m_pkParent->GetComponentID())) result = pkCity->GetBuildQueue().GetCurrentProductionUnit();
-        GameCore::Context::Globals::GetEngineUtility()->ReleaseGameCoreLock();
-        return result;
-    }
-    return m_kValues.m_eCurrentProductionUnit;
-}
-
-// Linux XP2 RVA 0x270a2e0
-GameCore::ProjectTypes BuildQueue::GetCurrentProductionProject() const {
-    if (GameCore::Context::Globals::GetEngineUtility()->TryGameCoreLock()) {
-        GameCore::ProjectTypes result = GameCore::ProjectTypes(-1);
-        if (const GameCore::City::Instance * pkCity = GameCore::City::CManager::GetCity(m_pkParent->GetComponentID())) result = pkCity->GetBuildQueue().GetCurrentProductionProject();
-        GameCore::Context::Globals::GetEngineUtility()->ReleaseGameCoreLock();
-        return result;
-    }
-    return m_kValues.m_eCurrentProductionProject;
-}
-
-// Linux XP2 RVA 0x270a190
-GameCore::BuildingTypes BuildQueue::GetCurrentProductionBuilding() const {
-    if (GameCore::Context::Globals::GetEngineUtility()->TryGameCoreLock()) {
-        GameCore::BuildingTypes result = GameCore::BuildingTypes(-1);
-        if (const GameCore::City::Instance * pkCity = GameCore::City::CManager::GetCity(m_pkParent->GetComponentID())) result = pkCity->GetBuildQueue().GetCurrentProductionBuilding();
-        GameCore::Context::Globals::GetEngineUtility()->ReleaseGameCoreLock();
-        return result;
-    }
-    return m_kValues.m_eCurrentProductionBuilding;
-}
-
-// Linux XP2 RVA 0x270a200
-GameCore::DistrictTypes BuildQueue::GetCurrentProductionDistrict() const {
-    if (GameCore::Context::Globals::GetEngineUtility()->TryGameCoreLock()) {
-        GameCore::DistrictTypes result = GameCore::DistrictTypes(-1);
-        if (const GameCore::City::Instance * pkCity = GameCore::City::CManager::GetCity(m_pkParent->GetComponentID())) result = pkCity->GetBuildQueue().GetCurrentProductionDistrict();
-        GameCore::Context::Globals::GetEngineUtility()->ReleaseGameCoreLock();
-        return result;
-    }
-    return m_kValues.m_eCurrentProductionDistrict;
-}
-
-// Linux XP2 RVA 0x270a120
-uint32 BuildQueue::GetCurrentProductionTypeHash() const {
-    if (GameCore::Context::Globals::GetEngineUtility()->TryGameCoreLock()) {
-        uint32 result = 0;
-        if (const GameCore::City::Instance * pkCity = GameCore::City::CManager::GetCity(m_pkParent->GetComponentID())) result = pkCity->GetBuildQueue().GetCurrentProductionTypeHash();
-        GameCore::Context::Globals::GetEngineUtility()->ReleaseGameCoreLock();
-        return result;
-    }
-    return m_kValues.m_uiCurrentProductionTypeHash;
-}
-
-// Linux XP2 RVA 0x270a6c0
-int BuildQueue::GetTurnsLeft() const {
-    if (GameCore::Context::Globals::GetEngineUtility()->TryGameCoreLock()) {
-        int result = 0;
-        if (const GameCore::City::Instance * pkCity = GameCore::City::CManager::GetCity(m_pkParent->GetComponentID())) result = pkCity->GetBuildQueue().GetTurnsLeft();
-        GameCore::Context::Globals::GetEngineUtility()->ReleaseGameCoreLock();
-        return result;
-    }
-    return m_kValues.m_iCurrentProductionTurnsLeft;
+// Linux XP2 RVA 0x2709e40
+GameCore::Cache::City::Instance * BuildQueue::GetCity() const {
+    return m_pkParent;
 }
 
 // Linux XP2 RVA 0x2709e60
@@ -647,54 +350,145 @@ int BuildQueue::GetProductionProgress(GameCore::HashID eProductionHash) const {
     return -1;
 }
 
-// Linux XP2 RVA 0x270a900
-bool BuildQueue::HasProductionProgress(GameCore::HashID eProductionHash) const {
-    if (GameCore::Context::Globals::GetEngineUtility()->TryGameCoreLock()) {
-        bool result = false;
-        if (const GameCore::City::Instance * pkCity = GameCore::City::CManager::GetCity(m_pkParent->GetComponentID())) result = pkCity->GetBuildQueue().HasProductionProgress(eProductionHash);
-        GameCore::Context::Globals::GetEngineUtility()->ReleaseGameCoreLock();
-        return result;
-    } else {
-        GameCore::OrderTypes eOrder;
-        int iType;
-        if (GameCore::City::BuildQueue::ProductionHashToOrderType(eProductionHash, &eOrder, &iType)) {
-            if (eOrder == OrderTypes::ORDER_TRAIN) {
-                return HasProductionProgress(static_cast<GameCore::UnitTypes>(iType));
-            } else if (eOrder == OrderTypes::ORDER_ZONE) {
-                return HasProductionProgress(static_cast<GameCore::DistrictTypes>(iType));
-            } else if (eOrder == OrderTypes::ORDER_CONSTRUCT) {
-                return HasProductionProgress(static_cast<GameCore::BuildingTypes>(iType));
-            } else if (eOrder == OrderTypes::ORDER_ADVANCE) {
-                return HasProductionProgress(static_cast<GameCore::ProjectTypes>(iType));
-            }
-        }
-    }
-    return false;
+// Linux XP2 RVA 0x2709f40
+int BuildQueue::GetUnitProgress(GameCore::UnitTypes eUnit) const {
+    return m_kValues.m_aiUnitProgress[static_cast<int>(eUnit)];
 }
 
-// Linux XP2 RVA 0x270a730
-int BuildQueue::GetTurnsLeft(GameCore::HashID eProductionHash) const {
+// Linux XP2 RVA 0x2709f80
+int BuildQueue::GetBuildingProgress(GameCore::BuildingTypes eBuilding) const {
+    return m_kValues.m_aiBuildingProgress[static_cast<int>(eBuilding)];
+}
+
+// Linux XP2 RVA 0x2709f60
+int BuildQueue::GetDistrictProgress(GameCore::DistrictTypes eDistrict) const {
+    return m_kValues.m_aiDistrictProgress[static_cast<int>(eDistrict)];
+}
+
+// Linux XP2 RVA 0x2709fa0
+int BuildQueue::GetProjectProgress(GameCore::ProjectTypes eProject) const {
+    return m_kValues.m_aiProjectProgress[static_cast<int>(eProject)];
+}
+
+// Linux XP2 RVA 0x2709fc0
+int BuildQueue::GetUnitCost(GameCore::UnitTypes eUnit) const {
+    return m_kValues.m_aiUnitCost[static_cast<int>(eUnit)];
+}
+
+// Linux XP2 RVA 0x2709fe0
+int BuildQueue::GetUnitCorpsCost(GameCore::UnitTypes eUnit) const {
+    return m_kValues.m_aiUnitCorpsCost[static_cast<int>(eUnit)];
+}
+
+// Linux XP2 RVA 0x270a000
+int BuildQueue::GetUnitArmyCost(GameCore::UnitTypes eUnit) const {
+    return m_kValues.m_aiUnitArmyCost[static_cast<int>(eUnit)];
+}
+
+// Linux XP2 RVA 0x270a020
+int BuildQueue::GetUnitResourceCost(GameCore::UnitTypes eUnit, GameCore::MilitaryFormationTypes eMilitaryFormation) const {
+    const auto& cost = m_kValues.m_aiUnitResourceCost[static_cast<int>(eUnit)];
+    if (eMilitaryFormation == MilitaryFormationTypes(1)) return GetUnitCorpsResourceCost(eUnit);
+    if (eMilitaryFormation == MilitaryFormationTypes(2)) return GetUnitArmyResourceCost(eUnit);
+    return cost;
+}
+
+int BuildQueue::GetProductionYield() const {
+    return m_kValues.m_iProductionYield;
+}
+
+uint BuildQueue::GetUnitListSize() const {
+    return m_kValues.m_aiUnitProgress.size();
+}
+
+// Linux XP2 RVA 0x270a070
+int BuildQueue::GetUnitCorpsResourceCost(GameCore::UnitTypes eUnit) const {
+    return m_kValues.m_aiUnitCorpsResourceCost[static_cast<int>(eUnit)];
+}
+
+// Linux XP2 RVA 0x270a090
+int BuildQueue::GetUnitArmyResourceCost(GameCore::UnitTypes eUnit) const {
+    return m_kValues.m_aiUnitArmyResourceCost[static_cast<int>(eUnit)];
+}
+
+// Linux XP2 RVA 0x270a0b0
+int BuildQueue::GetBuildingCost(GameCore::BuildingTypes eBuilding) const {
+    return m_kValues.m_aiBuildingCost[static_cast<int>(eBuilding)];
+}
+
+// Linux XP2 RVA 0x270a0d0
+int BuildQueue::GetDistrictCost(GameCore::DistrictTypes eDistrict) const {
+    return m_kValues.m_aiDistrictCost[static_cast<int>(eDistrict)];
+}
+
+// Linux XP2 RVA 0x270a0f0
+int BuildQueue::GetProjectCost(GameCore::ProjectTypes eProject) const {
+    return m_kValues.m_aiProjectCost[static_cast<int>(eProject)];
+}
+
+// Linux XP2 RVA 0x270a110
+uint32 BuildQueue::GetPreviousProductionTypeHash() const {
+    return m_kValues.m_uiPreviousProductionTypeHash;
+}
+
+// Linux XP2 RVA 0x270a120
+uint32 BuildQueue::GetCurrentProductionTypeHash() const {
     if (GameCore::Context::Globals::GetEngineUtility()->TryGameCoreLock()) {
-        int result = 0;
-        if (const GameCore::City::Instance * pkCity = GameCore::City::CManager::GetCity(m_pkParent->GetComponentID())) result = pkCity->GetBuildQueue().GetTurnsLeft(eProductionHash, 0);
+        uint32 result = 0;
+        if (const GameCore::City::Instance * pkCity = GameCore::City::CManager::GetCity(m_pkParent->GetComponentID())) result = pkCity->GetBuildQueue().GetCurrentProductionTypeHash();
         GameCore::Context::Globals::GetEngineUtility()->ReleaseGameCoreLock();
         return result;
-    } else {
-        GameCore::OrderTypes eOrder;
-        int iType;
-        if (GameCore::City::BuildQueue::ProductionHashToOrderType(eProductionHash, &eOrder, &iType)) {
-            if (eOrder == OrderTypes::ORDER_TRAIN) {
-                if (static_cast<GameCore::UnitTypes>(iType) == m_kValues.m_eCurrentProductionUnit) return m_kValues.m_iCurrentProductionTurnsLeft;
-            } else if (eOrder == OrderTypes::ORDER_ZONE) {
-                if (static_cast<GameCore::DistrictTypes>(iType) == m_kValues.m_eCurrentProductionDistrict) return m_kValues.m_iCurrentProductionTurnsLeft;
-            } else if (eOrder == OrderTypes::ORDER_CONSTRUCT) {
-                if (static_cast<GameCore::BuildingTypes>(iType) == m_kValues.m_eCurrentProductionBuilding) return m_kValues.m_iCurrentProductionTurnsLeft;
-            } else if (eOrder == OrderTypes::ORDER_ADVANCE) {
-                if (static_cast<GameCore::ProjectTypes>(iType) == m_kValues.m_eCurrentProductionProject) return m_kValues.m_iCurrentProductionTurnsLeft;
-            }
-        }
-        return 0;
     }
+    return m_kValues.m_uiCurrentProductionTypeHash;
+}
+
+// Linux XP2 RVA 0x270a190
+GameCore::BuildingTypes BuildQueue::GetCurrentProductionBuilding() const {
+    if (GameCore::Context::Globals::GetEngineUtility()->TryGameCoreLock()) {
+        GameCore::BuildingTypes result = GameCore::BuildingTypes(-1);
+        if (const GameCore::City::Instance * pkCity = GameCore::City::CManager::GetCity(m_pkParent->GetComponentID())) result = pkCity->GetBuildQueue().GetCurrentProductionBuilding();
+        GameCore::Context::Globals::GetEngineUtility()->ReleaseGameCoreLock();
+        return result;
+    }
+    return m_kValues.m_eCurrentProductionBuilding;
+}
+
+// Linux XP2 RVA 0x270a200
+GameCore::DistrictTypes BuildQueue::GetCurrentProductionDistrict() const {
+    if (GameCore::Context::Globals::GetEngineUtility()->TryGameCoreLock()) {
+        GameCore::DistrictTypes result = GameCore::DistrictTypes(-1);
+        if (const GameCore::City::Instance * pkCity = GameCore::City::CManager::GetCity(m_pkParent->GetComponentID())) result = pkCity->GetBuildQueue().GetCurrentProductionDistrict();
+        GameCore::Context::Globals::GetEngineUtility()->ReleaseGameCoreLock();
+        return result;
+    }
+    return m_kValues.m_eCurrentProductionDistrict;
+}
+
+// Linux XP2 RVA 0x270a270
+GameCore::UnitTypes BuildQueue::GetCurrentProductionUnit() const {
+    if (GameCore::Context::Globals::GetEngineUtility()->TryGameCoreLock()) {
+        GameCore::UnitTypes result = GameCore::UnitTypes(-1);
+        if (const GameCore::City::Instance * pkCity = GameCore::City::CManager::GetCity(m_pkParent->GetComponentID())) result = pkCity->GetBuildQueue().GetCurrentProductionUnit();
+        GameCore::Context::Globals::GetEngineUtility()->ReleaseGameCoreLock();
+        return result;
+    }
+    return m_kValues.m_eCurrentProductionUnit;
+}
+
+// Linux XP2 RVA 0x270a2e0
+GameCore::ProjectTypes BuildQueue::GetCurrentProductionProject() const {
+    if (GameCore::Context::Globals::GetEngineUtility()->TryGameCoreLock()) {
+        GameCore::ProjectTypes result = GameCore::ProjectTypes(-1);
+        if (const GameCore::City::Instance * pkCity = GameCore::City::CManager::GetCity(m_pkParent->GetComponentID())) result = pkCity->GetBuildQueue().GetCurrentProductionProject();
+        GameCore::Context::Globals::GetEngineUtility()->ReleaseGameCoreLock();
+        return result;
+    }
+    return m_kValues.m_eCurrentProductionProject;
+}
+
+// Linux XP2 RVA 0x270a350
+uint32 BuildQueue::GetCurrentProductionTypeModifier() const {
+    return m_kValues.m_uiCurrentProductionTypeModifier;
 }
 
 // Linux XP2 RVA 0x270a360
@@ -705,34 +499,6 @@ bool BuildQueue::CanProduce(uint uiProductionHash, bool bIsExclusionTest, const 
         result = pkCity->GetBuildQueue().CanProduce(GameCore::HashID(uiProductionHash), bIsExclusionTest, kLocation, pkResults);
     GameCore::Context::Globals::GetEngineUtility()->ReleaseGameCoreLock();
     return result;
-}
-
-// Linux XP2 RVA 0x270aaa0
-bool BuildQueue::HasBeenPlaced(GameCore::DistrictTypes eDistrict) const {
-    return GetConstructionPlot(GameCore::HashID(GameCore::Types::GetHash(eDistrict))) >= 0;
-}
-
-// Linux XP2 RVA 0x270aae0
-int BuildQueue::GetConstructionPlot(GameCore::HashID eProductionHash) const {
-    if (eProductionHash.IsIndex()) return GetConstructionPlot(static_cast<GameCore::BuildingTypes>(eProductionHash.ID));
-    const GameCore::BuildingTypes eBuilding = GameCore::Types::GetIndex(static_cast<GameCore::BuildingTypes>(eProductionHash.ID));
-    if (eBuilding != BuildingTypes::NO_BUILDING) return GetConstructionPlot(eBuilding);
-    GameCore::Context::Globals::GetEngineUtility()->GetGameCoreLock();
-    int result = -1;
-    if (const GameCore::City::Instance * pkCity = GameCore::City::CManager::GetCity(m_pkParent->GetComponentID())) result = pkCity->GetBuildQueue().GetConstructionPlot(eProductionHash);
-    GameCore::Context::Globals::GetEngineUtility()->ReleaseGameCoreLock();
-    return result;
-
-}
-
-// Linux XP2 RVA 0x270ab80
-bool BuildQueue::HasBeenPlaced(GameCore::HashID eProductionHash) const {
-    return GetConstructionPlot(eProductionHash) >= 0;
-}
-
-// Linux XP2 RVA 0x270b1e0
-int BuildQueue::GetConstructionPlot(GameCore::DistrictTypes eDistrict) const {
-    return GetConstructionPlot(GameCore::HashID(GameCore::Types::GetHash(eDistrict)));
 }
 
 // Linux XP2 RVA 0x270a480
@@ -766,6 +532,42 @@ bool BuildQueue::CanProduce(const ::Data::TypedVariantMap & kParameters, GameCor
     return Manager::CanStartOperation(GetCity()->GetComponentID(), BuildOperation, kParameters, isExclusionTest, pkResults);
 }
 
+// Linux XP2 RVA 0x270a6c0
+int BuildQueue::GetTurnsLeft() const {
+    if (GameCore::Context::Globals::GetEngineUtility()->TryGameCoreLock()) {
+        int result = 0;
+        if (const GameCore::City::Instance * pkCity = GameCore::City::CManager::GetCity(m_pkParent->GetComponentID())) result = pkCity->GetBuildQueue().GetTurnsLeft();
+        GameCore::Context::Globals::GetEngineUtility()->ReleaseGameCoreLock();
+        return result;
+    }
+    return m_kValues.m_iCurrentProductionTurnsLeft;
+}
+
+// Linux XP2 RVA 0x270a730
+int BuildQueue::GetTurnsLeft(GameCore::HashID eProductionHash) const {
+    if (GameCore::Context::Globals::GetEngineUtility()->TryGameCoreLock()) {
+        int result = 0;
+        if (const GameCore::City::Instance * pkCity = GameCore::City::CManager::GetCity(m_pkParent->GetComponentID())) result = pkCity->GetBuildQueue().GetTurnsLeft(eProductionHash, 0);
+        GameCore::Context::Globals::GetEngineUtility()->ReleaseGameCoreLock();
+        return result;
+    } else {
+        GameCore::OrderTypes eOrder;
+        int iType;
+        if (GameCore::City::BuildQueue::ProductionHashToOrderType(eProductionHash, &eOrder, &iType)) {
+            if (eOrder == OrderTypes::ORDER_TRAIN) {
+                if (static_cast<GameCore::UnitTypes>(iType) == m_kValues.m_eCurrentProductionUnit) return m_kValues.m_iCurrentProductionTurnsLeft;
+            } else if (eOrder == OrderTypes::ORDER_ZONE) {
+                if (static_cast<GameCore::DistrictTypes>(iType) == m_kValues.m_eCurrentProductionDistrict) return m_kValues.m_iCurrentProductionTurnsLeft;
+            } else if (eOrder == OrderTypes::ORDER_CONSTRUCT) {
+                if (static_cast<GameCore::BuildingTypes>(iType) == m_kValues.m_eCurrentProductionBuilding) return m_kValues.m_iCurrentProductionTurnsLeft;
+            } else if (eOrder == OrderTypes::ORDER_ADVANCE) {
+                if (static_cast<GameCore::ProjectTypes>(iType) == m_kValues.m_eCurrentProductionProject) return m_kValues.m_iCurrentProductionTurnsLeft;
+            }
+        }
+        return 0;
+    }
+}
+
 // Linux XP2 RVA 0x270a810
 int BuildQueue::GetTurnsLeft(GameCore::HashID eProductionHash, uint eTypeModifier) const {
     if (GameCore::Context::Globals::GetEngineUtility()->TryGameCoreLock()) {
@@ -791,22 +593,137 @@ int BuildQueue::GetTurnsLeft(GameCore::HashID eProductionHash, uint eTypeModifie
     }
 }
 
-int BuildQueue::GetProductionYield() const {
-    return m_kValues.m_iProductionYield;
+// Linux XP2 RVA 0x270a900
+bool BuildQueue::HasProductionProgress(GameCore::HashID eProductionHash) const {
+    if (GameCore::Context::Globals::GetEngineUtility()->TryGameCoreLock()) {
+        bool result = false;
+        if (const GameCore::City::Instance * pkCity = GameCore::City::CManager::GetCity(m_pkParent->GetComponentID())) result = pkCity->GetBuildQueue().HasProductionProgress(eProductionHash);
+        GameCore::Context::Globals::GetEngineUtility()->ReleaseGameCoreLock();
+        return result;
+    } else {
+        GameCore::OrderTypes eOrder;
+        int iType;
+        if (GameCore::City::BuildQueue::ProductionHashToOrderType(eProductionHash, &eOrder, &iType)) {
+            if (eOrder == OrderTypes::ORDER_TRAIN) {
+                return HasProductionProgress(static_cast<GameCore::UnitTypes>(iType));
+            } else if (eOrder == OrderTypes::ORDER_ZONE) {
+                return HasProductionProgress(static_cast<GameCore::DistrictTypes>(iType));
+            } else if (eOrder == OrderTypes::ORDER_CONSTRUCT) {
+                return HasProductionProgress(static_cast<GameCore::BuildingTypes>(iType));
+            } else if (eOrder == OrderTypes::ORDER_ADVANCE) {
+                return HasProductionProgress(static_cast<GameCore::ProjectTypes>(iType));
+            }
+        }
+    }
+    return false;
 }
 
-uint BuildQueue::GetUnitListSize() const {
-    return m_kValues.m_aiUnitProgress.size();
+// Linux XP2 RVA 0x270a9e0
+bool BuildQueue::HasProductionProgress(GameCore::UnitTypes eUnit) const {
+    return m_kValues.m_aiUnitProgress[static_cast<int>(eUnit)] > 0;
 }
 
-// Linux XP2 RVA 0x270a070
-int BuildQueue::GetUnitCorpsResourceCost(GameCore::UnitTypes eUnit) const {
-    return m_kValues.m_aiUnitCorpsResourceCost[static_cast<int>(eUnit)];
+// Linux XP2 RVA 0x270aa20
+bool BuildQueue::HasProductionProgress(GameCore::BuildingTypes eBuilding) const {
+    return m_kValues.m_aiBuildingProgress[static_cast<int>(eBuilding)] > 0;
 }
 
-// Linux XP2 RVA 0x270a090
-int BuildQueue::GetUnitArmyResourceCost(GameCore::UnitTypes eUnit) const {
-    return m_kValues.m_aiUnitArmyResourceCost[static_cast<int>(eUnit)];
+// Linux XP2 RVA 0x270aa00
+bool BuildQueue::HasProductionProgress(GameCore::DistrictTypes eDistrict) const {
+    return m_kValues.m_aiDistrictProgress[static_cast<int>(eDistrict)] > 0;
+}
+
+// Linux XP2 RVA 0x270aa40
+bool BuildQueue::HasProductionProgress(GameCore::ProjectTypes eProject) const {
+    return m_kValues.m_aiProjectProgress[static_cast<int>(eProject)] > 0;
+}
+
+// Linux XP2 RVA 0x270aa60
+bool BuildQueue::HasBeenPlaced(GameCore::BuildingTypes eBuilding) const {
+    const int index = static_cast<int>(GameCore::Types::GetIndex(eBuilding));
+    const auto& plots = m_kValues.m_aiConstructionLoc;
+    if (index >= plots.size()) return false;
+    return plots[index] >= 0;
+}
+
+// Linux XP2 RVA 0x270aaa0
+bool BuildQueue::HasBeenPlaced(GameCore::DistrictTypes eDistrict) const {
+    return GetConstructionPlot(GameCore::HashID(GameCore::Types::GetHash(eDistrict))) >= 0;
+}
+
+// Linux XP2 RVA 0x270ab80
+bool BuildQueue::HasBeenPlaced(GameCore::HashID eProductionHash) const {
+    return GetConstructionPlot(eProductionHash) >= 0;
+}
+
+// Linux XP2 RVA 0x270ab90
+int BuildQueue::NumEntries(GameCore::UnitTypes eUnit) const {
+    const auto index = GameCore::Types::GetIndex(eUnit);
+    int count = 0;
+    uint i = 0;
+    if (GetSize()) {
+        do {
+            const auto* node = GetAt(i);
+            if (node->eDirective == OrderTypes::ORDER_TRAIN && node->GetUnitType() == index) ++count;
+        } while (++i < GetSize());
+    }
+    return count;
+}
+
+// Linux XP2 RVA 0x270ac10
+int BuildQueue::NumEntries(GameCore::BuildingTypes eBuilding) const {
+    const auto index = GameCore::Types::GetIndex(eBuilding);
+    int count = 0;
+    uint i = 0;
+    if (GetSize()) {
+        do {
+            const auto* node = GetAt(i);
+            if (node->eDirective == OrderTypes::ORDER_CONSTRUCT && node->GetBuildingType() == index) ++count;
+        } while (++i < GetSize());
+    }
+    return count;
+}
+
+// Linux XP2 RVA 0x270ac90
+int BuildQueue::NumEntries(GameCore::DistrictTypes eDistrict) const {
+    const auto index = GameCore::Types::GetIndex(eDistrict);
+    int count = 0;
+    uint i = 0;
+    if (GetSize()) {
+        do {
+            const auto* node = GetAt(i);
+            if (node->eDirective == OrderTypes::ORDER_ZONE && node->GetDistrictType() == index) ++count;
+        } while (++i < GetSize());
+    }
+    return count;
+}
+
+// Linux XP2 RVA 0x270ad10
+int BuildQueue::NumEntries(GameCore::ProjectTypes eProject) const {
+    const auto index = GameCore::Types::GetIndex(eProject);
+    int count = 0;
+    uint i = 0;
+    if (GetSize()) {
+        do {
+            const auto* node = GetAt(i);
+            if (node->eDirective == OrderTypes::ORDER_ADVANCE && node->GetProjectType() == index) ++count;
+        } while (++i < GetSize());
+    }
+    return count;
+}
+
+// Linux XP2 RVA 0x270ad90
+int BuildQueue::NumEntries(GameCore::HashID eProductionHash) const {
+    if (!eProductionHash.IsHash()) return 0;
+    if (const auto* item = Definitions::GetBuildingDefinitions().Find(static_cast<uint>(eProductionHash)))
+        return NumEntries(static_cast<BuildingTypes>(item->GetCollectionIndex()));
+    if (const auto* item = Definitions::GetUnitDefinitions().Find(static_cast<uint>(eProductionHash)))
+        return NumEntries(static_cast<UnitTypes>(item->GetCollectionIndex()));
+    if (const auto* item = Definitions::GetDistrictDefinitions().Find(static_cast<uint>(eProductionHash)))
+        return NumEntries(static_cast<DistrictTypes>(item->GetCollectionIndex()));
+    if (const auto* item = Definitions::GetProjectDefinitions().Find(static_cast<uint>(eProductionHash)))
+        return NumEntries(static_cast<ProjectTypes>(item->GetCollectionIndex()));
+    return 0;
 }
 
 // Linux XP2 RVA 0x270aea0
@@ -822,6 +739,118 @@ int BuildQueue::GetNumConstructionsAtLocation(int iPlotIndex) const {
         } while (it != end);
     }
     return count;
+}
+
+// Linux XP2 RVA 0x270aef0
+void BuildQueue::GetConstructionsAtLocation(int iPlotIndex, GameCore::Cache::City::BuildQueue::BuildingTypeArray & kBuildings) const {
+    int index = 0;
+    for (short location : m_kValues.m_aiConstructionLoc) {
+        if (location == iPlotIndex) kBuildings.push_back(static_cast<BuildingTypes>(index));
+        ++index;
+    }
+}
+
+// Linux XP2 RVA 0x270af70
+int BuildQueue::GetPercentComplete(GameCore::HashID eType) const {
+    GameCore::Context::Globals::GetEngineUtility()->GetGameCoreLock();
+    int result = -1;
+    if (const GameCore::City::Instance * pkCity = GameCore::City::CManager::GetCity(m_pkParent->GetComponentID())) result = pkCity->GetBuildQueue().GetPercentComplete(eType);
+    GameCore::Context::Globals::GetEngineUtility()->ReleaseGameCoreLock();
+    return result;
+}
+
+// Linux XP2 RVA 0x270afe0
+int BuildQueue::GetPercentComplete(GameCore::UnitTypes eType) const {
+    GameCore::Context::Globals::GetEngineUtility()->GetGameCoreLock();
+    int result = -1;
+    if (const GameCore::City::Instance * pkCity = GameCore::City::CManager::GetCity(m_pkParent->GetComponentID())) result = pkCity->GetBuildQueue().GetPercentComplete(eType);
+    GameCore::Context::Globals::GetEngineUtility()->ReleaseGameCoreLock();
+    return result;
+}
+
+// Linux XP2 RVA 0x270b050
+int BuildQueue::GetPercentComplete(GameCore::BuildingTypes eType) const {
+    GameCore::Context::Globals::GetEngineUtility()->GetGameCoreLock();
+    int result = -1;
+    if (const GameCore::City::Instance * pkCity = GameCore::City::CManager::GetCity(m_pkParent->GetComponentID())) result = pkCity->GetBuildQueue().GetPercentComplete(eType);
+    GameCore::Context::Globals::GetEngineUtility()->ReleaseGameCoreLock();
+    return result;
+}
+
+// Linux XP2 RVA 0x270b0c0
+int BuildQueue::GetPercentComplete(GameCore::DistrictTypes eType) const {
+    GameCore::Context::Globals::GetEngineUtility()->GetGameCoreLock();
+    int result = -1;
+    if (const GameCore::City::Instance * pkCity = GameCore::City::CManager::GetCity(m_pkParent->GetComponentID())) result = pkCity->GetBuildQueue().GetPercentComplete(eType);
+    GameCore::Context::Globals::GetEngineUtility()->ReleaseGameCoreLock();
+    return result;
+}
+
+// Linux XP2 RVA 0x270b130
+int BuildQueue::GetPercentComplete(GameCore::ProjectTypes eType) const {
+    GameCore::Context::Globals::GetEngineUtility()->GetGameCoreLock();
+    int result = -1;
+    if (const GameCore::City::Instance * pkCity = GameCore::City::CManager::GetCity(m_pkParent->GetComponentID())) result = pkCity->GetBuildQueue().GetPercentComplete(eType);
+    GameCore::Context::Globals::GetEngineUtility()->ReleaseGameCoreLock();
+    return result;
+}
+
+// Linux XP2 RVA 0x270b1a0
+int BuildQueue::GetConstructionPlot(GameCore::BuildingTypes eBuilding) const {
+    const int index = static_cast<int>(GameCore::Types::GetIndex(eBuilding));
+    const auto& plots = m_kValues.m_aiConstructionLoc;
+    if (index >= plots.size()) return -1;
+    return plots[index];
+}
+
+// Linux XP2 RVA 0x270b1e0
+int BuildQueue::GetConstructionPlot(GameCore::DistrictTypes eDistrict) const {
+    return GetConstructionPlot(GameCore::HashID(GameCore::Types::GetHash(eDistrict)));
+}
+
+// Linux XP2 RVA 0x270aae0
+int BuildQueue::GetConstructionPlot(GameCore::HashID eProductionHash) const {
+    if (eProductionHash.IsIndex()) return GetConstructionPlot(static_cast<GameCore::BuildingTypes>(eProductionHash.ID));
+    const GameCore::BuildingTypes eBuilding = GameCore::Types::GetIndex(static_cast<GameCore::BuildingTypes>(eProductionHash.ID));
+    if (eBuilding != BuildingTypes::NO_BUILDING) return GetConstructionPlot(eBuilding);
+    GameCore::Context::Globals::GetEngineUtility()->GetGameCoreLock();
+    int result = -1;
+    if (const GameCore::City::Instance * pkCity = GameCore::City::CManager::GetCity(m_pkParent->GetComponentID())) result = pkCity->GetBuildQueue().GetConstructionPlot(eProductionHash);
+    GameCore::Context::Globals::GetEngineUtility()->ReleaseGameCoreLock();
+    return result;
+
+}
+
+// Linux XP2 RVA 0x270b210
+uint BuildQueue::GetConstructionLocationListSize() const {
+    return m_kValues.m_aiConstructionLoc.size();
+}
+
+// Linux XP2 RVA 0x270b220
+uint BuildQueue::GetConstructionLocationList(short * pkBuffer, uint uiBufferSize) const {
+    const auto& plots = m_kValues.m_aiConstructionLoc;
+    if (pkBuffer) {
+        const uint count = uiBufferSize < plots.size() ? uiBufferSize : plots.size();
+        if (count) std::memcpy(pkBuffer, plots.data(), count * sizeof(short));
+        return count;
+    }
+    return plots.size();
+}
+
+// Linux XP2 RVA 0x270b290
+void BuildQueue::GetUnitsProgress(int * pkBuffer, uint uiBufferSize) const {
+    if (!pkBuffer) return;
+    const auto& values = m_kValues.m_aiUnitProgress;
+    const uint count = uiBufferSize < values.size() ? uiBufferSize : values.size();
+    if (count) std::memcpy(pkBuffer, values.data(), count * sizeof(*pkBuffer));
+}
+
+// Linux XP2 RVA 0x270b2f0
+void BuildQueue::GetUnitsCost(int * pkBuffer, uint uiBufferSize) const {
+    if (!pkBuffer) return;
+    const auto& values = m_kValues.m_aiUnitCost;
+    const uint count = uiBufferSize < values.size() ? uiBufferSize : values.size();
+    if (count) std::memcpy(pkBuffer, values.data(), count * sizeof(*pkBuffer));
 }
 
 // Linux XP2 RVA 0x270b350
@@ -861,6 +890,69 @@ void BuildQueue::GetUnitsArmyResourceCost(int * pkBuffer, uint uiBufferSize) con
     if (!pkBuffer) return;
     const auto& values = m_kValues.m_aiUnitArmyResourceCost;
     const uint count = values.size() > uiBufferSize ? uiBufferSize : values.size();
+    if (count) std::memcpy(pkBuffer, values.data(), count * sizeof(*pkBuffer));
+}
+
+// Linux XP2 RVA 0x270b530
+uint BuildQueue::GetBuildingListSize() const {
+    return m_kValues.m_aiBuildingProgress.size();
+}
+
+// Linux XP2 RVA 0x270b540
+void BuildQueue::GetBuildingsProgress(int * pkBuffer, uint uiBufferSize) const {
+    if (!pkBuffer) return;
+    const auto& values = m_kValues.m_aiBuildingProgress;
+    const uint count = uiBufferSize < values.size() ? uiBufferSize : values.size();
+    if (count) std::memcpy(pkBuffer, values.data(), count * sizeof(*pkBuffer));
+}
+
+// Linux XP2 RVA 0x270b5a0
+void BuildQueue::GetBuildingsCost(int * pkBuffer, uint uiBufferSize) const {
+    if (!pkBuffer) return;
+    const auto& values = m_kValues.m_aiBuildingCost;
+    const uint count = uiBufferSize < values.size() ? uiBufferSize : values.size();
+    if (count) std::memcpy(pkBuffer, values.data(), count * sizeof(*pkBuffer));
+}
+
+// Linux XP2 RVA 0x270b600
+uint BuildQueue::GetDistrictListSize() const {
+    return m_kValues.m_aiDistrictProgress.size();
+}
+
+// Linux XP2 RVA 0x270b610
+void BuildQueue::GetDistrictsProgress(int * pkBuffer, uint uiBufferSize) const {
+    if (!pkBuffer) return;
+    const auto& values = m_kValues.m_aiDistrictProgress;
+    const uint count = uiBufferSize < values.size() ? uiBufferSize : values.size();
+    if (count) std::memcpy(pkBuffer, values.data(), count * sizeof(*pkBuffer));
+}
+
+// Linux XP2 RVA 0x270b670
+void BuildQueue::GetDistrictsCost(int * pkBuffer, uint uiBufferSize) const {
+    if (!pkBuffer) return;
+    const auto& values = m_kValues.m_aiDistrictCost;
+    const uint count = uiBufferSize < values.size() ? uiBufferSize : values.size();
+    if (count) std::memcpy(pkBuffer, values.data(), count * sizeof(*pkBuffer));
+}
+
+// Linux XP2 RVA 0x270b6d0
+uint BuildQueue::GetProjectListSize() const {
+    return m_kValues.m_aiProjectProgress.size();
+}
+
+// Linux XP2 RVA 0x270b6e0
+void BuildQueue::GetProjectsProgress(int * pkBuffer, uint uiBufferSize) const {
+    if (!pkBuffer) return;
+    const auto& values = m_kValues.m_aiProjectProgress;
+    const uint count = uiBufferSize < values.size() ? uiBufferSize : values.size();
+    if (count) std::memcpy(pkBuffer, values.data(), count * sizeof(*pkBuffer));
+}
+
+// Linux XP2 RVA 0x270b740
+void BuildQueue::GetProjectsCost(int * pkBuffer, uint uiBufferSize) const {
+    if (!pkBuffer) return;
+    const auto& values = m_kValues.m_aiProjectCost;
+    const uint count = uiBufferSize < values.size() ? uiBufferSize : values.size();
     if (count) std::memcpy(pkBuffer, values.data(), count * sizeof(*pkBuffer));
 }
 

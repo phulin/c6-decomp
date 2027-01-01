@@ -1,125 +1,243 @@
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Sight.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Game_EconomicManager.h"
+
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTreeUtility.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Memory.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Allocators.h"
+
 #include "CivTech/Libs/Types/Types_Array.h"
+
 #include "CivTech/Libs/Types/Types_Vector.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+
 #include "Civ6/Src/GameCore/Shared/Serialization_Helpers.h"
+
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Value_Manager.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Feature.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Terrain.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Improvement_Yields.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_EventManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Experience.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/BarbarianTribe_Instance.h"
+
 #include "Civ6/Src/GameCore/Shared/GameAttribute.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Targets.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Religious.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/CityBuild.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/CultureAi.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/GameEffects.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Military.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/OperationEvaluator.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/SiteEvaluator.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Research.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Diplomatic.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Buildings.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_CulturalIdentity.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Religion.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Growth.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/World_Congress.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/District_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Emergency_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Climate.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Diplomacy.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Archaeology.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Governor_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Region.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/Terrain_Builder.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Resources.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Culture.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Player_Operations_Types.h"
+
 #include "Civ6/Src/GameCore/Shared/Reflection_BaseInstance.h"
+
 #include "CivTech/Libs/Localization/include/Localization.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Core_Component_Container.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.inl"
+
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_UnitContainer.h"
+
 #include "Civ6/Src/GameCore/Shared/Optional.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ParentPtr.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+
 #include "CivTech/Libs/Types/Types_BaseMath.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchive.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariable.h"
+
 #include "CivTech/Libs/String/Common/String_Basic.h"
+
 #include "CivTech/Libs/Types/Types_BlockAllocator.h"
+
 #include "CivTech/Libs/Types/Types_Pair.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
+
 #include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
 #include "CivTech/Libs/Database/include/Database_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civic.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomAgendaForCivic.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Visibility.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Initializer.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Districts.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Governors.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_GreatPeoplePoints.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Influence.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Signals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Stats.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Techs.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Trade.h"
+
 #include "Civ6/Src/GameCore/Core/Common/City_IInstance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_Utility.h"
 
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/Start_Positioner.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/MapAnalysis.h"
 
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Manager.h"
+
 #include "Civ6/Src/GameCore/Core/Common/City_CManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Rules_Player.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Unit_CInstance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Unit_IInstance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Control_Instance.h"
+
 #include "Civ6/Src/GameCore/Shared/Random.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Archaeology.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Espionage.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_GreatPerson.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Hero.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Religion.h"
+
 #include "CivTech/Libs/String/Common/String_PaletteAllocator.h"
+
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Queue.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_RockBand.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Trade.h"
+
 #include <algorithm>
+
 #include <cstddef>
+
 #include <cstring>
 
 namespace Serialization {
@@ -147,6 +265,14 @@ AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Uni
 }
 
 namespace GameCore::Unit::Sight {
+
+// Linux XP2 RVA 0x2c45990
+AutoVariableString PlotEntry::toString() const {
+    AutoVariableString text;
+    text.reserve(0x40);
+    text.sprintf("Plot %d, ring %d", m_uiIndex, m_iRing);
+    return text;
+}
 
 // Linux XP2 RVA 0x2c459f0
 uint Manager::GetSightPlotBufferSize(int iSightRange) {
@@ -189,6 +315,19 @@ void Manager::UpdateMap(GameCore::Unit::Instance* pkInstance, const GameCore::Pl
             }
         }
     }
+}
+
+// Linux XP2 RVA 0x2c46af0
+void Manager::PolulateSight(GameCore::Unit::Instance* pkInstance, const GameCore::PlotCoord& kLoc) {
+    int iSightRange = pkInstance->m_kSightModifiers.get().GetSightRange();
+    if (iSightRange <= 0) return;
+    if (pkInstance->m_kSightPlots.get().size() != 0) return;
+
+    pkInstance->m_kSightPlots.edit().reserve(GetSightPlotBufferSize(iSightRange));
+    const bool bSeeThroughFeatures = pkInstance->CanSeeThroughFeatures();
+    const bool bSeeThroughTerrain = pkInstance->CanSeeThroughTerrain();
+    GetSightPlots(pkInstance->GetOwner(), iSightRange, kLoc.x, kLoc.y,
+                  bSeeThroughFeatures, bSeeThroughTerrain, pkInstance->m_kSightPlots.edit());
 }
 
 // Linux XP2 RVA 0x2c45c40
@@ -240,6 +379,40 @@ void Manager::DoUpdateMap(GameCore::Unit::Instance* pkInstance, const GameCore::
         GameCore::Game::Instance* pkGame = Context::Globals::GetGame();
         pkGame->GetSignals().OnPlotRevealed.Dispatch(pkInstance, pkPlot);
     }
+}
+
+// Linux XP2 RVA 0x2c46bb0
+int Manager::GetSightDistanceModifier(PlayerTypes ePlayer, int iPlotX, int iPlotY) {
+    const auto* plot = Context::Globals::GetMap()->GetPlot(iPlotX, iPlotY);
+    if (plot) {
+        int modifier = 0;
+        if (plot->GetTerrainType() != TerrainTypes::NO_TERRAIN) {
+            modifier = Definitions::GetTerrainDefinitions().At(static_cast<uint>(plot->GetTerrainType()))->GetSightModifier();
+        }
+        const auto* district = City::CManager::GetDistrictAt(plot->GetIndex());
+        if (district) {
+            const bool bDefensible = district->IsDefensible();
+            modifier = bDefensible ? 1 : modifier;
+        }
+        return modifier;
+    }
+    return 0;
+}
+
+// Linux XP2 RVA 0x2c46c40
+int Manager::GetSightThroughDistanceModifer(int iPlotX, int iPlotY, bool bIncludeFeatures, bool bIncludeTerrain) {
+    const auto* plot = Context::Globals::GetMap()->GetPlot(iPlotX, iPlotY);
+    if (plot) {
+        int modifier = 0;
+        if (bIncludeTerrain && plot->GetTerrainType() != TerrainTypes::NO_TERRAIN) {
+            modifier = Definitions::GetTerrainDefinitions().At(static_cast<uint>(plot->GetTerrainType()))->GetSightThroughModifier();
+        }
+        if (bIncludeFeatures && plot->GetFeatureType() != FeatureTypes::NO_FEATURE) {
+            modifier += Definitions::GetFeatureDefinitions().At(static_cast<uint>(plot->GetFeatureType()))->GetSightThroughModifier();
+        }
+        return modifier;
+    }
+    return 0;
 }
 
 // Linux XP2 RVA 0x2c45f70
@@ -481,53 +654,6 @@ void Manager::GetSightPlots(GameCore::PlayerTypes ePlayer, int iRange, int iCent
         }
         ++iPlotCounter;
     }
-}
-
-// Linux XP2 RVA 0x2c46af0
-void Manager::PolulateSight(GameCore::Unit::Instance* pkInstance, const GameCore::PlotCoord& kLoc) {
-    int iSightRange = pkInstance->m_kSightModifiers.get().GetSightRange();
-    if (iSightRange <= 0) return;
-    if (pkInstance->m_kSightPlots.get().size() != 0) return;
-
-    pkInstance->m_kSightPlots.edit().reserve(GetSightPlotBufferSize(iSightRange));
-    const bool bSeeThroughFeatures = pkInstance->CanSeeThroughFeatures();
-    const bool bSeeThroughTerrain = pkInstance->CanSeeThroughTerrain();
-    GetSightPlots(pkInstance->GetOwner(), iSightRange, kLoc.x, kLoc.y,
-                  bSeeThroughFeatures, bSeeThroughTerrain, pkInstance->m_kSightPlots.edit());
-}
-
-// Linux XP2 RVA 0x2c46bb0
-int Manager::GetSightDistanceModifier(PlayerTypes ePlayer, int iPlotX, int iPlotY) {
-    const auto* plot = Context::Globals::GetMap()->GetPlot(iPlotX, iPlotY);
-    if (plot) {
-        int modifier = 0;
-        if (plot->GetTerrainType() != TerrainTypes::NO_TERRAIN) {
-            modifier = Definitions::GetTerrainDefinitions().At(static_cast<uint>(plot->GetTerrainType()))->GetSightModifier();
-        }
-        const auto* district = City::CManager::GetDistrictAt(plot->GetIndex());
-        if (district) {
-            const bool bDefensible = district->IsDefensible();
-            modifier = bDefensible ? 1 : modifier;
-        }
-        return modifier;
-    }
-    return 0;
-}
-
-// Linux XP2 RVA 0x2c46c40
-int Manager::GetSightThroughDistanceModifer(int iPlotX, int iPlotY, bool bIncludeFeatures, bool bIncludeTerrain) {
-    const auto* plot = Context::Globals::GetMap()->GetPlot(iPlotX, iPlotY);
-    if (plot) {
-        int modifier = 0;
-        if (bIncludeTerrain && plot->GetTerrainType() != TerrainTypes::NO_TERRAIN) {
-            modifier = Definitions::GetTerrainDefinitions().At(static_cast<uint>(plot->GetTerrainType()))->GetSightThroughModifier();
-        }
-        if (bIncludeFeatures && plot->GetFeatureType() != FeatureTypes::NO_FEATURE) {
-            modifier += Definitions::GetFeatureDefinitions().At(static_cast<uint>(plot->GetFeatureType()))->GetSightThroughModifier();
-        }
-        return modifier;
-    }
-    return 0;
 }
 
 // Linux XP2 RVA 0x2c46cf0
@@ -877,14 +1003,6 @@ bool Manager::CanSeeDisplacedPlot(GameCore::PlayerTypes, const GameCore::Map::Pl
         }
     }
     return true;
-}
-
-// Linux XP2 RVA 0x2c45990
-AutoVariableString PlotEntry::toString() const {
-    AutoVariableString text;
-    text.reserve(0x40);
-    text.sprintf("Plot %d, ring %d", m_uiIndex, m_iRing);
-    return text;
 }
 
 } // namespace GameCore::Unit::Sight

@@ -1,142 +1,262 @@
 #include "Civ6/Src/GameCore/XP2/Common/Rules_Cities.h"
+
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Districts.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_BuildQueue.h"
+
 #include "Civ6/Src/GameCore/Core/Common/City_CManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Configuration_Game.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/District_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building_XP2.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District_XP2.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Feature.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Feature_XP2.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Climate.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_FalloutManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Rules_Economic.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/Start_Positioner.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/MapAnalysis.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_Utility.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Improvement_Builder.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Improvement_Yields.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Resource_Manager.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Plot_CityAttributes.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/Terrain_Builder.h"
+
 #include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_Terrain_Manager.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Influence.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Cities.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_EventManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Culture.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Stats.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameCoreTypes_Conversion.h"
+
 #include "Civ6/Src/GameCore/Shared/Reporting_Event.h"
+
 #include "Civ6/Src/GameCore/Shared/Reporting_Value.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Notifications/Notification_Instance.h"
+
 #include "Civ6/Src/GameCore/Shared/Reporting_Notification.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Rules_Manager.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_TeleportTo.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Control_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Region.h"
+
 #include "CivTech/Libs/Localization/include/Localization.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Trade_Graph.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Core_Component.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Core_Component_Container.h"
+
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariable.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Buildings.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Culture.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Growth.h"
+
 #include "Civ6/Src/GameCore/Core/Common/City_IInstance.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/CityOperations/City_Operations_Build.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Placement.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Power.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Religion.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Resources.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Configuration_Player.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_GameComponentID.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.inl"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_UnitContainer.h"
+
 #include "Civ6/Src/GameCore/Shared/Optional.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ParentPtr.h"
+
 #include "Civ6/Src/GameCore/Shared/Random.h"
+
 #include "Civ6/Src/GameCore/Shared/SharedParameters.h"
+
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_BaseHandler.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities_Queue.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities_WeightedVector.h"
+
 #include "CivTech/Libs/Types/Types_BaseMath.h"
+
 #include "Civ6/Src/GameCore/Shared/GameAttribute.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchive.h"
+
 #include "CivTech/Libs/String/Common/String_PaletteAllocator.h"
+
 #include "CivTech/Libs/String/Common/String_Basic.h"
+
 #include "CivTech/Libs/Types/Types_BlockAllocator.h"
+
 #include "CivTech/Libs/Types/Types_Vector.h"
+
 #include "CivTech/Libs/Types/Types_Pair.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+
 #include "Civ6/Src/GameCore/Core/Common/City_CInstance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Citizens.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Combat.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_CulturalIdentity.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Gold.h"
+
 #include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_BaseHandler.h"
+
 #include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_Request.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Configuration_Map.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+
 #include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+
 #include "CivTech/Libs/Database/include/Database_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Plot_Reflection.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_DiplomacyBlackboard.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civic.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomAgendaForCivic.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Visibility.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Initializer.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Districts.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Governors.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_GreatPeoplePoints.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Resources.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Signals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Techs.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Trade.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Rules_Cities_Shared.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Game_HeroesManager.h"
+
 #include "Civ6/Src/GameCore/Core/Common/City_Utility.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatWork.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatWorkObjectType.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Definition_Properties.h"
 
+#include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.h"
+
 namespace GameCore::Rules::Cities {
-
-// Linux XP2 RVA 0x2bd40e0
-bool Instance::IsKindOf(uint type) const {
-    if (type == 0 || type == 0xd65a8912) return true;
-    return false;
-}
-
-// Linux XP2 RVA 0x2bd4100
-bool Instance::IsFinalKindOf(uint type) const { return type == 0xd65a8912; }
 
 static Instance* ms_pkInstance = nullptr;
 
@@ -153,14 +273,41 @@ IInstance* Create() {
 // Linux XP2 RVA 0x2bd40d0
 Instance& Get() { return *ms_pkInstance; }
 
+// Linux XP2 RVA 0x2bd40e0
+bool Instance::IsKindOf(uint type) const {
+    if (type == 0 || type == 0xd65a8912) return true;
+    return false;
+}
+
+// Linux XP2 RVA 0x2bd4100
+bool Instance::IsFinalKindOf(uint type) const { return type == 0xd65a8912; }
+
+// Linux XP2 RVA 0x2bd4110
+Instance::Instance() : m_uiLastReadVersion(0) {}
+
 // Linux XP2 RVA 0x2bd4180
 void Instance::Read(::Serialization::IStream& stream) { stream >> m_uiLastReadVersion; }
+
+} // namespace GameCore::Rules::Cities
+
+// Linux XP2 RVA 0x2bd4190
+void GameCore::Rules::Cities::Instance::Write(::Serialization::OStream &) {}
+
+namespace GameCore::Rules::Cities {
 
 // Linux XP2 RVA 0x2bd41a0
 void Instance::Initialize() {
     m_uiLastReadVersion = 0;
     SubscribeToSignals();
 }
+
+} // namespace GameCore::Rules::Cities
+
+// Linux XP2 RVA 0x2bd4320
+void GameCore::Rules::Cities::Instance::InitializePostLoad() {
+}
+
+namespace GameCore::Rules::Cities {
 
 // Linux XP2 RVA 0x2bd4330
 void Instance::Uninitialize() {
@@ -175,6 +322,12 @@ void Instance::SubscribeToSignals() {
         GameCore::Message::Slot(this, &Instance::OnPlotCityOwnershipChanged));
     m_plotSubmergedStateChanged = GameCore::Game::GetInstance().GetSignals().OnPlotSubmergedStateChanged.Subscribe(
         GameCore::Message::Slot(this, &Instance::OnPlotSubmergedStateChanged));
+}
+
+// Linux XP2 RVA 0x2bd4360
+void Instance::UnsubscribeFromSignals() {
+    m_plotCityOwnershipChanged.Unsubscribe();
+    m_plotSubmergedStateChanged.Unsubscribe();
 }
 
 // Linux XP2 RVA 0x2bd4380
@@ -285,6 +438,107 @@ void Instance::OnConstructionComplete(GameCore::BuildingTypes eBuilding,
         WonderConstructionComplete(eBuilding, kBuildingLocation, pkCity, bFromTransfer);
 }
 
+// Linux XP2 RVA 0x2bd49e0
+void Instance::OnPostConstructionComplete(GameCore::BuildingTypes eBuilding,
+                                          GameCore::PlotCoord kBuildingLocation,
+                                          GameCore::City::Instance* pkCity,
+                                          bool bFromTransfer) {
+    auto& kPlayerManager = GameCore::Player::Manager::GetInstance();
+    (void)kPlayerManager.GetPlayer(pkCity->GetOwner());
+    const GameCore::Definition::BuildingReference buildingDefinition =
+        GameCore::Definitions::GetBuildingDefinitions().At(
+        static_cast<std::uint32_t>(eBuilding));
+    if (!buildingDefinition || !buildingDefinition->IsIsWonder()) return;
+    PostWonderConstructionComplete(eBuilding, kBuildingLocation, pkCity, bFromTransfer);
+}
+
+// Linux XP2 RVA 0x2bd4a70
+void SendWonderCompletedByMetPlayerNotification(
+    const GameCore::Player::Instance& kToPlayer,
+    const GameCore::Player::Instance& kWonderPlayer,
+    const GameCore::Definition::Building& kWonderDefinition,
+    const GameCore::PlotCoord& kWonderLocation) {
+    Localization::String szMessage;
+    Localization::String szSummary;
+    szMessage = static_cast<const Localization::String&>(Localization::Lookup("LOC_NOTIFICATION_WONDER_COMPLETED_MESSAGE"));
+    szSummary = static_cast<const Localization::String&>(Localization::Lookup("LOC_NOTIFICATION_WONDER_COMPLETED_SUMMARY"));
+    szSummary << GameCore::Context::Globals::GetConfiguration()->GetPlayerConfiguration(static_cast<uint>(kWonderPlayer.GetID())).GetPlayerName();
+    szSummary << kWonderDefinition.GetName();
+    if (kToPlayer.GetVisibility().IsVisible(kWonderLocation)) {
+        GameCore::Reporting::Notification::Send(kToPlayer.GetID(), 0x7cacc6ff, kWonderLocation, szMessage, szSummary);
+    } else {
+        Data::TypedVariantVectorMap kDummyValues;
+        GameCore::Reporting::Notification::Send(kToPlayer.GetID(), 0x7cacc6ff, szMessage, szSummary, kDummyValues);
+    }
+}
+
+// Linux XP2 RVA 0x2bd4c70
+void SendWonderCompletedByUnmetPlayerNotification(
+    const GameCore::Player::Instance& kToPlayer,
+    const GameCore::Definition::Building& kWonderDefinition) {
+    Data::TypedVariantVectorMap kDummyValues;
+    Localization::String szMessage;
+    Localization::String szSummary;
+    szMessage = Localization::Lookup("LOC_NOTIFICATION_WONDER_COMPLETED_MESSAGE");
+    szSummary = Localization::Lookup("LOC_NOTIFICATION_WONDER_COMPLETED_UNMET_PLAYER_SUMMARY");
+    szSummary << kWonderDefinition.GetName();
+    GameCore::Reporting::Notification::Send(kToPlayer.GetID(), 0x7cacc6ff, szMessage, szSummary, kDummyValues);
+}
+
+// Linux XP2 RVA 0x2bd4de0
+void Instance::WonderConstructionComplete(GameCore::BuildingTypes eBuilding,
+                                          GameCore::PlotCoord kLocation,
+                                          GameCore::City::Instance* pkCity,
+                                          bool bFromTransfer) {
+    const GameCore::Definition::BuildingReference buildingDefinition =
+        GameCore::Definitions::GetBuildingDefinitions().At(
+        static_cast<std::uint32_t>(eBuilding));
+    if (!buildingDefinition || bFromTransfer || !buildingDefinition->IsIsWonder()) return;
+
+    auto& kCityPlayer = GameCore::Player::Manager::GetInstance().GetPlayer(pkCity->GetOwner());
+    const auto& kGameConfig = *GameCore::Context::Globals::GetConfiguration();
+    for (auto* pkPlayer : GameCore::Player::Manager::GetInstance().GetAlive()) {
+        if (!pkPlayer->IsHuman()) continue;
+        if (kGameConfig.IsAnyMultiplayer()) {
+            if (pkPlayer->GetID() == kCityPlayer.GetID()) {
+                Localization::String szMessage;
+                Localization::String szSummary;
+                szMessage = Localization::Lookup("LOC_NOTIFICATION_WONDER_COMPLETED_MESSAGE");
+                szSummary = Localization::Lookup(
+                    "LOC_NOTIFICATION_WONDER_COMPLETED_HOTSEAT_CURRENT_PLAYER_SUMMARY");
+                szSummary << buildingDefinition->GetName();
+                GameCore::Reporting::Notification::Send(pkPlayer->GetID(),
+                    0x7cacc6ff, kLocation, szMessage, szSummary);
+            } else if (pkPlayer->GetDiplomacy().HasMet(kCityPlayer.GetID())) {
+                SendWonderCompletedByMetPlayerNotification(
+                    *pkPlayer, kCityPlayer, *buildingDefinition, kLocation);
+            } else {
+                SendWonderCompletedByUnmetPlayerNotification(*pkPlayer, *buildingDefinition);
+            }
+        } else if (pkPlayer->GetID() != pkCity->GetOwner()) {
+            if (pkPlayer->GetDiplomacy().HasMet(pkCity->GetOwner()))
+                SendWonderCompletedByMetPlayerNotification(
+                    *pkPlayer, kCityPlayer, *buildingDefinition, kLocation);
+            else
+                SendWonderCompletedByUnmetPlayerNotification(*pkPlayer, *buildingDefinition);
+        }
+    }
+    RemoveWonderFromCities(eBuilding, pkCity->GetComponentID());
+}
+
+// Linux XP2 RVA 0x2bd5110
+void Instance::PostWonderConstructionComplete(GameCore::BuildingTypes eBuilding,
+                                              GameCore::PlotCoord,
+                                              GameCore::City::Instance* pkCity,
+                                              bool bFromTransfer) {
+    const auto* buildingDefinition = GameCore::Definitions::GetBuildingDefinitions().At(
+        static_cast<std::uint32_t>(eBuilding));
+    if (!buildingDefinition || bFromTransfer || !buildingDefinition->IsIsWonder() || !pkCity) return;
+    if (pkCity->GetWonderGrantEnvoys() <= 0) return;
+    auto& player = GameCore::Player::Manager::GetInstance().GetPlayer(pkCity->GetOwner());
+    player.EditInfluence().ChangeTokensToGive(pkCity->GetWonderGrantEnvoys());
+}
+
 // Linux XP2 RVA 0x2bd51a0
 void Instance::OnBuildingRemoved(GameCore::BuildingTypes eBuilding,
                                  GameCore::PlotCoord kBuildingLocation,
@@ -356,43 +610,6 @@ void Instance::OnPlotCityOwnershipChanged(const GameCore::PlotCoord& kLocation,
     }
 }
 
-// Linux XP2 RVA 0x2bd68e0
-void Instance::OnPlotSubmergedStateChanged(const GameCore::PlotCoord& kLocation, bool) {
-    if (!GameCore::Context::Globals::IsShuttingDown()) {
-        auto& kMap = GameCore::Map::EditInstance();
-        auto* pkPlot = kMap.EditPlot(kLocation);
-        if (pkPlot) {
-            const GameCore::Player::CityID kCityID = pkPlot->GetCityAttributes().GetOwningCity();
-            auto* pkCity = GameCore::City::CManager::EditCity(kCityID);
-            if (pkCity) {
-                const auto& kCityBuildQueue = pkCity->GetBuildQueue();
-
-                const auto& kBuildingDefs = GameCore::Definitions::GetBuildingDefinitions();
-                const int iBuildingDefCount = static_cast<int>(kBuildingDefs.size());
-
-                for (int eBuilding = 0; eBuilding < iBuildingDefCount; ++eBuilding) {
-                    const int iBuildingPlotIndex = kCityBuildQueue.GetConstructionPlot(eBuilding);
-                    if (iBuildingPlotIndex >= 0) {
-                        const auto* buildingDefinition = kBuildingDefs.At(static_cast<std::uint32_t>(eBuilding));
-                        if (buildingDefinition) {
-                            const auto* const buildingDefXp2 = GameCore::Definitions::GetBuilding_XP2Definitions().Find(buildingDefinition->GetBuildingTypeHash());
-                            if (buildingDefXp2 && buildingDefXp2->IsBlocksCoastalFlooding()) {
-                                const GameCore::PlotCoord kBuildingLocation = kMap.GetPlotXY(iBuildingPlotIndex);
-
-                                GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0x7c6d0e38, 0x28a6f43a),
-                                    GameCore::Reporting::Value(0x23739f42, kCityID),
-                                    GameCore::Reporting::Value(0x1f17221, eBuilding),
-                                    GameCore::Reporting::Value(0x8c468e3c, kBuildingLocation),
-                                    GameCore::Reporting::Value(0xfb41beaa, kLocation));
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
-}
-
 // Linux XP2 RVA 0x2bd5680
 void Instance::EnumerateCityMinimumDistancePlots(
     const GameCore::City::Instance* pkCity,
@@ -444,55 +661,6 @@ GameCore::Player::CityID Instance::FindCityWithinMinimumDistanceToCity(
         }
     }
     return GameCore::Player::CityID();
-}
-
-// Linux XP2 RVA 0x2bd64d0
-GameCore::DistrictTypes Instance::GetCanalDistrict() {
-    const auto& districtsXP2 = GameCore::Definitions::GetDistrict_XP2Definitions();
-    for (const auto* kDistrictXP2 : districtsXP2) {
-        if (!kDistrictXP2->IsCanal()) continue;
-        const auto& definitions = GameCore::Definitions::GetDistrictDefinitions();
-        const auto* pkDistrict = definitions.Find(
-            kDistrictXP2->GetDistrictTypeHash());
-        if (pkDistrict) return static_cast<GameCore::DistrictTypes>(pkDistrict->GetCollectionIndex());
-    }
-    return static_cast<GameCore::DistrictTypes>(-1);
-}
-
-// Linux XP2 RVA 0x2bd6560
-void Instance::MarkAdjacentCitiesNavigable(GameCore::Map::Plot::Instance* pkPlot) {
-    auto* editMap = GameCore::Context::Globals::EditMap();
-    for (int dir = 0; dir < 6; ++dir) {
-        const GameCore::PlotCoord kLocation = pkPlot->GetLocation();
-        auto* neighbor = editMap->EditAdjacentPlot(kLocation, static_cast<GameCore::DirectionTypes>(dir));
-        if (!neighbor || !neighbor->IsCity()) continue;
-        if (!neighbor->GetCityAttributes().IsDomainValid(static_cast<GameCore::DomainMask>(1)))
-            neighbor->EditCityAttributes().SetDomainValid(static_cast<GameCore::DomainMask>(1), true);
-    }
-}
-
-// Linux XP2 RVA 0x2bd6610
-bool Instance::IsAdjacentToCanalWonder(GameCore::PlotCoord kLocation, bool bWonderComplete) {
-    GameCore::BuildingTypes eCanalWonder = static_cast<GameCore::BuildingTypes>(-1);
-    const auto& buildings = GameCore::Definitions::GetBuildingDefinitions();
-    const auto& buildingsXP2 = GameCore::Definitions::GetBuilding_XP2Definitions();
-    for (const auto& kBuilding : buildings) {
-        const auto* pkBuildingInfo = buildings.Find(kBuilding->GetBuildingTypeHash());
-        const auto* pkXP2BuildingInfo = buildingsXP2.Find(pkBuildingInfo->GetBuildingTypeHash());
-        if (pkXP2BuildingInfo && pkXP2BuildingInfo->IsCanalWonder())
-            eCanalWonder = static_cast<GameCore::BuildingTypes>(kBuilding->GetCollectionIndex());
-    }
-    if (eCanalWonder == static_cast<GameCore::BuildingTypes>(-1)) return false;
-
-    for (int iI = 0; iI < 6; ++iI) {
-        const auto* pkAdjacentPlot = GameCore::Context::Globals::GetMap()->GetAdjacentPlot(
-            kLocation, static_cast<GameCore::DirectionTypes>(iI));
-        if (!pkAdjacentPlot || pkAdjacentPlot->GetOwner() == static_cast<GameCore::PlayerTypes>(-1))
-            continue;
-        if (pkAdjacentPlot->GetCityAttributes().GetWonderType() == eCanalWonder)
-            return pkAdjacentPlot->GetCityAttributes().IsWonderComplete() == bWonderComplete;
-    }
-    return false;
 }
 
 // Linux XP2 RVA 0x2bd5920
@@ -699,72 +867,120 @@ GameCore::DirectionTypes Instance::GetCanalWonderDirection(const GameCore::Map::
     return static_cast<GameCore::DirectionTypes>(-1);
 }
 
-// Linux XP2 RVA 0x2bd49e0
-void Instance::OnPostConstructionComplete(GameCore::BuildingTypes eBuilding,
-                                          GameCore::PlotCoord kBuildingLocation,
-                                          GameCore::City::Instance* pkCity,
-                                          bool bFromTransfer) {
-    auto& kPlayerManager = GameCore::Player::Manager::GetInstance();
-    (void)kPlayerManager.GetPlayer(pkCity->GetOwner());
-    const GameCore::Definition::BuildingReference buildingDefinition =
-        GameCore::Definitions::GetBuildingDefinitions().At(
-        static_cast<std::uint32_t>(eBuilding));
-    if (!buildingDefinition || !buildingDefinition->IsIsWonder()) return;
-    PostWonderConstructionComplete(eBuilding, kBuildingLocation, pkCity, bFromTransfer);
+// Linux XP2 RVA 0x2bd64d0
+GameCore::DistrictTypes Instance::GetCanalDistrict() {
+    const auto& districtsXP2 = GameCore::Definitions::GetDistrict_XP2Definitions();
+    for (const auto* kDistrictXP2 : districtsXP2) {
+        if (!kDistrictXP2->IsCanal()) continue;
+        const auto& definitions = GameCore::Definitions::GetDistrictDefinitions();
+        const auto* pkDistrict = definitions.Find(
+            kDistrictXP2->GetDistrictTypeHash());
+        if (pkDistrict) return static_cast<GameCore::DistrictTypes>(pkDistrict->GetCollectionIndex());
+    }
+    return static_cast<GameCore::DistrictTypes>(-1);
 }
 
-// Linux XP2 RVA 0x2bd5110
-void Instance::PostWonderConstructionComplete(GameCore::BuildingTypes eBuilding,
-                                              GameCore::PlotCoord,
-                                              GameCore::City::Instance* pkCity,
-                                              bool bFromTransfer) {
-    const auto* buildingDefinition = GameCore::Definitions::GetBuildingDefinitions().At(
-        static_cast<std::uint32_t>(eBuilding));
-    if (!buildingDefinition || bFromTransfer || !buildingDefinition->IsIsWonder() || !pkCity) return;
-    if (pkCity->GetWonderGrantEnvoys() <= 0) return;
-    auto& player = GameCore::Player::Manager::GetInstance().GetPlayer(pkCity->GetOwner());
-    player.EditInfluence().ChangeTokensToGive(pkCity->GetWonderGrantEnvoys());
+// Linux XP2 RVA 0x2bd6560
+void Instance::MarkAdjacentCitiesNavigable(GameCore::Map::Plot::Instance* pkPlot) {
+    auto* editMap = GameCore::Context::Globals::EditMap();
+    for (int dir = 0; dir < 6; ++dir) {
+        const GameCore::PlotCoord kLocation = pkPlot->GetLocation();
+        auto* neighbor = editMap->EditAdjacentPlot(kLocation, static_cast<GameCore::DirectionTypes>(dir));
+        if (!neighbor || !neighbor->IsCity()) continue;
+        if (!neighbor->GetCityAttributes().IsDomainValid(static_cast<GameCore::DomainMask>(1)))
+            neighbor->EditCityAttributes().SetDomainValid(static_cast<GameCore::DomainMask>(1), true);
+    }
 }
 
-// Linux XP2 RVA 0x2bd4de0
-void Instance::WonderConstructionComplete(GameCore::BuildingTypes eBuilding,
-                                          GameCore::PlotCoord kLocation,
-                                          GameCore::City::Instance* pkCity,
-                                          bool bFromTransfer) {
-    const GameCore::Definition::BuildingReference buildingDefinition =
-        GameCore::Definitions::GetBuildingDefinitions().At(
-        static_cast<std::uint32_t>(eBuilding));
-    if (!buildingDefinition || bFromTransfer || !buildingDefinition->IsIsWonder()) return;
+// Linux XP2 RVA 0x2bd6610
+bool Instance::IsAdjacentToCanalWonder(GameCore::PlotCoord kLocation, bool bWonderComplete) {
+    GameCore::BuildingTypes eCanalWonder = static_cast<GameCore::BuildingTypes>(-1);
+    const auto& buildings = GameCore::Definitions::GetBuildingDefinitions();
+    const auto& buildingsXP2 = GameCore::Definitions::GetBuilding_XP2Definitions();
+    for (const auto& kBuilding : buildings) {
+        const auto* pkBuildingInfo = buildings.Find(kBuilding->GetBuildingTypeHash());
+        const auto* pkXP2BuildingInfo = buildingsXP2.Find(pkBuildingInfo->GetBuildingTypeHash());
+        if (pkXP2BuildingInfo && pkXP2BuildingInfo->IsCanalWonder())
+            eCanalWonder = static_cast<GameCore::BuildingTypes>(kBuilding->GetCollectionIndex());
+    }
+    if (eCanalWonder == static_cast<GameCore::BuildingTypes>(-1)) return false;
 
-    auto& kCityPlayer = GameCore::Player::Manager::GetInstance().GetPlayer(pkCity->GetOwner());
-    const auto& kGameConfig = *GameCore::Context::Globals::GetConfiguration();
-    for (auto* pkPlayer : GameCore::Player::Manager::GetInstance().GetAlive()) {
-        if (!pkPlayer->IsHuman()) continue;
-        if (kGameConfig.IsAnyMultiplayer()) {
-            if (pkPlayer->GetID() == kCityPlayer.GetID()) {
-                Localization::String szMessage;
-                Localization::String szSummary;
-                szMessage = Localization::Lookup("LOC_NOTIFICATION_WONDER_COMPLETED_MESSAGE");
-                szSummary = Localization::Lookup(
-                    "LOC_NOTIFICATION_WONDER_COMPLETED_HOTSEAT_CURRENT_PLAYER_SUMMARY");
-                szSummary << buildingDefinition->GetName();
-                GameCore::Reporting::Notification::Send(pkPlayer->GetID(),
-                    0x7cacc6ff, kLocation, szMessage, szSummary);
-            } else if (pkPlayer->GetDiplomacy().HasMet(kCityPlayer.GetID())) {
-                SendWonderCompletedByMetPlayerNotification(
-                    *pkPlayer, kCityPlayer, *buildingDefinition, kLocation);
-            } else {
-                SendWonderCompletedByUnmetPlayerNotification(*pkPlayer, *buildingDefinition);
+    for (int iI = 0; iI < 6; ++iI) {
+        const auto* pkAdjacentPlot = GameCore::Context::Globals::GetMap()->GetAdjacentPlot(
+            kLocation, static_cast<GameCore::DirectionTypes>(iI));
+        if (!pkAdjacentPlot || pkAdjacentPlot->GetOwner() == static_cast<GameCore::PlayerTypes>(-1))
+            continue;
+        if (pkAdjacentPlot->GetCityAttributes().GetWonderType() == eCanalWonder)
+            return pkAdjacentPlot->GetCityAttributes().IsWonderComplete() == bWonderComplete;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x2bd6740
+bool Instance::OnPreCreateWonder(GameCore::BuildingTypes eWonderType,
+                                 const GameCore::Map::Plot::Instance* pkWonderPlot,
+                                 GameCore::City::Instance& kCity) {
+    bool bResult = true;
+    const auto& buildings = GameCore::Definitions::GetBuilding_XP2Definitions();
+    const auto* pkXP2BuildingInfo = buildings.Find(GameCore::Types::GetHash(eWonderType));
+    if (pkXP2BuildingInfo && pkXP2BuildingInfo->IsCanalWonder()) {
+        const auto eCanalDistrict = GetCanalDistrict();
+        const auto* pkCanalDef = GameCore::Definitions::GetDistrictDefinitions().At(
+            static_cast<std::uint32_t>(eCanalDistrict));
+        if (pkCanalDef) {
+            GameCore::DirectionTypes eCanalDirection = GetCanalWonderDirection(pkWonderPlot);
+            const auto& kMap = GameCore::Map::GetInstance();
+            const auto* pkAdjacentPlot = kMap.GetAdjacentPlot(pkWonderPlot->GetLocation(), eCanalDirection);
+            if (pkAdjacentPlot && !pkAdjacentPlot->IsShallowWater() && !pkAdjacentPlot->IsCity()) {
+                kCity.EditBuildQueue().PreCreateCanalConnection(
+                    *pkCanalDef, pkAdjacentPlot->GetLocation(), pkWonderPlot->GetLocation());
             }
-        } else if (pkPlayer->GetID() != pkCity->GetOwner()) {
-            if (pkPlayer->GetDiplomacy().HasMet(pkCity->GetOwner()))
-                SendWonderCompletedByMetPlayerNotification(
-                    *pkPlayer, kCityPlayer, *buildingDefinition, kLocation);
-            else
-                SendWonderCompletedByUnmetPlayerNotification(*pkPlayer, *buildingDefinition);
+            const auto* pkOppositePlot = kMap.GetAdjacentPlot(pkWonderPlot->GetLocation(),
+                GameCore::Map::Hexspace::Direction::TurnAround(static_cast<int>(eCanalDirection)));
+            if (pkOppositePlot && !pkOppositePlot->IsShallowWater() && !pkOppositePlot->IsCity()) {
+                kCity.EditBuildQueue().PreCreateCanalConnection(
+                    *pkCanalDef, pkOppositePlot->GetLocation(), pkWonderPlot->GetLocation());
+            }
         }
     }
-    RemoveWonderFromCities(eBuilding, pkCity->GetComponentID());
+    return bResult;
+}
+
+// Linux XP2 RVA 0x2bd68e0
+void Instance::OnPlotSubmergedStateChanged(const GameCore::PlotCoord& kLocation, bool) {
+    if (!GameCore::Context::Globals::IsShuttingDown()) {
+        auto& kMap = GameCore::Map::EditInstance();
+        auto* pkPlot = kMap.EditPlot(kLocation);
+        if (pkPlot) {
+            const GameCore::Player::CityID kCityID = pkPlot->GetCityAttributes().GetOwningCity();
+            auto* pkCity = GameCore::City::CManager::EditCity(kCityID);
+            if (pkCity) {
+                const auto& kCityBuildQueue = pkCity->GetBuildQueue();
+
+                const auto& kBuildingDefs = GameCore::Definitions::GetBuildingDefinitions();
+                const int iBuildingDefCount = static_cast<int>(kBuildingDefs.size());
+
+                for (int eBuilding = 0; eBuilding < iBuildingDefCount; ++eBuilding) {
+                    const int iBuildingPlotIndex = kCityBuildQueue.GetConstructionPlot(eBuilding);
+                    if (iBuildingPlotIndex >= 0) {
+                        const auto* buildingDefinition = kBuildingDefs.At(static_cast<std::uint32_t>(eBuilding));
+                        if (buildingDefinition) {
+                            const auto* const buildingDefXp2 = GameCore::Definitions::GetBuilding_XP2Definitions().Find(buildingDefinition->GetBuildingTypeHash());
+                            if (buildingDefXp2 && buildingDefXp2->IsBlocksCoastalFlooding()) {
+                                const GameCore::PlotCoord kBuildingLocation = kMap.GetPlotXY(iBuildingPlotIndex);
+
+                                GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0x7c6d0e38, 0x28a6f43a),
+                                    GameCore::Reporting::Value(0x23739f42, kCityID),
+                                    GameCore::Reporting::Value(0x1f17221, eBuilding),
+                                    GameCore::Reporting::Value(0x8c468e3c, kBuildingLocation),
+                                    GameCore::Reporting::Value(0xfb41beaa, kLocation));
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
 }
 
 // Linux XP2 RVA 0x2bd6b30
@@ -837,95 +1053,6 @@ void Instance::RemoveWonderFromCities(
             if (bQueueChanged) itrCity->EditBuildQueue().CheckActiveProduction();
         }
     }
-}
-
-// Linux XP2 RVA 0x2bd6740
-bool Instance::OnPreCreateWonder(GameCore::BuildingTypes eWonderType,
-                                 const GameCore::Map::Plot::Instance* pkWonderPlot,
-                                 GameCore::City::Instance& kCity) {
-    bool bResult = true;
-    const auto& buildings = GameCore::Definitions::GetBuilding_XP2Definitions();
-    const auto* pkXP2BuildingInfo = buildings.Find(GameCore::Types::GetHash(eWonderType));
-    if (pkXP2BuildingInfo && pkXP2BuildingInfo->IsCanalWonder()) {
-        const auto eCanalDistrict = GetCanalDistrict();
-        const auto* pkCanalDef = GameCore::Definitions::GetDistrictDefinitions().At(
-            static_cast<std::uint32_t>(eCanalDistrict));
-        if (pkCanalDef) {
-            GameCore::DirectionTypes eCanalDirection = GetCanalWonderDirection(pkWonderPlot);
-            const auto& kMap = GameCore::Map::GetInstance();
-            const auto* pkAdjacentPlot = kMap.GetAdjacentPlot(pkWonderPlot->GetLocation(), eCanalDirection);
-            if (pkAdjacentPlot && !pkAdjacentPlot->IsShallowWater() && !pkAdjacentPlot->IsCity()) {
-                kCity.EditBuildQueue().PreCreateCanalConnection(
-                    *pkCanalDef, pkAdjacentPlot->GetLocation(), pkWonderPlot->GetLocation());
-            }
-            const auto* pkOppositePlot = kMap.GetAdjacentPlot(pkWonderPlot->GetLocation(),
-                GameCore::Map::Hexspace::Direction::TurnAround(static_cast<int>(eCanalDirection)));
-            if (pkOppositePlot && !pkOppositePlot->IsShallowWater() && !pkOppositePlot->IsCity()) {
-                kCity.EditBuildQueue().PreCreateCanalConnection(
-                    *pkCanalDef, pkOppositePlot->GetLocation(), pkWonderPlot->GetLocation());
-            }
-        }
-    }
-    return bResult;
-}
-
-} // namespace GameCore::Rules::Cities
-
-#include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.h"
-
-namespace GameCore::Rules::Cities {
-
-// Linux XP2 RVA 0x2bd4a70
-void SendWonderCompletedByMetPlayerNotification(
-    const GameCore::Player::Instance& kToPlayer,
-    const GameCore::Player::Instance& kWonderPlayer,
-    const GameCore::Definition::Building& kWonderDefinition,
-    const GameCore::PlotCoord& kWonderLocation) {
-    Localization::String szMessage;
-    Localization::String szSummary;
-    szMessage = static_cast<const Localization::String&>(Localization::Lookup("LOC_NOTIFICATION_WONDER_COMPLETED_MESSAGE"));
-    szSummary = static_cast<const Localization::String&>(Localization::Lookup("LOC_NOTIFICATION_WONDER_COMPLETED_SUMMARY"));
-    szSummary << GameCore::Context::Globals::GetConfiguration()->GetPlayerConfiguration(static_cast<uint>(kWonderPlayer.GetID())).GetPlayerName();
-    szSummary << kWonderDefinition.GetName();
-    if (kToPlayer.GetVisibility().IsVisible(kWonderLocation)) {
-        GameCore::Reporting::Notification::Send(kToPlayer.GetID(), 0x7cacc6ff, kWonderLocation, szMessage, szSummary);
-    } else {
-        Data::TypedVariantVectorMap kDummyValues;
-        GameCore::Reporting::Notification::Send(kToPlayer.GetID(), 0x7cacc6ff, szMessage, szSummary, kDummyValues);
-    }
-}
-
-// Linux XP2 RVA 0x2bd4c70
-void SendWonderCompletedByUnmetPlayerNotification(
-    const GameCore::Player::Instance& kToPlayer,
-    const GameCore::Definition::Building& kWonderDefinition) {
-    Data::TypedVariantVectorMap kDummyValues;
-    Localization::String szMessage;
-    Localization::String szSummary;
-    szMessage = Localization::Lookup("LOC_NOTIFICATION_WONDER_COMPLETED_MESSAGE");
-    szSummary = Localization::Lookup("LOC_NOTIFICATION_WONDER_COMPLETED_UNMET_PLAYER_SUMMARY");
-    szSummary << kWonderDefinition.GetName();
-    GameCore::Reporting::Notification::Send(kToPlayer.GetID(), 0x7cacc6ff, szMessage, szSummary, kDummyValues);
-}
-
-// Linux XP2 RVA 0x2bd4110
-Instance::Instance() : m_uiLastReadVersion(0) {}
-
-} // namespace GameCore::Rules::Cities
-
-// Linux XP2 RVA 0x2bd4190
-void GameCore::Rules::Cities::Instance::Write(::Serialization::OStream &) {}
-
-// Linux XP2 RVA 0x2bd4320
-void GameCore::Rules::Cities::Instance::InitializePostLoad() {
-}
-
-namespace GameCore::Rules::Cities {
-
-// Linux XP2 RVA 0x2bd4360
-void Instance::UnsubscribeFromSignals() {
-    m_plotCityOwnershipChanged.Unsubscribe();
-    m_plotSubmergedStateChanged.Unsubscribe();
 }
 
 } // namespace GameCore::Rules::Cities

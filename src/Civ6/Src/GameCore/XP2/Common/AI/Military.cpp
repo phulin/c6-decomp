@@ -1,317 +1,668 @@
 #include "CivTech/Libs/AutoVariable/FAutoVariable.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Military.h"
+
 #include "Civ6/Src/GameCore/Shared/Serialization_Helpers.h"
+
 #include "Civ6/Src/GameCore/Shared/GameAttribute.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/MapChanges.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTree.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/Blackboard.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BoostSupport.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/CityBuild.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Homeland.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/OperationEvaluator.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/SiteEvaluator.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Research.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Buildings.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_CulturalIdentity.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Religion.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Growth.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Formation_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Game_Capabilities.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Game_EconomicManager.h"
+
 #include "Civ6/Src/GameCore/Shared/Reflection_BaseInstance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Sight.h"
+
 #include "CivTech/Libs/Localization/include/Localization.h"
+
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
+
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTreeUtility.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Memory.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Allocators.h"
+
 #include "Civ6/Src/GameCore/Interfaces/RecycledIDContainer.h"
+
 #include "CivTech/Libs/Types/Types_BaseMath.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchive.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.h"
+
 #include "CivTech/Libs/String/Common/String_Basic.h"
+
 #include "CivTech/Libs/String/Common/String_Buffer.h"
+
 #include "CivTech/Libs/String/Common/String_PaletteAllocator.h"
+
 #include "CivTech/Libs/Types/Types_Array.h"
+
 #include "CivTech/Libs/Types/Types_Vector.h"
+
 #include "CivTech/Libs/Types/Types_Pair.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+
 #include "CivTech/Libs/Platform/MultiPlatform/Platform_TBBJobManager.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_JobManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Operation.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_AiOperationType.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_AiScoutUse.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_PseudoYield.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Technology.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitPromotionClass.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Diplomacy.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Culture.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/CivKnowledge.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
+
 #include "Civ6/Src/GameCore/Shared/Optional.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+
 #include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
 #include "CivTech/Libs/Database/include/Database_Interfaces.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
+
 #include "CivTech/Libs/String/Common/String_Base.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Assert.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_dprintf.h"
+
 #include "CivTech/Libs/String/Common/String_Encoding.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_IDType.h"
+
 #include "Civ6/Src/GameCore/Core/Lua/Lua_Utility.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTreeData.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/CultureAi.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Player_Operations_Types.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Economic.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/GlobalAi.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/GrandStrategic.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/UnitProduction.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/GameEffects.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Targets.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Value_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_BuildQueue.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/City_CManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/District_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Agenda.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_EmergencyAlliance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Leader.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitAiType.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Emergency_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Eras.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ILogging.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_NameManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Improvement_Yields.h"
+
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Region_Container.h"
+
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Region.h"
+
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Area.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_EventManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Cities.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Influence.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Units.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Signals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Stats.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Techs.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_WMDs.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Rules_Economic.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameCoreTypes_Conversion.h"
+
 #include "CivTech/Libs/Types/Types_FastDelegate.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Experience.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_Fortify.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Upgrade_Manager.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Core_Component.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Core_Component_Container.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/DiplomaticActions.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Tactical.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Control_Contract.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Diplomatic.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/DiplomaticState.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Espionage.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Utilities_ListManagement.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/UnitPlanning_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Trade.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/AiTypes.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/BarbarianTribe_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/BarbarianTribe_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Ability.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Instance.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Culture.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Districts.h"
+
 #include "Civ6/Src/GameCore/Core/Common/City_IInstance.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/CityOperations/City_Operations_Build.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Placement.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Power.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Resources.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Configuration_Player.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/World_Congress.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/World_Congress_Resolutions.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_AgendaPreferredLeader.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_AgendaTag.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomAgenda.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomAgenda_XP2.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Boost.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civic.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_DiplomaticAction.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GoodyHut.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_HeroClass.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resource.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement_ValidResource.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Yield.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Action.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Item_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_GameComponentID.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/FreeCities_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Climate.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_GossipManager.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Game_HeroesManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_History_Moment.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_RandomEvents.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Religion.h"
+
 #include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_Feature_Manager.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.inl"
+
 #include "Civ6/Src/GameCore/Core/Common/Plot_CityAttributes.h"
+
 #include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_River_Manager.h"
+
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_StartRegion.h"
+
 #include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_Terrain_Manager.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_UnitContainer.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Messages/Messages_BaseMessage.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Pathfinder_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Pathfinder_NodeVector.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Congress.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Districts.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Espionage.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Religion.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Resources.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Treasury.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Quests_Manager.h"
+
 #include "Civ6/Src/GameCore/Shared/Random.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Notifications/Notification_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Notifications/Notification_Player.h"
+
 #include "Civ6/Src/GameCore/Shared/SharedParameters.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Archaeology.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Espionage.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_GreatPerson.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Hero.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Unit_IInstance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_BaseHandler.h"
+
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Queue.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Religion.h"
+
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Value_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_ExternalTypes.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Modifiers_DynamicModifier.h"
+
 #include "CivTech/Libs/Math/Common/Math_Hex.h"
+
 #include "WIP/ASL.Shared/Public/Emu/MSVC/ASL.MSVCXhash2012.h"
+
 #include "WIP/ASL.Shared/Public/Emu/MSVC/Override/unordered_map"
+
 #include "WIP/ASL.Shared/Public/Emu/MSVC/Override/unordered_set"
+
 #include "CivTech/Libs/Types/Types_BlockAllocator.h"
+
 #include "CivTech/Libs/Types/Types_BitField.h"
+
 #include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesContainers.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Religious.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Culture_GreatWorks.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/EspionageManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/InfluenceMap.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Moves.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/ReligiousManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/VictoryStrategy.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/BarbarianClans_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Visibility_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Cache/Cache_System_EventStream_IComponentManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Archaeology.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Experience.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Manager.h"
+
 #include "Civ6/Src/GameCore/Core/Common/City_CInstance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Citizens.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Combat.h"
+
 #include "Civ6/Src/GameCore/Core/Common/CityCommands/City_Commands_BaseHandler.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Gold.h"
+
 #include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_BaseHandler.h"
+
 #include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_Request.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Government.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_ScoringLineItem.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_TurnPhase.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Diplomacy_Types.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Session.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Archaeology.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Culture.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_FalloutManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Gossip.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_NameManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Configuration_Game.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Gossip_Occurrence.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_NationalParks.h"
+
 #include "Civ6/Src/GameCore/Shared/XP1/Game_SecretSocietyManager.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Game_IInstance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Governor_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Improvement_Builder.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Governors.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Governor.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GovernorPromotion.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GovernorPromotionCondition.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Era.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_SecretSociety.h"
+
 #include "Civ6/Src/GameCore/Shared/Reporting_Notification.h"
+
 #include "Civ6/Src/GameCore/Shared/Reporting_Event.h"
+
 #include "Civ6/Src/GameCore/Shared/Reporting_Value.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Stats.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Techs.h"
+
 #include "Civ6/Src/GameCore/Shared/GameSummary_NewRepository.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.h"
+
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Continent.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/MapAnalysis.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_Utility.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Plot_Reflection.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Types.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_NamedRiver.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomEvent.h"
+
 #include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_Sparse_Plot_Vector.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/Terrain_Builder.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities_WeightedVector.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/Start_Positioner.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Pathfinder_Node.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Pathfinder_TwoLayer.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_DiplomacyBlackboard.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomAgendaForCivic.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Visibility.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Initializer.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_GreatPeoplePoints.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Trade.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Player_Heroes.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Improvements.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Player_Reflection.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerCulture_Reflection.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Trade_Graph.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Trade_Route.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Unit_CInstance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/UnitCommands/Unit_Commands_BaseHandler.h"
+
 #include "Civ6/Src/GameCore/Core/Common/UnitCommands/Unit_Commands_Request.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Unit_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Placement.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_RockBand.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Trade.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Modifier.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierDefinition.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Requirement.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_RequirementDefinition.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_RequirementSet.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_RequirementSetDefinition.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
+
+namespace GameCore {
+
+extern PseudoYieldTypes PSEUDOYIELD_UNIT_EXPLORER;
+
+extern PseudoYieldTypes PSEUDOYIELD_UNIT_NAVAL_COMBAT;
+
+extern PseudoYieldTypes PSEUDOYIELD_UNIT_COMBAT;
+
+extern PseudoYieldTypes PSEUDOYIELD_STANDING_ARMY_VALUE;
+
+extern PseudoYieldTypes PSEUDOYIELD_NUCLEAR_WEAPON;
+
+} // namespace GameCore
+
+namespace GameCore::AI {
+
+extern AiScoutUseType DEFAULT_LAND_SCOUTS;
+
+extern AiScoutUseType LAND_SCOUTS_PER_PRIMARY_REGION;
+
+extern AiScoutUseType LAND_SCOUTS_PER_SECONDARY_REGION;
+
+extern AiScoutUseType DEFAULT_NAVAL_SCOUTS;
+
+extern AiScoutUseType NAVAL_SCOUTS_FOR_WORLD_EXPLORATION;
+
+} // namespace GameCore::AI
+
+#include "Civ6/Src/GameCore/Shared/Serialization_STL.h"
+
+#include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesArray.h"
+
+#include "CivTech/Libs/AutoVariable/ToString_CommonTypes.h"
+
+#include "Civ6/Src/GameCore/Shared/ToString_Helpers.h"
+
+#include <utility>
 
 namespace Serialization {
 
@@ -469,184 +820,181 @@ IStream& operator>>(IStream& stream, GameCore::AI::Military& value) {
 
 } // namespace Serialization
 
-// Military.cpp copies the fixed-point member through the external constructor (0x215975c).
-
-// (conversion instantiation removed)
-// (conversion instantiation removed)
-
-// XP2 can read the archived alive flag without unwinding in AnalyzeForces.
-template const bool& FAutoVariable<bool,GameCore::Player::Instance>::get() const;
-
-namespace GameCore {
-extern PseudoYieldTypes PSEUDOYIELD_UNIT_EXPLORER;
-extern PseudoYieldTypes PSEUDOYIELD_UNIT_NAVAL_COMBAT;
-extern PseudoYieldTypes PSEUDOYIELD_UNIT_COMBAT;
-extern PseudoYieldTypes PSEUDOYIELD_STANDING_ARMY_VALUE;
-extern PseudoYieldTypes PSEUDOYIELD_NUCLEAR_WEAPON;
-}
-
-namespace GameCore::AI {
-extern AiScoutUseType DEFAULT_LAND_SCOUTS;
-extern AiScoutUseType LAND_SCOUTS_PER_PRIMARY_REGION;
-extern AiScoutUseType LAND_SCOUTS_PER_SECONDARY_REGION;
-extern AiScoutUseType DEFAULT_NAVAL_SCOUTS;
-extern AiScoutUseType NAVAL_SCOUTS_FOR_WORLD_EXPLORATION;
-}
-
 namespace GameCore::AI {
 
-// Linux XP2 RVA 0x214c940
-void Military::SetRival(GameCore::PlayerTypes rival) {
-    if (rival == static_cast<GameCore::PlayerTypes>(-1)) return;
-    m_playerRivals.edit()[static_cast<std::uint64_t>(rival)] = true;
-}
+// Linux XP2 RVA 0x21466c0
+void MilitaryDefense::Execute(const uint threadId) {
+    m_currentNumUnits = 0;
 
-// Linux XP2 RVA 0x214c710
-void Military::PrepareForWarWith(GameCore::PlayerTypes player, bool prepare) {
-    if (prepare && !m_prepareForWarWith.get().at(static_cast<std::uint64_t>(player)))
-        Context::Globals::GetGame()->GetSignals().OnAiBeginWarPreparation.Dispatch(*m_player, player);
-    m_prepareForWarWith.edit()[static_cast<std::uint64_t>(player)] = prepare;
-}
+    if (m_type == DefenseType::CITY) {
+        const GameCore::City::Instance * city = m_player->GetCities().Find(m_subject);
+        if (city == nullptr) {
+            return;
+        }
 
-// Linux XP2 RVA 0x214d200
-bool Military::DestroyOperation(FAutoArchiveHeader& destroyArchive) {
-    const GameCore::Player::ComponentID operationId{destroyArchive.GetID()};
-    GameCore::Player::Instance& player = Context::Globals::GetPlayer(operationId.GetPlayer());
-    GameCore::AI::Military& military = player.GetMilitaryAI();
-    GameCore::AI::Operation::Operation* op =
-        military.m_activeOperations.Find(operationId.GetID());
-    if (!op) return false;
-    military.m_activeOperations.Remove(operationId.GetID());
-    return true;
-}
+        if (m_assignments.size() != m_desiredNumUnits) {
+            m_assignments.resize(m_desiredNumUnits);
+        }
 
-// Linux XP2 RVA 0x214d170
-FAutoArchive* Military::CreateOperation(FAutoArchiveHeader& archiveHeader,
-                                        Serialization::IStream& archiveData) {
-    const GameCore::Player::ComponentID operationId{archiveHeader.GetID()};
-    GameCore::Player::Instance& player = Context::Globals::GetPlayer(operationId.GetPlayer());
-    GameCore::AI::Military& military = player.GetMilitaryAI();
-    GameCore::AI::Operation::Operation* op =
-        military.m_activeOperations.AddAt(operationId.GetID());
-    if (op) {
-        op->GetAutoArchive().load(archiveData);
-        op->InitializeTeamDefs();
-        return &op->GetAutoArchive();
+        for (Assignment & assignment : m_assignments) {
+            if (!assignment.Location.IsValid()) {
+                assignment.Location = city->GetLocation();
+            }
+
+            if (assignment.AssignedUnit != UINT32_MAX) {
+                const GameCore::Unit::Instance * unit =
+                    m_player->GetUnits().Find(assignment.AssignedUnit);
+                if (unit != nullptr) {
+                    ++m_currentNumUnits;
+                    Context::Globals::GetMap()->GetPlotDistance(unit->GetLocation(), city->GetLocation());
+                } else {
+                    assignment.Location = city->GetLocation();
+                }
+            }
+        }
+        return;
     }
-    return nullptr;
-}
 
-// Linux XP2 RVA 0x21486f0
-void Military::EndOperation(unsigned int id) {
-    GameCore::AI::Operation::Operation* op = m_activeOperations.Find(id);
-    if (op && op->GetControlId() == id) {
-        const int opType = op->GetOpDef().OpType;
-        if (opType >= 0) --m_currentOperationTypes.edit()[opType];
-        m_activeOperations.Remove(id);
+    if (m_type != DefenseType::CHOKE) {
+        return;
+    }
+
+    bool unitsInPosition = true;
+    for (Assignment & assignment : m_assignments) {
+        const GameCore::Unit::Instance * unit =
+            m_player->GetUnits().Find(assignment.AssignedUnit);
+        if (unit == nullptr) {
+            return;
+        }
+
+        unitsInPosition = !(unit->GetLocation() != assignment.Location);
+        if (!unitsInPosition) {
+            ++m_currentNumUnits;
+            return;
+        }
+    }
+
+    const GameCore::Map::Instance *const map = Context::Globals::GetMap();
+    const GameCore::Map::Player::Visibility::Instance & visibility =
+        Context::Globals::GetPlayerVisibility(m_player->GetID());
+    for (int i = 0; i < map->GetPlotCount(); ++i) {
+        const GameCore::Map::Plot::Instance * plot = map->GetPlotUnchecked(i);
+        if (plot->GetRegion() == nullptr) {
+            continue;
+        }
+        if (plot->GetRegion()->GetID() != m_subject) {
+            continue;
+        }
+        if (visibility.IsVisible(i)) {
+            continue;
+        }
+
+        ++m_desiredNumUnits;
+        Assignment & assignment = m_assignments.emplace_back();
+        assignment.Location = plot->GetLocation();
+        return;
     }
 }
 
-// Linux XP2 RVA 0x2148540
-void Military::EndOperationsAgainst(GameCore::PlayerTypes player) {
-    for (auto& operation : m_activeOperations) {
-        if (operation.IsActive() && operation.GetEnemyPlayer() == player)
-            operation.Uninitialize();
-    }
-    m_prepareForWarWith.edit()[static_cast<std::uint64_t>(player)] = false;
+// Linux XP2 RVA 0x2146900
+Military::Military()
+    : m_syncArchive(*this, AutoVariableString("AI::Military"),
+                    AutoVariable::GetSyncManager()),
+      m_player(nullptr),
+      m_priority(AutoVariableString("m_priority"), m_syncArchive,
+                 static_cast<Control::ControlPriority>(2), false),
+      m_doneOffTurn(false),
+      m_allowedOperationTypes(AutoVariableString("m_allowedOperationTypes"), m_syncArchive),
+      m_perWarOperationTypes(AutoVariableString("m_perWarOperationTypes"), m_syncArchive),
+      m_currentOperationTypes(AutoVariableString("m_currentOperationTypes"), m_syncArchive),
+      m_regionalCombatStrength(AutoVariableString("m_regionalCombatStrength"), m_syncArchive,
+                               0, false),
+      m_regionalEnemyStrength(AutoVariableString("m_regionalEnemyStrength"), m_syncArchive,
+                              0, false),
+      m_regionalOtherStrength(AutoVariableString("m_regionalOtherStrength"), m_syncArchive,
+                              0, false),
+      m_onWarFooting(AutoVariableString("m_onWarFooting"), m_syncArchive, false, false),
+      m_turnsCitiesTaken(AutoVariableString("m_turnsCitiesTaken"), m_syncArchive),
+      m_regionalMilitaryStrength(AutoVariableString("m_regionalMilitaryStrength"), m_syncArchive),
+      m_defaultUnitPreferences(AutoVariableString("m_defaultUnitPreferences"), m_syncArchive),
+      m_modifiedUnitPreferences(AutoVariableString("m_modifiedUnitPreferences"), m_syncArchive),
+      m_pseudoYieldPreferences(AutoVariableString("m_pseudoYieldPreferences"), m_syncArchive),
+      m_scoutUsePreferences(AutoVariableString("m_scoutUsePreferences"), m_syncArchive),
+      m_genericUnitPreference(AutoVariableString("m_genericUnitPreference"), m_syncArchive,
+                              FixedPoint(0), false),
+      m_desiredNumExplorers(AutoVariableString("m_desiredNumExplorers"), m_syncArchive,
+                            0, false),
+      m_desiredNumNavalExplorers(AutoVariableString("m_desiredNumNavalExplorers"), m_syncArchive,
+                                 1, false),
+      m_currentExplorers(AutoVariableString("m_currentExplorers"), m_syncArchive, 0, false),
+      m_currentNavalExplorers(AutoVariableString("m_currentNavalExplorers"), m_syncArchive,
+                              0, false),
+      m_levyMilitaryCost(AutoVariableString("m_levyMilitaryCost"), m_syncArchive),
+      m_levyMilitaryValue(AutoVariableString("m_levyMilitaryValue"), m_syncArchive),
+      m_allowUnitConstruction(AutoVariableString("m_allowUnitConstruction"), m_syncArchive,
+                              true, false),
+      m_prepareForWarWith(AutoVariableString("m_prepareForWarWith"), m_syncArchive),
+      m_playerRivals(AutoVariableString("m_playerRivals"), m_syncArchive),
+      m_mostDesiredTech(AutoVariableString("m_mostDesiredTech"), m_syncArchive,
+                        static_cast<GameCore::TechTypes>(-1), false) {}
+
+// Linux XP2 RVA 0x2147700
+void Military::Initialize(GameCore::Player::Instance* player) {
+    m_player = player;
+    InitArchive();
+    InitializeLists(m_player);
+    m_activeOperations.Clear();
+    m_opEvaluators.clear();
+    m_regionalMilitaryStrength.edit().assign(64, 0);
+    m_turnsCitiesTaken.edit().clear();
+    m_regionalCombatStrength = 0;
+    m_regionalEnemyStrength = 0;
+    m_regionalOtherStrength = 0;
+    m_onWarFooting = false;
+    m_genericUnitPreference = FixedPoint{0};
+    m_desiredNumExplorers = 0;
+    m_desiredNumNavalExplorers = m_player->IsMajor();
+    m_currentExplorers = 0;
+    m_currentNavalExplorers = 0;
+    m_allowUnitConstruction = true;
+    m_mostDesiredTech = static_cast<GameCore::TechTypes>(-1);
 }
 
-// Linux XP2 RVA 0x2148600
-void Military::EndNonwarOperations() {
-    for (auto& operation : m_activeOperations) {
-        if (!operation.IsActive()) continue;
-        if (operation.GetEnemyPlayer() == static_cast<GameCore::PlayerTypes>(-1)) continue;
-        if (operation.IsReady()) continue;
-        if (m_player->GetDiplomacy().IsAtWarWith(operation.GetEnemyPlayer())) continue;
-        if (static_cast<int>(operation.GetOpDef().Priority) >= 4) continue;
-        operation.Uninitialize();
-    }
+// Linux XP2 RVA 0x2146360
+void Military::InitArchive() {
+    m_syncArchive.SetID(m_player->IsParticipant()
+        ? Player::ComponentID{m_player->GetID(), 0, Player::ComponentID::AI_MILITARY}.GetBits()
+        : UINT32_MAX);
+    m_syncArchive.getHeader().SetPriority(4);
+    Context::Globals::GetLogging()->SetLogFileName(
+        0xad8594ccu, L"AI_Military.csv", 0,
+        "Game Turn, Player, Regional Strength, Enemy Strength, Other Strength, Current Explorers, Desired Explorers, Fav Tech, Combat Desire");
+    Context::Globals::GetLogging()->SetTypeEnabled(
+        0xad8594ccu, Context::Globals::GetLogging()->IsEnabled(0x10b39140u));
+    Context::Globals::GetLogging()->SetLogFileName(
+        0x54e4b54bu, L"AI_Operation_Eval.csv", 0,
+        "Game Turn, Player, Enemy, Operation Name, Value");
+    Context::Globals::GetLogging()->SetTypeEnabled(
+        0x54e4b54bu, Context::Globals::GetLogging()->IsEnabled(0x54e4b54bu));
 }
 
-// Linux XP2 RVA 0x2148ff0
-void Military::OnPlayerConnectionChanged(GameCore::PlayerTypes player) {
-    if (player != m_player->GetID()) return;
-    if (!m_player->IsHuman()) return;
+// Linux XP2 RVA 0x2147880
+void Military::Uninitialize() {
+    m_syncArchive.SetID(UINT32_MAX);
     for (auto& operation : m_activeOperations) operation.Uninitialize();
     m_activeOperations.Clear();
-}
-
-// Linux XP2 RVA 0x21490f0
-void Military::WarUpdateOps() {
-    for (auto& operation : m_activeOperations) {
-        if (!operation.IsActive()) continue;
-        operation.UpdateEnemyInfo();
-        operation.UpdateUnits(false, true);
-    }
-}
-
-// Linux XP2 RVA 0x214c670
-GameCore::AI::Operation::Operation * Military::GetOperationForTree(GameCore::IDType treeId) {
-    if (treeId != UINT32_MAX)
-        for (auto& operation : m_activeOperations)
-            if (operation.GetTreeControlId() == treeId) return &operation;
-    return nullptr;
-}
-
-// Linux XP2 RVA 0x2148450
-GameCore::AI::Operation::Operation* Military::EditOperation(GameCore::IDType id) {
-    GameCore::AI::Operation::Operation* op = m_activeOperations.Find(id);
-    if (op && op->GetControlId() != id) return nullptr;
-    return op;
-}
-
-// Linux XP2 RVA 0x2148410
-const GameCore::AI::Operation::Operation* Military::GetOperation(GameCore::IDType id) const {
-    const GameCore::AI::Operation::Operation* op = m_activeOperations.Find(id);
-    if (op && op->GetControlId() != id) return nullptr;
-    return op;
-}
-
-// Linux XP2 RVA 0x2148490
-bool Military::IsActivelyTargeting(const GameCore::PlotCoord& location) const {
-    for (const auto& op : m_activeOperations) {
-        if (op.IsActive() && op.GetTargetPoint() == location) return true;
-    }
-    return false;
-}
-
-// Linux XP2 RVA 0x2148880
-GameCore::FixedPoint Military::GetUnitPreference(GameCore::UnitPromotionClassTypes unitClass) const {
-    GameCore::FixedPoint unitPreference(1);
-    if (unitClass != static_cast<GameCore::UnitPromotionClassTypes>(-1) &&
-        m_defaultUnitPreferences.get().size() > static_cast<unsigned int>(unitClass)) {
-        if (m_defaultUnitPreferences.get().at(static_cast<unsigned int>(unitClass)) ==
-            GameCore::FixedPoint(0)) return GameCore::FixedPoint(0);
-        unitPreference = m_defaultUnitPreferences.get().at(static_cast<unsigned int>(unitClass)) +
-            m_modifiedUnitPreferences.get().at(static_cast<unsigned int>(unitClass));
-    }
-    const GameCore::FixedPoint minimum(0.1f);
-    return unitPreference < minimum ? minimum : unitPreference;
-}
-
-// Linux XP2 RVA 0x2148770
-GameCore::FixedPoint Military::GetOperationAdvantage(
-    GameCore::FixedPoint multiplier, const GameCore::Player::Instance* enemy,
-    GameCore::FixedPoint enemyStrength) const {
-    const int MAGIC_VALUE_NEGATIVE_STRENGTH = -5;
-    if (multiplier <= GameCore::FixedPoint(MAGIC_VALUE_NEGATIVE_STRENGTH))
-        return -enemyStrength;
-
-    GameCore::FixedPoint highestMilitaryStrength(
-        m_player->GetStats().GetMaxMeleeStrengthTrained());
-    GameCore::FixedPoint highestEnemyStrength = enemy
-        ? GameCore::FixedPoint(enemy->GetStats().GetMaxMeleeStrengthTrained())
-        : highestMilitaryStrength;
-    const GameCore::FixedPoint& highestStrength =
-        highestEnemyStrength < highestMilitaryStrength ? highestEnemyStrength : highestMilitaryStrength;
-    GameCore::FixedPoint baseStrength(highestStrength);
-    const GameCore::FixedPoint zero(0);
-    (void)(multiplier > zero);
-    return multiplier * baseStrength;
+    m_opEvaluators.clear();
+    m_allowedOperationTypes.edit().clear();
+    m_perWarOperationTypes.edit().clear();
+    m_currentOperationTypes.edit().clear();
+    if (!m_player) return;
+    m_player->GetSignals().OnTurnActivate.Unsubscribe(m_turnActivateSignal);
+    m_player->GetSignals().OnStartNewTurn.Unsubscribe(m_startNewTurnSignal);
+    m_player->GetSignals().OnOffTurnProcessing.Unsubscribe(m_offturnProcessingSignal);
+    Context::Globals::GetGame()->GetSignals().OnPlayerDestroyed.Unsubscribe(m_playerDiedSignal);
+    Context::Globals::GetGame()->GetSignals().OnCityConquered.Unsubscribe(m_cityConqueredSignal);
+    Context::Globals::GetGame()->GetSignals().OnPlayerConnected.Unsubscribe(m_connectionSignal);
+    Context::Globals::GetGame()->GetSignals().OnPlayerDisconnected.Unsubscribe(m_disconnectionSignal);
 }
 
 // Linux XP2 RVA 0x2147a50
@@ -793,6 +1141,20 @@ GameCore::AI::Operation::Operation* Military::StartEmergencyOperation(
     return newOp;
 }
 
+// Linux XP2 RVA 0x2148410
+const GameCore::AI::Operation::Operation* Military::GetOperation(GameCore::IDType id) const {
+    const GameCore::AI::Operation::Operation* op = m_activeOperations.Find(id);
+    if (op && op->GetControlId() != id) return nullptr;
+    return op;
+}
+
+// Linux XP2 RVA 0x2148450
+GameCore::AI::Operation::Operation* Military::EditOperation(GameCore::IDType id) {
+    GameCore::AI::Operation::Operation* op = m_activeOperations.Find(id);
+    if (op && op->GetControlId() != id) return nullptr;
+    return op;
+}
+
 // Linux XP2 RVA 0x2148300
 bool Military::HasActiveOperationAgainst(GameCore::PlayerTypes player, bool mustBeReady,
                                          GameCore::PlotCoord location, int range) const {
@@ -806,470 +1168,85 @@ bool Military::HasActiveOperationAgainst(GameCore::PlayerTypes player, bool must
     return false;
 }
 
-// Linux XP2 RVA 0x214c780
-bool Military::HasOperationAgainst(GameCore::PlayerTypes player, bool mustBeReady,
-                                   int unitRange,
-                                   GameCore::AI::Operation::OPERATION_POINTS position) const {
-    const GameCore::Map::Instance* const map = Context::Globals::GetMap();
+// Linux XP2 RVA 0x2148490
+bool Military::IsActivelyTargeting(const GameCore::PlotCoord& location) const {
     for (const auto& op : m_activeOperations) {
-        if (op.IsActive() && op.GetEnemyPlayer() == player &&
-            (!mustBeReady || (op.IsReady() && op.IsWarReady()))) {
-            if (position != -1) {
-                for (const auto& team : op) {
-                    const GameCore::PlotCoord desiredLocation(team.GetOpPosition(position));
-                    for (const unsigned int& unitId : team) {
-                        GameCore::Unit::Instance* const unit = m_player->GetUnits().Find(unitId);
-                        if (unit && !unit->IsDelayedDeath() &&
-                            map->GetPlotDistance(desiredLocation, unit->GetLocation()) <= unitRange)
-                            return true;
-                    }
-                }
-                return false;
-            }
-            return true;
-        }
+        if (op.IsActive() && op.GetTargetPoint() == location) return true;
     }
     return false;
 }
 
-// Linux XP2 RVA 0x2147700
-void Military::Initialize(GameCore::Player::Instance* player) {
-    m_player = player;
-    InitArchive();
-    InitializeLists(m_player);
-    m_activeOperations.Clear();
-    m_opEvaluators.clear();
-    m_regionalMilitaryStrength.edit().assign(64, 0);
-    m_turnsCitiesTaken.edit().clear();
-    m_regionalCombatStrength = 0;
-    m_regionalEnemyStrength = 0;
-    m_regionalOtherStrength = 0;
-    m_onWarFooting = false;
-    m_genericUnitPreference = FixedPoint{0};
-    m_desiredNumExplorers = 0;
-    m_desiredNumNavalExplorers = m_player->IsMajor();
-    m_currentExplorers = 0;
-    m_currentNavalExplorers = 0;
-    m_allowUnitConstruction = true;
-    m_mostDesiredTech = static_cast<GameCore::TechTypes>(-1);
+// Linux XP2 RVA 0x2148540
+void Military::EndOperationsAgainst(GameCore::PlayerTypes player) {
+    for (auto& operation : m_activeOperations) {
+        if (operation.IsActive() && operation.GetEnemyPlayer() == player)
+            operation.Uninitialize();
+    }
+    m_prepareForWarWith.edit()[static_cast<std::uint64_t>(player)] = false;
 }
 
-// Linux XP2 RVA 0x214bcd0
-void Military::AnalyzeExplorers() {
-    const GameCore::Definition::UnitAiTypeCollection& aiTypes =
-        Definitions::GetUnitAiTypeDefinitions();
-    const uint navalTypeHash = Utilities::MakeHash("UNITTYPE_NAVAL");
-    const auto aiTypeRef = std::find_if(
-        aiTypes.begin(), aiTypes.end(),
-        // Linux XP2 RVA 0x214d410
-        [&navalTypeHash](const GameCore::Definition::UnitAiType* const& aiType) {
-            return aiType->GetAiTypeHash() == navalTypeHash;
-        });
-    const GameCore::UnitAITypes navalType =
-        static_cast<GameCore::UnitAITypes>((*aiTypeRef)->GetCollectionIndex());
-
-    m_currentExplorers = 0;
-    m_currentNavalExplorers = 0;
-    for (auto unit = m_player->GetUnits().Begin(); unit != m_player->GetUnits().End(); ++unit) {
-        if (unit->GetAIType() != GameCore::UnitAITypes::UNITAI_EXPLORE) continue;
-        if (UnitProduction::HasUnitAiType(unit->GetType(), navalType))
-            ++m_currentNavalExplorers;
-        else
-            ++m_currentExplorers;
-    }
-
-    for (auto city = m_player->GetCities().Begin(); city != m_player->GetCities().End(); ++city) {
-        const GameCore::City::BuildQueue& buildQueue = city->GetBuildQueue();
-        if (!buildQueue.Front() ||
-            buildQueue.Front()->eDirective != GameCore::OrderTypes::ORDER_TRAIN) continue;
-        const GameCore::UnitTypes buildingUnit = buildQueue.Front()->GetUnitType();
-        if (!UnitProduction::HasUnitAiType(
-                buildingUnit, GameCore::UnitAITypes::UNITAI_EXPLORE)) continue;
-        if (UnitProduction::HasUnitAiType(buildingUnit, navalType))
-            ++m_currentNavalExplorers;
-        else
-            ++m_currentExplorers;
-    }
-
-    GameCore::Player::Units& kPlayerUnits = m_player->EditUnits();
-    Definitions::GetUnitDefinitions();
-
-    if (m_currentExplorers.get() < m_desiredNumExplorers.get()) {
-        for (auto unit = kPlayerUnits.Begin(); unit != kPlayerUnits.End(); ++unit) {
-            if (unit->GetAiController() != -1) continue;
-            if (unit->GetAIType() == GameCore::UnitAITypes::UNITAI_EXPLORE) continue;
-            if (unit->GetAIType() == GameCore::UnitAITypes::UNITAI_DEFENDER) continue;
-            if (!m_player->GetGrandStrategicAI().GetUnitProduction().HasUnitAiType(
-                    unit->GetType(), GameCore::UnitAITypes::UNITAI_EXPLORE)) continue;
-            unit->SetAIType(GameCore::UnitAITypes::UNITAI_EXPLORE);
-            ++m_currentExplorers;
-            if (m_currentExplorers.get() >= m_desiredNumExplorers.get()) break;
-        }
-        if (m_currentExplorers.get() < m_desiredNumExplorers.get()) {
-            for (auto unit = kPlayerUnits.Begin(); unit != kPlayerUnits.End(); ++unit) {
-                if (unit->GetAiController() != -1) continue;
-                if (unit->GetAIType() == GameCore::UnitAITypes::UNITAI_EXPLORE) continue;
-                if (!m_player->GetGrandStrategicAI().GetUnitProduction().HasUnitAiType(
-                        unit->GetType(), GameCore::UnitAITypes::UNITAI_COMBAT)) continue;
-                unit->SetAIType(GameCore::UnitAITypes::UNITAI_EXPLORE);
-                ++m_currentExplorers;
-                if (m_currentExplorers.get() >= m_desiredNumExplorers.get()) break;
-            }
-        }
-    } else if (m_currentExplorers.get() > m_desiredNumExplorers.get()) {
-        for (auto unit = kPlayerUnits.Begin(); unit != kPlayerUnits.End(); ++unit) {
-            if (unit->GetAiController() != -1) continue;
-            if (unit->GetAIType() != GameCore::UnitAITypes::UNITAI_EXPLORE) continue;
-            if (!UnitProduction::HasUnitAiType(
-                    unit->GetType(), GameCore::UnitAITypes::UNITAI_COMBAT)) continue;
-            unit->SetAIType(GameCore::UnitAITypes::UNITAI_COMBAT);
-            --m_currentExplorers;
-            if (m_currentExplorers.get() <= m_desiredNumExplorers.get()) break;
-        }
-    }
-
-    if (m_currentNavalExplorers.get() < m_desiredNumNavalExplorers.get()) {
-        for (auto unit = kPlayerUnits.Begin(); unit != kPlayerUnits.End(); ++unit) {
-            if (unit->GetAiController() != -1) continue;
-            if (unit->GetAIType() == GameCore::UnitAITypes::UNITAI_EXPLORE) continue;
-            if (!UnitProduction::HasUnitAiType(
-                    unit->GetType(), GameCore::UnitAITypes::UNITAI_EXPLORE)) continue;
-            if (!UnitProduction::HasUnitAiType(unit->GetType(), navalType)) continue;
-            unit->SetAIType(GameCore::UnitAITypes::UNITAI_EXPLORE);
-            ++m_currentNavalExplorers;
-            if (m_currentNavalExplorers.get() >= m_desiredNumNavalExplorers.get()) break;
-        }
-    } else if (m_currentNavalExplorers.get() > m_desiredNumNavalExplorers.get()) {
-        for (auto unit = kPlayerUnits.Begin(); unit != kPlayerUnits.End(); ++unit) {
-            if (unit->GetAiController() != -1) continue;
-            if (unit->GetAIType() != GameCore::UnitAITypes::UNITAI_EXPLORE) continue;
-            if (!UnitProduction::HasUnitAiType(
-                    unit->GetType(), GameCore::UnitAITypes::UNITAI_COMBAT)) continue;
-            if (!UnitProduction::HasUnitAiType(unit->GetType(), navalType)) continue;
-            unit->SetAIType(GameCore::UnitAITypes::UNITAI_COMBAT);
-            --m_currentNavalExplorers;
-            if (m_currentNavalExplorers.get() <= m_desiredNumNavalExplorers.get()) break;
-        }
+// Linux XP2 RVA 0x2148600
+void Military::EndNonwarOperations() {
+    for (auto& operation : m_activeOperations) {
+        if (!operation.IsActive()) continue;
+        if (operation.GetEnemyPlayer() == static_cast<GameCore::PlayerTypes>(-1)) continue;
+        if (operation.IsReady()) continue;
+        if (m_player->GetDiplomacy().IsAtWarWith(operation.GetEnemyPlayer())) continue;
+        if (static_cast<int>(operation.GetOpDef().Priority) >= 4) continue;
+        operation.Uninitialize();
     }
 }
 
-// Linux XP2 RVA 0x214b9a0
-void Military::AnalyzeDefenses() {
-    using Type = MilitaryDefense::DefenseType;
-    for (auto cityIt = m_player->GetCities().Begin();
-         cityIt != m_player->GetCities().End(); ++cityIt) {
-        int numDefenders = !cityIt->IsCapital() || cityIt->GetPopulation() > 4;
-        if (cityIt->GetDistricts().GetNumDistricts(false, false, false, false, false) > 3)
-            ++numDefenders;
-        if (!numDefenders) continue;
-        const GameCore::IDType cityId = cityIt->GetID();
-        // Linux XP2 RVA 0x214d430
-        const auto matchesCity = [cityId](const MilitaryDefense& row) {
-            return row.IsType(Type::CITY) && row.GetId() == cityId;
-        };
-        auto defIt = std::find_if(m_civDefense.begin(), m_civDefense.end(), matchesCity);
-        if (defIt == m_civDefense.end()) {
-            auto& cityDefense = m_civDefense.emplace_back();
-            cityDefense.Initialize(&*cityIt);
-            cityDefense.SetNeededDefenders(numDefenders);
-        } else {
-            defIt->SetNeededDefenders(numDefenders);
-        }
-    }
-
-    const GameCore::Map::Region::Container& regions = Context::Globals::GetMap()->GetRegions();
-    for (const unsigned int regionId : m_player->GetGrandStrategicAI().GetPrimaryRegions()) {
-        const GameCore::Map::Region::Instance* region = regions.Get(static_cast<int>(regionId));
-        if (!region) continue;
-        for (const unsigned int chokepointId : *region) {
-            // Linux XP2 RVA 0x214d470
-            const auto matchesLink = [chokepointId](const MilitaryDefense& row) {
-                return row.IsType(Type::CHOKE) && row.GetId() == chokepointId;
-            };
-            auto defIt = std::find_if(m_civDefense.begin(), m_civDefense.end(), matchesLink);
-            if (defIt != m_civDefense.end()) continue;
-            auto& chokeDef = m_civDefense.emplace_back();
-            chokeDef.Initialize(m_player, chokepointId);
-            chokeDef.SetNeededDefenders(0);
-        }
+// Linux XP2 RVA 0x21486f0
+void Military::EndOperation(unsigned int id) {
+    GameCore::AI::Operation::Operation* op = m_activeOperations.Find(id);
+    if (op && op->GetControlId() == id) {
+        const int opType = op->GetOpDef().OpType;
+        if (opType >= 0) --m_currentOperationTypes.edit()[opType];
+        m_activeOperations.Remove(id);
     }
 }
 
-// Linux XP2 RVA 0x2145be0
-void Military::InitializeLists(const GameCore::Player::Instance* player) {
-    m_doneOffTurn = false;
-    if (GlobalAi::HasAiPersonality(player)) {
-        const GameCore::LeaderTypes type = GlobalAi::GetLeaderType(player);
-        auto& globalAi = Context::Globals::GetGame()->GetGlobalAi();
-        const char* operationsList = "Default_List";
-        if (type != static_cast<GameCore::LeaderTypes>(-1)) {
-            const GameCore::Definition::Leader* leader =
-                Definitions::GetLeaderDefinitions().At(static_cast<unsigned int>(type));
-            const char* leaderName = leader->GetLeaderType();
-            globalAi.GetOperationsHandler().ExecuteLeaderQuery(
-                m_allowedOperationTypes.edit(), leaderName,
-                player->GetCivilizationType(), player->GetHandicap());
-            globalAi.GetPerWarOperationsHandler().ExecuteLeaderQuery(
-                m_perWarOperationTypes.edit(), leaderName,
-                player->GetCivilizationType(), player->GetHandicap());
-            globalAi.GetUnitPreferenceHandler().ExecuteLeaderQuery(
-                m_defaultUnitPreferences.edit(), leaderName,
-                player->GetCivilizationType(), player->GetHandicap());
-            globalAi.GetScoutUseHandler().ExecuteLeaderQuery(
-                m_scoutUsePreferences.edit().edit(), leaderName,
-                player->GetCivilizationType(), player->GetHandicap());
+// Linux XP2 RVA 0x2148770
+GameCore::FixedPoint Military::GetOperationAdvantage(
+    GameCore::FixedPoint multiplier, const GameCore::Player::Instance* enemy,
+    GameCore::FixedPoint enemyStrength) const {
+    const int MAGIC_VALUE_NEGATIVE_STRENGTH = -5;
+    if (multiplier <= GameCore::FixedPoint(MAGIC_VALUE_NEGATIVE_STRENGTH))
+        return -enemyStrength;
 
-            while (leader && !leader->GetOperationList()) {
-                leader = leader->GetInheritLeaderReference();
-            }
-            if (leader) operationsList = leader->GetOperationList();
-        } else {
-            m_allowedOperationTypes.edit().assign(
-                Definitions::GetAiOperationTypeDefinitions().GetCount(), 0);
-            m_perWarOperationTypes.edit().assign(
-                Definitions::GetAiOperationTypeDefinitions().GetCount(), 0);
-            m_defaultUnitPreferences.edit().assign(
-                Definitions::GetUnitPromotionClassDefinitions().GetCount(), FixedPoint{0});
-            m_scoutUsePreferences.edit().Reset(FixedPoint{0});
-        }
+    GameCore::FixedPoint highestMilitaryStrength(
+        m_player->GetStats().GetMaxMeleeStrengthTrained());
+    GameCore::FixedPoint highestEnemyStrength = enemy
+        ? GameCore::FixedPoint(enemy->GetStats().GetMaxMeleeStrengthTrained())
+        : highestMilitaryStrength;
+    const GameCore::FixedPoint& highestStrength =
+        highestEnemyStrength < highestMilitaryStrength ? highestEnemyStrength : highestMilitaryStrength;
+    GameCore::FixedPoint baseStrength(highestStrength);
+    const GameCore::FixedPoint zero(0);
+    (void)(multiplier > zero);
+    return multiplier * baseStrength;
+}
 
-        Operation::Operation::InitializeDefinitionList(operationsList, m_allowedOperations);
-        m_currentOperationTypes.edit().assign(m_allowedOperationTypes.get().size(), 0);
-        m_modifiedUnitPreferences.edit().assign(
-            m_defaultUnitPreferences.get().size(), FixedPoint{0});
-        m_pseudoYieldPreferences.edit().assign(
-            Definitions::GetPseudoYieldDefinitions().GetCount(), FixedPoint{0});
-        m_playerRivals.edit().assign(64, false);
-        m_prepareForWarWith.edit().assign(64, false);
-        m_levyMilitaryCost.edit().assign(64, FixedPoint{0});
-        m_levyMilitaryValue.edit().assign(64, FixedPoint{0});
+// Linux XP2 RVA 0x2148880
+GameCore::FixedPoint Military::GetUnitPreference(GameCore::UnitPromotionClassTypes unitClass) const {
+    GameCore::FixedPoint unitPreference(1);
+    if (unitClass != static_cast<GameCore::UnitPromotionClassTypes>(-1) &&
+        m_defaultUnitPreferences.get().size() > static_cast<unsigned int>(unitClass)) {
+        if (m_defaultUnitPreferences.get().at(static_cast<unsigned int>(unitClass)) ==
+            GameCore::FixedPoint(0)) return GameCore::FixedPoint(0);
+        unitPreference = m_defaultUnitPreferences.get().at(static_cast<unsigned int>(unitClass)) +
+            m_modifiedUnitPreferences.get().at(static_cast<unsigned int>(unitClass));
     }
-
-    m_turnActivateSignal = m_player->GetSignals().OnTurnActivate.Subscribe(
-        Message::Slot(this, &Military::DoTurnActivate));
-    m_startNewTurnSignal = m_player->GetSignals().OnStartNewTurn.Subscribe(
-        // Linux XP2 RVA 0x214d580
-        [this](const GameCore::AI::Control::ControlPriority&) {
-            m_doneOffTurn = false;
-            return true;
-        });
-    m_offturnProcessingSignal = m_player->GetSignals().OnOffTurnProcessing.Subscribe(
-        Message::Slot(this, &Military::UpdateOffTurn));
-
-    m_playerDiedSignal = Context::Globals::GetGame()->GetSignals().OnPlayerDestroyed.Subscribe(
-        // Linux XP2 RVA 0x214d660
-        [this](const GameCore::Player::Instance* player) {
-            EndOperationsAgainst(player->GetID());
-        });
-    m_cityConqueredSignal = Context::Globals::GetGame()->GetSignals().OnCityConquered.Subscribe(
-        Message::Slot(this, &Military::OnCityConquered));
-    m_connectionSignal = Context::Globals::GetGame()->GetSignals().OnPlayerConnected.Subscribe(
-        Message::Slot(this, &Military::OnPlayerConnectionChanged));
-    m_disconnectionSignal = Context::Globals::GetGame()->GetSignals().OnPlayerDisconnected.Subscribe(
-        Message::Slot(this, &Military::OnPlayerConnectionChanged));
+    const GameCore::FixedPoint minimum(0.1f);
+    return unitPreference < minimum ? minimum : unitPreference;
 }
 
-// Linux XP2 RVA 0x214d2b0
-void Military::AddPlayerAgenda(GameCore::AgendaTypes agenda) {
-    auto& ai = Context::Globals::GetGame()->GetGlobalAi();
-    ai.GetOperationsHandler().ExecuteAgendaQuery(m_allowedOperationTypes.edit(), agenda, m_player->GetHandicap());
-    ai.GetPerWarOperationsHandler().ExecuteAgendaQuery(m_perWarOperationTypes.edit(), agenda, m_player->GetHandicap());
-    ai.GetUnitPreferenceHandler().ExecuteAgendaQuery(m_defaultUnitPreferences.edit(), agenda, m_player->GetHandicap());
-    ai.GetScoutUseHandler().ExecuteAgendaQuery(m_scoutUsePreferences.edit().edit(), agenda, m_player->GetHandicap());
-    if (agenda == static_cast<AgendaTypes>(-1)) return;
-    const auto* row = Definitions::GetAgendaDefinitions().At(static_cast<unsigned>(agenda));
-    (void)row->GetAgendaType();
-    if (const char* list = row->GetOperationList())
-        Operation::Operation::ModifyDefinitionList(list, m_allowedOperations);
-}
-
-// Linux XP2 RVA 0x2146360
-void Military::InitArchive() {
-    m_syncArchive.SetID(m_player->IsParticipant()
-        ? Player::ComponentID{m_player->GetID(), 0, Player::ComponentID::AI_MILITARY}.GetBits()
-        : UINT32_MAX);
-    m_syncArchive.getHeader().SetPriority(4);
-    Context::Globals::GetLogging()->SetLogFileName(
-        0xad8594ccu, L"AI_Military.csv", 0,
-        "Game Turn, Player, Regional Strength, Enemy Strength, Other Strength, Current Explorers, Desired Explorers, Fav Tech, Combat Desire");
-    Context::Globals::GetLogging()->SetTypeEnabled(
-        0xad8594ccu, Context::Globals::GetLogging()->IsEnabled(0x10b39140u));
-    Context::Globals::GetLogging()->SetLogFileName(
-        0x54e4b54bu, L"AI_Operation_Eval.csv", 0,
-        "Game Turn, Player, Enemy, Operation Name, Value");
-    Context::Globals::GetLogging()->SetTypeEnabled(
-        0x54e4b54bu, Context::Globals::GetLogging()->IsEnabled(0x54e4b54bu));
-}
-
-// Linux XP2 RVA 0x21490a0
-void Military::OnCityConquered(GameCore::PlayerTypes previousOwner, const GameCore::City::Instance *) {
-    if (previousOwner == m_player->GetID())
-        m_turnsCitiesTaken.edit().push_back(Context::Globals::GetGame()->GetCurrentGameTurn());
-}
-
-// Linux XP2 RVA 0x2146900
-Military::Military()
-    : m_syncArchive(*this, AutoVariableString("AI::Military"),
-                    AutoVariable::GetSyncManager()),
-      m_player(nullptr),
-      m_priority(AutoVariableString("m_priority"), m_syncArchive,
-                 static_cast<Control::ControlPriority>(2), false),
-      m_doneOffTurn(false),
-      m_allowedOperationTypes(AutoVariableString("m_allowedOperationTypes"), m_syncArchive),
-      m_perWarOperationTypes(AutoVariableString("m_perWarOperationTypes"), m_syncArchive),
-      m_currentOperationTypes(AutoVariableString("m_currentOperationTypes"), m_syncArchive),
-      m_regionalCombatStrength(AutoVariableString("m_regionalCombatStrength"), m_syncArchive,
-                               0, false),
-      m_regionalEnemyStrength(AutoVariableString("m_regionalEnemyStrength"), m_syncArchive,
-                              0, false),
-      m_regionalOtherStrength(AutoVariableString("m_regionalOtherStrength"), m_syncArchive,
-                              0, false),
-      m_onWarFooting(AutoVariableString("m_onWarFooting"), m_syncArchive, false, false),
-      m_turnsCitiesTaken(AutoVariableString("m_turnsCitiesTaken"), m_syncArchive),
-      m_regionalMilitaryStrength(AutoVariableString("m_regionalMilitaryStrength"), m_syncArchive),
-      m_defaultUnitPreferences(AutoVariableString("m_defaultUnitPreferences"), m_syncArchive),
-      m_modifiedUnitPreferences(AutoVariableString("m_modifiedUnitPreferences"), m_syncArchive),
-      m_pseudoYieldPreferences(AutoVariableString("m_pseudoYieldPreferences"), m_syncArchive),
-      m_scoutUsePreferences(AutoVariableString("m_scoutUsePreferences"), m_syncArchive),
-      m_genericUnitPreference(AutoVariableString("m_genericUnitPreference"), m_syncArchive,
-                              FixedPoint(0), false),
-      m_desiredNumExplorers(AutoVariableString("m_desiredNumExplorers"), m_syncArchive,
-                            0, false),
-      m_desiredNumNavalExplorers(AutoVariableString("m_desiredNumNavalExplorers"), m_syncArchive,
-                                 1, false),
-      m_currentExplorers(AutoVariableString("m_currentExplorers"), m_syncArchive, 0, false),
-      m_currentNavalExplorers(AutoVariableString("m_currentNavalExplorers"), m_syncArchive,
-                              0, false),
-      m_levyMilitaryCost(AutoVariableString("m_levyMilitaryCost"), m_syncArchive),
-      m_levyMilitaryValue(AutoVariableString("m_levyMilitaryValue"), m_syncArchive),
-      m_allowUnitConstruction(AutoVariableString("m_allowUnitConstruction"), m_syncArchive,
-                              true, false),
-      m_prepareForWarWith(AutoVariableString("m_prepareForWarWith"), m_syncArchive),
-      m_playerRivals(AutoVariableString("m_playerRivals"), m_syncArchive),
-      m_mostDesiredTech(AutoVariableString("m_mostDesiredTech"), m_syncArchive,
-                        static_cast<GameCore::TechTypes>(-1), false) {}
-
-// Linux XP2 RVA 0x2147880
-void Military::Uninitialize() {
-    m_syncArchive.SetID(UINT32_MAX);
-    for (auto& operation : m_activeOperations) operation.Uninitialize();
-    m_activeOperations.Clear();
-    m_opEvaluators.clear();
-    m_allowedOperationTypes.edit().clear();
-    m_perWarOperationTypes.edit().clear();
-    m_currentOperationTypes.edit().clear();
-    if (!m_player) return;
-    m_player->GetSignals().OnTurnActivate.Unsubscribe(m_turnActivateSignal);
-    m_player->GetSignals().OnStartNewTurn.Unsubscribe(m_startNewTurnSignal);
-    m_player->GetSignals().OnOffTurnProcessing.Unsubscribe(m_offturnProcessingSignal);
-    Context::Globals::GetGame()->GetSignals().OnPlayerDestroyed.Unsubscribe(m_playerDiedSignal);
-    Context::Globals::GetGame()->GetSignals().OnCityConquered.Unsubscribe(m_cityConqueredSignal);
-    Context::Globals::GetGame()->GetSignals().OnPlayerConnected.Unsubscribe(m_connectionSignal);
-    Context::Globals::GetGame()->GetSignals().OnPlayerDisconnected.Unsubscribe(m_disconnectionSignal);
-}
-
-// Linux XP2 RVA 0x2149ac0
-void Military::UpgradeUnits() {
-    FixedPoint bestGain(0);
-    Unit::Instance* bestUpgrade = nullptr;
-    const Economic& economicAi = m_player->GetEconomicAI();
-    const UnitProduction& efficiencies = m_player->GetGrandStrategicAI().GetUnitProduction();
-    GameCore::Player::Units& units = m_player->EditUnits();
-    for (auto& unit : units) {
-        if (unit.IsDelayedDeath() || !unit.GetLocation().IsValid()) continue;
-        const GameCore::UnitTypes eUpgradeUnitType =
-            Unit::Upgrade::Manager::Get().GetUpgradeUnitType(&unit);
-        if (eUpgradeUnitType == static_cast<GameCore::UnitTypes>(-1)) continue;
-        const FixedPoint efficiencyGain = efficiencies.GetUnitEfficiency(eUpgradeUnitType) -
-            efficiencies.GetUnitEfficiency(unit.GetType());
-        if (!(efficiencyGain > bestGain)) continue;
-        if (!Unit::Upgrade::Manager::Get().CanUpgrade(&unit, false, nullptr)) continue;
-        if (!economicAi.CanAfford(
-                FixedPoint(Unit::Upgrade::Manager::Get().GetUpgradeCost(&unit)),
-                Economic::SAVINGS_TYPE::PURCHASE_SAVING,
-                                  FixedPoint(0.5f))) continue;
-        bestGain = efficiencyGain;
-        bestUpgrade = &unit;
-    }
-    if (bestUpgrade && !m_player->IsHuman())
-        m_player->GetEconomicAI().TryUpgradeUnit(bestUpgrade);
-}
-
-// Linux XP2 RVA 0x214a100
-GameCore::AI::OffTurnProcessingStatus Military::UpdateOffTurn(
-    GameCore::AI::ShouldContinueFunction shouldContinue) {
-    if (m_doneOffTurn || !m_player->GetGrandStrategicAI().IsDoneOffTurn() || !m_player->GetCultureAI().HasAnalyzedPolicyTree() && !m_player->IsBarbarian()) return OffTurnProcessingStatus::NOT_PROCESSED;
-    if (!m_player->IsBarbarian()) {
-        AnalyzeForces();
-        AnalyzeDefenses();
-    }
-    EvaluateNewOps();
-
-    m_levyMilitaryValue.edit().assign(64, FixedPoint(0));
-    const FixedPointT<8> discountRate = m_player->GetGrandStrategicAI().GetPlayerDiscount();
-    const int levyTurns = GameCore::Rules::Economic::Get().AdjustForGameSpeed(
-        Context::Globals::GetParameters()->LEVY_MILITARY_TURN_DURATION());
-    for (const GameCore::PlayerTypes& minorCivId :
-         GameCore::Player::Manager::GetInstance().GetAliveMinorIDs()) {
-        m_levyMilitaryCost.edit()[static_cast<std::uint64_t>(minorCivId)] =
-            ValueManager::NormalizeYields(
-                FixedPoint(m_player->GetInfluence().GetLevyMilitaryCost(minorCivId)),
-                static_cast<GameCore::YieldTypes>(2), m_player);
-        m_levyMilitaryValue.edit()[static_cast<std::uint64_t>(minorCivId)] = ValueManager::LevyValue(
-            *m_player, minorCivId, discountRate, 0, levyTurns);
-    }
-    m_doneOffTurn = true;
-    return shouldContinue();
-}
-
-// Linux XP2 RVA 0x2149d00
-void Military::DoTurnActivate(GameCore::AI::Control::ControlPriority priority,
-                              bool firstActivation) {
-    if (!(m_priority == priority) || !firstActivation) return;
-    UpdateOps();
-    UpgradeUnits();
-
-    const GameCore::Emergency::Manager& emergencyManager =
-        GameCore::Emergency::Manager::Get();
-    ::Types::Vector<const GameCore::Emergency::Instance*,
-                    ::Types::LinearAlloc::Default<1, 0>> myEmergencies;
-    emergencyManager.GetPlayersEmergencies(myEmergencies, m_player->GetID());
-    for (const GameCore::Emergency::Instance* emergency : myEmergencies) {
-        if (!emergency->IsActive() || emergency->GetTarget() == m_player->GetID() ||
-            !Definitions::GetEmergencyAllianceDefinitions().At(
-                static_cast<unsigned int>(emergency->GetType()))->IsWarOnTarget())
-            continue;
-        const auto cityTarget = emergency->GetData(GameCore::Emergency::Instance::CITY_ID);
-        if (!cityTarget) continue;
-        const GameCore::City::Instance* city = GameCore::City::CManager::GetCityAt(*cityTarget);
-        if (!city || city->GetOwner() != emergency->GetTarget() ||
-            HasActiveOperationAgainst(emergency->GetTarget(), false, city->GetLocation(), 0))
-            continue;
-
-        const GameCore::Definition::AiOperationType* operationType =
-            Definitions::GetAiOperationTypeDefinitions().Find(
-                Utilities::MakeHash("CITY_ASSAULT"));
-        if (!operationType) continue;
-        StartEmergencyOperation(operationType->GetValue(), "WAR", emergency->GetTarget(),
-                                city->GetLocation(), city->GetLocation());
-    }
-
-    if (m_player->IsHuman()) return;
-    GameCore::Player::Units& units = m_player->EditUnits();
-    for (auto& unit : units) {
-        if (!unit.IsCombat()) continue;
-        if (unit.GetExperience().GetLevel() <= 2) continue;
-        if (!(unit.GetExperience().GetVeteranName() ==
-              String::Base<String::UTF8>::EmptyString)) continue;
-
-        GameCore::LocalizationString unitName;
-        GameCore::Random::RandomNumberDelegate randFcn = fastdelegate::MakeDelegate(
-            Context::Globals::GetGame(), &GameCore::Game::Instance::GetRandNum);
-        if (GameCore::Game::NameManager::Edit().GenerateUnitName(unit, unitName, randFcn)) {
-            unit.EditExperience().SetVeteranName(
-                GameCore::Unit::Experience::NameString(unitName.c_str()));
-        }
-    }
+// Linux XP2 RVA 0x2148990
+bool Military::NeedsMoreMilitary() const {
+    if (!m_player) return false;
+    const int own = m_regionalCombatStrength.get();
+    return own + 20 < m_regionalEnemyStrength.get() || own + 60 < m_regionalOtherStrength.get();
 }
 
 // Linux XP2 RVA 0x21489c0
@@ -1349,6 +1326,29 @@ void Military::EvaluateNewOps() {
         Context::Globals::GetGame()->GetGlobalAi().SubmitJob(
             m_opEvaluators[i], "Op Evaluation");
     Context::Globals::GetGame()->GetGlobalAi().RunJobs();
+}
+
+// Linux XP2 RVA 0x2148ff0
+void Military::OnPlayerConnectionChanged(GameCore::PlayerTypes player) {
+    if (player != m_player->GetID()) return;
+    if (!m_player->IsHuman()) return;
+    for (auto& operation : m_activeOperations) operation.Uninitialize();
+    m_activeOperations.Clear();
+}
+
+// Linux XP2 RVA 0x21490a0
+void Military::OnCityConquered(GameCore::PlayerTypes previousOwner, const GameCore::City::Instance *) {
+    if (previousOwner == m_player->GetID())
+        m_turnsCitiesTaken.edit().push_back(Context::Globals::GetGame()->GetCurrentGameTurn());
+}
+
+// Linux XP2 RVA 0x21490f0
+void Military::WarUpdateOps() {
+    for (auto& operation : m_activeOperations) {
+        if (!operation.IsActive()) continue;
+        operation.UpdateEnemyInfo();
+        operation.UpdateUnits(false, true);
+    }
 }
 
 // Linux XP2 RVA 0x2149190
@@ -1450,6 +1450,110 @@ void Military::UpdateOps() {
     trigger.Count = bestEval->Value().AsInt();
     tree->AssignTrigger(trigger);
     tree->ChangeOwnerName("Military Op");
+}
+
+// Linux XP2 RVA 0x2149ac0
+void Military::UpgradeUnits() {
+    FixedPoint bestGain(0);
+    Unit::Instance* bestUpgrade = nullptr;
+    const Economic& economicAi = m_player->GetEconomicAI();
+    const UnitProduction& efficiencies = m_player->GetGrandStrategicAI().GetUnitProduction();
+    GameCore::Player::Units& units = m_player->EditUnits();
+    for (auto& unit : units) {
+        if (unit.IsDelayedDeath() || !unit.GetLocation().IsValid()) continue;
+        const GameCore::UnitTypes eUpgradeUnitType =
+            Unit::Upgrade::Manager::Get().GetUpgradeUnitType(&unit);
+        if (eUpgradeUnitType == static_cast<GameCore::UnitTypes>(-1)) continue;
+        const FixedPoint efficiencyGain = efficiencies.GetUnitEfficiency(eUpgradeUnitType) -
+            efficiencies.GetUnitEfficiency(unit.GetType());
+        if (!(efficiencyGain > bestGain)) continue;
+        if (!Unit::Upgrade::Manager::Get().CanUpgrade(&unit, false, nullptr)) continue;
+        if (!economicAi.CanAfford(
+                FixedPoint(Unit::Upgrade::Manager::Get().GetUpgradeCost(&unit)),
+                Economic::SAVINGS_TYPE::PURCHASE_SAVING,
+                                  FixedPoint(0.5f))) continue;
+        bestGain = efficiencyGain;
+        bestUpgrade = &unit;
+    }
+    if (bestUpgrade && !m_player->IsHuman())
+        m_player->GetEconomicAI().TryUpgradeUnit(bestUpgrade);
+}
+
+// Linux XP2 RVA 0x2149d00
+void Military::DoTurnActivate(GameCore::AI::Control::ControlPriority priority,
+                              bool firstActivation) {
+    if (!(m_priority == priority) || !firstActivation) return;
+    UpdateOps();
+    UpgradeUnits();
+
+    const GameCore::Emergency::Manager& emergencyManager =
+        GameCore::Emergency::Manager::Get();
+    ::Types::Vector<const GameCore::Emergency::Instance*,
+                    ::Types::LinearAlloc::Default<1, 0>> myEmergencies;
+    emergencyManager.GetPlayersEmergencies(myEmergencies, m_player->GetID());
+    for (const GameCore::Emergency::Instance* emergency : myEmergencies) {
+        if (!emergency->IsActive() || emergency->GetTarget() == m_player->GetID() ||
+            !Definitions::GetEmergencyAllianceDefinitions().At(
+                static_cast<unsigned int>(emergency->GetType()))->IsWarOnTarget())
+            continue;
+        const auto cityTarget = emergency->GetData(GameCore::Emergency::Instance::CITY_ID);
+        if (!cityTarget) continue;
+        const GameCore::City::Instance* city = GameCore::City::CManager::GetCityAt(*cityTarget);
+        if (!city || city->GetOwner() != emergency->GetTarget() ||
+            HasActiveOperationAgainst(emergency->GetTarget(), false, city->GetLocation(), 0))
+            continue;
+
+        const GameCore::Definition::AiOperationType* operationType =
+            Definitions::GetAiOperationTypeDefinitions().Find(
+                Utilities::MakeHash("CITY_ASSAULT"));
+        if (!operationType) continue;
+        StartEmergencyOperation(operationType->GetValue(), "WAR", emergency->GetTarget(),
+                                city->GetLocation(), city->GetLocation());
+    }
+
+    if (m_player->IsHuman()) return;
+    GameCore::Player::Units& units = m_player->EditUnits();
+    for (auto& unit : units) {
+        if (!unit.IsCombat()) continue;
+        if (unit.GetExperience().GetLevel() <= 2) continue;
+        if (!(unit.GetExperience().GetVeteranName() ==
+              String::Base<String::UTF8>::EmptyString)) continue;
+
+        GameCore::LocalizationString unitName;
+        GameCore::Random::RandomNumberDelegate randFcn = fastdelegate::MakeDelegate(
+            Context::Globals::GetGame(), &GameCore::Game::Instance::GetRandNum);
+        if (GameCore::Game::NameManager::Edit().GenerateUnitName(unit, unitName, randFcn)) {
+            unit.EditExperience().SetVeteranName(
+                GameCore::Unit::Experience::NameString(unitName.c_str()));
+        }
+    }
+}
+
+// Linux XP2 RVA 0x214a100
+GameCore::AI::OffTurnProcessingStatus Military::UpdateOffTurn(
+    GameCore::AI::ShouldContinueFunction shouldContinue) {
+    if (m_doneOffTurn || !m_player->GetGrandStrategicAI().IsDoneOffTurn() || !m_player->GetCultureAI().HasAnalyzedPolicyTree() && !m_player->IsBarbarian()) return OffTurnProcessingStatus::NOT_PROCESSED;
+    if (!m_player->IsBarbarian()) {
+        AnalyzeForces();
+        AnalyzeDefenses();
+    }
+    EvaluateNewOps();
+
+    m_levyMilitaryValue.edit().assign(64, FixedPoint(0));
+    const FixedPointT<8> discountRate = m_player->GetGrandStrategicAI().GetPlayerDiscount();
+    const int levyTurns = GameCore::Rules::Economic::Get().AdjustForGameSpeed(
+        Context::Globals::GetParameters()->LEVY_MILITARY_TURN_DURATION());
+    for (const GameCore::PlayerTypes& minorCivId :
+         GameCore::Player::Manager::GetInstance().GetAliveMinorIDs()) {
+        m_levyMilitaryCost.edit()[static_cast<std::uint64_t>(minorCivId)] =
+            ValueManager::NormalizeYields(
+                FixedPoint(m_player->GetInfluence().GetLevyMilitaryCost(minorCivId)),
+                static_cast<GameCore::YieldTypes>(2), m_player);
+        m_levyMilitaryValue.edit()[static_cast<std::uint64_t>(minorCivId)] = ValueManager::LevyValue(
+            *m_player, minorCivId, discountRate, 0, levyTurns);
+    }
+    m_doneOffTurn = true;
+    return shouldContinue();
 }
 
 // Linux XP2 RVA 0x214a360
@@ -1721,109 +1825,204 @@ void Military::AnalyzeForces() {
     }
 }
 
+// Linux XP2 RVA 0x214bcd0
+void Military::AnalyzeExplorers() {
+    const GameCore::Definition::UnitAiTypeCollection& aiTypes =
+        Definitions::GetUnitAiTypeDefinitions();
+    const uint navalTypeHash = Utilities::MakeHash("UNITTYPE_NAVAL");
+    const auto aiTypeRef = std::find_if(
+        aiTypes.begin(), aiTypes.end(),
+        // Linux XP2 RVA 0x214d410
+        [&navalTypeHash](const GameCore::Definition::UnitAiType* const& aiType) {
+            return aiType->GetAiTypeHash() == navalTypeHash;
+        });
+    const GameCore::UnitAITypes navalType =
+        static_cast<GameCore::UnitAITypes>((*aiTypeRef)->GetCollectionIndex());
+
+    m_currentExplorers = 0;
+    m_currentNavalExplorers = 0;
+    for (auto unit = m_player->GetUnits().Begin(); unit != m_player->GetUnits().End(); ++unit) {
+        if (unit->GetAIType() != GameCore::UnitAITypes::UNITAI_EXPLORE) continue;
+        if (UnitProduction::HasUnitAiType(unit->GetType(), navalType))
+            ++m_currentNavalExplorers;
+        else
+            ++m_currentExplorers;
+    }
+
+    for (auto city = m_player->GetCities().Begin(); city != m_player->GetCities().End(); ++city) {
+        const GameCore::City::BuildQueue& buildQueue = city->GetBuildQueue();
+        if (!buildQueue.Front() ||
+            buildQueue.Front()->eDirective != GameCore::OrderTypes::ORDER_TRAIN) continue;
+        const GameCore::UnitTypes buildingUnit = buildQueue.Front()->GetUnitType();
+        if (!UnitProduction::HasUnitAiType(
+                buildingUnit, GameCore::UnitAITypes::UNITAI_EXPLORE)) continue;
+        if (UnitProduction::HasUnitAiType(buildingUnit, navalType))
+            ++m_currentNavalExplorers;
+        else
+            ++m_currentExplorers;
+    }
+
+    GameCore::Player::Units& kPlayerUnits = m_player->EditUnits();
+    Definitions::GetUnitDefinitions();
+
+    if (m_currentExplorers.get() < m_desiredNumExplorers.get()) {
+        for (auto unit = kPlayerUnits.Begin(); unit != kPlayerUnits.End(); ++unit) {
+            if (unit->GetAiController() != -1) continue;
+            if (unit->GetAIType() == GameCore::UnitAITypes::UNITAI_EXPLORE) continue;
+            if (unit->GetAIType() == GameCore::UnitAITypes::UNITAI_DEFENDER) continue;
+            if (!m_player->GetGrandStrategicAI().GetUnitProduction().HasUnitAiType(
+                    unit->GetType(), GameCore::UnitAITypes::UNITAI_EXPLORE)) continue;
+            unit->SetAIType(GameCore::UnitAITypes::UNITAI_EXPLORE);
+            ++m_currentExplorers;
+            if (m_currentExplorers.get() >= m_desiredNumExplorers.get()) break;
+        }
+        if (m_currentExplorers.get() < m_desiredNumExplorers.get()) {
+            for (auto unit = kPlayerUnits.Begin(); unit != kPlayerUnits.End(); ++unit) {
+                if (unit->GetAiController() != -1) continue;
+                if (unit->GetAIType() == GameCore::UnitAITypes::UNITAI_EXPLORE) continue;
+                if (!m_player->GetGrandStrategicAI().GetUnitProduction().HasUnitAiType(
+                        unit->GetType(), GameCore::UnitAITypes::UNITAI_COMBAT)) continue;
+                unit->SetAIType(GameCore::UnitAITypes::UNITAI_EXPLORE);
+                ++m_currentExplorers;
+                if (m_currentExplorers.get() >= m_desiredNumExplorers.get()) break;
+            }
+        }
+    } else if (m_currentExplorers.get() > m_desiredNumExplorers.get()) {
+        for (auto unit = kPlayerUnits.Begin(); unit != kPlayerUnits.End(); ++unit) {
+            if (unit->GetAiController() != -1) continue;
+            if (unit->GetAIType() != GameCore::UnitAITypes::UNITAI_EXPLORE) continue;
+            if (!UnitProduction::HasUnitAiType(
+                    unit->GetType(), GameCore::UnitAITypes::UNITAI_COMBAT)) continue;
+            unit->SetAIType(GameCore::UnitAITypes::UNITAI_COMBAT);
+            --m_currentExplorers;
+            if (m_currentExplorers.get() <= m_desiredNumExplorers.get()) break;
+        }
+    }
+
+    if (m_currentNavalExplorers.get() < m_desiredNumNavalExplorers.get()) {
+        for (auto unit = kPlayerUnits.Begin(); unit != kPlayerUnits.End(); ++unit) {
+            if (unit->GetAiController() != -1) continue;
+            if (unit->GetAIType() == GameCore::UnitAITypes::UNITAI_EXPLORE) continue;
+            if (!UnitProduction::HasUnitAiType(
+                    unit->GetType(), GameCore::UnitAITypes::UNITAI_EXPLORE)) continue;
+            if (!UnitProduction::HasUnitAiType(unit->GetType(), navalType)) continue;
+            unit->SetAIType(GameCore::UnitAITypes::UNITAI_EXPLORE);
+            ++m_currentNavalExplorers;
+            if (m_currentNavalExplorers.get() >= m_desiredNumNavalExplorers.get()) break;
+        }
+    } else if (m_currentNavalExplorers.get() > m_desiredNumNavalExplorers.get()) {
+        for (auto unit = kPlayerUnits.Begin(); unit != kPlayerUnits.End(); ++unit) {
+            if (unit->GetAiController() != -1) continue;
+            if (unit->GetAIType() != GameCore::UnitAITypes::UNITAI_EXPLORE) continue;
+            if (!UnitProduction::HasUnitAiType(
+                    unit->GetType(), GameCore::UnitAITypes::UNITAI_COMBAT)) continue;
+            if (!UnitProduction::HasUnitAiType(unit->GetType(), navalType)) continue;
+            unit->SetAIType(GameCore::UnitAITypes::UNITAI_COMBAT);
+            --m_currentNavalExplorers;
+            if (m_currentNavalExplorers.get() <= m_desiredNumNavalExplorers.get()) break;
+        }
+    }
+}
+
+// Linux XP2 RVA 0x214b9a0
+void Military::AnalyzeDefenses() {
+    using Type = MilitaryDefense::DefenseType;
+    for (auto cityIt = m_player->GetCities().Begin();
+         cityIt != m_player->GetCities().End(); ++cityIt) {
+        int numDefenders = !cityIt->IsCapital() || cityIt->GetPopulation() > 4;
+        if (cityIt->GetDistricts().GetNumDistricts(false, false, false, false, false) > 3)
+            ++numDefenders;
+        if (!numDefenders) continue;
+        const GameCore::IDType cityId = cityIt->GetID();
+        // Linux XP2 RVA 0x214d430
+        const auto matchesCity = [cityId](const MilitaryDefense& row) {
+            return row.IsType(Type::CITY) && row.GetId() == cityId;
+        };
+        auto defIt = std::find_if(m_civDefense.begin(), m_civDefense.end(), matchesCity);
+        if (defIt == m_civDefense.end()) {
+            auto& cityDefense = m_civDefense.emplace_back();
+            cityDefense.Initialize(&*cityIt);
+            cityDefense.SetNeededDefenders(numDefenders);
+        } else {
+            defIt->SetNeededDefenders(numDefenders);
+        }
+    }
+
+    const GameCore::Map::Region::Container& regions = Context::Globals::GetMap()->GetRegions();
+    for (const unsigned int regionId : m_player->GetGrandStrategicAI().GetPrimaryRegions()) {
+        const GameCore::Map::Region::Instance* region = regions.Get(static_cast<int>(regionId));
+        if (!region) continue;
+        for (const unsigned int chokepointId : *region) {
+            // Linux XP2 RVA 0x214d470
+            const auto matchesLink = [chokepointId](const MilitaryDefense& row) {
+                return row.IsType(Type::CHOKE) && row.GetId() == chokepointId;
+            };
+            auto defIt = std::find_if(m_civDefense.begin(), m_civDefense.end(), matchesLink);
+            if (defIt != m_civDefense.end()) continue;
+            auto& chokeDef = m_civDefense.emplace_back();
+            chokeDef.Initialize(m_player, chokepointId);
+            chokeDef.SetNeededDefenders(0);
+        }
+    }
+}
+
+// Linux XP2 RVA 0x214c670
+GameCore::AI::Operation::Operation * Military::GetOperationForTree(GameCore::IDType treeId) {
+    if (treeId != UINT32_MAX)
+        for (auto& operation : m_activeOperations)
+            if (operation.GetTreeControlId() == treeId) return &operation;
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x214c710
+void Military::PrepareForWarWith(GameCore::PlayerTypes player, bool prepare) {
+    if (prepare && !m_prepareForWarWith.get().at(static_cast<std::uint64_t>(player)))
+        Context::Globals::GetGame()->GetSignals().OnAiBeginWarPreparation.Dispatch(*m_player, player);
+    m_prepareForWarWith.edit()[static_cast<std::uint64_t>(player)] = prepare;
+}
+
+// Linux XP2 RVA 0x214c780
+bool Military::HasOperationAgainst(GameCore::PlayerTypes player, bool mustBeReady,
+                                   int unitRange,
+                                   GameCore::AI::Operation::OPERATION_POINTS position) const {
+    const GameCore::Map::Instance* const map = Context::Globals::GetMap();
+    for (const auto& op : m_activeOperations) {
+        if (op.IsActive() && op.GetEnemyPlayer() == player &&
+            (!mustBeReady || (op.IsReady() && op.IsWarReady()))) {
+            if (position != -1) {
+                for (const auto& team : op) {
+                    const GameCore::PlotCoord desiredLocation(team.GetOpPosition(position));
+                    for (const unsigned int& unitId : team) {
+                        GameCore::Unit::Instance* const unit = m_player->GetUnits().Find(unitId);
+                        if (unit && !unit->IsDelayedDeath() &&
+                            map->GetPlotDistance(desiredLocation, unit->GetLocation()) <= unitRange)
+                            return true;
+                    }
+                }
+                return false;
+            }
+            return true;
+        }
+    }
+    return false;
+}
+
 } // namespace GameCore::AI
 
-#include "Civ6/Src/GameCore/Shared/Serialization_STL.h"
-#include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesArray.h"
-#include "CivTech/Libs/AutoVariable/ToString_CommonTypes.h"
-#include "Civ6/Src/GameCore/Shared/ToString_Helpers.h"
+// Military.cpp copies the fixed-point member through the external constructor (0x215975c).
+
+// (conversion instantiation removed)
+// (conversion instantiation removed)
+
+// XP2 can read the archived alive flag without unwinding in AnalyzeForces.
+template const bool& FAutoVariable<bool,GameCore::Player::Instance>::get() const;
 
 namespace GameCore::AI {
-Military::~Military() = default;
-}
 
-namespace GameCore::AI {
-
-// Linux XP2 RVA 0x214d150
-void Military::ScriptForceUpdateTargets() {
-    m_player->EditTargets().CollectTargets();
-}
-
-// Linux XP2 RVA 0x214d100
-void Military::AddUnitToScriptedOperation(GameCore::IDType operationId, GameCore::IDType unitId) {
-    auto* value = m_activeOperations.Find(operationId);
-    auto* value2 = m_player->GetUnits().Find(unitId);
-    if (value && value2) value->AssignToTeam(value2, 0);
-}
-
-// Linux XP2 RVA 0x214d0e0
-void Military::SetScriptedOperationReady(GameCore::IDType operationId) {
-    auto* value = m_activeOperations.Find(operationId);
-    if (value) value->ForceReadiness();
-}
-
-// Linux XP2 RVA 0x214ce70
-void Military::SetScriptedTargetAndRally(GameCore::IDType operationId, int targetPlotIndex, int rallyPlotIndex) {
-    auto* plot = GameCore::Context::Globals::GetMap()->GetPlot(targetPlotIndex);
-    if (plot) {
-        plot->GetLocation();
-    } else {
-        GameCore::PlotCoord plotCoord;
-    }
-    auto* plot2 = GameCore::Context::Globals::GetMap()->GetPlot(rallyPlotIndex);
-    if (plot2) {
-        plot2->GetLocation();
-    } else {
-        GameCore::PlotCoord plotCoord2;
-    }
-    auto& visibility = m_player->GetVisibility();
-    if (visibility.IsRevealed(targetPlotIndex)) {
-        if (!visibility.IsRevealed(rallyPlotIndex)) {
-            auto& playerVisibility = GameCore::Context::Globals::GetGame()->EditMap().EditPlayerVisibility();
-            playerVisibility.ChangeVisibilityCount(m_player->GetID(), targetPlotIndex, 1, static_cast<GameCore::HiddenVisibilityTypes>(-1), false, false, -1, 1, GameCore::Player::ComponentID());
-            playerVisibility.ChangeVisibilityCount(m_player->GetID(), rallyPlotIndex, 1, static_cast<GameCore::HiddenVisibilityTypes>(-1), false, false, -1, 1, GameCore::Player::ComponentID());
-            m_player->EditTargets().UpdateKnowledgeBase(static_cast<GameCore::AI::Control::ControlPriority>(4));
-            playerVisibility.ChangeVisibilityCount(m_player->GetID(), targetPlotIndex, -1, static_cast<GameCore::HiddenVisibilityTypes>(-1), false, false, -1, 1, GameCore::Player::ComponentID());
-            playerVisibility.ChangeVisibilityCount(m_player->GetID(), rallyPlotIndex, -1, static_cast<GameCore::HiddenVisibilityTypes>(-1), false, false, -1, 1, GameCore::Player::ComponentID());
-        }
-    } else {
-        auto& playerVisibility2 = GameCore::Context::Globals::GetGame()->EditMap().EditPlayerVisibility();
-        playerVisibility2.ChangeVisibilityCount(m_player->GetID(), targetPlotIndex, 1, static_cast<GameCore::HiddenVisibilityTypes>(-1), false, false, -1, 1, GameCore::Player::ComponentID());
-        playerVisibility2.ChangeVisibilityCount(m_player->GetID(), rallyPlotIndex, 1, static_cast<GameCore::HiddenVisibilityTypes>(-1), false, false, -1, 1, GameCore::Player::ComponentID());
-        m_player->EditTargets().UpdateKnowledgeBase(static_cast<GameCore::AI::Control::ControlPriority>(4));
-        playerVisibility2.ChangeVisibilityCount(m_player->GetID(), targetPlotIndex, -1, static_cast<GameCore::HiddenVisibilityTypes>(-1), false, false, -1, 1, GameCore::Player::ComponentID());
-        playerVisibility2.ChangeVisibilityCount(m_player->GetID(), rallyPlotIndex, -1, static_cast<GameCore::HiddenVisibilityTypes>(-1), false, false, -1, 1, GameCore::Player::ComponentID());
-    }
-    auto* value = m_activeOperations.Find(operationId);
-    if (value) {
-        GameCore::PlotCoord plotCoord3;
-        GameCore::PlotCoord plotCoord4;
-        value->SetTargetAndRallyPoints(plotCoord3, plotCoord4);
-        if (value->GetEnemyPlayer() == static_cast<GameCore::PlayerTypes>(-1)) value->SetEnemyPlayer((plot ? plot->GetOwner() : static_cast<GameCore::PlayerTypes>(-1)));
-    }
-}
-
-// Linux XP2 RVA 0x214cd10
-GameCore::IDType Military::StartScriptedOperation(const char * operationName, GameCore::PlayerTypes enemy) {
-    auto* startMilitaryOperation = StartMilitaryOperation(GameCore::Utilities::MakeHash(operationName), GameCore::PlotCoord(), true);
-    if (!startMilitaryOperation) {
-        EvaluateNewOps();
-        GameCore::Context::Globals::GetGame()->GetGlobalAi().WaitForJobs();
-        auto* startMilitaryOperation2 = StartMilitaryOperation(GameCore::Utilities::MakeHash(operationName), GameCore::PlotCoord(), true);
-        if (startMilitaryOperation2) {
-            startMilitaryOperation2->ForceReadiness();
-            auto& behaviorTreeManager = m_player->GetBehaviorTreeManager();
-            auto* byId = behaviorTreeManager.FindById(static_cast<unsigned int>(startMilitaryOperation2->GetTreeManagerId()));
-            if (byId) {
-                GameCore::AI::GameModifierAnalysis gameModifierAnalysis;
-                gameModifierAnalysis.Count = 1000;
-                byId->AssignTrigger(gameModifierAnalysis);
-                byId->ChangeOwnerName(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>("Scripted Op"));
-            }
-            return startMilitaryOperation2->GetControlId();
-        }
-        return static_cast<GameCore::IDType>(-1);
-    }
-    startMilitaryOperation->ForceReadiness();
-    auto& behaviorTreeManager2 = m_player->GetBehaviorTreeManager();
-    auto* byId2 = behaviorTreeManager2.FindById(static_cast<unsigned int>(startMilitaryOperation->GetTreeManagerId()));
-    if (byId2) {
-        GameCore::AI::GameModifierAnalysis gameModifierAnalysis2;
-        gameModifierAnalysis2.Count = 1000;
-        byId2->AssignTrigger(gameModifierAnalysis2);
-        byId2->ChangeOwnerName(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>("Scripted Op"));
-    }
-    return startMilitaryOperation->GetControlId();
+// Linux XP2 RVA 0x214c940
+void Military::SetRival(GameCore::PlayerTypes rival) {
+    if (rival == static_cast<GameCore::PlayerTypes>(-1)) return;
+    m_playerRivals.edit()[static_cast<std::uint64_t>(rival)] = true;
 }
 
 // Linux XP2 RVA 0x214c970
@@ -1897,96 +2096,215 @@ GameCore::IDType Military::StartScriptedOperationWithTargetAndRally(const char *
     return startMilitaryOperation->GetControlId();
 }
 
-} // namespace GameCore::AI
-
-#include <utility>
-
-namespace GameCore::AI {
-
-// Linux XP2 RVA 0x21466c0
-void MilitaryDefense::Execute(const uint threadId) {
-    m_currentNumUnits = 0;
-
-    if (m_type == DefenseType::CITY) {
-        const GameCore::City::Instance * city = m_player->GetCities().Find(m_subject);
-        if (city == nullptr) {
-            return;
-        }
-
-        if (m_assignments.size() != m_desiredNumUnits) {
-            m_assignments.resize(m_desiredNumUnits);
-        }
-
-        for (Assignment & assignment : m_assignments) {
-            if (!assignment.Location.IsValid()) {
-                assignment.Location = city->GetLocation();
+// Linux XP2 RVA 0x214cd10
+GameCore::IDType Military::StartScriptedOperation(const char * operationName, GameCore::PlayerTypes enemy) {
+    auto* startMilitaryOperation = StartMilitaryOperation(GameCore::Utilities::MakeHash(operationName), GameCore::PlotCoord(), true);
+    if (!startMilitaryOperation) {
+        EvaluateNewOps();
+        GameCore::Context::Globals::GetGame()->GetGlobalAi().WaitForJobs();
+        auto* startMilitaryOperation2 = StartMilitaryOperation(GameCore::Utilities::MakeHash(operationName), GameCore::PlotCoord(), true);
+        if (startMilitaryOperation2) {
+            startMilitaryOperation2->ForceReadiness();
+            auto& behaviorTreeManager = m_player->GetBehaviorTreeManager();
+            auto* byId = behaviorTreeManager.FindById(static_cast<unsigned int>(startMilitaryOperation2->GetTreeManagerId()));
+            if (byId) {
+                GameCore::AI::GameModifierAnalysis gameModifierAnalysis;
+                gameModifierAnalysis.Count = 1000;
+                byId->AssignTrigger(gameModifierAnalysis);
+                byId->ChangeOwnerName(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>("Scripted Op"));
             }
-
-            if (assignment.AssignedUnit != UINT32_MAX) {
-                const GameCore::Unit::Instance * unit =
-                    m_player->GetUnits().Find(assignment.AssignedUnit);
-                if (unit != nullptr) {
-                    ++m_currentNumUnits;
-                    Context::Globals::GetMap()->GetPlotDistance(unit->GetLocation(), city->GetLocation());
-                } else {
-                    assignment.Location = city->GetLocation();
-                }
-            }
+            return startMilitaryOperation2->GetControlId();
         }
-        return;
+        return static_cast<GameCore::IDType>(-1);
     }
-
-    if (m_type != DefenseType::CHOKE) {
-        return;
+    startMilitaryOperation->ForceReadiness();
+    auto& behaviorTreeManager2 = m_player->GetBehaviorTreeManager();
+    auto* byId2 = behaviorTreeManager2.FindById(static_cast<unsigned int>(startMilitaryOperation->GetTreeManagerId()));
+    if (byId2) {
+        GameCore::AI::GameModifierAnalysis gameModifierAnalysis2;
+        gameModifierAnalysis2.Count = 1000;
+        byId2->AssignTrigger(gameModifierAnalysis2);
+        byId2->ChangeOwnerName(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>("Scripted Op"));
     }
+    return startMilitaryOperation->GetControlId();
+}
 
-    bool unitsInPosition = true;
-    for (Assignment & assignment : m_assignments) {
-        const GameCore::Unit::Instance * unit =
-            m_player->GetUnits().Find(assignment.AssignedUnit);
-        if (unit == nullptr) {
-            return;
-        }
-
-        unitsInPosition = !(unit->GetLocation() != assignment.Location);
-        if (!unitsInPosition) {
-            ++m_currentNumUnits;
-            return;
-        }
+// Linux XP2 RVA 0x214ce70
+void Military::SetScriptedTargetAndRally(GameCore::IDType operationId, int targetPlotIndex, int rallyPlotIndex) {
+    auto* plot = GameCore::Context::Globals::GetMap()->GetPlot(targetPlotIndex);
+    if (plot) {
+        plot->GetLocation();
+    } else {
+        GameCore::PlotCoord plotCoord;
     }
-
-    const GameCore::Map::Instance *const map = Context::Globals::GetMap();
-    const GameCore::Map::Player::Visibility::Instance & visibility =
-        Context::Globals::GetPlayerVisibility(m_player->GetID());
-    for (int i = 0; i < map->GetPlotCount(); ++i) {
-        const GameCore::Map::Plot::Instance * plot = map->GetPlotUnchecked(i);
-        if (plot->GetRegion() == nullptr) {
-            continue;
+    auto* plot2 = GameCore::Context::Globals::GetMap()->GetPlot(rallyPlotIndex);
+    if (plot2) {
+        plot2->GetLocation();
+    } else {
+        GameCore::PlotCoord plotCoord2;
+    }
+    auto& visibility = m_player->GetVisibility();
+    if (visibility.IsRevealed(targetPlotIndex)) {
+        if (!visibility.IsRevealed(rallyPlotIndex)) {
+            auto& playerVisibility = GameCore::Context::Globals::GetGame()->EditMap().EditPlayerVisibility();
+            playerVisibility.ChangeVisibilityCount(m_player->GetID(), targetPlotIndex, 1, static_cast<GameCore::HiddenVisibilityTypes>(-1), false, false, -1, 1, GameCore::Player::ComponentID());
+            playerVisibility.ChangeVisibilityCount(m_player->GetID(), rallyPlotIndex, 1, static_cast<GameCore::HiddenVisibilityTypes>(-1), false, false, -1, 1, GameCore::Player::ComponentID());
+            m_player->EditTargets().UpdateKnowledgeBase(static_cast<GameCore::AI::Control::ControlPriority>(4));
+            playerVisibility.ChangeVisibilityCount(m_player->GetID(), targetPlotIndex, -1, static_cast<GameCore::HiddenVisibilityTypes>(-1), false, false, -1, 1, GameCore::Player::ComponentID());
+            playerVisibility.ChangeVisibilityCount(m_player->GetID(), rallyPlotIndex, -1, static_cast<GameCore::HiddenVisibilityTypes>(-1), false, false, -1, 1, GameCore::Player::ComponentID());
         }
-        if (plot->GetRegion()->GetID() != m_subject) {
-            continue;
-        }
-        if (visibility.IsVisible(i)) {
-            continue;
-        }
-
-        ++m_desiredNumUnits;
-        Assignment & assignment = m_assignments.emplace_back();
-        assignment.Location = plot->GetLocation();
-        return;
+    } else {
+        auto& playerVisibility2 = GameCore::Context::Globals::GetGame()->EditMap().EditPlayerVisibility();
+        playerVisibility2.ChangeVisibilityCount(m_player->GetID(), targetPlotIndex, 1, static_cast<GameCore::HiddenVisibilityTypes>(-1), false, false, -1, 1, GameCore::Player::ComponentID());
+        playerVisibility2.ChangeVisibilityCount(m_player->GetID(), rallyPlotIndex, 1, static_cast<GameCore::HiddenVisibilityTypes>(-1), false, false, -1, 1, GameCore::Player::ComponentID());
+        m_player->EditTargets().UpdateKnowledgeBase(static_cast<GameCore::AI::Control::ControlPriority>(4));
+        playerVisibility2.ChangeVisibilityCount(m_player->GetID(), targetPlotIndex, -1, static_cast<GameCore::HiddenVisibilityTypes>(-1), false, false, -1, 1, GameCore::Player::ComponentID());
+        playerVisibility2.ChangeVisibilityCount(m_player->GetID(), rallyPlotIndex, -1, static_cast<GameCore::HiddenVisibilityTypes>(-1), false, false, -1, 1, GameCore::Player::ComponentID());
+    }
+    auto* value = m_activeOperations.Find(operationId);
+    if (value) {
+        GameCore::PlotCoord plotCoord3;
+        GameCore::PlotCoord plotCoord4;
+        value->SetTargetAndRallyPoints(plotCoord3, plotCoord4);
+        if (value->GetEnemyPlayer() == static_cast<GameCore::PlayerTypes>(-1)) value->SetEnemyPlayer((plot ? plot->GetOwner() : static_cast<GameCore::PlayerTypes>(-1)));
     }
 }
 
-// Linux XP2 RVA 0x2148990
-bool Military::NeedsMoreMilitary() const {
-    if (!m_player) return false;
-    const int own = m_regionalCombatStrength.get();
-    return own + 20 < m_regionalEnemyStrength.get() || own + 60 < m_regionalOtherStrength.get();
+// Linux XP2 RVA 0x214d0e0
+void Military::SetScriptedOperationReady(GameCore::IDType operationId) {
+    auto* value = m_activeOperations.Find(operationId);
+    if (value) value->ForceReadiness();
 }
 
-} // namespace GameCore::AI
+// Linux XP2 RVA 0x214d100
+void Military::AddUnitToScriptedOperation(GameCore::IDType operationId, GameCore::IDType unitId) {
+    auto* value = m_activeOperations.Find(operationId);
+    auto* value2 = m_player->GetUnits().Find(unitId);
+    if (value && value2) value->AssignToTeam(value2, 0);
+}
 
-namespace GameCore::AI {
+Military::~Military() = default;
+
+// Linux XP2 RVA 0x214d150
+void Military::ScriptForceUpdateTargets() {
+    m_player->EditTargets().CollectTargets();
+}
+
+// Linux XP2 RVA 0x214d170
+FAutoArchive* Military::CreateOperation(FAutoArchiveHeader& archiveHeader,
+                                        Serialization::IStream& archiveData) {
+    const GameCore::Player::ComponentID operationId{archiveHeader.GetID()};
+    GameCore::Player::Instance& player = Context::Globals::GetPlayer(operationId.GetPlayer());
+    GameCore::AI::Military& military = player.GetMilitaryAI();
+    GameCore::AI::Operation::Operation* op =
+        military.m_activeOperations.AddAt(operationId.GetID());
+    if (op) {
+        op->GetAutoArchive().load(archiveData);
+        op->InitializeTeamDefs();
+        return &op->GetAutoArchive();
+    }
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x214d200
+bool Military::DestroyOperation(FAutoArchiveHeader& destroyArchive) {
+    const GameCore::Player::ComponentID operationId{destroyArchive.GetID()};
+    GameCore::Player::Instance& player = Context::Globals::GetPlayer(operationId.GetPlayer());
+    GameCore::AI::Military& military = player.GetMilitaryAI();
+    GameCore::AI::Operation::Operation* op =
+        military.m_activeOperations.Find(operationId.GetID());
+    if (!op) return false;
+    military.m_activeOperations.Remove(operationId.GetID());
+    return true;
+}
+
+// Linux XP2 RVA 0x2145be0
+void Military::InitializeLists(const GameCore::Player::Instance* player) {
+    m_doneOffTurn = false;
+    if (GlobalAi::HasAiPersonality(player)) {
+        const GameCore::LeaderTypes type = GlobalAi::GetLeaderType(player);
+        auto& globalAi = Context::Globals::GetGame()->GetGlobalAi();
+        const char* operationsList = "Default_List";
+        if (type != static_cast<GameCore::LeaderTypes>(-1)) {
+            const GameCore::Definition::Leader* leader =
+                Definitions::GetLeaderDefinitions().At(static_cast<unsigned int>(type));
+            const char* leaderName = leader->GetLeaderType();
+            globalAi.GetOperationsHandler().ExecuteLeaderQuery(
+                m_allowedOperationTypes.edit(), leaderName,
+                player->GetCivilizationType(), player->GetHandicap());
+            globalAi.GetPerWarOperationsHandler().ExecuteLeaderQuery(
+                m_perWarOperationTypes.edit(), leaderName,
+                player->GetCivilizationType(), player->GetHandicap());
+            globalAi.GetUnitPreferenceHandler().ExecuteLeaderQuery(
+                m_defaultUnitPreferences.edit(), leaderName,
+                player->GetCivilizationType(), player->GetHandicap());
+            globalAi.GetScoutUseHandler().ExecuteLeaderQuery(
+                m_scoutUsePreferences.edit().edit(), leaderName,
+                player->GetCivilizationType(), player->GetHandicap());
+
+            while (leader && !leader->GetOperationList()) {
+                leader = leader->GetInheritLeaderReference();
+            }
+            if (leader) operationsList = leader->GetOperationList();
+        } else {
+            m_allowedOperationTypes.edit().assign(
+                Definitions::GetAiOperationTypeDefinitions().GetCount(), 0);
+            m_perWarOperationTypes.edit().assign(
+                Definitions::GetAiOperationTypeDefinitions().GetCount(), 0);
+            m_defaultUnitPreferences.edit().assign(
+                Definitions::GetUnitPromotionClassDefinitions().GetCount(), FixedPoint{0});
+            m_scoutUsePreferences.edit().Reset(FixedPoint{0});
+        }
+
+        Operation::Operation::InitializeDefinitionList(operationsList, m_allowedOperations);
+        m_currentOperationTypes.edit().assign(m_allowedOperationTypes.get().size(), 0);
+        m_modifiedUnitPreferences.edit().assign(
+            m_defaultUnitPreferences.get().size(), FixedPoint{0});
+        m_pseudoYieldPreferences.edit().assign(
+            Definitions::GetPseudoYieldDefinitions().GetCount(), FixedPoint{0});
+        m_playerRivals.edit().assign(64, false);
+        m_prepareForWarWith.edit().assign(64, false);
+        m_levyMilitaryCost.edit().assign(64, FixedPoint{0});
+        m_levyMilitaryValue.edit().assign(64, FixedPoint{0});
+    }
+
+    m_turnActivateSignal = m_player->GetSignals().OnTurnActivate.Subscribe(
+        Message::Slot(this, &Military::DoTurnActivate));
+    m_startNewTurnSignal = m_player->GetSignals().OnStartNewTurn.Subscribe(
+        // Linux XP2 RVA 0x214d580
+        [this](const GameCore::AI::Control::ControlPriority&) {
+            m_doneOffTurn = false;
+            return true;
+        });
+    m_offturnProcessingSignal = m_player->GetSignals().OnOffTurnProcessing.Subscribe(
+        Message::Slot(this, &Military::UpdateOffTurn));
+
+    m_playerDiedSignal = Context::Globals::GetGame()->GetSignals().OnPlayerDestroyed.Subscribe(
+        // Linux XP2 RVA 0x214d660
+        [this](const GameCore::Player::Instance* player) {
+            EndOperationsAgainst(player->GetID());
+        });
+    m_cityConqueredSignal = Context::Globals::GetGame()->GetSignals().OnCityConquered.Subscribe(
+        Message::Slot(this, &Military::OnCityConquered));
+    m_connectionSignal = Context::Globals::GetGame()->GetSignals().OnPlayerConnected.Subscribe(
+        Message::Slot(this, &Military::OnPlayerConnectionChanged));
+    m_disconnectionSignal = Context::Globals::GetGame()->GetSignals().OnPlayerDisconnected.Subscribe(
+        Message::Slot(this, &Military::OnPlayerConnectionChanged));
+}
+
+// Linux XP2 RVA 0x214d2b0
+void Military::AddPlayerAgenda(GameCore::AgendaTypes agenda) {
+    auto& ai = Context::Globals::GetGame()->GetGlobalAi();
+    ai.GetOperationsHandler().ExecuteAgendaQuery(m_allowedOperationTypes.edit(), agenda, m_player->GetHandicap());
+    ai.GetPerWarOperationsHandler().ExecuteAgendaQuery(m_perWarOperationTypes.edit(), agenda, m_player->GetHandicap());
+    ai.GetUnitPreferenceHandler().ExecuteAgendaQuery(m_defaultUnitPreferences.edit(), agenda, m_player->GetHandicap());
+    ai.GetScoutUseHandler().ExecuteAgendaQuery(m_scoutUsePreferences.edit().edit(), agenda, m_player->GetHandicap());
+    if (agenda == static_cast<AgendaTypes>(-1)) return;
+    const auto* row = Definitions::GetAgendaDefinitions().At(static_cast<unsigned>(agenda));
+    (void)row->GetAgendaType();
+    if (const char* list = row->GetOperationList())
+        Operation::Operation::ModifyDefinitionList(list, m_allowedOperations);
+}
 
 MilitaryDefense::MilitaryDefense()
     : m_player(nullptr), m_type(DefenseType::INVALID), m_subject(UINT32_MAX),

@@ -1,42 +1,121 @@
 #include "Civ6/Src/GameCore/Core/Cache/Cache_Map_Utility.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Pathfinder_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Placement.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Visibility_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Cache/Cache_Plot_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IMap.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_UnitContainer.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IMapPlotUnitList.h"
+
 #include "Civ6/Src/GameCore/Core/Lua/Lua_IMapPlot.h"
+
 #include "Civ6/Src/GameCore/Shared/Lua_ScopedInstance.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+
 #include "Civ6/Src/GameCore/Core/Lua/Lua_Utility.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IMapCityPlots.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IDefinitions.h"
+
 #include "Civ6/Src/GameCore/Core/Lua/Lua_DynamicPropertiesHelpers.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.inl"
+
 #include "Civ6/Src/GameCore/Core/Cache/Cache_Map_Instance.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
 #include "Civ6/Src/GameCore/Core/Cache/Cache_Context_Instance.h"
+
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
+
 #include "CivTech/SDKSources/HavokScript/source/lua.h"
+
 #include "Civ6/Src/GameCore/Shared/Lua_StaticVirtualInstance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/GameEffects.h"
+
 #include "CivTech/Libs/Localization/include/Localization.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Core_Component_Container.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Allocators.h"
+
 #include "CivTech/Libs/String/Common/String_Basic.h"
+
 #include "CivTech/Libs/Types/Types_Array.h"
+
 #include "CivTech/Libs/Types/Types_BlockAllocator.h"
+
 #include "CivTech/Libs/Types/Types_Vector.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.h"
 
+#include "Civ6/Src/GameCore/Core/Lua/Lua_IMap.h"
+
 namespace GameCore::Cache::Lua {
+
+// Linux XP2 RVA 0x2797930
+void IMap::Register(lua_State* L) {
+    if (!ms_pkInitializer) {
+        ms_pkInitializer.reset(new (Platform::GetMemBlockType(),
+            C6_GAME_FILE(R"(Shared\Base\Cache\Cache_Lua_IMap.cpp)", "Shared/Base/Cache/Cache_Lua_IMap.cpp"),
+            35, 51, 0) IMap());
+    }
+    RegisterMethods(L);
+}
+
+int32 IMap::lGetPlotXY(lua_State* L) {
+    const bool relative = lua_gettop(L) != 2;
+    const int x = lua_tointeger(L, 1);
+    const int y = lua_tointeger(L, 2);
+    const int dx = relative ? lua_tointeger(L, 3) : x;
+    const int dy = relative ? lua_tointeger(L, 4) : y;
+    const PlotCoord origin(relative ? x : 0, relative ? y : 0);
+    const auto* plot = Context::GetMap().GetPlotFromDelta(origin, dx, dy);
+    GameCore::Lua::IMapPlot::Push(L, (GameCore::Map::Plot::Instance*)plot);
+    return 1;
+}
+
+int32 IMap::lGetNeighborPlots(lua_State* L) {
+    const int x = lua_tointeger(L, 1);
+    const int y = lua_tointeger(L, 2);
+    const int range = lua_tointeger(L, 3);
+    lua_createtable(L, 0, 0);
+    int index = 1;
+    auto pushPlot = [L, &index](const auto* plot) {
+        GameCore::Lua::IMapPlot::Push(L, (GameCore::Map::Plot::Instance*)(plot));
+        lua_rawseti(L, -2, index++);
+    };
+    Context::GetMap().IterateNeighbors(x, y, range, pushPlot);
+    return 1;
+}
+
+// Linux XP2 RVA 0x27979a0
+Map::Instance* IMap::GetInstance(lua_State*, int) {
+    return const_cast<Map::Instance*>(&Context::GetMap());
+}
 
 // Linux XP2 RVA 0x27979b0
 void IMap::RegisterMembers(lua_State * L) {
@@ -70,16 +149,6 @@ void IMap::RegisterMembers(lua_State * L) {
     RegisterMethod(L, lGetUnitsAt, "GetUnitsAt");
 }
 
-// Linux XP2 RVA 0x2797930
-void IMap::Register(lua_State* L) {
-    if (!ms_pkInitializer) {
-        ms_pkInitializer.reset(new (Platform::GetMemBlockType(),
-            C6_GAME_FILE(R"(Shared\Base\Cache\Cache_Lua_IMap.cpp)", "Shared/Base/Cache/Cache_Lua_IMap.cpp"),
-            35, 51, 0) IMap());
-    }
-    RegisterMethods(L);
-}
-
 // Linux XP2 RVA 0x2797c20
 int32 IMap::lGetGridSize(lua_State * L) {
     auto& map = GameCore::Cache::Context::GetMap();
@@ -90,15 +159,73 @@ int32 IMap::lGetGridSize(lua_State * L) {
     return 2;
 }
 
-// Linux XP2 RVA 0x27980c0
-int32 IMap::lGetMaxPlotDistance(lua_State * L) {
-    lua_pushinteger(L, GameCore::Cache::Context::GetMap().GetMaxPlotDistance());
-    return 1;
-}
-
 // Linux XP2 RVA 0x2797c70
 int32 IMap::lGetPlotCount(lua_State * L) {
     lua_pushinteger(L, GameCore::Cache::Context::GetMap().GetPlotCount());
+    return 1;
+}
+
+// Linux XP2 RVA 0x2797ca0
+int32 IMap::lGetResourceCount(lua_State * L) {
+    const auto numberOrHash = GameCore::Lua::Utility::GetNumberOrHash(L, 1);
+    auto& map = GameCore::Cache::Context::GetMap();
+    lua_pushinteger(L, map.GetResourceCount(static_cast<GameCore::ResourceTypes>(numberOrHash)));
+    return 1;
+}
+
+// Linux XP2 RVA 0x2797ce0
+int32 IMap::lGetLandResourceCount(lua_State * L) {
+    const auto numberOrHash = GameCore::Lua::Utility::GetNumberOrHash(L, 1);
+    auto& map = GameCore::Cache::Context::GetMap();
+    lua_pushinteger(L, map.GetLandResourceCount(static_cast<GameCore::ResourceTypes>(numberOrHash)));
+    return 1;
+}
+
+// Linux XP2 RVA 0x2797d20
+int32 IMap::lGetFeatureCount(lua_State * L) {
+    const auto numberOrHash = GameCore::Lua::Utility::GetNumberOrHash(L, 1);
+    auto& map = GameCore::Cache::Context::GetMap();
+    lua_pushinteger(L, map.GetFeatureCount(static_cast<GameCore::FeatureTypes>(numberOrHash)));
+    return 1;
+}
+
+// Linux XP2 RVA 0x2797d60
+int32 IMap::lGetPlot(lua_State * L) {
+    if (lua_gettop(L) == 1) {
+        GameCore::Cache::Context::GetMap().GetPlotByIndex(lua_tointeger(L, 1));
+        return 0;
+    }
+    const auto value = lua_tointeger(L, 1);
+    const auto value2 = lua_tointeger(L, 2);
+    auto* plot = GameCore::Cache::Context::GetMap().GetPlot(value, value2);
+    if (plot) {
+        GameCore::Lua::IMapPlot::Push(L, (GameCore::Map::Plot::Instance *)(plot));
+        return 1;
+    }
+    return 0;
+}
+
+// Linux XP2 RVA 0x2797df0
+int32 IMap::lGetPlotByIndex(lua_State * L) {
+    const auto value = lua_tointeger(L, 1);
+    auto& map = GameCore::Cache::Context::GetMap();
+    auto* plotByIndex = map.GetPlotByIndex(value);
+    if (plotByIndex) {
+        GameCore::Lua::IMapPlot::Push(L, (GameCore::Map::Plot::Instance *)(plotByIndex));
+        return 1;
+    }
+    return 0;
+}
+
+// Linux XP2 RVA 0x2797fb0
+int32 IMap::lGetMapSize(lua_State * L) {
+    lua_pushinteger(L, static_cast<int>(GameCore::Cache::Context::GetMap().GetMapSize()));
+    return 1;
+}
+
+// Linux XP2 RVA 0x2797fe0
+int32 IMap::lIsPlot(lua_State * L) {
+    lua_pushboolean(L, (lua_gettop(L) == 1 ? GameCore::Cache::Context::GetMap().IsPlot(lua_tointeger(L, 1)) : GameCore::Cache::Context::GetMap().IsPlot(lua_tointeger(L, 1), lua_tointeger(L, 2))));
     return 1;
 }
 
@@ -114,43 +241,9 @@ int32 IMap::lIsWrapY(lua_State * L) {
     return 1;
 }
 
-// Linux XP2 RVA 0x2797d20
-int32 IMap::lGetFeatureCount(lua_State * L) {
-    const auto numberOrHash = GameCore::Lua::Utility::GetNumberOrHash(L, 1);
-    auto& map = GameCore::Cache::Context::GetMap();
-    lua_pushinteger(L, map.GetFeatureCount(static_cast<GameCore::FeatureTypes>(numberOrHash)));
-    return 1;
-}
-
-// Linux XP2 RVA 0x2797ce0
-int32 IMap::lGetLandResourceCount(lua_State * L) {
-    const auto numberOrHash = GameCore::Lua::Utility::GetNumberOrHash(L, 1);
-    auto& map = GameCore::Cache::Context::GetMap();
-    lua_pushinteger(L, map.GetLandResourceCount(static_cast<GameCore::ResourceTypes>(numberOrHash)));
-    return 1;
-}
-
-// Linux XP2 RVA 0x2797fb0
-int32 IMap::lGetMapSize(lua_State * L) {
-    lua_pushinteger(L, static_cast<int>(GameCore::Cache::Context::GetMap().GetMapSize()));
-    return 1;
-}
-
-// Linux XP2 RVA 0x2797f10
-int32 IMap::lGetPlotIndex(lua_State * L) {
-    int intValue;
-    if (GameCore::Cache::Lua::Utility::GetPlotIndex(L, &intValue, 1, 0, nullptr)) {
-        lua_pushinteger(L, intValue);
-        return 1;
-    }
-    return 0;
-}
-
-// Linux XP2 RVA 0x2797ca0
-int32 IMap::lGetResourceCount(lua_State * L) {
-    const auto numberOrHash = GameCore::Lua::Utility::GetNumberOrHash(L, 1);
-    auto& map = GameCore::Cache::Context::GetMap();
-    lua_pushinteger(L, map.GetResourceCount(static_cast<GameCore::ResourceTypes>(numberOrHash)));
+// Linux XP2 RVA 0x27980c0
+int32 IMap::lGetMaxPlotDistance(lua_State * L) {
+    lua_pushinteger(L, GameCore::Cache::Context::GetMap().GetMaxPlotDistance());
     return 1;
 }
 
@@ -164,42 +257,80 @@ int32 IMap::lGetPlotDistance(lua_State * L) {
     return 1;
 }
 
-// Linux XP2 RVA 0x2797f50
-int32 IMap::lGetPlotLocation(lua_State * L) {
-    GameCore::PlotCoord plotCoord;
-    if (GameCore::Cache::Lua::Utility::GetPlotLocation(L, &plotCoord, 1, 0, nullptr)) {
-        lua_pushinteger(L, plotCoord.x);
-        lua_pushinteger(L, plotCoord.y);
-        return 2;
-    }
-    return 0;
-}
-
-// Linux XP2 RVA 0x2797fe0
-int32 IMap::lIsPlot(lua_State * L) {
-    lua_pushboolean(L, (lua_gettop(L) == 1 ? GameCore::Cache::Context::GetMap().IsPlot(lua_tointeger(L, 1)) : GameCore::Cache::Context::GetMap().IsPlot(lua_tointeger(L, 1), lua_tointeger(L, 2))));
+// Linux XP2 RVA 0x2798170
+int32 IMap::lGetPlotXYWithRangeCheck(lua_State * L) {
+    const auto value = lua_tointeger(L, 1);
+    const auto value2 = lua_tointeger(L, 2);
+    const auto value3 = lua_tointeger(L, 3);
+    const auto value4 = lua_tointeger(L, 4);
+    const auto value5 = lua_tointeger(L, 5);
+    GameCore::PlotCoord plotCoord(value, value2);
+    auto& map = GameCore::Cache::Context::GetMap();
+    GameCore::Lua::IMapPlot::Push(L, (GameCore::Map::Plot::Instance *)(map.GetPlotFromDeltaWithRangeCheck(plotCoord, value3, value4, value5)));
     return 1;
 }
 
-// Linux XP2 RVA 0x2798400
-int32 IMap::lGetCityPlots(lua_State * L) {
-    GameCore::Cache::Lua::IMapCityPlots::Push(L, const_cast<GameCore::Cache::Map::CityPlots *>(&GameCore::Cache::Context::GetMap().GetCityPlots()));
+// Linux XP2 RVA 0x2798230
+int32 IMap::lGetAdjacentPlot(lua_State * L) {
+    const auto value = lua_tointeger(L, 1);
+    const auto value2 = lua_tointeger(L, 2);
+    const auto value3 = lua_tointeger(L, 3);
+    auto& map = GameCore::Cache::Context::GetMap();
+    GameCore::Lua::IMapPlot::Push(L, (GameCore::Map::Plot::Instance *)(map.GetAdjacentPlot(value, value2, static_cast<GameCore::DirectionTypes>(value3))));
     return 1;
 }
 
-// Linux XP2 RVA 0x2798bc0
-int32 IMap::lGetUnitsAt(lua_State * L) {
-    GameCore::PlotCoord plotCoord;
-    if (GameCore::Cache::Lua::Utility::GetPlotLocation(L, &plotCoord, 1, 0, nullptr)) {
-        auto* instance = GetInstance(L, 1);
-        if (instance->IsPlot(plotCoord)) {
-            auto& units = instance->GetUnits();
-            GameCore::Cache::Lua::IMapPlotUnitList::Push(L, const_cast<GameCore::Map::ComponentIDFixedVector *>(&units.GetUnits(plotCoord)));
-            return 1;
+// Linux XP2 RVA 0x27982a0
+int32 IMap::lGetAdjacentPlots(lua_State * L) {
+    const auto value = lua_tointeger(L, 1);
+    const auto value2 = lua_tointeger(L, 2);
+    lua_createtable(L, 6, 0);
+    int index = 1;
+    for (int direction = 0; direction < 6; ++direction) {
+        auto& map = GameCore::Cache::Context::GetMap();
+        auto* adjacentPlot = map.GetAdjacentPlot(value, value2, static_cast<GameCore::DirectionTypes>(direction));
+        if (adjacentPlot) {
+            GameCore::Lua::IMapPlot::Push(L, (GameCore::Map::Plot::Instance *)(adjacentPlot));
+        } else {
+            lua_pushnil(L);
         }
-        return 0;
+        lua_rawseti(L, -2, index++);
     }
-    return 0;
+    return 1;
+}
+
+// Linux XP2 RVA 0x2798430
+int32 IMap::lGetContinentsInUse(lua_State * L) {
+    int result;
+    const auto count = GameCore::Definitions::GetContinentDefinitions().GetCount();
+    lua_createtable(L, count, 0);
+    const auto plotCount = GameCore::Cache::Context::GetMap().GetPlotCount();
+    if (count > 0) {
+        int i2 = 0;
+        int i3 = 1;
+        do {
+            if (plotCount > 0) {
+                int i4 = i3;
+                int i5 = 0;
+                do {
+                    auto& map = GameCore::Cache::Context::GetMap();
+                    const auto continentType = map.GetPlotByIndex(i5)->GetContinentType();
+                    if (static_cast<int>(continentType) == static_cast<int>(i2)) {
+                        lua_pushinteger(L, i2);
+                        lua_rawseti(L, -2, i4);
+                    }
+                    i4 = (static_cast<int>(continentType) == static_cast<int>(i2) ? i4 + 1 : i4);
+                    i5 = (static_cast<int>(continentType) == static_cast<int>(i2) ? plotCount : i5) + 1;
+                } while (i5 < plotCount);
+                result = i4;
+            } else {
+                result = i3;
+            }
+            ++i2;
+            i3 = result;
+        } while (i2 != count);
+    }
+    return 1;
 }
 
 // Linux XP2 RVA 0x2798500
@@ -220,6 +351,76 @@ int32 IMap::lGetContinentPlots(lua_State * L) {
         ++i3;
     }
     return 1;
+}
+
+// Linux XP2 RVA 0x2797f10
+int32 IMap::lGetPlotIndex(lua_State * L) {
+    int intValue;
+    if (GameCore::Cache::Lua::Utility::GetPlotIndex(L, &intValue, 1, 0, nullptr)) {
+        lua_pushinteger(L, intValue);
+        return 1;
+    }
+    return 0;
+}
+
+// Linux XP2 RVA 0x2797f50
+int32 IMap::lGetPlotLocation(lua_State * L) {
+    GameCore::PlotCoord plotCoord;
+    if (GameCore::Cache::Lua::Utility::GetPlotLocation(L, &plotCoord, 1, 0, nullptr)) {
+        lua_pushinteger(L, plotCoord.x);
+        lua_pushinteger(L, plotCoord.y);
+        return 2;
+    }
+    return 0;
+}
+
+// Linux XP2 RVA 0x2798400
+int32 IMap::lGetCityPlots(lua_State * L) {
+    GameCore::Cache::Lua::IMapCityPlots::Push(L, const_cast<GameCore::Cache::Map::CityPlots *>(&GameCore::Cache::Context::GetMap().GetCityPlots()));
+    return 1;
+}
+
+// Linux XP2 RVA 0x27985b0
+int32 IMap::lGetContinentPlotsWaterAvailability(lua_State * L) {
+    const int iNumContinentsInDB = GameCore::Definitions::GetContinentDefinitions().GetCount();
+    const int iTotalPlots = GameCore::Cache::Context::GetMap().GetPlotCount();
+    const GameCore::PlayerTypes localPlayer = GameCore::Cache::Context::GetLocalPlayer();
+    if (localPlayer > GameCore::PlayerTypes::NO_PLAYER) {
+        const auto& playerVis = GameCore::Cache::Context::GetMap().GetPlayerVisibility(localPlayer);
+        lua_createtable(L, iTotalPlots, 0);
+        lua_createtable(L, iTotalPlots, 0);
+        lua_createtable(L, iTotalPlots, 0);
+        lua_createtable(L, iTotalPlots, 0);
+        enum { WATER_CANNOT_SETTLE, WATER_FRESH, WATER_COAST, WATER_NONE };
+        int i[] = { 1, 1, 1, 1 };
+        for (int iPlotIndex = 0; iPlotIndex < iTotalPlots; ++iPlotIndex) {
+            const auto* plotInst = GameCore::Cache::Context::GetMap().GetPlotByIndex(iPlotIndex);
+            const int x = plotInst->GetX();
+            const int y = plotInst->GetY();
+            if (playerVis.IsVisible(x, y) || playerVis.IsRevealed(x, y)) {
+                if (plotInst->GetContinentType() > GameCore::ContinentTypes::NO_CONTINENT) {
+                    if (!plotInst->IsValidFoundLocation() &&
+                        (plotInst->GetOwner() != localPlayer ||
+                         GameCore::City::Placement::IsValidFoundLocation(localPlayer, plotInst->GetX(), plotInst->GetY()) !=
+                             GameCore::City::Placement::PLACEMENT_RESULT(1))) {
+                        lua_pushinteger(L, iPlotIndex);
+                        lua_rawseti(L, -2, i[WATER_CANNOT_SETTLE]++);
+                    } else if (plotInst->IsFreshWater()) {
+                        lua_pushinteger(L, iPlotIndex);
+                        lua_rawseti(L, -5, i[WATER_FRESH]++);
+                    } else if (plotInst->IsCoastalLand(-1)) {
+                        lua_pushinteger(L, iPlotIndex);
+                        lua_rawseti(L, -4, i[WATER_COAST]++);
+                    } else {
+                        lua_pushinteger(L, iPlotIndex);
+                        lua_rawseti(L, -3, i[WATER_NONE]++);
+                    }
+                }
+            }
+        }
+        return 4;
+    }
+    return 0;
 }
 
 // Linux XP2 RVA 0x2798820
@@ -266,83 +467,6 @@ int32 IMap::lGetContinentPlotsAppeal(lua_State * L) {
     return 0;
 }
 
-// Linux XP2 RVA 0x27985b0
-int32 IMap::lGetContinentPlotsWaterAvailability(lua_State * L) {
-    const int iNumContinentsInDB = GameCore::Definitions::GetContinentDefinitions().GetCount();
-    const int iTotalPlots = GameCore::Cache::Context::GetMap().GetPlotCount();
-    const GameCore::PlayerTypes localPlayer = GameCore::Cache::Context::GetLocalPlayer();
-    if (localPlayer > GameCore::PlayerTypes::NO_PLAYER) {
-        const auto& playerVis = GameCore::Cache::Context::GetMap().GetPlayerVisibility(localPlayer);
-        lua_createtable(L, iTotalPlots, 0);
-        lua_createtable(L, iTotalPlots, 0);
-        lua_createtable(L, iTotalPlots, 0);
-        lua_createtable(L, iTotalPlots, 0);
-        enum { WATER_CANNOT_SETTLE, WATER_FRESH, WATER_COAST, WATER_NONE };
-        int i[] = { 1, 1, 1, 1 };
-        for (int iPlotIndex = 0; iPlotIndex < iTotalPlots; ++iPlotIndex) {
-            const auto* plotInst = GameCore::Cache::Context::GetMap().GetPlotByIndex(iPlotIndex);
-            const int x = plotInst->GetX();
-            const int y = plotInst->GetY();
-            if (playerVis.IsVisible(x, y) || playerVis.IsRevealed(x, y)) {
-                if (plotInst->GetContinentType() > GameCore::ContinentTypes::NO_CONTINENT) {
-                    if (!plotInst->IsValidFoundLocation() &&
-                        (plotInst->GetOwner() != localPlayer ||
-                         GameCore::City::Placement::IsValidFoundLocation(localPlayer, plotInst->GetX(), plotInst->GetY()) !=
-                             GameCore::City::Placement::PLACEMENT_RESULT(1))) {
-                        lua_pushinteger(L, iPlotIndex);
-                        lua_rawseti(L, -2, i[WATER_CANNOT_SETTLE]++);
-                    } else if (plotInst->IsFreshWater()) {
-                        lua_pushinteger(L, iPlotIndex);
-                        lua_rawseti(L, -5, i[WATER_FRESH]++);
-                    } else if (plotInst->IsCoastalLand(-1)) {
-                        lua_pushinteger(L, iPlotIndex);
-                        lua_rawseti(L, -4, i[WATER_COAST]++);
-                    } else {
-                        lua_pushinteger(L, iPlotIndex);
-                        lua_rawseti(L, -3, i[WATER_NONE]++);
-                    }
-                }
-            }
-        }
-        return 4;
-    }
-    return 0;
-}
-
-// Linux XP2 RVA 0x2798430
-int32 IMap::lGetContinentsInUse(lua_State * L) {
-    int result;
-    const auto count = GameCore::Definitions::GetContinentDefinitions().GetCount();
-    lua_createtable(L, count, 0);
-    const auto plotCount = GameCore::Cache::Context::GetMap().GetPlotCount();
-    if (count > 0) {
-        int i2 = 0;
-        int i3 = 1;
-        do {
-            if (plotCount > 0) {
-                int i4 = i3;
-                int i5 = 0;
-                do {
-                    auto& map = GameCore::Cache::Context::GetMap();
-                    const auto continentType = map.GetPlotByIndex(i5)->GetContinentType();
-                    if (static_cast<int>(continentType) == static_cast<int>(i2)) {
-                        lua_pushinteger(L, i2);
-                        lua_rawseti(L, -2, i4);
-                    }
-                    i4 = (static_cast<int>(continentType) == static_cast<int>(i2) ? i4 + 1 : i4);
-                    i5 = (static_cast<int>(continentType) == static_cast<int>(i2) ? plotCount : i5) + 1;
-                } while (i5 < plotCount);
-                result = i4;
-            } else {
-                result = i3;
-            }
-            ++i2;
-            i3 = result;
-        } while (i2 != count);
-    }
-    return 1;
-}
-
 // Linux XP2 RVA 0x2798a80
 int32 IMap::lGetVisibleContinentPlots(lua_State * L) {
     const int eContinent = lua_tointeger(L, 1);
@@ -367,120 +491,19 @@ int32 IMap::lGetVisibleContinentPlots(lua_State * L) {
     return 0;
 }
 
-// Linux XP2 RVA 0x2798230
-int32 IMap::lGetAdjacentPlot(lua_State * L) {
-    const auto value = lua_tointeger(L, 1);
-    const auto value2 = lua_tointeger(L, 2);
-    const auto value3 = lua_tointeger(L, 3);
-    auto& map = GameCore::Cache::Context::GetMap();
-    GameCore::Lua::IMapPlot::Push(L, (GameCore::Map::Plot::Instance *)(map.GetAdjacentPlot(value, value2, static_cast<GameCore::DirectionTypes>(value3))));
-    return 1;
-}
-
-// Linux XP2 RVA 0x27982a0
-int32 IMap::lGetAdjacentPlots(lua_State * L) {
-    const auto value = lua_tointeger(L, 1);
-    const auto value2 = lua_tointeger(L, 2);
-    lua_createtable(L, 6, 0);
-    int index = 1;
-    for (int direction = 0; direction < 6; ++direction) {
-        auto& map = GameCore::Cache::Context::GetMap();
-        auto* adjacentPlot = map.GetAdjacentPlot(value, value2, static_cast<GameCore::DirectionTypes>(direction));
-        if (adjacentPlot) {
-            GameCore::Lua::IMapPlot::Push(L, (GameCore::Map::Plot::Instance *)(adjacentPlot));
-        } else {
-            lua_pushnil(L);
+// Linux XP2 RVA 0x2798bc0
+int32 IMap::lGetUnitsAt(lua_State * L) {
+    GameCore::PlotCoord plotCoord;
+    if (GameCore::Cache::Lua::Utility::GetPlotLocation(L, &plotCoord, 1, 0, nullptr)) {
+        auto* instance = GetInstance(L, 1);
+        if (instance->IsPlot(plotCoord)) {
+            auto& units = instance->GetUnits();
+            GameCore::Cache::Lua::IMapPlotUnitList::Push(L, const_cast<GameCore::Map::ComponentIDFixedVector *>(&units.GetUnits(plotCoord)));
+            return 1;
         }
-        lua_rawseti(L, -2, index++);
-    }
-    return 1;
-}
-
-// Linux XP2 RVA 0x2797d60
-int32 IMap::lGetPlot(lua_State * L) {
-    if (lua_gettop(L) == 1) {
-        GameCore::Cache::Context::GetMap().GetPlotByIndex(lua_tointeger(L, 1));
         return 0;
     }
-    const auto value = lua_tointeger(L, 1);
-    const auto value2 = lua_tointeger(L, 2);
-    auto* plot = GameCore::Cache::Context::GetMap().GetPlot(value, value2);
-    if (plot) {
-        GameCore::Lua::IMapPlot::Push(L, (GameCore::Map::Plot::Instance *)(plot));
-        return 1;
-    }
     return 0;
-}
-
-// Linux XP2 RVA 0x2797df0
-int32 IMap::lGetPlotByIndex(lua_State * L) {
-    const auto value = lua_tointeger(L, 1);
-    auto& map = GameCore::Cache::Context::GetMap();
-    auto* plotByIndex = map.GetPlotByIndex(value);
-    if (plotByIndex) {
-        GameCore::Lua::IMapPlot::Push(L, (GameCore::Map::Plot::Instance *)(plotByIndex));
-        return 1;
-    }
-    return 0;
-}
-
-// Linux XP2 RVA 0x2798170
-int32 IMap::lGetPlotXYWithRangeCheck(lua_State * L) {
-    const auto value = lua_tointeger(L, 1);
-    const auto value2 = lua_tointeger(L, 2);
-    const auto value3 = lua_tointeger(L, 3);
-    const auto value4 = lua_tointeger(L, 4);
-    const auto value5 = lua_tointeger(L, 5);
-    GameCore::PlotCoord plotCoord(value, value2);
-    auto& map = GameCore::Cache::Context::GetMap();
-    GameCore::Lua::IMapPlot::Push(L, (GameCore::Map::Plot::Instance *)(map.GetPlotFromDeltaWithRangeCheck(plotCoord, value3, value4, value5)));
-    return 1;
-}
-
-} // namespace GameCore::Cache::Lua
-
-
-namespace GameCore::Cache::Lua {
-
-int32 IMap::lGetPlotXY(lua_State* L) {
-    const bool relative = lua_gettop(L) != 2;
-    const int x = lua_tointeger(L, 1);
-    const int y = lua_tointeger(L, 2);
-    const int dx = relative ? lua_tointeger(L, 3) : x;
-    const int dy = relative ? lua_tointeger(L, 4) : y;
-    const PlotCoord origin(relative ? x : 0, relative ? y : 0);
-    const auto* plot = Context::GetMap().GetPlotFromDelta(origin, dx, dy);
-    GameCore::Lua::IMapPlot::Push(L, (GameCore::Map::Plot::Instance*)plot);
-    return 1;
-}
-
-} // namespace GameCore::Cache::Lua
-
-#include "Civ6/Src/GameCore/Core/Lua/Lua_IMap.h"
-
-namespace GameCore::Cache::Lua {
-
-int32 IMap::lGetNeighborPlots(lua_State* L) {
-    const int x = lua_tointeger(L, 1);
-    const int y = lua_tointeger(L, 2);
-    const int range = lua_tointeger(L, 3);
-    lua_createtable(L, 0, 0);
-    int index = 1;
-    auto pushPlot = [L, &index](const auto* plot) {
-        GameCore::Lua::IMapPlot::Push(L, (GameCore::Map::Plot::Instance*)(plot));
-        lua_rawseti(L, -2, index++);
-    };
-    Context::GetMap().IterateNeighbors(x, y, range, pushPlot);
-    return 1;
-}
-
-} // namespace GameCore::Cache::Lua
-
-namespace GameCore::Cache::Lua {
-
-// Linux XP2 RVA 0x27979a0
-Map::Instance* IMap::GetInstance(lua_State*, int) {
-    return const_cast<Map::Instance*>(&Context::GetMap());
 }
 
 } // namespace GameCore::Cache::Lua

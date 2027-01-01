@@ -1,48 +1,62 @@
 #include "Civ6/Src/GameCore/Shared/ToString_Helpers.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+
 #include "Civ6/Src/GameCore/Core/Lua/Lua_Utility.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Diplomacy.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Visibility_Manager.h"
+
 #include "Civ6/Src/GameCore/Core/Cache/Cache_Map_Utility.h"
+
 #include "Civ6/Src/GameCore/Core/Cache/Cache_Map_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_EventStream.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Instance.h"
+
 #include "Civ6/Src/GameCore/Shared/GameAttribute.h"
+
 #include "CivTech/Libs/Localization/include/Localization.h"
+
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
+
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Allocators.h"
+
 #include "CivTech/Libs/String/Common/String_Base.h"
+
 #include "CivTech/Libs/String/Common/String_Basic.h"
+
 #include "CivTech/Libs/String/Common/String_Buffer.h"
+
 #include "CivTech/Libs/String/Common/String_PaletteAllocator.h"
+
 #include "CivTech/Libs/Types/Types_Array.h"
+
 #include "CivTech/Libs/Types/Types_Vector.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Player_Reflection.h"
 
 namespace GameCore::Cache::Player {
 
 static Manager* ms_pkInstance;
 
-// Linux XP2 RVA 0x27e3910
-void Manager::ClearLists() {
-    m_aAlivePlayers.clear();
-    m_aAlivePlayerIDs.clear();
-    m_aWasEverAlivePlayers.clear();
-    m_aWasEverAlivePlayerIDs.clear();
-    m_aAliveMajorCivs.clear();
-    m_aAliveMajorCivIDs.clear();
-    m_aWasEverAliveMajorCivs.clear();
-    m_aWasEverAliveMajorCivIDs.clear();
-    m_aAliveMinorCivs.clear();
-    m_aAliveMinorCivIDs.clear();
-    m_aAliveBarbarianCivs.clear();
-    m_aAliveBarbarianCivIDs.clear();
-}
+} // namespace GameCore::Cache::Player
+
+#include "EASTL/fixed_vector.h"
+
+namespace GameCore::Cache::Player {
 
 // Linux XP2 RVA 0x27e36e0
 Manager::Manager() {
@@ -53,9 +67,22 @@ Manager::Manager() {
     ClearLists();
 }
 
-// Linux XP2 RVA 0x27e42e0
-Manager& Manager::GetInstance() {
-    return *ms_pkInstance;
+// Linux XP2 RVA 0x27e39b0
+void Manager::Initialize(const GameCore::Player::Manager * pkManager, bool bInitializeChildObjects) {
+    m_bIsInitialized = true;
+    m_eLocalPlayer = pkManager->GetLocalPlayer();
+    m_eLocalObserver = pkManager->GetLocalObserver();
+    m_aIDToIndex.clear();
+    m_aIDToIndex.resize(65, -1);
+    m_aIDToID.clear();
+    m_aIDToID.resize(65, static_cast<GameCore::PlayerTypes>(-1));
+    m_aIDToPlayer.clear();
+    m_aIDToPlayer.resize(65, nullptr);
+    m_aIndexToPlayer.clear();
+    m_aIndexToPlayer.resize(65, nullptr);
+    for (auto id : pkManager->GetWasEverAliveIDs())
+        AllocateInstance(id)->Initialize(&pkManager->GetPlayer(id), bInitializeChildObjects);
+    InitializeLists();
 }
 
 // Linux XP2 RVA 0x27e3ce0
@@ -70,27 +97,56 @@ void Manager::Uninitialize() {
     m_bIsInitialized = false;
 }
 
-// Linux XP2 RVA 0x27e3cd0
-void Manager::InitializeLists() {
+// Linux XP2 RVA 0x27e3b10
+Instance* Manager::AllocateInstance(PlayerTypes player) {
+    const int id = static_cast<int>(player);
+    if (m_aIDToPlayer[id]) return m_aIDToPlayer[id];
+
+    PlayerPtr instance(new (Platform::GetMemBlockType(), "Cache_Player_Manager.cpp", 85, 51, 0) Instance(player));
+    Instance* result = instance.get();
+    size_t index = 0;
+    while (index < m_aAllocatedPlayers.size() && m_aAllocatedPlayers[index]) ++index;
+    if (index == m_aAllocatedPlayers.size()) m_aAllocatedPlayers.push_back(std::move(instance));
+    else m_aAllocatedPlayers[index] = std::move(instance);
+
+    m_aIndexToPlayer[index] = result;
+    m_aIDToPlayer[id] = result;
+    m_aIDToIndex[id] = static_cast<int>(index);
+    m_aIDToID[id] = player;
+    return result;
+}
+
+// Linux XP2 RVA 0x27e3d80
+void Manager::DeallocateInstance(GameCore::PlayerTypes ePlayer, GameCore::Cache::Player::Instance * pkInstance) {
+    if (!pkInstance || ePlayer == PlayerTypes::NO_PLAYER) return;
+    const int iIndex = m_aIDToIndex[static_cast<unsigned int>(ePlayer)];
+    if (iIndex >= 0) {
+        m_aIndexToPlayer[iIndex] = nullptr;
+        m_aAllocatedPlayers[iIndex].reset();
+    } else {
+        delete pkInstance;
+    }
+    m_aIDToPlayer[static_cast<int>(ePlayer)] = nullptr;
+    m_aIDToIndex[static_cast<unsigned int>(ePlayer)] = -1;
+    m_aIDToID[static_cast<unsigned int>(ePlayer)] = PlayerTypes::NO_PLAYER;
+}
+
+// Linux XP2 RVA 0x27e3e30
+void Manager::Update(const GameCore::Player::Manager * pkManager, bool bUpdateChildObjects, bool bSyncCheck) {
+    m_eLocalPlayer = pkManager->GetLocalPlayer();
+    m_eLocalObserver = pkManager->GetLocalObserver();
+    for (auto& wasEverAliveID : pkManager->GetWasEverAliveIDs()) {
+        auto& player = EditPlayer(wasEverAliveID);
+        player.Update(&pkManager->GetPlayer(wasEverAliveID), bUpdateChildObjects, bSyncCheck);
+    }
     UpdateLists();
 }
 
-// Linux XP2 RVA 0x27e41e0
-bool Manager::IsAlive(GameCore::PlayerTypes ePlayer) const {
-    if (IsValid(ePlayer)) return GetPlayer(ePlayer).IsAlive();
-    return false;
-}
-
-// Linux XP2 RVA 0x27e4220
-bool Manager::IsBarbarian(GameCore::PlayerTypes ePlayer) const {
-    if (IsValid(ePlayer)) return GetPlayer(ePlayer).IsBarbarian();
-    return false;
-}
-
-// Linux XP2 RVA 0x27e4260
-bool Manager::IsMajor(GameCore::PlayerTypes ePlayer) const {
-    if (IsValid(ePlayer)) return GetPlayer(ePlayer).IsMajor();
-    return false;
+// Linux XP2 RVA 0x27e4100
+void Manager::Update(const GameCore::Cache::Player::EventStream::PlayerManagerEntry & kEventData, bool bUpdateChildObjects) {
+    m_eLocalPlayer = kEventData.m_eLocalPlayer;
+    m_eLocalObserver = kEventData.m_eLocalObserver;
+    UpdateLists();
 }
 
 // Linux XP2 RVA 0x27e4120
@@ -114,47 +170,10 @@ void Manager::Update(const GameCore::Cache::Player::EventStream::PlayerInitializ
     UpdateLists();
 }
 
-// Linux XP2 RVA 0x27e4100
-void Manager::Update(const GameCore::Cache::Player::EventStream::PlayerManagerEntry & kEventData, bool bUpdateChildObjects) {
-    m_eLocalPlayer = kEventData.m_eLocalPlayer;
-    m_eLocalObserver = kEventData.m_eLocalObserver;
+// Linux XP2 RVA 0x27e3cd0
+void Manager::InitializeLists() {
     UpdateLists();
 }
-
-// Linux XP2 RVA 0x27e3e30
-void Manager::Update(const GameCore::Player::Manager * pkManager, bool bUpdateChildObjects, bool bSyncCheck) {
-    m_eLocalPlayer = pkManager->GetLocalPlayer();
-    m_eLocalObserver = pkManager->GetLocalObserver();
-    for (auto& wasEverAliveID : pkManager->GetWasEverAliveIDs()) {
-        auto& player = EditPlayer(wasEverAliveID);
-        player.Update(&pkManager->GetPlayer(wasEverAliveID), bUpdateChildObjects, bSyncCheck);
-    }
-    UpdateLists();
-}
-
-// Linux XP2 RVA 0x27e39b0
-void Manager::Initialize(const GameCore::Player::Manager * pkManager, bool bInitializeChildObjects) {
-    m_bIsInitialized = true;
-    m_eLocalPlayer = pkManager->GetLocalPlayer();
-    m_eLocalObserver = pkManager->GetLocalObserver();
-    m_aIDToIndex.clear();
-    m_aIDToIndex.resize(65, -1);
-    m_aIDToID.clear();
-    m_aIDToID.resize(65, static_cast<GameCore::PlayerTypes>(-1));
-    m_aIDToPlayer.clear();
-    m_aIDToPlayer.resize(65, nullptr);
-    m_aIndexToPlayer.clear();
-    m_aIndexToPlayer.resize(65, nullptr);
-    for (auto id : pkManager->GetWasEverAliveIDs())
-        AllocateInstance(id)->Initialize(&pkManager->GetPlayer(id), bInitializeChildObjects);
-    InitializeLists();
-}
-
-} // namespace GameCore::Cache::Player
-
-#include "EASTL/fixed_vector.h"
-
-namespace GameCore::Cache::Player {
 
 // Linux XP2 RVA 0x27e3f00
 void Manager::UpdateLists() {
@@ -189,42 +208,43 @@ void Manager::UpdateLists() {
     }
 }
 
-// Linux XP2 RVA 0x27e3d80
-void Manager::DeallocateInstance(GameCore::PlayerTypes ePlayer, GameCore::Cache::Player::Instance * pkInstance) {
-    if (!pkInstance || ePlayer == PlayerTypes::NO_PLAYER) return;
-    const int iIndex = m_aIDToIndex[static_cast<unsigned int>(ePlayer)];
-    if (iIndex >= 0) {
-        m_aIndexToPlayer[iIndex] = nullptr;
-        m_aAllocatedPlayers[iIndex].reset();
-    } else {
-        delete pkInstance;
-    }
-    m_aIDToPlayer[static_cast<int>(ePlayer)] = nullptr;
-    m_aIDToIndex[static_cast<unsigned int>(ePlayer)] = -1;
-    m_aIDToID[static_cast<unsigned int>(ePlayer)] = PlayerTypes::NO_PLAYER;
+// Linux XP2 RVA 0x27e3910
+void Manager::ClearLists() {
+    m_aAlivePlayers.clear();
+    m_aAlivePlayerIDs.clear();
+    m_aWasEverAlivePlayers.clear();
+    m_aWasEverAlivePlayerIDs.clear();
+    m_aAliveMajorCivs.clear();
+    m_aAliveMajorCivIDs.clear();
+    m_aWasEverAliveMajorCivs.clear();
+    m_aWasEverAliveMajorCivIDs.clear();
+    m_aAliveMinorCivs.clear();
+    m_aAliveMinorCivIDs.clear();
+    m_aAliveBarbarianCivs.clear();
+    m_aAliveBarbarianCivIDs.clear();
 }
 
-} // namespace GameCore::Cache::Player
+// Linux XP2 RVA 0x27e41e0
+bool Manager::IsAlive(GameCore::PlayerTypes ePlayer) const {
+    if (IsValid(ePlayer)) return GetPlayer(ePlayer).IsAlive();
+    return false;
+}
 
-namespace GameCore::Cache::Player {
+// Linux XP2 RVA 0x27e4220
+bool Manager::IsBarbarian(GameCore::PlayerTypes ePlayer) const {
+    if (IsValid(ePlayer)) return GetPlayer(ePlayer).IsBarbarian();
+    return false;
+}
 
-// Linux XP2 RVA 0x27e3b10
-Instance* Manager::AllocateInstance(PlayerTypes player) {
-    const int id = static_cast<int>(player);
-    if (m_aIDToPlayer[id]) return m_aIDToPlayer[id];
+// Linux XP2 RVA 0x27e4260
+bool Manager::IsMajor(GameCore::PlayerTypes ePlayer) const {
+    if (IsValid(ePlayer)) return GetPlayer(ePlayer).IsMajor();
+    return false;
+}
 
-    PlayerPtr instance(new (Platform::GetMemBlockType(), "Cache_Player_Manager.cpp", 85, 51, 0) Instance(player));
-    Instance* result = instance.get();
-    size_t index = 0;
-    while (index < m_aAllocatedPlayers.size() && m_aAllocatedPlayers[index]) ++index;
-    if (index == m_aAllocatedPlayers.size()) m_aAllocatedPlayers.push_back(std::move(instance));
-    else m_aAllocatedPlayers[index] = std::move(instance);
-
-    m_aIndexToPlayer[index] = result;
-    m_aIDToPlayer[id] = result;
-    m_aIDToIndex[id] = static_cast<int>(index);
-    m_aIDToID[id] = player;
-    return result;
+// Linux XP2 RVA 0x27e42e0
+Manager& Manager::GetInstance() {
+    return *ms_pkInstance;
 }
 
 } // namespace GameCore::Cache::Player

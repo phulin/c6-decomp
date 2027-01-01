@@ -1,74 +1,116 @@
 #include "Civ6/Src/GameCore/Shared/ToString_Helpers.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.h"
+
 #include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_Terrain_Manager.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_IMapRiverManager.h"
+
 #include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_River_Manager.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_IMapTerrain.h"
+
 #include "CivTech/Libs/Types/Types_GUID.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Exports/Export_MapTerrainManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/Start_Positioner.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/MapAnalysis.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Exports/Export_MapRiverManager.h"
+
 #include "Civ6/Src/GameCore/Shared/XP2/Cache/XP2_Cache_Map_Feature_Manager.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_IMapFeatureManager.h"
+
 #include "Civ6/Src/GameCore/Shared/XP2/Cache/XP2_Cache_Map_River_Manager.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_IMapCityPlots.h"
+
 #include "Civ6/Src/GameCore/Shared/XP2/Cache/XP2_Cache_Map_Terrain_Manager.h"
+
 #include "Civ6/Src/GameCore/Core/Cache/Cache_Map_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Exports/Export_MapCityPlots.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Exports/Export_MapFeatureManager.h"
+
 #include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_Feature_Manager.h"
+
 #include "Civ6/Src/GameCore/Core/Cache/Cache_Map_Utility.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_Utility.h"
+
 #include "Civ6/Src/GameCore/Core/Lua/Lua_Utility.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Exports/Export_Plot.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Exports/Export_MapCities.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_IMapUnits.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Exports/Export_MapUnits.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Exports/Export_Context.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Exports/Export_Map.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_IMapCities.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_IPlot.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Map_Reflection.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Messages/Messages_Manager.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/GameEffects.h"
+
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Region.h"
+
 #include "CivTech/Libs/Localization/include/Localization.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Core_Component_Container.h"
+
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_UnitContainer.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchive.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariable.h"
+
 #include "CivTech/Libs/String/Common/String_Basic.h"
+
 #include "CivTech/Libs/Types/Types_BlockAllocator.h"
+
 #include "CivTech/Libs/Types/Types_Vector.h"
+
 #include "CivTech/Libs/Types/Types_Pair.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_IMap.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_CityContainer.h"
 
 namespace GameCore::Exports {
-
-// Linux XP2 RVA 0x2c89920
-Map::Map(GameCore::Map::Instance * pkMap)
-    : m_pkMap(pkMap), m_pkCacheMap(nullptr), m_uiRefCount(1) {}
-
-// Linux XP2 RVA 0x2c89960
-Map::Map(const GameCore::Cache::Map::Instance * pkMap)
-    : m_pkMap(nullptr), m_pkCacheMap(pkMap), m_uiRefCount(1) {}
-
-// Linux XP2 RVA 0x2c89a10
-void Map::Destroy() {
-    DecrementReference();
-}
 
 // Linux XP2 RVA 0x2c89900
 void Map::operator delete(void * p) {
@@ -80,6 +122,14 @@ void * Map::operator new(size_t bytes) {
     return Context::Allocate(bytes);
 }
 
+// Linux XP2 RVA 0x2c89920
+Map::Map(GameCore::Map::Instance * pkMap)
+    : m_pkMap(pkMap), m_pkCacheMap(nullptr), m_uiRefCount(1) {}
+
+// Linux XP2 RVA 0x2c89960
+Map::Map(const GameCore::Cache::Map::Instance * pkMap)
+    : m_pkMap(nullptr), m_pkCacheMap(pkMap), m_uiRefCount(1) {}
+
 // Linux XP2 RVA 0x2c899b0
 void * Map::QueryInterface(::Types::GUID guidInterface) {
     if (guidInterface == Interfaces::ICvUnknown::GetInterfaceId() ||
@@ -90,129 +140,9 @@ void * Map::QueryInterface(::Types::GUID guidInterface) {
     return nullptr;
 }
 
-// Linux XP2 RVA 0x2c8a760
-void Map::FillCache(GameCore::Map::Reflection::Resources1 * pkData, bool bOnlyChanged) const {
-    if (m_pkMap) {
-        GameCore::Cache::Map::Instance::Fill(m_pkMap, pkData, false);
-        return;
-    }
-    m_pkCacheMap->Get(pkData, false);
-}
-
-// Linux XP2 RVA 0x2c8a720
-void Map::FillCache(GameCore::Map::Reflection::Constants1 * pkData) const {
-    if (m_pkMap) {
-        GameCore::Cache::Map::Instance::Fill(m_pkMap, pkData);
-        return;
-    }
-    m_pkCacheMap->Get(pkData);
-}
-
-// Linux XP2 RVA 0x2c8a740
-void Map::FillCache(GameCore::Map::Reflection::Counts1 * pkData, bool bOnlyChanged) const {
-    if (m_pkMap) {
-        GameCore::Cache::Map::Instance::Fill(m_pkMap, pkData, false);
-        return;
-    }
-    m_pkCacheMap->Get(pkData, false);
-}
-
-// Linux XP2 RVA 0x2c8a150
-GameCore::DirectionTypes Map::GetDirectionToPlot(const GameCore::PlotCoord & kSource, const GameCore::PlotCoord & kDest) const {
-    if (m_pkMap) return m_pkMap->GetDirectionToPlot(kSource, kDest);
-    return m_pkCacheMap->GetDirectionToPlot(kSource, kDest);
-}
-
-// Linux XP2 RVA 0x2c8a100
-int Map::GetPlotDistance(const GameCore::PlotCoord & kSource, const GameCore::PlotCoord & kDest) const {
-    if (m_pkMap) return m_pkMap->GetPlotDistance(kSource, kDest);
-    return m_pkCacheMap->GetPlotDistance(kSource, kDest);
-}
-
-// Linux XP2 RVA 0x2c8a6f0
-const GameCore::Map::ComponentIDFixedVector & Map::GetUnits(int iX, int iY, uint uiLayerID) const {
-    return m_pkMap->GetUnits().GetUnits(iX, iY, uiLayerID);
-}
-
-// Linux XP2 RVA 0x2c8a4d0
-int Map::GetPlotCount() const {
-    if (m_pkMap) return m_pkMap->GetPlotCount();
-    return m_pkCacheMap->GetPlotCount();
-}
-
-// Linux XP2 RVA 0x2c8a5b0
-GameCore::Interfaces::IMapCities1 * Map::EditCities() {
-    return new GameCore::Exports::MapCities(&m_pkMap->GetCities());
-}
-
-// Linux XP2 RVA 0x2c89e50
-GameCore::Interfaces::IPlot1 * Map::EditPlot(int iX, int iY) {
-    auto* plot = m_pkMap->EditPlot(iX, iY);
-    if (plot) return new GameCore::Exports::Plot(plot);
-    return nullptr;
-}
-
-// Linux XP2 RVA 0x2c89d60
-GameCore::Interfaces::IPlot1 * Map::EditPlot(uint uiPlotIndex) {
-    auto* plot = m_pkMap->EditPlot(uiPlotIndex);
-    if (plot) return new GameCore::Exports::Plot(plot);
-    return nullptr;
-}
-
-// Linux XP2 RVA 0x2c89f40
-GameCore::Interfaces::IPlot1 * Map::EditPlot(const GameCore::PlotCoord & kLocation) {
-    auto* plot = m_pkMap->EditPlot(kLocation);
-    if (plot) return new GameCore::Exports::Plot(plot);
-    return nullptr;
-}
-
-// Linux XP2 RVA 0x2c8a4f0
-GameCore::Interfaces::IMapUnits1 * Map::EditUnits() {
-    return new GameCore::Exports::MapUnits(&m_pkMap->GetUnits());
-}
-
-// Linux XP2 RVA 0x2c8a600
-const GameCore::Interfaces::IMapCities1 * Map::GetCities() const {
-    if (m_pkMap != nullptr) return new GameCore::Exports::MapCities(&m_pkMap->GetCities());
-    return new GameCore::Exports::MapCities(&m_pkCacheMap->GetCities());
-}
-
-// Linux XP2 RVA 0x2c89fa0
-const GameCore::Interfaces::IPlot1 * Map::GetPlot(const GameCore::PlotCoord & kLocation) const {
-    if (m_pkMap) {
-        auto* plot = m_pkMap->EditPlot(kLocation);
-        if (plot) return new GameCore::Exports::Plot(plot);
-        return nullptr;
-    }
-    auto* plot2 = m_pkCacheMap->GetPlot(kLocation);
-    if (plot2) return new GameCore::Exports::Plot(plot2);
-    return nullptr;
-}
-
-// Linux XP2 RVA 0x2c89eb0
-const GameCore::Interfaces::IPlot1 * Map::GetPlot(int iX, int iY) const {
-    if (m_pkMap) {
-        auto* plot = m_pkMap->EditPlot(iX, iY);
-        if (plot) return new GameCore::Exports::Plot(plot);
-        return nullptr;
-    }
-    auto* plot2 = m_pkCacheMap->GetPlot(iX, iY);
-    if (plot2) return new GameCore::Exports::Plot(plot2);
-    return nullptr;
-}
-
-// Linux XP2 RVA 0x2c8a540
-const GameCore::Interfaces::IMapUnits1 * Map::GetUnits() const {
-    if (m_pkMap != nullptr) return new GameCore::Exports::MapUnits(&m_pkMap->GetUnits());
-    return new GameCore::Exports::MapUnits(&m_pkCacheMap->GetUnits());
-}
-
-// Linux XP2 RVA 0x2c8a030
-GameCore::Interfaces::IPlot1 * Map::EditAdjacentPlot(const GameCore::PlotCoord & kLocation, GameCore::DirectionTypes eDirection) {
-    const GameCore::PlotCoord adjacent = m_pkMap->GetAdjacentPlotLocation(kLocation, eDirection);
-    auto* plot = m_pkMap->EditPlot(adjacent);
-    if (plot) return new GameCore::Exports::Plot(plot);
-    return nullptr;
+// Linux XP2 RVA 0x2c89a10
+void Map::Destroy() {
+    DecrementReference();
 }
 
 // Linux XP2 RVA 0x2c89a20
@@ -223,11 +153,6 @@ GameCore::Interfaces::ICvUnknown * Map::EditComponent(::Types::GUID guidInterfac
         return nullptr;
     }
     return nullptr;
-}
-
-// Linux XP2 RVA 0x2c8a670
-const GameCore::Player::ComponentID Map::GetCity(int iX, int iY) const {
-    return m_pkMap->GetCities().GetCity(iX, iY);
 }
 
 // Linux XP2 RVA 0x2c89ae0
@@ -249,19 +174,93 @@ const GameCore::Interfaces::ICvUnknown * Map::GetComponent(::Types::GUID guidInt
     return nullptr;
 }
 
-// Linux XP2 RVA 0x2c8a6b0
-const GameCore::Player::ComponentID Map::GetDistrict(int iX, int iY) const {
-    return m_pkMap->GetCities().GetDistrict(iX, iY);
+// Linux XP2 RVA 0x2c89d60
+GameCore::Interfaces::IPlot1 * Map::EditPlot(uint uiPlotIndex) {
+    auto* plot = m_pkMap->EditPlot(uiPlotIndex);
+    if (plot) return new GameCore::Exports::Plot(plot);
+    return nullptr;
 }
 
-// Linux XP2 RVA 0x2c8a3a0
-GameCore::PlotCoord Map::GetPlotCoord(int iIndex) const {
+// Linux XP2 RVA 0x2c89dc0
+const GameCore::Interfaces::IPlot1 * Map::GetPlot(uint uiPlotIndex) const {
     if (m_pkMap) {
-        if (iIndex >= 0 && iIndex < m_pkMap->GetPlotCount()) return GameCore::PlotCoord(iIndex % m_pkMap->GetGridWidth(), iIndex / m_pkMap->GetGridWidth());
-    } else {
-        if (iIndex >= 0 && iIndex < m_pkCacheMap->GetPlotCount()) return GameCore::PlotCoord(iIndex % m_pkCacheMap->GetGridWidth(), iIndex / m_pkCacheMap->GetGridWidth());
+        auto* plot = m_pkMap->GetPlot(uiPlotIndex);
+        if (plot) return new GameCore::Exports::Plot(const_cast<GameCore::Map::Plot::Instance *>(plot));
+        return nullptr;
     }
-    return GameCore::PlotCoord();
+    auto* plot2 = m_pkCacheMap->GetPlot(uiPlotIndex);
+    if (plot2) return new GameCore::Exports::Plot(plot2);
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x2c89e50
+GameCore::Interfaces::IPlot1 * Map::EditPlot(int iX, int iY) {
+    auto* plot = m_pkMap->EditPlot(iX, iY);
+    if (plot) return new GameCore::Exports::Plot(plot);
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x2c89eb0
+const GameCore::Interfaces::IPlot1 * Map::GetPlot(int iX, int iY) const {
+    if (m_pkMap) {
+        auto* plot = m_pkMap->EditPlot(iX, iY);
+        if (plot) return new GameCore::Exports::Plot(plot);
+        return nullptr;
+    }
+    auto* plot2 = m_pkCacheMap->GetPlot(iX, iY);
+    if (plot2) return new GameCore::Exports::Plot(plot2);
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x2c89f40
+GameCore::Interfaces::IPlot1 * Map::EditPlot(const GameCore::PlotCoord & kLocation) {
+    auto* plot = m_pkMap->EditPlot(kLocation);
+    if (plot) return new GameCore::Exports::Plot(plot);
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x2c89fa0
+const GameCore::Interfaces::IPlot1 * Map::GetPlot(const GameCore::PlotCoord & kLocation) const {
+    if (m_pkMap) {
+        auto* plot = m_pkMap->EditPlot(kLocation);
+        if (plot) return new GameCore::Exports::Plot(plot);
+        return nullptr;
+    }
+    auto* plot2 = m_pkCacheMap->GetPlot(kLocation);
+    if (plot2) return new GameCore::Exports::Plot(plot2);
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x2c8a030
+GameCore::Interfaces::IPlot1 * Map::EditAdjacentPlot(const GameCore::PlotCoord & kLocation, GameCore::DirectionTypes eDirection) {
+    const GameCore::PlotCoord adjacent = m_pkMap->GetAdjacentPlotLocation(kLocation, eDirection);
+    auto* plot = m_pkMap->EditPlot(adjacent);
+    if (plot) return new GameCore::Exports::Plot(plot);
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x2c8a0a0
+const GameCore::Interfaces::IPlot1 * Map::GetAdjacentPlot(const GameCore::PlotCoord & kLocation, GameCore::DirectionTypes eDirection) const {
+    GameCore::PlotCoord plotCoord;
+    return GetPlot((m_pkMap != nullptr ? m_pkMap->GetAdjacentPlotLocation(kLocation, eDirection) : m_pkCacheMap->GetAdjacentPlotLocation(kLocation, eDirection)));
+}
+
+// Linux XP2 RVA 0x2c8a100
+int Map::GetPlotDistance(const GameCore::PlotCoord & kSource, const GameCore::PlotCoord & kDest) const {
+    if (m_pkMap) return m_pkMap->GetPlotDistance(kSource, kDest);
+    return m_pkCacheMap->GetPlotDistance(kSource, kDest);
+}
+
+// Linux XP2 RVA 0x2c8a120
+GameCore::PlotCoord Map::GetAdjacentPlotLocation(const GameCore::PlotCoord& kLocation, GameCore::DirectionTypes eDirection) const {
+    if (m_pkMap) return m_pkMap->GetAdjacentPlotLocation(kLocation, eDirection);
+    return m_pkCacheMap->GetAdjacentPlotLocation(kLocation, eDirection);
+}
+
+// Linux XP2 RVA 0x2c8a150
+GameCore::DirectionTypes Map::GetDirectionToPlot(const GameCore::PlotCoord & kSource, const GameCore::PlotCoord & kDest) const {
+    if (m_pkMap) return m_pkMap->GetDirectionToPlot(kSource, kDest);
+    return m_pkCacheMap->GetDirectionToPlot(kSource, kDest);
 }
 
 // Linux XP2 RVA 0x2c8a170
@@ -286,6 +285,16 @@ GameCore::PlotCoord Map::GetPlotCoord(const GameCore::PlotCoord & kLocation) con
     }
 }
 
+// Linux XP2 RVA 0x2c8a3a0
+GameCore::PlotCoord Map::GetPlotCoord(int iIndex) const {
+    if (m_pkMap) {
+        if (iIndex >= 0 && iIndex < m_pkMap->GetPlotCount()) return GameCore::PlotCoord(iIndex % m_pkMap->GetGridWidth(), iIndex / m_pkMap->GetGridWidth());
+    } else {
+        if (iIndex >= 0 && iIndex < m_pkCacheMap->GetPlotCount()) return GameCore::PlotCoord(iIndex % m_pkCacheMap->GetGridWidth(), iIndex / m_pkCacheMap->GetGridWidth());
+    }
+    return GameCore::PlotCoord();
+}
+
 // Linux XP2 RVA 0x2c8a440
 uint32 Map::GetPlotIndex(GameCore::PlotCoord kCoord) const {
     if (m_pkMap != nullptr) {
@@ -298,33 +307,75 @@ uint32 Map::GetPlotIndex(GameCore::PlotCoord kCoord) const {
     return 0;
 }
 
-// Linux XP2 RVA 0x2c89dc0
-const GameCore::Interfaces::IPlot1 * Map::GetPlot(uint uiPlotIndex) const {
+// Linux XP2 RVA 0x2c8a4d0
+int Map::GetPlotCount() const {
+    if (m_pkMap) return m_pkMap->GetPlotCount();
+    return m_pkCacheMap->GetPlotCount();
+}
+
+// Linux XP2 RVA 0x2c8a4f0
+GameCore::Interfaces::IMapUnits1 * Map::EditUnits() {
+    return new GameCore::Exports::MapUnits(&m_pkMap->GetUnits());
+}
+
+// Linux XP2 RVA 0x2c8a540
+const GameCore::Interfaces::IMapUnits1 * Map::GetUnits() const {
+    if (m_pkMap != nullptr) return new GameCore::Exports::MapUnits(&m_pkMap->GetUnits());
+    return new GameCore::Exports::MapUnits(&m_pkCacheMap->GetUnits());
+}
+
+// Linux XP2 RVA 0x2c8a5b0
+GameCore::Interfaces::IMapCities1 * Map::EditCities() {
+    return new GameCore::Exports::MapCities(&m_pkMap->GetCities());
+}
+
+// Linux XP2 RVA 0x2c8a600
+const GameCore::Interfaces::IMapCities1 * Map::GetCities() const {
+    if (m_pkMap != nullptr) return new GameCore::Exports::MapCities(&m_pkMap->GetCities());
+    return new GameCore::Exports::MapCities(&m_pkCacheMap->GetCities());
+}
+
+// Linux XP2 RVA 0x2c8a670
+const GameCore::Player::ComponentID Map::GetCity(int iX, int iY) const {
+    return m_pkMap->GetCities().GetCity(iX, iY);
+}
+
+// Linux XP2 RVA 0x2c8a6b0
+const GameCore::Player::ComponentID Map::GetDistrict(int iX, int iY) const {
+    return m_pkMap->GetCities().GetDistrict(iX, iY);
+}
+
+// Linux XP2 RVA 0x2c8a6f0
+const GameCore::Map::ComponentIDFixedVector & Map::GetUnits(int iX, int iY, uint uiLayerID) const {
+    return m_pkMap->GetUnits().GetUnits(iX, iY, uiLayerID);
+}
+
+// Linux XP2 RVA 0x2c8a720
+void Map::FillCache(GameCore::Map::Reflection::Constants1 * pkData) const {
     if (m_pkMap) {
-        auto* plot = m_pkMap->GetPlot(uiPlotIndex);
-        if (plot) return new GameCore::Exports::Plot(const_cast<GameCore::Map::Plot::Instance *>(plot));
-        return nullptr;
+        GameCore::Cache::Map::Instance::Fill(m_pkMap, pkData);
+        return;
     }
-    auto* plot2 = m_pkCacheMap->GetPlot(uiPlotIndex);
-    if (plot2) return new GameCore::Exports::Plot(plot2);
-    return nullptr;
+    m_pkCacheMap->Get(pkData);
 }
 
-// Linux XP2 RVA 0x2c8a0a0
-const GameCore::Interfaces::IPlot1 * Map::GetAdjacentPlot(const GameCore::PlotCoord & kLocation, GameCore::DirectionTypes eDirection) const {
-    GameCore::PlotCoord plotCoord;
-    return GetPlot((m_pkMap != nullptr ? m_pkMap->GetAdjacentPlotLocation(kLocation, eDirection) : m_pkCacheMap->GetAdjacentPlotLocation(kLocation, eDirection)));
+// Linux XP2 RVA 0x2c8a740
+void Map::FillCache(GameCore::Map::Reflection::Counts1 * pkData, bool bOnlyChanged) const {
+    if (m_pkMap) {
+        GameCore::Cache::Map::Instance::Fill(m_pkMap, pkData, false);
+        return;
+    }
+    m_pkCacheMap->Get(pkData, false);
 }
 
-// Linux XP2 RVA 0x2c8a120
-GameCore::PlotCoord Map::GetAdjacentPlotLocation(const GameCore::PlotCoord& kLocation, GameCore::DirectionTypes eDirection) const {
-    if (m_pkMap) return m_pkMap->GetAdjacentPlotLocation(kLocation, eDirection);
-    return m_pkCacheMap->GetAdjacentPlotLocation(kLocation, eDirection);
+// Linux XP2 RVA 0x2c8a760
+void Map::FillCache(GameCore::Map::Reflection::Resources1 * pkData, bool bOnlyChanged) const {
+    if (m_pkMap) {
+        GameCore::Cache::Map::Instance::Fill(m_pkMap, pkData, false);
+        return;
+    }
+    m_pkCacheMap->Get(pkData, false);
 }
-
-} // namespace GameCore::Exports
-
-namespace GameCore::Exports {
 
 Map::~Map() = default;
 

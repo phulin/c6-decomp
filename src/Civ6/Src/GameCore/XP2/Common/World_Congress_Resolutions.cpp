@@ -1,109 +1,306 @@
 #include "CivTech/Libs/Types/Types_Vector.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/World_Congress_Resolutions.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resolution.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
 #include "Civ6/Src/GameCore/Shared/Serialization_Helpers.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Game_EconomicManager.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariable.h"
+
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTreeUtility.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Memory.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Allocators.h"
+
 #include "Civ6/Src/GameCore/Interfaces/RecycledIDContainer.h"
+
 #include "CivTech/Libs/String/Common/String_Basic.h"
+
 #include "CivTech/Libs/String/Common/String_Buffer.h"
+
 #include "CivTech/Libs/Types/Types_Array.h"
+
 #include "CivTech/Libs/Types/Types_Pair.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
+
 #include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
 #include "CivTech/Libs/Database/include/Database_Interfaces.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities.h"
+
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/World_Congress.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_ResolutionEffect.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Emergency_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Climate.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Diplomacy.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Culture.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_EventManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Stats.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Trade.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Congress.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Rules_Economic.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ILogging.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_IScriptSystem.h"
+
 #include "Civ6/Src/GameCore/Shared/Lua_Args_Handle.h"
+
 #include "Civ6/Src/GameCore/Core/Lua/Lua_Utility.h"
+
 #include "Civ6/Src/GameCore/Core/Lua/Lua_DynamicPropertiesHelpers.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities_WeightedVector.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Phase_Processor.h"
+
 #include <algorithm>
+
 #include <cstring>
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Buildings.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_CulturalIdentity.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Religion.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Growth.h"
+
 #include "Civ6/Src/GameCore/Shared/Reflection_BaseInstance.h"
+
 #include "CivTech/Libs/Localization/include/Localization.h"
+
 #include "CivTech/Libs/String/Common/String_PaletteAllocator.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civilization.h"
+
 #include <string>
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Religion.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Religion.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Core_Component.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+
 #include "CivTech/Libs/Types/Types_BaseMath.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchive.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitPromotionClass.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Policy.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Government.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Project.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/MapChanges.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/GameEffects.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Resources.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatWorkObjectType.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatPersonClass.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_MinorCivBonus.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Governor.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Governor_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Requirement.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_RequirementSet.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Yield.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Feature.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Religious.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/CityBuild.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/CultureAi.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Military.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/OperationEvaluator.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/SiteEvaluator.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Research.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Diplomatic.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Archaeology.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/Terrain_Builder.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitOperation.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Discussion.h"
+
 #include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesContainers.h"
+
 #include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesArray.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameCoreTypes_Conversion.h"
 
 namespace Serialization {
 
 static const int CongressResolutionCurrentVersion = 7;
+
+} // namespace Serialization
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resource.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement_ValidResource.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement.h"
+
+namespace Serialization {
+
+OStream& operator<<(OStream&, const GameCore::BuildingTypes&);
+
+IStream& operator>>(IStream&, GameCore::BuildingTypes&);
+
+OStream& operator<<(OStream&, const GameCore::DistrictTypes&);
+
+IStream& operator>>(IStream&, GameCore::DistrictTypes&);
+
+OStream& operator<<(OStream&, const GameCore::FeatureTypes&);
+
+IStream& operator>>(IStream&, GameCore::FeatureTypes&);
+
+OStream& operator<<(OStream&, const GameCore::GovernmentTypes&);
+
+IStream& operator>>(IStream&, GameCore::GovernmentTypes&);
+
+OStream& operator<<(OStream&, const GameCore::GovernorTypes&);
+
+IStream& operator>>(IStream&, GameCore::GovernorTypes&);
+
+OStream& operator<<(OStream&, const GameCore::GreatPersonClassTypes&);
+
+IStream& operator>>(IStream&, GameCore::GreatPersonClassTypes&);
+
+OStream& operator<<(OStream&, const GameCore::GreatWorkObjectTypes&);
+
+IStream& operator>>(IStream&, GameCore::GreatWorkObjectTypes&);
+
+OStream& operator<<(OStream&, const GameCore::MinorCivBonusTypes&);
+
+IStream& operator>>(IStream&, GameCore::MinorCivBonusTypes&);
+
+OStream& operator<<(OStream&, const GameCore::Player::CasusBelliData&);
+
+IStream& operator>>(IStream&, GameCore::Player::CasusBelliData&);
+
+OStream& operator<<(OStream&, const GameCore::PlayerTypes&);
+
+IStream& operator>>(IStream&, GameCore::PlayerTypes&);
+
+OStream& operator<<(OStream&, const GameCore::PolicyTypes&);
+
+IStream& operator>>(IStream&, GameCore::PolicyTypes&);
+
+OStream& operator<<(OStream&, const GameCore::ProjectTypes&);
+
+IStream& operator>>(IStream&, GameCore::ProjectTypes&);
+
+OStream& operator<<(OStream&, const GameCore::ReligionTypes&);
+
+IStream& operator>>(IStream&, GameCore::ReligionTypes&);
+
+OStream& operator<<(OStream&, const GameCore::ResourceTypes&);
+
+IStream& operator>>(IStream&, GameCore::ResourceTypes&);
+
+OStream& operator<<(OStream&, const GameCore::UnitOperationTypes&);
+
+IStream& operator>>(IStream&, GameCore::UnitOperationTypes&);
+
+OStream& operator<<(OStream&, const GameCore::UnitPromotionClassTypes&);
+
+IStream& operator>>(IStream&, GameCore::UnitPromotionClassTypes&);
+
+OStream& operator<<(OStream&, const GameCore::YieldTypes&);
+
+IStream& operator>>(IStream&, GameCore::YieldTypes&);
+
+} // namespace Serialization
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/CivKnowledge.h"
+
+#include "Civ6/Src/GameCore/Shared/Base/BarbarianClans_Manager.h"
+
+#include "Civ6/Src/GameCore/Shared/XP1/Game_SecretSocietyManager.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_HeroClass.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Map_FeaturePlots.h"
+
+#include "Civ6/Src/GameCore/Interfaces/GameCore_Notifications.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_SecretSociety.h"
+
+namespace Serialization {
 
 // Linux XP2 RVA 0x2c55a20
 OStream& operator<<(OStream& stream, const GameCore::Congress::Resolution& value) {
@@ -156,6 +353,363 @@ IStream& operator>>(IStream& stream, GameCore::Congress::Resolution& value) {
 }
 
 } // namespace Serialization
+
+// Streams of whole containers. The element operators live beside their types.
+
+// Linux XP2 RVA 0x2c60c90
+template Serialization::OStream& Serialization::operator<< <GameCore::BuildingTypes, 64ul>(Serialization::OStream&, Types::StaticArray<GameCore::BuildingTypes, 64ul> const&);
+
+// Linux XP2 RVA 0x2c5fe80
+template Serialization::OStream& Serialization::operator<< <GameCore::DistrictTypes, 64ul>(Serialization::OStream&, Types::StaticArray<GameCore::DistrictTypes, 64ul> const&);
+
+// Linux XP2 RVA 0x2c60e30
+template Serialization::OStream& Serialization::operator<< <GameCore::FeatureTypes, 64ul>(Serialization::OStream&, Types::StaticArray<GameCore::FeatureTypes, 64ul> const&);
+
+// Linux XP2 RVA 0x2c60180
+template Serialization::OStream& Serialization::operator<< <GameCore::GovernmentTypes, 64ul>(Serialization::OStream&, Types::StaticArray<GameCore::GovernmentTypes, 64ul> const&);
+
+// Linux XP2 RVA 0x2c609e0
+template Serialization::OStream& Serialization::operator<< <GameCore::GovernorTypes, 64ul>(Serialization::OStream&, Types::StaticArray<GameCore::GovernorTypes, 64ul> const&);
+
+// Linux XP2 RVA 0x2c60620
+template Serialization::OStream& Serialization::operator<< <GameCore::GreatPersonClassTypes, 64ul>(Serialization::OStream&, Types::StaticArray<GameCore::GreatPersonClassTypes, 64ul> const&);
+
+// Linux XP2 RVA 0x2c60480
+template Serialization::OStream& Serialization::operator<< <GameCore::GreatWorkObjectTypes, 64ul>(Serialization::OStream&, Types::StaticArray<GameCore::GreatWorkObjectTypes, 64ul> const&);
+
+// Linux XP2 RVA 0x2ad60f0
+template Serialization::OStream& Serialization::operator<< <GameCore::IndexList<bool, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Discussion>, &GameCore::Definitions::GetDiscussionDefinitions, void>, 64ul>(Serialization::OStream&, Types::StaticArray<GameCore::IndexList<bool, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Discussion>, &GameCore::Definitions::GetDiscussionDefinitions, void>, 64ul> const&);
+
+// Linux XP2 RVA 0x2c60810
+template Serialization::OStream& Serialization::operator<< <GameCore::MinorCivBonusTypes, 64ul>(Serialization::OStream&, Types::StaticArray<GameCore::MinorCivBonusTypes, 64ul> const&);
+
+// Linux XP2 RVA 0x2acc300
+template Serialization::OStream& Serialization::operator<< <GameCore::Player::CasusBelliData, 64ul>(Serialization::OStream&, Types::StaticArray<GameCore::Player::CasusBelliData, 64ul> const&);
+
+// Linux XP2 RVA 0x2c5f860
+template Serialization::OStream& Serialization::operator<< <GameCore::PlayerTypes, 64ul>(Serialization::OStream&, Types::StaticArray<GameCore::PlayerTypes, 64ul> const&);
+
+// Linux XP2 RVA 0x2c60000
+template Serialization::OStream& Serialization::operator<< <GameCore::PolicyTypes, 64ul>(Serialization::OStream&, Types::StaticArray<GameCore::PolicyTypes, 64ul> const&);
+
+// Linux XP2 RVA 0x2c60330
+template Serialization::OStream& Serialization::operator<< <GameCore::ProjectTypes, 64ul>(Serialization::OStream&, Types::StaticArray<GameCore::ProjectTypes, 64ul> const&);
+
+// Linux XP2 RVA 0x2c5fa10
+template Serialization::OStream& Serialization::operator<< <GameCore::ReligionTypes, 64ul>(Serialization::OStream&, Types::StaticArray<GameCore::ReligionTypes, 64ul> const&);
+
+// Linux XP2 RVA 0x2c5fb70
+template Serialization::OStream& Serialization::operator<< <GameCore::ResourceTypes, 64ul>(Serialization::OStream&, Types::StaticArray<GameCore::ResourceTypes, 64ul> const&);
+
+// Linux XP2 RVA 0x2c60fe0
+template Serialization::OStream& Serialization::operator<< <GameCore::UnitOperationTypes, 64ul>(Serialization::OStream&, Types::StaticArray<GameCore::UnitOperationTypes, 64ul> const&);
+
+// Linux XP2 RVA 0x2c5fd20
+template Serialization::OStream& Serialization::operator<< <GameCore::UnitPromotionClassTypes, 64ul>(Serialization::OStream&, Types::StaticArray<GameCore::UnitPromotionClassTypes, 64ul> const&);
+
+// Linux XP2 RVA 0x2c60b60
+template Serialization::OStream& Serialization::operator<< <GameCore::YieldTypes, 64ul>(Serialization::OStream&, Types::StaticArray<GameCore::YieldTypes, 64ul> const&);
+
+// Linux XP2 RVA 0x2c60c50
+template Serialization::OStream& Serialization::operator<< <Types::Vector<GameCore::BuildingTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>(Serialization::OStream&, Types::StaticArray<Types::Vector<GameCore::BuildingTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul> const&);
+
+// Linux XP2 RVA 0x2c5fe40
+template Serialization::OStream& Serialization::operator<< <Types::Vector<GameCore::DistrictTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>(Serialization::OStream&, Types::StaticArray<Types::Vector<GameCore::DistrictTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul> const&);
+
+// Linux XP2 RVA 0x2c60df0
+template Serialization::OStream& Serialization::operator<< <Types::Vector<GameCore::FeatureTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>(Serialization::OStream&, Types::StaticArray<Types::Vector<GameCore::FeatureTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul> const&);
+
+// Linux XP2 RVA 0x2c60140
+template Serialization::OStream& Serialization::operator<< <Types::Vector<GameCore::GovernmentTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>(Serialization::OStream&, Types::StaticArray<Types::Vector<GameCore::GovernmentTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul> const&);
+
+// Linux XP2 RVA 0x2c609a0
+template Serialization::OStream& Serialization::operator<< <Types::Vector<GameCore::GovernorTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>(Serialization::OStream&, Types::StaticArray<Types::Vector<GameCore::GovernorTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul> const&);
+
+// Linux XP2 RVA 0x2c605e0
+template Serialization::OStream& Serialization::operator<< <Types::Vector<GameCore::GreatPersonClassTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>(Serialization::OStream&, Types::StaticArray<Types::Vector<GameCore::GreatPersonClassTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul> const&);
+
+// Linux XP2 RVA 0x2c60440
+template Serialization::OStream& Serialization::operator<< <Types::Vector<GameCore::GreatWorkObjectTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>(Serialization::OStream&, Types::StaticArray<Types::Vector<GameCore::GreatWorkObjectTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul> const&);
+
+// Linux XP2 RVA 0x2c607d0
+template Serialization::OStream& Serialization::operator<< <Types::Vector<GameCore::MinorCivBonusTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>(Serialization::OStream&, Types::StaticArray<Types::Vector<GameCore::MinorCivBonusTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul> const&);
+
+// Linux XP2 RVA 0x2c5f820
+template Serialization::OStream& Serialization::operator<< <Types::Vector<GameCore::PlayerTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>(Serialization::OStream&, Types::StaticArray<Types::Vector<GameCore::PlayerTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul> const&);
+
+// Linux XP2 RVA 0x2c5ffc0
+template Serialization::OStream& Serialization::operator<< <Types::Vector<GameCore::PolicyTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>(Serialization::OStream&, Types::StaticArray<Types::Vector<GameCore::PolicyTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul> const&);
+
+// Linux XP2 RVA 0x2c602f0
+template Serialization::OStream& Serialization::operator<< <Types::Vector<GameCore::ProjectTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>(Serialization::OStream&, Types::StaticArray<Types::Vector<GameCore::ProjectTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul> const&);
+
+// Linux XP2 RVA 0x2c5f9d0
+template Serialization::OStream& Serialization::operator<< <Types::Vector<GameCore::ReligionTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>(Serialization::OStream&, Types::StaticArray<Types::Vector<GameCore::ReligionTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul> const&);
+
+// Linux XP2 RVA 0x2c5fb30
+template Serialization::OStream& Serialization::operator<< <Types::Vector<GameCore::ResourceTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>(Serialization::OStream&, Types::StaticArray<Types::Vector<GameCore::ResourceTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul> const&);
+
+// Linux XP2 RVA 0x2c60fa0
+template Serialization::OStream& Serialization::operator<< <Types::Vector<GameCore::UnitOperationTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>(Serialization::OStream&, Types::StaticArray<Types::Vector<GameCore::UnitOperationTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul> const&);
+
+// Linux XP2 RVA 0x2c5fce0
+template Serialization::OStream& Serialization::operator<< <Types::Vector<GameCore::UnitPromotionClassTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>(Serialization::OStream&, Types::StaticArray<Types::Vector<GameCore::UnitPromotionClassTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul> const&);
+
+// Linux XP2 RVA 0x2c60b20
+template Serialization::OStream& Serialization::operator<< <Types::Vector<GameCore::YieldTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>(Serialization::OStream&, Types::StaticArray<Types::Vector<GameCore::YieldTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul> const&);
+
+// Linux XP2 RVA 0x2ac0e60
+template Serialization::OStream& Serialization::operator<< <bool, 64ul>(Serialization::OStream&, Types::StaticArray<bool, 64ul> const&);
+
+// Linux XP2 RVA 0x2c48940
+template Serialization::OStream& Serialization::operator<< <int, 5ul>(Serialization::OStream&, Types::StaticArray<int, 5ul> const&);
+
+// Linux XP2 RVA 0x2adda40
+template Serialization::OStream& Serialization::operator<< <unsigned int, 64ul>(Serialization::OStream&, Types::StaticArray<unsigned int, 64ul> const&);
+
+// Linux XP2 RVA 0x2c60d00
+template Serialization::IStream& Serialization::ReadVersioned<Types::StaticArray<GameCore::BuildingTypes, 64ul>, Types::StaticArray<GameCore::BuildingTypes, 64ul>&>(Serialization::IStream&, Types::StaticArray<GameCore::BuildingTypes, 64ul>&, int, int&&, Types::StaticArray<GameCore::BuildingTypes, 64ul>&);
+
+// Linux XP2 RVA 0x2c5fef0
+template Serialization::IStream& Serialization::ReadVersioned<Types::StaticArray<GameCore::DistrictTypes, 64ul>, Types::StaticArray<GameCore::DistrictTypes, 64ul>&>(Serialization::IStream&, Types::StaticArray<GameCore::DistrictTypes, 64ul>&, int, int&&, Types::StaticArray<GameCore::DistrictTypes, 64ul>&);
+
+// Linux XP2 RVA 0x2c60ea0
+template Serialization::IStream& Serialization::ReadVersioned<Types::StaticArray<GameCore::FeatureTypes, 64ul>, Types::StaticArray<GameCore::FeatureTypes, 64ul>&>(Serialization::IStream&, Types::StaticArray<GameCore::FeatureTypes, 64ul>&, int, int&&, Types::StaticArray<GameCore::FeatureTypes, 64ul>&);
+
+// Linux XP2 RVA 0x2c60220
+template Serialization::IStream& Serialization::ReadVersioned<Types::StaticArray<GameCore::GovernmentTypes, 64ul>, Types::StaticArray<GameCore::GovernmentTypes, 64ul>&>(Serialization::IStream&, Types::StaticArray<GameCore::GovernmentTypes, 64ul>&, int, int&&, Types::StaticArray<GameCore::GovernmentTypes, 64ul>&);
+
+// Linux XP2 RVA 0x2c60a80
+template Serialization::IStream& Serialization::ReadVersioned<Types::StaticArray<GameCore::GovernorTypes, 64ul>, Types::StaticArray<GameCore::GovernorTypes, 64ul>&>(Serialization::IStream&, Types::StaticArray<GameCore::GovernorTypes, 64ul>&, int, int&&, Types::StaticArray<GameCore::GovernorTypes, 64ul>&);
+
+// Linux XP2 RVA 0x2c606c0
+template Serialization::IStream& Serialization::ReadVersioned<Types::StaticArray<GameCore::GreatPersonClassTypes, 64ul>, Types::StaticArray<GameCore::GreatPersonClassTypes, 64ul>&>(Serialization::IStream&, Types::StaticArray<GameCore::GreatPersonClassTypes, 64ul>&, int, int&&, Types::StaticArray<GameCore::GreatPersonClassTypes, 64ul>&);
+
+// Linux XP2 RVA 0x2c604f0
+template Serialization::IStream& Serialization::ReadVersioned<Types::StaticArray<GameCore::GreatWorkObjectTypes, 64ul>, Types::StaticArray<GameCore::GreatWorkObjectTypes, 64ul>&>(Serialization::IStream&, Types::StaticArray<GameCore::GreatWorkObjectTypes, 64ul>&, int, int&&, Types::StaticArray<GameCore::GreatWorkObjectTypes, 64ul>&);
+
+// Linux XP2 RVA 0x2c608b0
+template Serialization::IStream& Serialization::ReadVersioned<Types::StaticArray<GameCore::MinorCivBonusTypes, 64ul>, Types::StaticArray<GameCore::MinorCivBonusTypes, 64ul>&>(Serialization::IStream&, Types::StaticArray<GameCore::MinorCivBonusTypes, 64ul>&, int, int&&, Types::StaticArray<GameCore::MinorCivBonusTypes, 64ul>&);
+
+// Linux XP2 RVA 0x2c5f8e0
+template Serialization::IStream& Serialization::ReadVersioned<Types::StaticArray<GameCore::PlayerTypes, 64ul>, Types::StaticArray<GameCore::PlayerTypes, 64ul>&>(Serialization::IStream&, Types::StaticArray<GameCore::PlayerTypes, 64ul>&, int, int&&, Types::StaticArray<GameCore::PlayerTypes, 64ul>&);
+
+// Linux XP2 RVA 0x2c60070
+template Serialization::IStream& Serialization::ReadVersioned<Types::StaticArray<GameCore::PolicyTypes, 64ul>, Types::StaticArray<GameCore::PolicyTypes, 64ul>&>(Serialization::IStream&, Types::StaticArray<GameCore::PolicyTypes, 64ul>&, int, int&&, Types::StaticArray<GameCore::PolicyTypes, 64ul>&);
+
+// Linux XP2 RVA 0x2c603a0
+template Serialization::IStream& Serialization::ReadVersioned<Types::StaticArray<GameCore::ProjectTypes, 64ul>, Types::StaticArray<GameCore::ProjectTypes, 64ul>&>(Serialization::IStream&, Types::StaticArray<GameCore::ProjectTypes, 64ul>&, int, int&&, Types::StaticArray<GameCore::ProjectTypes, 64ul>&);
+
+// Linux XP2 RVA 0x2c5fa90
+template Serialization::IStream& Serialization::ReadVersioned<Types::StaticArray<GameCore::ReligionTypes, 64ul>, Types::StaticArray<GameCore::ReligionTypes, 64ul>&>(Serialization::IStream&, Types::StaticArray<GameCore::ReligionTypes, 64ul>&, int, int&&, Types::StaticArray<GameCore::ReligionTypes, 64ul>&);
+
+// Linux XP2 RVA 0x2c5fbf0
+template Serialization::IStream& Serialization::ReadVersioned<Types::StaticArray<GameCore::ResourceTypes, 64ul>, Types::StaticArray<GameCore::ResourceTypes, 64ul>&>(Serialization::IStream&, Types::StaticArray<GameCore::ResourceTypes, 64ul>&, int, int&&, Types::StaticArray<GameCore::ResourceTypes, 64ul>&);
+
+// Linux XP2 RVA 0x2c61050
+template Serialization::IStream& Serialization::ReadVersioned<Types::StaticArray<GameCore::UnitOperationTypes, 64ul>, Types::StaticArray<GameCore::UnitOperationTypes, 64ul>&>(Serialization::IStream&, Types::StaticArray<GameCore::UnitOperationTypes, 64ul>&, int, int&&, Types::StaticArray<GameCore::UnitOperationTypes, 64ul>&);
+
+// Linux XP2 RVA 0x2c5fdc0
+template Serialization::IStream& Serialization::ReadVersioned<Types::StaticArray<GameCore::UnitPromotionClassTypes, 64ul>, Types::StaticArray<GameCore::UnitPromotionClassTypes, 64ul>&>(Serialization::IStream&, Types::StaticArray<GameCore::UnitPromotionClassTypes, 64ul>&, int, int&&, Types::StaticArray<GameCore::UnitPromotionClassTypes, 64ul>&);
+
+// Linux XP2 RVA 0x2c60bd0
+template Serialization::IStream& Serialization::ReadVersioned<Types::StaticArray<GameCore::YieldTypes, 64ul>, Types::StaticArray<GameCore::YieldTypes, 64ul>&>(Serialization::IStream&, Types::StaticArray<GameCore::YieldTypes, 64ul>&, int, int&&, Types::StaticArray<GameCore::YieldTypes, 64ul>&);
+
+// Linux XP2 RVA 0x2c60cd0
+template Serialization::IStream& Serialization::ReadVersioned<Types::StaticArray<Types::Vector<GameCore::BuildingTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>, Types::StaticArray<Types::Vector<GameCore::BuildingTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>&>(Serialization::IStream&, Types::StaticArray<Types::Vector<GameCore::BuildingTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>&, int, int&&, Types::StaticArray<Types::Vector<GameCore::BuildingTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>&);
+
+// Linux XP2 RVA 0x2c5fec0
+template Serialization::IStream& Serialization::ReadVersioned<Types::StaticArray<Types::Vector<GameCore::DistrictTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>, Types::StaticArray<Types::Vector<GameCore::DistrictTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>&>(Serialization::IStream&, Types::StaticArray<Types::Vector<GameCore::DistrictTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>&, int, int&&, Types::StaticArray<Types::Vector<GameCore::DistrictTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>&);
+
+// Linux XP2 RVA 0x2c60e70
+template Serialization::IStream& Serialization::ReadVersioned<Types::StaticArray<Types::Vector<GameCore::FeatureTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>, Types::StaticArray<Types::Vector<GameCore::FeatureTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>&>(Serialization::IStream&, Types::StaticArray<Types::Vector<GameCore::FeatureTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>&, int, int&&, Types::StaticArray<Types::Vector<GameCore::FeatureTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>&);
+
+// Linux XP2 RVA 0x2c601f0
+template Serialization::IStream& Serialization::ReadVersioned<Types::StaticArray<Types::Vector<GameCore::GovernmentTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>, Types::StaticArray<Types::Vector<GameCore::GovernmentTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>&>(Serialization::IStream&, Types::StaticArray<Types::Vector<GameCore::GovernmentTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>&, int, int&&, Types::StaticArray<Types::Vector<GameCore::GovernmentTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>&);
+
+// Linux XP2 RVA 0x2c60a50
+template Serialization::IStream& Serialization::ReadVersioned<Types::StaticArray<Types::Vector<GameCore::GovernorTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>, Types::StaticArray<Types::Vector<GameCore::GovernorTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>&>(Serialization::IStream&, Types::StaticArray<Types::Vector<GameCore::GovernorTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>&, int, int&&, Types::StaticArray<Types::Vector<GameCore::GovernorTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>&);
+
+// Linux XP2 RVA 0x2c60690
+template Serialization::IStream& Serialization::ReadVersioned<Types::StaticArray<Types::Vector<GameCore::GreatPersonClassTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>, Types::StaticArray<Types::Vector<GameCore::GreatPersonClassTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>&>(Serialization::IStream&, Types::StaticArray<Types::Vector<GameCore::GreatPersonClassTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>&, int, int&&, Types::StaticArray<Types::Vector<GameCore::GreatPersonClassTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>&);
+
+// Linux XP2 RVA 0x2c604c0
+template Serialization::IStream& Serialization::ReadVersioned<Types::StaticArray<Types::Vector<GameCore::GreatWorkObjectTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>, Types::StaticArray<Types::Vector<GameCore::GreatWorkObjectTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>&>(Serialization::IStream&, Types::StaticArray<Types::Vector<GameCore::GreatWorkObjectTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>&, int, int&&, Types::StaticArray<Types::Vector<GameCore::GreatWorkObjectTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>&);
+
+// Linux XP2 RVA 0x2c60880
+template Serialization::IStream& Serialization::ReadVersioned<Types::StaticArray<Types::Vector<GameCore::MinorCivBonusTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>, Types::StaticArray<Types::Vector<GameCore::MinorCivBonusTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>&>(Serialization::IStream&, Types::StaticArray<Types::Vector<GameCore::MinorCivBonusTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>&, int, int&&, Types::StaticArray<Types::Vector<GameCore::MinorCivBonusTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>&);
+
+// Linux XP2 RVA 0x2c60040
+template Serialization::IStream& Serialization::ReadVersioned<Types::StaticArray<Types::Vector<GameCore::PolicyTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>, Types::StaticArray<Types::Vector<GameCore::PolicyTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>&>(Serialization::IStream&, Types::StaticArray<Types::Vector<GameCore::PolicyTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>&, int, int&&, Types::StaticArray<Types::Vector<GameCore::PolicyTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>&);
+
+// Linux XP2 RVA 0x2c60370
+template Serialization::IStream& Serialization::ReadVersioned<Types::StaticArray<Types::Vector<GameCore::ProjectTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>, Types::StaticArray<Types::Vector<GameCore::ProjectTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>&>(Serialization::IStream&, Types::StaticArray<Types::Vector<GameCore::ProjectTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>&, int, int&&, Types::StaticArray<Types::Vector<GameCore::ProjectTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>&);
+
+// Linux XP2 RVA 0x2c61020
+template Serialization::IStream& Serialization::ReadVersioned<Types::StaticArray<Types::Vector<GameCore::UnitOperationTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>, Types::StaticArray<Types::Vector<GameCore::UnitOperationTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>&>(Serialization::IStream&, Types::StaticArray<Types::Vector<GameCore::UnitOperationTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>&, int, int&&, Types::StaticArray<Types::Vector<GameCore::UnitOperationTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>&);
+
+// Linux XP2 RVA 0x2c5fd90
+template Serialization::IStream& Serialization::ReadVersioned<Types::StaticArray<Types::Vector<GameCore::UnitPromotionClassTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>, Types::StaticArray<Types::Vector<GameCore::UnitPromotionClassTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>&>(Serialization::IStream&, Types::StaticArray<Types::Vector<GameCore::UnitPromotionClassTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>&, int, int&&, Types::StaticArray<Types::Vector<GameCore::UnitPromotionClassTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>&);
+
+// Linux XP2 RVA 0x2c60ba0
+template Serialization::IStream& Serialization::ReadVersioned<Types::StaticArray<Types::Vector<GameCore::YieldTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>, Types::StaticArray<Types::Vector<GameCore::YieldTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>&>(Serialization::IStream&, Types::StaticArray<Types::Vector<GameCore::YieldTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>&, int, int&&, Types::StaticArray<Types::Vector<GameCore::YieldTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>&);
+
+// Linux XP2 RVA 0x2ab4f40
+template Serialization::IStream& Serialization::operator>><GameCore::IndexList<bool, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Discussion>, &GameCore::Definitions::GetDiscussionDefinitions, void>, 64ul>(Serialization::IStream&, Types::StaticArray<GameCore::IndexList<bool, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Discussion>, &GameCore::Definitions::GetDiscussionDefinitions, void>, 64ul>&);
+
+// Linux XP2 RVA 0x2ab9710
+template Serialization::IStream& Serialization::operator>><GameCore::Player::CasusBelliData, 64ul>(Serialization::IStream&, Types::StaticArray<GameCore::Player::CasusBelliData, 64ul>&);
+
+// Linux XP2 RVA 0x2c5f8a0
+template Serialization::IStream& Serialization::operator>><Types::Vector<GameCore::PlayerTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>(Serialization::IStream&, Types::StaticArray<Types::Vector<GameCore::PlayerTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>&);
+
+// Linux XP2 RVA 0x2c5fa50
+template Serialization::IStream& Serialization::operator>><Types::Vector<GameCore::ReligionTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>(Serialization::IStream&, Types::StaticArray<Types::Vector<GameCore::ReligionTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>&);
+
+// Linux XP2 RVA 0x2c5fbb0
+template Serialization::IStream& Serialization::operator>><Types::Vector<GameCore::ResourceTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>(Serialization::IStream&, Types::StaticArray<Types::Vector<GameCore::ResourceTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>&);
+
+// Linux XP2 RVA 0x2ab4440
+template Serialization::IStream& Serialization::operator>><bool, 64ul>(Serialization::IStream&, Types::StaticArray<bool, 64ul>&);
+
+// Linux XP2 RVA 0x2c48980
+template Serialization::IStream& Serialization::operator>><int, 5ul>(Serialization::IStream&, Types::StaticArray<int, 5ul>&);
+
+// Linux XP2 RVA 0x2ade3b0
+template Serialization::IStream& Serialization::operator>><unsigned int, 64ul>(Serialization::IStream&, Types::StaticArray<unsigned int, 64ul>&);
+
+namespace GameCore::Congress {
+
+// Linux XP2 RVA 0x2c61e70
+template void ResolutionTarget::SubmitTarget<ReligionTypes>(PlayerTypes, const ReligionTypes&);
+
+// Linux XP2 RVA 0x2c61e80
+template void ResolutionTarget::SubmitTarget<ResourceTypes>(PlayerTypes, const ResourceTypes&);
+
+// Linux XP2 RVA 0x2c61e90
+template void ResolutionTarget::SubmitTarget<UnitPromotionClassTypes>(PlayerTypes, const UnitPromotionClassTypes&);
+
+// Linux XP2 RVA 0x2c61ea0
+template void ResolutionTarget::SubmitTarget<DistrictTypes>(PlayerTypes, const DistrictTypes&);
+
+// Linux XP2 RVA 0x2c61eb0
+template void ResolutionTarget::SubmitTarget<PolicyTypes>(PlayerTypes, const PolicyTypes&);
+
+// Linux XP2 RVA 0x2c61ec0
+template void ResolutionTarget::SubmitTarget<GovernmentTypes>(PlayerTypes, const GovernmentTypes&);
+
+// Linux XP2 RVA 0x2c61ed0
+template void ResolutionTarget::SubmitTarget<ProjectTypes>(PlayerTypes, const ProjectTypes&);
+
+// Linux XP2 RVA 0x2c61ee0
+template void ResolutionTarget::SubmitTarget<GreatWorkObjectTypes>(PlayerTypes, const GreatWorkObjectTypes&);
+
+// Linux XP2 RVA 0x2c61ef0
+template void ResolutionTarget::SubmitTarget<GreatPersonClassTypes>(PlayerTypes, const GreatPersonClassTypes&);
+
+// Linux XP2 RVA 0x2c61f00
+template void ResolutionTarget::SubmitTarget<MinorCivBonusTypes>(PlayerTypes, const MinorCivBonusTypes&);
+
+// Linux XP2 RVA 0x2c61f10
+template void ResolutionTarget::SubmitTarget<GovernorTypes>(PlayerTypes, const GovernorTypes&);
+
+// Linux XP2 RVA 0x2c61f20
+template void ResolutionTarget::SubmitTarget<YieldTypes>(PlayerTypes, const YieldTypes&);
+
+// Linux XP2 RVA 0x2c61f30
+template void ResolutionTarget::SubmitTarget<BuildingTypes>(PlayerTypes, const BuildingTypes&);
+
+// Linux XP2 RVA 0x2c61f40
+template void ResolutionTarget::SubmitTarget<FeatureTypes>(PlayerTypes, const FeatureTypes&);
+
+// Linux XP2 RVA 0x2c61f50
+template void ResolutionTarget::SubmitTarget<UnitOperationTypes>(PlayerTypes, const UnitOperationTypes&);
+
+// Linux XP2 RVA 0x2c626e0
+template void ResolutionTarget::SubmitTarget<PlayerTypes>(PlayerTypes, const PlayerTypes&);
+
+// Linux XP2 RVA 0x2c61f60
+template const TargetVector<ReligionTypes>& ResolutionTarget::GetPossibleResolutionTargetsFor<ReligionTypes>(PlayerTypes, ReligionTypes);
+
+// Linux XP2 RVA 0x2c61fe0
+template const TargetVector<ResourceTypes>& ResolutionTarget::GetPossibleResolutionTargetsFor<ResourceTypes>(PlayerTypes, ResourceTypes);
+
+// Linux XP2 RVA 0x2c62060
+template const TargetVector<UnitPromotionClassTypes>& ResolutionTarget::GetPossibleResolutionTargetsFor<UnitPromotionClassTypes>(PlayerTypes, UnitPromotionClassTypes);
+
+// Linux XP2 RVA 0x2c620e0
+template const TargetVector<DistrictTypes>& ResolutionTarget::GetPossibleResolutionTargetsFor<DistrictTypes>(PlayerTypes, DistrictTypes);
+
+// Linux XP2 RVA 0x2c62160
+template const TargetVector<PolicyTypes>& ResolutionTarget::GetPossibleResolutionTargetsFor<PolicyTypes>(PlayerTypes, PolicyTypes);
+
+// Linux XP2 RVA 0x2c621e0
+template const TargetVector<GovernmentTypes>& ResolutionTarget::GetPossibleResolutionTargetsFor<GovernmentTypes>(PlayerTypes, GovernmentTypes);
+
+// Linux XP2 RVA 0x2c62260
+template const TargetVector<ProjectTypes>& ResolutionTarget::GetPossibleResolutionTargetsFor<ProjectTypes>(PlayerTypes, ProjectTypes);
+
+// Linux XP2 RVA 0x2c622e0
+template const TargetVector<GreatWorkObjectTypes>& ResolutionTarget::GetPossibleResolutionTargetsFor<GreatWorkObjectTypes>(PlayerTypes, GreatWorkObjectTypes);
+
+// Linux XP2 RVA 0x2c62360
+template const TargetVector<GreatPersonClassTypes>& ResolutionTarget::GetPossibleResolutionTargetsFor<GreatPersonClassTypes>(PlayerTypes, GreatPersonClassTypes);
+
+// Linux XP2 RVA 0x2c623e0
+template const TargetVector<MinorCivBonusTypes>& ResolutionTarget::GetPossibleResolutionTargetsFor<MinorCivBonusTypes>(PlayerTypes, MinorCivBonusTypes);
+
+// Linux XP2 RVA 0x2c62460
+template const TargetVector<GovernorTypes>& ResolutionTarget::GetPossibleResolutionTargetsFor<GovernorTypes>(PlayerTypes, GovernorTypes);
+
+// Linux XP2 RVA 0x2c624e0
+template const TargetVector<YieldTypes>& ResolutionTarget::GetPossibleResolutionTargetsFor<YieldTypes>(PlayerTypes, YieldTypes);
+
+// Linux XP2 RVA 0x2c62560
+template const TargetVector<BuildingTypes>& ResolutionTarget::GetPossibleResolutionTargetsFor<BuildingTypes>(PlayerTypes, BuildingTypes);
+
+// Linux XP2 RVA 0x2c625e0
+template const TargetVector<FeatureTypes>& ResolutionTarget::GetPossibleResolutionTargetsFor<FeatureTypes>(PlayerTypes, FeatureTypes);
+
+// Linux XP2 RVA 0x2c62660
+template const TargetVector<UnitOperationTypes>& ResolutionTarget::GetPossibleResolutionTargetsFor<UnitOperationTypes>(PlayerTypes, UnitOperationTypes);
+
+// Linux XP2 RVA 0x2c626f0
+template const TargetVector<PlayerTypes>& ResolutionTarget::GetPossibleResolutionTargetsFor<PlayerTypes>(PlayerTypes, PlayerTypes);
+
+} // namespace GameCore::Congress
+
+namespace Serialization {
+
+// Linux XP2 RVA 0x2c564f0
+IStream& operator>>(IStream& stream, GameCore::Congress::ResolutionTarget& value) {
+    int version;
+    stream >> version;
+    return value.Read(stream);
+}
+
+} // namespace Serialization
+
+namespace GameCore::Congress {
+
+// Linux XP2 RVA 0x2c56520
+Resolution::Resolution() {
+    eResolution = ResolutionTypes::NO_RESOLUTION;
+    for (int& option : iSelectedOption) option = -1;
+    for (int& votes : iPlayerVotes) votes = 0;
+    eWinningPlayer = PlayerTypes::NO_PLAYER;
+}
+
+// Linux XP2 RVA 0x2c565d0
+Resolution::Resolution(ResolutionTypes resolution) {
+    eResolution = resolution;
+    for (int& option : iSelectedOption) option = -1;
+    for (int& votes : iPlayerVotes) votes = 0;
+    eWinningPlayer = PlayerTypes::NO_PLAYER;
+    InitializeTarget(resolution != ResolutionTypes::NO_RESOLUTION
+        ? Definitions::GetResolutionDefinitions().At(static_cast<uint>(resolution))->GetTargetKindHash() : UINT32_MAX);
+}
+
+} // namespace GameCore::Congress
 
 #ifdef C6_NATIVE_SCRIPTS
 #include "Host/Scripting/WorldCongress.hpp"
@@ -220,24 +774,6 @@ void Resolution::Copy(const GameCore::Congress::Resolution & other) {
     m_target = other.m_target;
 }
 
-// Linux XP2 RVA 0x2c56520
-Resolution::Resolution() {
-    eResolution = ResolutionTypes::NO_RESOLUTION;
-    for (int& option : iSelectedOption) option = -1;
-    for (int& votes : iPlayerVotes) votes = 0;
-    eWinningPlayer = PlayerTypes::NO_PLAYER;
-}
-
-// Linux XP2 RVA 0x2c565d0
-Resolution::Resolution(ResolutionTypes resolution) {
-    eResolution = resolution;
-    for (int& option : iSelectedOption) option = -1;
-    for (int& votes : iPlayerVotes) votes = 0;
-    eWinningPlayer = PlayerTypes::NO_PLAYER;
-    InitializeTarget(resolution != ResolutionTypes::NO_RESOLUTION
-        ? Definitions::GetResolutionDefinitions().At(static_cast<uint>(resolution))->GetTargetKindHash() : UINT32_MAX);
-}
-
 // Linux XP2 RVA 0x2c55c90
 void Resolution::InitializeTarget(uint hash) {
     if (hash == UINT32_MAX) {
@@ -265,47 +801,21 @@ void Resolution::InitializeTarget(uint hash) {
     case 0x9bccf485: m_target.reset(new (Platform::GetMemBlockType(), source, 0xe2, 51, 0) ResolutionUnitOperationTarget()); break;
     }
 }
-// Linux XP2 RVA 0x2c58360
-void Resolution::Reset(bool forBidding) {
-    const int initialVotes = forBidding ? -1 : 0;
-    std::fill(iPlayerVotes.begin(), iPlayerVotes.end(), initialVotes);
+
+// Linux XP2 RVA 0x2c56780
+void Resolution::LogVotes(Interfaces::ILogFile1* log, PlayerTypes player, int votes) {
+    if (log && log->IsEnabled())
+        log->Message("%d, VOTES, %s, %d, %d", Game::GetInstance().GetCurrentGameTurn(),
+                     Definitions::GetResolutionDefinitions().At(uint(eResolution))->GetResolutionType(), player, votes);
 }
 
-// Linux XP2 RVA 0x2c56cf0
-int Resolution::GetPlayerVotes(PlayerTypes voter) const {
-    return static_cast<uint>(voter) <= 63 ? iPlayerVotes[static_cast<int>(voter)] : 0;
-}
-
-// Linux XP2 RVA 0x2c56d10
-bool Resolution::SetPlayerVotes(PlayerTypes voter, int votes) {
-    if (static_cast<uint>(voter) <= 63) {
-        iPlayerVotes[static_cast<int>(voter)] = std::max(votes, 0);
-        return true;
-    }
-    return false;
-}
-
-// Linux XP2 RVA 0x2c583c0
-bool Resolution::DidPlayerChooseWinningTarget(PlayerTypes player) const {
-    if (m_target && static_cast<uint>(player) <= 63) {
-        ::Types::StaticArray<uint, 64> hashes;
-        m_target->GetChosenTargetIndices(hashes);
-        if (m_target->GetFinalTargetIndex() == hashes[static_cast<int>(player)]) return true;
-        return false;
-    }
-    return false;
-}
-
-// Linux XP2 RVA 0x2c58340
-bool Resolution::IsVotingAllowed() const {
-    if (Phase::Processor::IsCurrentTurnSegment(TurnSegmentTypes::TURNSEG_WORLDCONGRESS_1)) return true;
-    return false;
-}
-
-// Linux XP2 RVA 0x2c58440
-void Resolution::GetResolutionTargetsForUI(PlayerTypes player, TargetVector<String::Basic>& output) const {
-    if (static_cast<uint>(player) < 64 && m_target)
-        m_target->GetPossibleResolutionTargetStringsForUI(player, output);
+// Linux XP2 RVA 0x2c568c0
+void Resolution::LogOptionsChosen(PlayerTypes player, int option, int target) {
+    auto* log = Context::Globals::GetLogging()->GetLogFile(0xab763662u);
+    if (log && log->IsEnabled())
+        log->Message("%d, OPTIONS, %s, %d, %d, %d", Game::GetInstance().GetCurrentGameTurn(),
+                     Definitions::GetResolutionDefinitions().At(uint(eResolution))->GetResolutionType(), player, option,
+                     target);
 }
 
 // Linux XP2 RVA 0x204bb00
@@ -459,6 +969,27 @@ void Resolution::FindResolutionOptions() {
         }
 #endif
     }
+}
+
+// Linux XP2 RVA 0x2c56cf0
+int Resolution::GetPlayerVotes(PlayerTypes voter) const {
+    return static_cast<uint>(voter) <= 63 ? iPlayerVotes[static_cast<int>(voter)] : 0;
+}
+
+// Linux XP2 RVA 0x2c56d10
+bool Resolution::SetPlayerVotes(PlayerTypes voter, int votes) {
+    if (static_cast<uint>(voter) <= 63) {
+        iPlayerVotes[static_cast<int>(voter)] = std::max(votes, 0);
+        return true;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x2c56d40
+int Resolution::GetTotalVotes() const {
+    unsigned total = 0;
+    for (int votes : iPlayerVotes) total += static_cast<unsigned>(votes);
+    return static_cast<int>(total);
 }
 
 // Linux XP2 RVA 0x2c56d90
@@ -677,30 +1208,64 @@ PlayerTypes Resolution::CalculateWinningPlayer() {
     return eWinningPlayer;
 }
 
-// Linux XP2 RVA 0x2c56780
-void Resolution::LogVotes(Interfaces::ILogFile1* log, PlayerTypes player, int votes) {
-    if (log && log->IsEnabled())
-        log->Message("%d, VOTES, %s, %d, %d", Game::GetInstance().GetCurrentGameTurn(),
-                     Definitions::GetResolutionDefinitions().At(uint(eResolution))->GetResolutionType(), player, votes);
+// Linux XP2 RVA 0x2c58340
+bool Resolution::IsVotingAllowed() const {
+    if (Phase::Processor::IsCurrentTurnSegment(TurnSegmentTypes::TURNSEG_WORLDCONGRESS_1)) return true;
+    return false;
 }
 
-// Linux XP2 RVA 0x2c568c0
-void Resolution::LogOptionsChosen(PlayerTypes player, int option, int target) {
-    auto* log = Context::Globals::GetLogging()->GetLogFile(0xab763662u);
-    if (log && log->IsEnabled())
-        log->Message("%d, OPTIONS, %s, %d, %d, %d", Game::GetInstance().GetCurrentGameTurn(),
-                     Definitions::GetResolutionDefinitions().At(uint(eResolution))->GetResolutionType(), player, option,
-                     target);
+// Linux XP2 RVA 0x2c58350
+bool Resolution::IsBiddingAllowed() const {
+    return Phase::Processor::IsCurrentTurnSegment(TurnSegmentTypes::TURNSEG_WORLDCONGRESS_2);
+}
+
+// Linux XP2 RVA 0x2c58360
+void Resolution::Reset(bool forBidding) {
+    const int initialVotes = forBidding ? -1 : 0;
+    std::fill(iPlayerVotes.begin(), iPlayerVotes.end(), initialVotes);
+}
+
+// Linux XP2 RVA 0x2c583c0
+bool Resolution::DidPlayerChooseWinningTarget(PlayerTypes player) const {
+    if (m_target && static_cast<uint>(player) <= 63) {
+        ::Types::StaticArray<uint, 64> hashes;
+        m_target->GetChosenTargetIndices(hashes);
+        if (m_target->GetFinalTargetIndex() == hashes[static_cast<int>(player)]) return true;
+        return false;
+    }
+    return false;
+}
+
+} // namespace GameCore::Congress
+
+namespace Serialization {
+
+OStream& operator<<(OStream& stream, const GameCore::Congress::ResolutionTarget& value) {
+    const int version = 1;
+    stream << version;
+    return value.Write(stream);
+}
+
+} // namespace Serialization
+
+namespace GameCore::Congress {
+
+// Linux XP2 RVA 0x2c58420
+template<>
+void Resolution::GetResolutionTargets<String::Basic>(PlayerTypes player, PossibleResolutionVector<String::Basic>& output) const {
+    if (m_target && static_cast<uint>(player) <= 63) m_target->GetPossibleResolutionTargetStrings(player, output);
+}
+
+// Linux XP2 RVA 0x2c58440
+void Resolution::GetResolutionTargetsForUI(PlayerTypes player, TargetVector<String::Basic>& output) const {
+    if (static_cast<uint>(player) < 64 && m_target)
+        m_target->GetPossibleResolutionTargetStringsForUI(player, output);
 }
 
 // Linux XP2 RVA 0x2c58460
 void Resolution::GetChosenTargetsForUI(::Types::StaticArray<::String::BasicT<::Platform::StaticHeapAllocator<5, 0>, ::String::ASCII>, 64> & output) const {
     m_target->GetChosenTargetNames(output);
 }
-
-} // namespace GameCore::Congress
-
-namespace GameCore::Congress {
 
 // Linux XP2 RVA 0x2c58480
 const char * ResolutionPlayerTarget::GetResolutionTypeString() const { return "PlayerType"; }
@@ -939,14 +1504,6 @@ int ResolutionReligionTarget::GetChosenTargetIndices(::Types::StaticArray<uint, 
     Serialization::ReadVersioned(loadFrom, m_chosenTargets, version, 2, m_chosenTargets);
     return loadFrom;
 }
-
-} // namespace GameCore::Congress
-
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resource.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement_ValidResource.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement.h"
-
-namespace GameCore::Congress {
 
 // Linux XP2 RVA 0x2c591f0
 const char * ResolutionResourceTarget::GetResolutionTypeString() const { return "ResourceType"; }
@@ -2599,348 +3156,6 @@ int ResolutionUnitOperationTarget::GetChosenTargetIndices(::Types::StaticArray<u
     Serialization::ReadVersioned(loadFrom, m_possibleTargets, version, 2, m_possibleTargets);
     Serialization::ReadVersioned(loadFrom, m_chosenTargets, version, 3, m_chosenTargets);
     return loadFrom;
-}
-
-} // namespace GameCore::Congress
-
-// Streams of whole containers. The element operators live beside their types.
-namespace Serialization {
-OStream& operator<<(OStream&, const GameCore::BuildingTypes&);
-IStream& operator>>(IStream&, GameCore::BuildingTypes&);
-OStream& operator<<(OStream&, const GameCore::DistrictTypes&);
-IStream& operator>>(IStream&, GameCore::DistrictTypes&);
-OStream& operator<<(OStream&, const GameCore::FeatureTypes&);
-IStream& operator>>(IStream&, GameCore::FeatureTypes&);
-OStream& operator<<(OStream&, const GameCore::GovernmentTypes&);
-IStream& operator>>(IStream&, GameCore::GovernmentTypes&);
-OStream& operator<<(OStream&, const GameCore::GovernorTypes&);
-IStream& operator>>(IStream&, GameCore::GovernorTypes&);
-OStream& operator<<(OStream&, const GameCore::GreatPersonClassTypes&);
-IStream& operator>>(IStream&, GameCore::GreatPersonClassTypes&);
-OStream& operator<<(OStream&, const GameCore::GreatWorkObjectTypes&);
-IStream& operator>>(IStream&, GameCore::GreatWorkObjectTypes&);
-OStream& operator<<(OStream&, const GameCore::MinorCivBonusTypes&);
-IStream& operator>>(IStream&, GameCore::MinorCivBonusTypes&);
-OStream& operator<<(OStream&, const GameCore::Player::CasusBelliData&);
-IStream& operator>>(IStream&, GameCore::Player::CasusBelliData&);
-OStream& operator<<(OStream&, const GameCore::PlayerTypes&);
-IStream& operator>>(IStream&, GameCore::PlayerTypes&);
-OStream& operator<<(OStream&, const GameCore::PolicyTypes&);
-IStream& operator>>(IStream&, GameCore::PolicyTypes&);
-OStream& operator<<(OStream&, const GameCore::ProjectTypes&);
-IStream& operator>>(IStream&, GameCore::ProjectTypes&);
-OStream& operator<<(OStream&, const GameCore::ReligionTypes&);
-IStream& operator>>(IStream&, GameCore::ReligionTypes&);
-OStream& operator<<(OStream&, const GameCore::ResourceTypes&);
-IStream& operator>>(IStream&, GameCore::ResourceTypes&);
-OStream& operator<<(OStream&, const GameCore::UnitOperationTypes&);
-IStream& operator>>(IStream&, GameCore::UnitOperationTypes&);
-OStream& operator<<(OStream&, const GameCore::UnitPromotionClassTypes&);
-IStream& operator>>(IStream&, GameCore::UnitPromotionClassTypes&);
-OStream& operator<<(OStream&, const GameCore::YieldTypes&);
-IStream& operator>>(IStream&, GameCore::YieldTypes&);
-} // namespace Serialization
-
-// Linux XP2 RVA 0x2c60c90
-template Serialization::OStream& Serialization::operator<< <GameCore::BuildingTypes, 64ul>(Serialization::OStream&, Types::StaticArray<GameCore::BuildingTypes, 64ul> const&);
-// Linux XP2 RVA 0x2c5fe80
-template Serialization::OStream& Serialization::operator<< <GameCore::DistrictTypes, 64ul>(Serialization::OStream&, Types::StaticArray<GameCore::DistrictTypes, 64ul> const&);
-// Linux XP2 RVA 0x2c60e30
-template Serialization::OStream& Serialization::operator<< <GameCore::FeatureTypes, 64ul>(Serialization::OStream&, Types::StaticArray<GameCore::FeatureTypes, 64ul> const&);
-// Linux XP2 RVA 0x2c60180
-template Serialization::OStream& Serialization::operator<< <GameCore::GovernmentTypes, 64ul>(Serialization::OStream&, Types::StaticArray<GameCore::GovernmentTypes, 64ul> const&);
-// Linux XP2 RVA 0x2c609e0
-template Serialization::OStream& Serialization::operator<< <GameCore::GovernorTypes, 64ul>(Serialization::OStream&, Types::StaticArray<GameCore::GovernorTypes, 64ul> const&);
-// Linux XP2 RVA 0x2c60620
-template Serialization::OStream& Serialization::operator<< <GameCore::GreatPersonClassTypes, 64ul>(Serialization::OStream&, Types::StaticArray<GameCore::GreatPersonClassTypes, 64ul> const&);
-// Linux XP2 RVA 0x2c60480
-template Serialization::OStream& Serialization::operator<< <GameCore::GreatWorkObjectTypes, 64ul>(Serialization::OStream&, Types::StaticArray<GameCore::GreatWorkObjectTypes, 64ul> const&);
-// Linux XP2 RVA 0x2ad60f0
-template Serialization::OStream& Serialization::operator<< <GameCore::IndexList<bool, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Discussion>, &GameCore::Definitions::GetDiscussionDefinitions, void>, 64ul>(Serialization::OStream&, Types::StaticArray<GameCore::IndexList<bool, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Discussion>, &GameCore::Definitions::GetDiscussionDefinitions, void>, 64ul> const&);
-// Linux XP2 RVA 0x2c60810
-template Serialization::OStream& Serialization::operator<< <GameCore::MinorCivBonusTypes, 64ul>(Serialization::OStream&, Types::StaticArray<GameCore::MinorCivBonusTypes, 64ul> const&);
-// Linux XP2 RVA 0x2acc300
-template Serialization::OStream& Serialization::operator<< <GameCore::Player::CasusBelliData, 64ul>(Serialization::OStream&, Types::StaticArray<GameCore::Player::CasusBelliData, 64ul> const&);
-// Linux XP2 RVA 0x2c5f860
-template Serialization::OStream& Serialization::operator<< <GameCore::PlayerTypes, 64ul>(Serialization::OStream&, Types::StaticArray<GameCore::PlayerTypes, 64ul> const&);
-// Linux XP2 RVA 0x2c60000
-template Serialization::OStream& Serialization::operator<< <GameCore::PolicyTypes, 64ul>(Serialization::OStream&, Types::StaticArray<GameCore::PolicyTypes, 64ul> const&);
-// Linux XP2 RVA 0x2c60330
-template Serialization::OStream& Serialization::operator<< <GameCore::ProjectTypes, 64ul>(Serialization::OStream&, Types::StaticArray<GameCore::ProjectTypes, 64ul> const&);
-// Linux XP2 RVA 0x2c5fa10
-template Serialization::OStream& Serialization::operator<< <GameCore::ReligionTypes, 64ul>(Serialization::OStream&, Types::StaticArray<GameCore::ReligionTypes, 64ul> const&);
-// Linux XP2 RVA 0x2c5fb70
-template Serialization::OStream& Serialization::operator<< <GameCore::ResourceTypes, 64ul>(Serialization::OStream&, Types::StaticArray<GameCore::ResourceTypes, 64ul> const&);
-// Linux XP2 RVA 0x2c60fe0
-template Serialization::OStream& Serialization::operator<< <GameCore::UnitOperationTypes, 64ul>(Serialization::OStream&, Types::StaticArray<GameCore::UnitOperationTypes, 64ul> const&);
-// Linux XP2 RVA 0x2c5fd20
-template Serialization::OStream& Serialization::operator<< <GameCore::UnitPromotionClassTypes, 64ul>(Serialization::OStream&, Types::StaticArray<GameCore::UnitPromotionClassTypes, 64ul> const&);
-// Linux XP2 RVA 0x2c60b60
-template Serialization::OStream& Serialization::operator<< <GameCore::YieldTypes, 64ul>(Serialization::OStream&, Types::StaticArray<GameCore::YieldTypes, 64ul> const&);
-// Linux XP2 RVA 0x2c60c50
-template Serialization::OStream& Serialization::operator<< <Types::Vector<GameCore::BuildingTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>(Serialization::OStream&, Types::StaticArray<Types::Vector<GameCore::BuildingTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul> const&);
-// Linux XP2 RVA 0x2c5fe40
-template Serialization::OStream& Serialization::operator<< <Types::Vector<GameCore::DistrictTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>(Serialization::OStream&, Types::StaticArray<Types::Vector<GameCore::DistrictTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul> const&);
-// Linux XP2 RVA 0x2c60df0
-template Serialization::OStream& Serialization::operator<< <Types::Vector<GameCore::FeatureTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>(Serialization::OStream&, Types::StaticArray<Types::Vector<GameCore::FeatureTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul> const&);
-// Linux XP2 RVA 0x2c60140
-template Serialization::OStream& Serialization::operator<< <Types::Vector<GameCore::GovernmentTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>(Serialization::OStream&, Types::StaticArray<Types::Vector<GameCore::GovernmentTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul> const&);
-// Linux XP2 RVA 0x2c609a0
-template Serialization::OStream& Serialization::operator<< <Types::Vector<GameCore::GovernorTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>(Serialization::OStream&, Types::StaticArray<Types::Vector<GameCore::GovernorTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul> const&);
-// Linux XP2 RVA 0x2c605e0
-template Serialization::OStream& Serialization::operator<< <Types::Vector<GameCore::GreatPersonClassTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>(Serialization::OStream&, Types::StaticArray<Types::Vector<GameCore::GreatPersonClassTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul> const&);
-// Linux XP2 RVA 0x2c60440
-template Serialization::OStream& Serialization::operator<< <Types::Vector<GameCore::GreatWorkObjectTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>(Serialization::OStream&, Types::StaticArray<Types::Vector<GameCore::GreatWorkObjectTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul> const&);
-// Linux XP2 RVA 0x2c607d0
-template Serialization::OStream& Serialization::operator<< <Types::Vector<GameCore::MinorCivBonusTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>(Serialization::OStream&, Types::StaticArray<Types::Vector<GameCore::MinorCivBonusTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul> const&);
-// Linux XP2 RVA 0x2c5f820
-template Serialization::OStream& Serialization::operator<< <Types::Vector<GameCore::PlayerTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>(Serialization::OStream&, Types::StaticArray<Types::Vector<GameCore::PlayerTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul> const&);
-// Linux XP2 RVA 0x2c5ffc0
-template Serialization::OStream& Serialization::operator<< <Types::Vector<GameCore::PolicyTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>(Serialization::OStream&, Types::StaticArray<Types::Vector<GameCore::PolicyTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul> const&);
-// Linux XP2 RVA 0x2c602f0
-template Serialization::OStream& Serialization::operator<< <Types::Vector<GameCore::ProjectTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>(Serialization::OStream&, Types::StaticArray<Types::Vector<GameCore::ProjectTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul> const&);
-// Linux XP2 RVA 0x2c5f9d0
-template Serialization::OStream& Serialization::operator<< <Types::Vector<GameCore::ReligionTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>(Serialization::OStream&, Types::StaticArray<Types::Vector<GameCore::ReligionTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul> const&);
-// Linux XP2 RVA 0x2c5fb30
-template Serialization::OStream& Serialization::operator<< <Types::Vector<GameCore::ResourceTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>(Serialization::OStream&, Types::StaticArray<Types::Vector<GameCore::ResourceTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul> const&);
-// Linux XP2 RVA 0x2c60fa0
-template Serialization::OStream& Serialization::operator<< <Types::Vector<GameCore::UnitOperationTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>(Serialization::OStream&, Types::StaticArray<Types::Vector<GameCore::UnitOperationTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul> const&);
-// Linux XP2 RVA 0x2c5fce0
-template Serialization::OStream& Serialization::operator<< <Types::Vector<GameCore::UnitPromotionClassTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>(Serialization::OStream&, Types::StaticArray<Types::Vector<GameCore::UnitPromotionClassTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul> const&);
-// Linux XP2 RVA 0x2c60b20
-template Serialization::OStream& Serialization::operator<< <Types::Vector<GameCore::YieldTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>(Serialization::OStream&, Types::StaticArray<Types::Vector<GameCore::YieldTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul> const&);
-// Linux XP2 RVA 0x2ac0e60
-template Serialization::OStream& Serialization::operator<< <bool, 64ul>(Serialization::OStream&, Types::StaticArray<bool, 64ul> const&);
-// Linux XP2 RVA 0x2c48940
-template Serialization::OStream& Serialization::operator<< <int, 5ul>(Serialization::OStream&, Types::StaticArray<int, 5ul> const&);
-// Linux XP2 RVA 0x2adda40
-template Serialization::OStream& Serialization::operator<< <unsigned int, 64ul>(Serialization::OStream&, Types::StaticArray<unsigned int, 64ul> const&);
-// Linux XP2 RVA 0x2c60d00
-template Serialization::IStream& Serialization::ReadVersioned<Types::StaticArray<GameCore::BuildingTypes, 64ul>, Types::StaticArray<GameCore::BuildingTypes, 64ul>&>(Serialization::IStream&, Types::StaticArray<GameCore::BuildingTypes, 64ul>&, int, int&&, Types::StaticArray<GameCore::BuildingTypes, 64ul>&);
-// Linux XP2 RVA 0x2c5fef0
-template Serialization::IStream& Serialization::ReadVersioned<Types::StaticArray<GameCore::DistrictTypes, 64ul>, Types::StaticArray<GameCore::DistrictTypes, 64ul>&>(Serialization::IStream&, Types::StaticArray<GameCore::DistrictTypes, 64ul>&, int, int&&, Types::StaticArray<GameCore::DistrictTypes, 64ul>&);
-// Linux XP2 RVA 0x2c60ea0
-template Serialization::IStream& Serialization::ReadVersioned<Types::StaticArray<GameCore::FeatureTypes, 64ul>, Types::StaticArray<GameCore::FeatureTypes, 64ul>&>(Serialization::IStream&, Types::StaticArray<GameCore::FeatureTypes, 64ul>&, int, int&&, Types::StaticArray<GameCore::FeatureTypes, 64ul>&);
-// Linux XP2 RVA 0x2c60220
-template Serialization::IStream& Serialization::ReadVersioned<Types::StaticArray<GameCore::GovernmentTypes, 64ul>, Types::StaticArray<GameCore::GovernmentTypes, 64ul>&>(Serialization::IStream&, Types::StaticArray<GameCore::GovernmentTypes, 64ul>&, int, int&&, Types::StaticArray<GameCore::GovernmentTypes, 64ul>&);
-// Linux XP2 RVA 0x2c60a80
-template Serialization::IStream& Serialization::ReadVersioned<Types::StaticArray<GameCore::GovernorTypes, 64ul>, Types::StaticArray<GameCore::GovernorTypes, 64ul>&>(Serialization::IStream&, Types::StaticArray<GameCore::GovernorTypes, 64ul>&, int, int&&, Types::StaticArray<GameCore::GovernorTypes, 64ul>&);
-// Linux XP2 RVA 0x2c606c0
-template Serialization::IStream& Serialization::ReadVersioned<Types::StaticArray<GameCore::GreatPersonClassTypes, 64ul>, Types::StaticArray<GameCore::GreatPersonClassTypes, 64ul>&>(Serialization::IStream&, Types::StaticArray<GameCore::GreatPersonClassTypes, 64ul>&, int, int&&, Types::StaticArray<GameCore::GreatPersonClassTypes, 64ul>&);
-// Linux XP2 RVA 0x2c604f0
-template Serialization::IStream& Serialization::ReadVersioned<Types::StaticArray<GameCore::GreatWorkObjectTypes, 64ul>, Types::StaticArray<GameCore::GreatWorkObjectTypes, 64ul>&>(Serialization::IStream&, Types::StaticArray<GameCore::GreatWorkObjectTypes, 64ul>&, int, int&&, Types::StaticArray<GameCore::GreatWorkObjectTypes, 64ul>&);
-// Linux XP2 RVA 0x2c608b0
-template Serialization::IStream& Serialization::ReadVersioned<Types::StaticArray<GameCore::MinorCivBonusTypes, 64ul>, Types::StaticArray<GameCore::MinorCivBonusTypes, 64ul>&>(Serialization::IStream&, Types::StaticArray<GameCore::MinorCivBonusTypes, 64ul>&, int, int&&, Types::StaticArray<GameCore::MinorCivBonusTypes, 64ul>&);
-// Linux XP2 RVA 0x2c5f8e0
-template Serialization::IStream& Serialization::ReadVersioned<Types::StaticArray<GameCore::PlayerTypes, 64ul>, Types::StaticArray<GameCore::PlayerTypes, 64ul>&>(Serialization::IStream&, Types::StaticArray<GameCore::PlayerTypes, 64ul>&, int, int&&, Types::StaticArray<GameCore::PlayerTypes, 64ul>&);
-// Linux XP2 RVA 0x2c60070
-template Serialization::IStream& Serialization::ReadVersioned<Types::StaticArray<GameCore::PolicyTypes, 64ul>, Types::StaticArray<GameCore::PolicyTypes, 64ul>&>(Serialization::IStream&, Types::StaticArray<GameCore::PolicyTypes, 64ul>&, int, int&&, Types::StaticArray<GameCore::PolicyTypes, 64ul>&);
-// Linux XP2 RVA 0x2c603a0
-template Serialization::IStream& Serialization::ReadVersioned<Types::StaticArray<GameCore::ProjectTypes, 64ul>, Types::StaticArray<GameCore::ProjectTypes, 64ul>&>(Serialization::IStream&, Types::StaticArray<GameCore::ProjectTypes, 64ul>&, int, int&&, Types::StaticArray<GameCore::ProjectTypes, 64ul>&);
-// Linux XP2 RVA 0x2c5fa90
-template Serialization::IStream& Serialization::ReadVersioned<Types::StaticArray<GameCore::ReligionTypes, 64ul>, Types::StaticArray<GameCore::ReligionTypes, 64ul>&>(Serialization::IStream&, Types::StaticArray<GameCore::ReligionTypes, 64ul>&, int, int&&, Types::StaticArray<GameCore::ReligionTypes, 64ul>&);
-// Linux XP2 RVA 0x2c5fbf0
-template Serialization::IStream& Serialization::ReadVersioned<Types::StaticArray<GameCore::ResourceTypes, 64ul>, Types::StaticArray<GameCore::ResourceTypes, 64ul>&>(Serialization::IStream&, Types::StaticArray<GameCore::ResourceTypes, 64ul>&, int, int&&, Types::StaticArray<GameCore::ResourceTypes, 64ul>&);
-// Linux XP2 RVA 0x2c61050
-template Serialization::IStream& Serialization::ReadVersioned<Types::StaticArray<GameCore::UnitOperationTypes, 64ul>, Types::StaticArray<GameCore::UnitOperationTypes, 64ul>&>(Serialization::IStream&, Types::StaticArray<GameCore::UnitOperationTypes, 64ul>&, int, int&&, Types::StaticArray<GameCore::UnitOperationTypes, 64ul>&);
-// Linux XP2 RVA 0x2c5fdc0
-template Serialization::IStream& Serialization::ReadVersioned<Types::StaticArray<GameCore::UnitPromotionClassTypes, 64ul>, Types::StaticArray<GameCore::UnitPromotionClassTypes, 64ul>&>(Serialization::IStream&, Types::StaticArray<GameCore::UnitPromotionClassTypes, 64ul>&, int, int&&, Types::StaticArray<GameCore::UnitPromotionClassTypes, 64ul>&);
-// Linux XP2 RVA 0x2c60bd0
-template Serialization::IStream& Serialization::ReadVersioned<Types::StaticArray<GameCore::YieldTypes, 64ul>, Types::StaticArray<GameCore::YieldTypes, 64ul>&>(Serialization::IStream&, Types::StaticArray<GameCore::YieldTypes, 64ul>&, int, int&&, Types::StaticArray<GameCore::YieldTypes, 64ul>&);
-// Linux XP2 RVA 0x2c60cd0
-template Serialization::IStream& Serialization::ReadVersioned<Types::StaticArray<Types::Vector<GameCore::BuildingTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>, Types::StaticArray<Types::Vector<GameCore::BuildingTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>&>(Serialization::IStream&, Types::StaticArray<Types::Vector<GameCore::BuildingTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>&, int, int&&, Types::StaticArray<Types::Vector<GameCore::BuildingTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>&);
-// Linux XP2 RVA 0x2c5fec0
-template Serialization::IStream& Serialization::ReadVersioned<Types::StaticArray<Types::Vector<GameCore::DistrictTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>, Types::StaticArray<Types::Vector<GameCore::DistrictTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>&>(Serialization::IStream&, Types::StaticArray<Types::Vector<GameCore::DistrictTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>&, int, int&&, Types::StaticArray<Types::Vector<GameCore::DistrictTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>&);
-// Linux XP2 RVA 0x2c60e70
-template Serialization::IStream& Serialization::ReadVersioned<Types::StaticArray<Types::Vector<GameCore::FeatureTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>, Types::StaticArray<Types::Vector<GameCore::FeatureTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>&>(Serialization::IStream&, Types::StaticArray<Types::Vector<GameCore::FeatureTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>&, int, int&&, Types::StaticArray<Types::Vector<GameCore::FeatureTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>&);
-// Linux XP2 RVA 0x2c601f0
-template Serialization::IStream& Serialization::ReadVersioned<Types::StaticArray<Types::Vector<GameCore::GovernmentTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>, Types::StaticArray<Types::Vector<GameCore::GovernmentTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>&>(Serialization::IStream&, Types::StaticArray<Types::Vector<GameCore::GovernmentTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>&, int, int&&, Types::StaticArray<Types::Vector<GameCore::GovernmentTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>&);
-// Linux XP2 RVA 0x2c60a50
-template Serialization::IStream& Serialization::ReadVersioned<Types::StaticArray<Types::Vector<GameCore::GovernorTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>, Types::StaticArray<Types::Vector<GameCore::GovernorTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>&>(Serialization::IStream&, Types::StaticArray<Types::Vector<GameCore::GovernorTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>&, int, int&&, Types::StaticArray<Types::Vector<GameCore::GovernorTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>&);
-// Linux XP2 RVA 0x2c60690
-template Serialization::IStream& Serialization::ReadVersioned<Types::StaticArray<Types::Vector<GameCore::GreatPersonClassTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>, Types::StaticArray<Types::Vector<GameCore::GreatPersonClassTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>&>(Serialization::IStream&, Types::StaticArray<Types::Vector<GameCore::GreatPersonClassTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>&, int, int&&, Types::StaticArray<Types::Vector<GameCore::GreatPersonClassTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>&);
-// Linux XP2 RVA 0x2c604c0
-template Serialization::IStream& Serialization::ReadVersioned<Types::StaticArray<Types::Vector<GameCore::GreatWorkObjectTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>, Types::StaticArray<Types::Vector<GameCore::GreatWorkObjectTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>&>(Serialization::IStream&, Types::StaticArray<Types::Vector<GameCore::GreatWorkObjectTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>&, int, int&&, Types::StaticArray<Types::Vector<GameCore::GreatWorkObjectTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>&);
-// Linux XP2 RVA 0x2c60880
-template Serialization::IStream& Serialization::ReadVersioned<Types::StaticArray<Types::Vector<GameCore::MinorCivBonusTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>, Types::StaticArray<Types::Vector<GameCore::MinorCivBonusTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>&>(Serialization::IStream&, Types::StaticArray<Types::Vector<GameCore::MinorCivBonusTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>&, int, int&&, Types::StaticArray<Types::Vector<GameCore::MinorCivBonusTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>&);
-// Linux XP2 RVA 0x2c60040
-template Serialization::IStream& Serialization::ReadVersioned<Types::StaticArray<Types::Vector<GameCore::PolicyTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>, Types::StaticArray<Types::Vector<GameCore::PolicyTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>&>(Serialization::IStream&, Types::StaticArray<Types::Vector<GameCore::PolicyTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>&, int, int&&, Types::StaticArray<Types::Vector<GameCore::PolicyTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>&);
-// Linux XP2 RVA 0x2c60370
-template Serialization::IStream& Serialization::ReadVersioned<Types::StaticArray<Types::Vector<GameCore::ProjectTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>, Types::StaticArray<Types::Vector<GameCore::ProjectTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>&>(Serialization::IStream&, Types::StaticArray<Types::Vector<GameCore::ProjectTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>&, int, int&&, Types::StaticArray<Types::Vector<GameCore::ProjectTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>&);
-// Linux XP2 RVA 0x2c61020
-template Serialization::IStream& Serialization::ReadVersioned<Types::StaticArray<Types::Vector<GameCore::UnitOperationTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>, Types::StaticArray<Types::Vector<GameCore::UnitOperationTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>&>(Serialization::IStream&, Types::StaticArray<Types::Vector<GameCore::UnitOperationTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>&, int, int&&, Types::StaticArray<Types::Vector<GameCore::UnitOperationTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>&);
-// Linux XP2 RVA 0x2c5fd90
-template Serialization::IStream& Serialization::ReadVersioned<Types::StaticArray<Types::Vector<GameCore::UnitPromotionClassTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>, Types::StaticArray<Types::Vector<GameCore::UnitPromotionClassTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>&>(Serialization::IStream&, Types::StaticArray<Types::Vector<GameCore::UnitPromotionClassTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>&, int, int&&, Types::StaticArray<Types::Vector<GameCore::UnitPromotionClassTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>&);
-// Linux XP2 RVA 0x2c60ba0
-template Serialization::IStream& Serialization::ReadVersioned<Types::StaticArray<Types::Vector<GameCore::YieldTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>, Types::StaticArray<Types::Vector<GameCore::YieldTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>&>(Serialization::IStream&, Types::StaticArray<Types::Vector<GameCore::YieldTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>&, int, int&&, Types::StaticArray<Types::Vector<GameCore::YieldTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>&);
-// Linux XP2 RVA 0x2ab4f40
-template Serialization::IStream& Serialization::operator>><GameCore::IndexList<bool, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Discussion>, &GameCore::Definitions::GetDiscussionDefinitions, void>, 64ul>(Serialization::IStream&, Types::StaticArray<GameCore::IndexList<bool, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Discussion>, &GameCore::Definitions::GetDiscussionDefinitions, void>, 64ul>&);
-// Linux XP2 RVA 0x2ab9710
-template Serialization::IStream& Serialization::operator>><GameCore::Player::CasusBelliData, 64ul>(Serialization::IStream&, Types::StaticArray<GameCore::Player::CasusBelliData, 64ul>&);
-// Linux XP2 RVA 0x2c5f8a0
-template Serialization::IStream& Serialization::operator>><Types::Vector<GameCore::PlayerTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>(Serialization::IStream&, Types::StaticArray<Types::Vector<GameCore::PlayerTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>&);
-// Linux XP2 RVA 0x2c5fa50
-template Serialization::IStream& Serialization::operator>><Types::Vector<GameCore::ReligionTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>(Serialization::IStream&, Types::StaticArray<Types::Vector<GameCore::ReligionTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>&);
-// Linux XP2 RVA 0x2c5fbb0
-template Serialization::IStream& Serialization::operator>><Types::Vector<GameCore::ResourceTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>(Serialization::IStream&, Types::StaticArray<Types::Vector<GameCore::ResourceTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>&);
-// Linux XP2 RVA 0x2ab4440
-template Serialization::IStream& Serialization::operator>><bool, 64ul>(Serialization::IStream&, Types::StaticArray<bool, 64ul>&);
-// Linux XP2 RVA 0x2c48980
-template Serialization::IStream& Serialization::operator>><int, 5ul>(Serialization::IStream&, Types::StaticArray<int, 5ul>&);
-// Linux XP2 RVA 0x2ade3b0
-template Serialization::IStream& Serialization::operator>><unsigned int, 64ul>(Serialization::IStream&, Types::StaticArray<unsigned int, 64ul>&);
-
-namespace GameCore::Congress {
-
-// Linux XP2 RVA 0x2c61e70
-template void ResolutionTarget::SubmitTarget<ReligionTypes>(PlayerTypes, const ReligionTypes&);
-
-// Linux XP2 RVA 0x2c61e80
-template void ResolutionTarget::SubmitTarget<ResourceTypes>(PlayerTypes, const ResourceTypes&);
-
-// Linux XP2 RVA 0x2c61e90
-template void ResolutionTarget::SubmitTarget<UnitPromotionClassTypes>(PlayerTypes, const UnitPromotionClassTypes&);
-
-// Linux XP2 RVA 0x2c61ea0
-template void ResolutionTarget::SubmitTarget<DistrictTypes>(PlayerTypes, const DistrictTypes&);
-
-// Linux XP2 RVA 0x2c61eb0
-template void ResolutionTarget::SubmitTarget<PolicyTypes>(PlayerTypes, const PolicyTypes&);
-
-// Linux XP2 RVA 0x2c61ec0
-template void ResolutionTarget::SubmitTarget<GovernmentTypes>(PlayerTypes, const GovernmentTypes&);
-
-// Linux XP2 RVA 0x2c61ed0
-template void ResolutionTarget::SubmitTarget<ProjectTypes>(PlayerTypes, const ProjectTypes&);
-
-// Linux XP2 RVA 0x2c61ee0
-template void ResolutionTarget::SubmitTarget<GreatWorkObjectTypes>(PlayerTypes, const GreatWorkObjectTypes&);
-
-// Linux XP2 RVA 0x2c61ef0
-template void ResolutionTarget::SubmitTarget<GreatPersonClassTypes>(PlayerTypes, const GreatPersonClassTypes&);
-
-// Linux XP2 RVA 0x2c61f00
-template void ResolutionTarget::SubmitTarget<MinorCivBonusTypes>(PlayerTypes, const MinorCivBonusTypes&);
-
-// Linux XP2 RVA 0x2c61f10
-template void ResolutionTarget::SubmitTarget<GovernorTypes>(PlayerTypes, const GovernorTypes&);
-
-// Linux XP2 RVA 0x2c61f20
-template void ResolutionTarget::SubmitTarget<YieldTypes>(PlayerTypes, const YieldTypes&);
-
-// Linux XP2 RVA 0x2c61f30
-template void ResolutionTarget::SubmitTarget<BuildingTypes>(PlayerTypes, const BuildingTypes&);
-
-// Linux XP2 RVA 0x2c61f40
-template void ResolutionTarget::SubmitTarget<FeatureTypes>(PlayerTypes, const FeatureTypes&);
-
-// Linux XP2 RVA 0x2c61f50
-template void ResolutionTarget::SubmitTarget<UnitOperationTypes>(PlayerTypes, const UnitOperationTypes&);
-
-// Linux XP2 RVA 0x2c626e0
-template void ResolutionTarget::SubmitTarget<PlayerTypes>(PlayerTypes, const PlayerTypes&);
-
-// Linux XP2 RVA 0x2c61f60
-template const TargetVector<ReligionTypes>& ResolutionTarget::GetPossibleResolutionTargetsFor<ReligionTypes>(PlayerTypes, ReligionTypes);
-
-// Linux XP2 RVA 0x2c61fe0
-template const TargetVector<ResourceTypes>& ResolutionTarget::GetPossibleResolutionTargetsFor<ResourceTypes>(PlayerTypes, ResourceTypes);
-
-// Linux XP2 RVA 0x2c62060
-template const TargetVector<UnitPromotionClassTypes>& ResolutionTarget::GetPossibleResolutionTargetsFor<UnitPromotionClassTypes>(PlayerTypes, UnitPromotionClassTypes);
-
-// Linux XP2 RVA 0x2c620e0
-template const TargetVector<DistrictTypes>& ResolutionTarget::GetPossibleResolutionTargetsFor<DistrictTypes>(PlayerTypes, DistrictTypes);
-
-// Linux XP2 RVA 0x2c62160
-template const TargetVector<PolicyTypes>& ResolutionTarget::GetPossibleResolutionTargetsFor<PolicyTypes>(PlayerTypes, PolicyTypes);
-
-// Linux XP2 RVA 0x2c621e0
-template const TargetVector<GovernmentTypes>& ResolutionTarget::GetPossibleResolutionTargetsFor<GovernmentTypes>(PlayerTypes, GovernmentTypes);
-
-// Linux XP2 RVA 0x2c62260
-template const TargetVector<ProjectTypes>& ResolutionTarget::GetPossibleResolutionTargetsFor<ProjectTypes>(PlayerTypes, ProjectTypes);
-
-// Linux XP2 RVA 0x2c622e0
-template const TargetVector<GreatWorkObjectTypes>& ResolutionTarget::GetPossibleResolutionTargetsFor<GreatWorkObjectTypes>(PlayerTypes, GreatWorkObjectTypes);
-
-// Linux XP2 RVA 0x2c62360
-template const TargetVector<GreatPersonClassTypes>& ResolutionTarget::GetPossibleResolutionTargetsFor<GreatPersonClassTypes>(PlayerTypes, GreatPersonClassTypes);
-
-// Linux XP2 RVA 0x2c623e0
-template const TargetVector<MinorCivBonusTypes>& ResolutionTarget::GetPossibleResolutionTargetsFor<MinorCivBonusTypes>(PlayerTypes, MinorCivBonusTypes);
-
-// Linux XP2 RVA 0x2c62460
-template const TargetVector<GovernorTypes>& ResolutionTarget::GetPossibleResolutionTargetsFor<GovernorTypes>(PlayerTypes, GovernorTypes);
-
-// Linux XP2 RVA 0x2c624e0
-template const TargetVector<YieldTypes>& ResolutionTarget::GetPossibleResolutionTargetsFor<YieldTypes>(PlayerTypes, YieldTypes);
-
-// Linux XP2 RVA 0x2c62560
-template const TargetVector<BuildingTypes>& ResolutionTarget::GetPossibleResolutionTargetsFor<BuildingTypes>(PlayerTypes, BuildingTypes);
-
-// Linux XP2 RVA 0x2c625e0
-template const TargetVector<FeatureTypes>& ResolutionTarget::GetPossibleResolutionTargetsFor<FeatureTypes>(PlayerTypes, FeatureTypes);
-
-// Linux XP2 RVA 0x2c62660
-template const TargetVector<UnitOperationTypes>& ResolutionTarget::GetPossibleResolutionTargetsFor<UnitOperationTypes>(PlayerTypes, UnitOperationTypes);
-
-// Linux XP2 RVA 0x2c626f0
-template const TargetVector<PlayerTypes>& ResolutionTarget::GetPossibleResolutionTargetsFor<PlayerTypes>(PlayerTypes, PlayerTypes);
-
-} // namespace GameCore::Congress
-
-namespace Serialization {
-
-// Linux XP2 RVA 0x2c564f0
-IStream& operator>>(IStream& stream, GameCore::Congress::ResolutionTarget& value) {
-    int version;
-    stream >> version;
-    return value.Read(stream);
-}
-
-} // namespace Serialization
-
-namespace GameCore::Congress {
-
-// Linux XP2 RVA 0x2c56d40
-int Resolution::GetTotalVotes() const {
-    unsigned total = 0;
-    for (int votes : iPlayerVotes) total += static_cast<unsigned>(votes);
-    return static_cast<int>(total);
-}
-
-// Linux XP2 RVA 0x2c58350
-bool Resolution::IsBiddingAllowed() const {
-    return Phase::Processor::IsCurrentTurnSegment(TurnSegmentTypes::TURNSEG_WORLDCONGRESS_2);
-}
-
-} // namespace GameCore::Congress
-
-#include "Civ6/Src/GameCore/XP2/Common/AI/CivKnowledge.h"
-#include "Civ6/Src/GameCore/Shared/Base/BarbarianClans_Manager.h"
-#include "Civ6/Src/GameCore/Shared/XP1/Game_SecretSocietyManager.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_HeroClass.h"
-#include "Civ6/Src/GameCore/Core/Common/Map_FeaturePlots.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_Notifications.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_SecretSociety.h"
-
-namespace Serialization {
-
-OStream& operator<<(OStream& stream, const GameCore::Congress::ResolutionTarget& value) {
-    const int version = 1;
-    stream << version;
-    return value.Write(stream);
-}
-
-} // namespace Serialization
-
-namespace GameCore::Congress {
-
-// Linux XP2 RVA 0x2c58420
-template<>
-void Resolution::GetResolutionTargets<String::Basic>(PlayerTypes player, PossibleResolutionVector<String::Basic>& output) const {
-    if (m_target && static_cast<uint>(player) <= 63) m_target->GetPossibleResolutionTargetStrings(player, output);
 }
 
 } // namespace GameCore::Congress

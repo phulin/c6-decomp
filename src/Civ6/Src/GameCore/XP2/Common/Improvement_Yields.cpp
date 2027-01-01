@@ -1,119 +1,231 @@
 #include "CivTech/Libs/AutoVariable/FAutoVariable.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Improvement_Yields.h"
 
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Value_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/MapChanges.h"
+
 #include "Civ6/Src/GameCore/Core/Common/City_CManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Configuration_Game.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Configuration_Player.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Instance.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Adjacency_YieldChange.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civic.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civilization.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District_Adjacency.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_ExcludedAdjacency.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Feature.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement_Adjacency.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement_BonusYieldChange.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement_YieldChange.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Leader.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resource.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Terrain.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Technology.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Yield.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/District_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Plot_CityAttributes.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Cities.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Culture.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Districts.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Techs.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_PlotYields.h"
+
 #include "CivTech/Libs/Types/Types_Vector.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Control_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Region.h"
+
 #include "CivTech/Libs/Localization/include/Localization.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Trade_Graph.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Core_Component_Container.h"
+
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_BuildQueue.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Buildings.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Culture.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Districts.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Growth.h"
+
 #include "Civ6/Src/GameCore/Core/Common/City_IInstance.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/CityOperations/City_Operations_Build.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Placement.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Power.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Religion.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Resources.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement_ValidResource.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.inl"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_UnitContainer.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals.h"
+
 #include "Civ6/Src/GameCore/Shared/Optional.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ParentPtr.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+
 #include "Civ6/Src/GameCore/Shared/Random.h"
+
 #include "Civ6/Src/GameCore/Shared/SharedParameters.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities_Queue.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Memory.h"
+
 #include "CivTech/Libs/FileSystem/Common/Path_Buffer.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Atomics.h"
+
 #include "Civ6/Src/GameCore/Interfaces/RecycledIDContainer.h"
+
 #include "CivTech/Libs/Types/Types_BaseMath.h"
+
 #include "CivTech/Libs/Types/Types_FastDelegate.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchive.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.h"
+
 #include "CivTech/Libs/String/Common/String_Basic.h"
+
 #include "CivTech/Libs/String/Common/String_PaletteAllocator.h"
+
 #include "CivTech/Libs/String/Common/String_Palette.h"
+
 #include "CivTech/Libs/Types/Types_BlockAllocator.h"
+
 #include "CivTech/Libs/Types/Types_List.h"
+
 #include "CivTech/Libs/Types/Types_Pair.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+
 #include "Civ6/Src/GameCore/Core/Common/City_CInstance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Citizens.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Combat.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_CulturalIdentity.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Gold.h"
+
 #include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_BaseHandler.h"
+
 #include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_Request.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Configuration_Map.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+
 #include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
 #include "CivTech/Libs/Database/include/Database_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Plot_Reflection.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_DatabaseUtility.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_MetaDataProvider.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TextProvider.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_Utility.h"
 
 #include <algorithm>
+
 #include <cstring>
+
 #include <functional>
+
 #include <vector>
 
 namespace GameCore::Map::Improvement {
@@ -122,6 +234,16 @@ namespace GameCore::Map::Improvement {
 int Yields::GetYieldFrom(GameCore::DistrictTypes district, GameCore::YieldTypes yield, int x, int y, const GameCore::AI::AiMapChanges * changes) const {
     const auto * map = Context::Globals::GetMap();
     const auto * plot = map->GetPlot(x, y);
+    if (plot) {
+        return GetYieldFrom(district, yield, plot, changes);
+    }
+    return 0;
+}
+
+// Linux XP2 RVA 0x2a3ea20
+int Yields::GetYieldFrom(GameCore::DistrictTypes district, GameCore::YieldTypes yield, const GameCore::PlotCoord & loc, const GameCore::AI::AiMapChanges * changes) const {
+    const auto * map = Context::Globals::GetMap();
+    const auto * plot = map->GetPlot(loc);
     if (plot) {
         return GetYieldFrom(district, yield, plot, changes);
     }
@@ -139,14 +261,16 @@ int Yields::GetYieldFrom(GameCore::DistrictTypes district, GameCore::YieldTypes 
     return 0;
 }
 
-// Linux XP2 RVA 0x2a3ea20
-int Yields::GetYieldFrom(GameCore::DistrictTypes district, GameCore::YieldTypes yield, const GameCore::PlotCoord & loc, const GameCore::AI::AiMapChanges * changes) const {
-    const auto * map = Context::Globals::GetMap();
-    const auto * plot = map->GetPlot(loc);
-    if (plot) {
-        return GetYieldFrom(district, yield, plot, changes);
+// Linux XP2 RVA 0x2a3ed90
+int Yields::GetYieldFrom(GameCore::ImprovementTypes improvement, GameCore::YieldTypes yield, const GameCore::Map::Plot::Instance * plot, GameCore::Map::Improvement::Yields::YieldContributionsList * contributions) const {
+    if (!plot || improvement == static_cast<GameCore::ImprovementTypes>(-1)) {
+        return 0;
     }
-    return 0;
+    const GameCore::PlayerTypes owner = plot->GetCityAttributes().GetPlayer();
+    if (owner == static_cast<GameCore::PlayerTypes>(-1)) {
+        return 0;
+    }
+    return GetPlayerYieldFrom(owner, improvement, yield, plot, contributions);
 }
 
 // Linux XP2 RVA 0x2a3ea80
@@ -204,18 +328,6 @@ int Yields::GetPlayerYieldFrom(GameCore::PlayerTypes player, GameCore::IDType ci
         return currentBonus;
     }
     return currentBonus;
-}
-
-// Linux XP2 RVA 0x2a3ed90
-int Yields::GetYieldFrom(GameCore::ImprovementTypes improvement, GameCore::YieldTypes yield, const GameCore::Map::Plot::Instance * plot, GameCore::Map::Improvement::Yields::YieldContributionsList * contributions) const {
-    if (!plot || improvement == static_cast<GameCore::ImprovementTypes>(-1)) {
-        return 0;
-    }
-    const GameCore::PlayerTypes owner = plot->GetCityAttributes().GetPlayer();
-    if (owner == static_cast<GameCore::PlayerTypes>(-1)) {
-        return 0;
-    }
-    return GetPlayerYieldFrom(owner, improvement, yield, plot, contributions);
 }
 
 // Linux XP2 RVA 0x2a3ee50
@@ -406,200 +518,6 @@ int Yields::GetPlayerYieldFrom(GameCore::PlayerTypes player, const GameCore::Def
     return total.AsInt();
 }
 
-// Linux XP2 RVA 0x2a3f9c0
-int Yields::GetYieldFrom(GameCore::TerrainTypes terrain, int amount, const GameCore::Map::Plot::Instance * plot) const {
-    int total = 0;
-    auto * map = Context::Globals::GetMap();
-    for (int direction = 0; direction < 6; ++direction) {
-        const auto * adjacent = map->GetAdjacentPlot(plot->GetLocation(), static_cast<GameCore::DirectionTypes>(direction));
-        if (adjacent && terrain != static_cast<GameCore::TerrainTypes>(-1) && terrain == adjacent->GetTerrainType()) {
-            total += amount;
-        }
-    }
-    return total;
-}
-
-// Linux XP2 RVA 0x2a3fa50
-int Yields::GetYieldFrom(GameCore::FeatureTypes feature, int amount, const GameCore::Map::Plot::Instance * plot) const {
-    int total = 0;
-    auto * map = Context::Globals::GetMap();
-    for (int direction = 0; direction < 6; ++direction) {
-        const auto * adjacent = map->GetAdjacentPlot(plot->GetLocation(), static_cast<GameCore::DirectionTypes>(direction));
-        if (adjacent && feature != static_cast<GameCore::FeatureTypes>(-1) && feature == adjacent->GetFeatureType()) {
-            total += amount;
-        }
-    }
-    return total;
-}
-
-// Linux XP2 RVA 0x2a3fae0
-int Yields::GetYieldFrom(GameCore::ImprovementTypes improvement, int amount, const GameCore::Map::Plot::Instance * plot) const {
-    int total = 0;
-    auto * map = Context::Globals::GetMap();
-    for (int direction = 0; direction < 6; ++direction) {
-        const auto * adjacent = map->GetAdjacentPlot(plot->GetLocation(), static_cast<GameCore::DirectionTypes>(direction));
-        if (adjacent && improvement != static_cast<GameCore::ImprovementTypes>(-1) && improvement == adjacent->GetImprovementType()) {
-            total += amount;
-        }
-    }
-    return total;
-}
-
-// Linux XP2 RVA 0x2a3fb70
-int Yields::GetYieldFromAdjacentDistrict(int amount, const GameCore::Map::Plot::Instance * plot, const GameCore::AI::AiMapChanges * changes) const {
-    int total = 0;
-    const auto player = plot ? plot->GetCityAttributes().GetPlayer() : static_cast<GameCore::PlayerTypes>(-1);
-    auto & players = GameCore::Player::Manager::Get();
-    if (!players.IsValid(player)) {
-        return total;
-    }
-    (void)Context::Globals::GetPlayer(plot->GetCityAttributes().GetPlayer());
-    auto * map = Context::Globals::GetMap();
-    // Linux XP2 RVA 0x2a41190
-    const auto callback = [player, amount, changes, &total](const GameCore::Map::Plot::Instance * adjacent) {
-        if (changes) {
-            // Linux XP2 RVA 0x2a41270
-            auto it = std::find_if(changes->begin(), changes->end(), [adjacent](const GameCore::AI::AiMapChange & change) {
-                return change.PlotIndex == adjacent->GetIndex();
-            });
-            if (it != changes->end() && it->AddedDistrict != static_cast<GameCore::DistrictTypes>(-1)) {
-                total += amount;
-                return;
-            }
-        }
-        const auto districtID = adjacent->GetCityAttributes().GetDistrict();
-        const auto * district = GameCore::City::CManager::GetDistrict(districtID);
-        if (district && district->GetOwner() == player && district->IsComplete()
-            && !district->GetDefinition()->IsInternalOnly()) {
-            total += amount;
-        }
-    };
-    map->IterateRing(plot, 1, callback);
-    return total;
-}
-
-// Linux XP2 RVA 0x2a3fd30
-GameCore::FixedPoint Yields::GetPlayerBonusTechYieldFrom(GameCore::PlayerTypes player, GameCore::ImprovementTypes improvement, GameCore::YieldTypes yield) const {
-    GameCore::FixedPoint currentBonus(0);
-
-    if (GameCore::Player::Manager::Get().IsValid(player)) {
-        const auto * pkPlayer = &GameCore::Context::Globals::GetPlayer(player);
-        if (pkPlayer) {
-            const auto & kPlayerTechs = pkPlayer->GetTechs();
-            const auto * improvementDef = GameCore::Definitions::GetImprovementDefinitions().Find(static_cast<unsigned int>(improvement));
-            if (improvementDef) {
-                for (const auto & change : improvementDef->GetBonusYieldChanges()) {
-                    if (change) {
-                        const auto * const yieldReference = change->GetYieldReference();
-                        if (yieldReference && yieldReference->GetCollectionIndex() == static_cast<unsigned int>(yield)) {
-                            const auto * const prereqRef = change->GetPrereqTechReference();
-                            if (prereqRef && kPlayerTechs.HasTech(static_cast<GameCore::TechTypes>(prereqRef->GetCollectionIndex()))) {
-                                currentBonus += GameCore::FixedPoint(change->GetBonusYieldChange());
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
-    return currentBonus;
-}
-
-// Linux XP2 RVA 0x2a3fe40
-GameCore::FixedPoint Yields::GetPlayerBonusCivicYieldFrom(GameCore::PlayerTypes player, GameCore::ImprovementTypes improvement, GameCore::YieldTypes yield) const {
-    GameCore::FixedPoint currentBonus(0);
-
-    if (GameCore::Player::Manager::Get().IsValid(player)) {
-        const auto * pkPlayer = &GameCore::Context::Globals::GetPlayer(player);
-        if (pkPlayer) {
-            const auto & kPlayerCulture = pkPlayer->GetCulture();
-            const auto * improvementDef = GameCore::Definitions::GetImprovementDefinitions().Find(static_cast<unsigned int>(improvement));
-            if (improvementDef) {
-                for (const auto & change : improvementDef->GetBonusYieldChanges()) {
-                    if (change) {
-                        const auto * const yieldReference = change->GetYieldReference();
-                        if (yieldReference && yieldReference->GetCollectionIndex() == static_cast<unsigned int>(yield)) {
-                            const auto * const prereqRef = change->GetPrereqCivicReference();
-                            if (prereqRef && kPlayerCulture.HasCivic(static_cast<GameCore::CivicTypes>(prereqRef->GetCollectionIndex()))) {
-                                currentBonus += GameCore::FixedPoint(change->GetBonusYieldChange());
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
-    return currentBonus;
-}
-
-// Linux XP2 RVA 0x2a3ff50
-bool Yields::IsBonusValid(GameCore::PlayerTypes player, const GameCore::Definition::Adjacency_YieldChangeReference yieldChange) const {
-    if (!yieldChange) {
-        return false;
-    }
-    const auto & owner = Context::Globals::GetPlayer(player);
-    if (yieldChange->GetYieldChange() == 0) {
-        return false;
-    }
-    bool bCivicValid = true;
-    const GameCore::Definition::Civic * const prereqCivic = yieldChange->GetPrereqCivicReference();
-    if (prereqCivic) {
-        const auto eCivic = static_cast<GameCore::CivicTypes>(prereqCivic->GetCollectionIndex());
-        bCivicValid = owner.GetCulture().HasCivic(eCivic);
-    }
-    if (bCivicValid) {
-        const GameCore::Definition::Civic * const obsoleteCivic = yieldChange->GetObsoleteCivicReference();
-        if (obsoleteCivic) {
-            const auto eCivic = static_cast<GameCore::CivicTypes>(obsoleteCivic->GetCollectionIndex());
-            bCivicValid = !owner.GetCulture().HasCivic(eCivic);
-        }
-    }
-    if (!bCivicValid) {
-        return false;
-    }
-
-    bool bTechValid = true;
-    const GameCore::Definition::Technology * const prereqTech = yieldChange->GetPrereqTechReference();
-    if (prereqTech) {
-        const auto eTech = static_cast<GameCore::TechTypes>(prereqTech->GetCollectionIndex());
-        bTechValid = owner.GetTechs().HasTech(eTech);
-    }
-    if (bTechValid) {
-        const GameCore::Definition::Technology * const obsoleteTech = yieldChange->GetObsoleteTechReference();
-        if (obsoleteTech) {
-            const auto eTech = static_cast<GameCore::TechTypes>(obsoleteTech->GetCollectionIndex());
-            bTechValid = !owner.GetTechs().HasTech(eTech);
-        }
-    }
-    if (!bTechValid) {
-        return false;
-    }
-
-    const auto & exclusions = GameCore::Definitions::GetExcludedAdjacencyDefinitions();
-    for (GameCore::Definition::ExcludedAdjacency * const & exclusion : exclusions) {
-        if (std::strcmp(exclusion->GetYieldChangeId(), yieldChange->GetID()) != 0) {
-            continue;
-        }
-        const auto * trait = exclusion->GetTraitReference();
-        const auto & configuration = Context::Globals::GetContext()->GetConfiguration();
-        const auto & playerConfig = configuration.GetPlayerConfiguration(static_cast<unsigned int>(owner.GetID()));
-        const auto civilizationID = playerConfig.GetCivilizationTypeID();
-        const auto& civilizationDefinitions = GameCore::Definitions::GetCivilizationDefinitions();
-        const auto * civilization = civilizationDefinitions.Find(static_cast<unsigned int>(civilizationID));
-        if (!civilization || civilization->GetTraitCollection().Contains(trait)) {
-            return false;
-        }
-        const auto & leaderConfig = configuration.GetPlayerConfiguration(static_cast<unsigned int>(owner.GetID()));
-        const auto leaderID = leaderConfig.GetLeaderTypeID();
-        const auto & leaderDefinitions = GameCore::Definitions::GetLeaderDefinitions();
-        const auto * leader = leaderDefinitions.Find(static_cast<unsigned int>(leaderID));
-        if (!leader || leader->GetTraitCollection().Contains(trait)) {
-            return false;
-        }
-    }
-    return true;
-}
-
 // Linux XP2 RVA 0x2a40190
 GameCore::AdjacencyBonusTypes Yields::GetAdjacencyBonusType(GameCore::PlayerTypes player, GameCore::IDType cityID, GameCore::DistrictTypes district, const GameCore::Map::Plot::Instance * plot, GameCore::DirectionTypes direction, int & subtype) const {
     using Bonus = GameCore::AdjacencyBonusTypes;
@@ -744,6 +662,146 @@ GameCore::AdjacencyBonusTypes Yields::GetAdjacencyBonusType(GameCore::PlayerType
     return Bonus::NO_ADJACENCY;
 }
 
+// Linux XP2 RVA 0x2a3fa50
+int Yields::GetYieldFrom(GameCore::FeatureTypes feature, int amount, const GameCore::Map::Plot::Instance * plot) const {
+    int total = 0;
+    auto * map = Context::Globals::GetMap();
+    for (int direction = 0; direction < 6; ++direction) {
+        const auto * adjacent = map->GetAdjacentPlot(plot->GetLocation(), static_cast<GameCore::DirectionTypes>(direction));
+        if (adjacent && feature != static_cast<GameCore::FeatureTypes>(-1) && feature == adjacent->GetFeatureType()) {
+            total += amount;
+        }
+    }
+    return total;
+}
+
+// Linux XP2 RVA 0x2a3f9c0
+int Yields::GetYieldFrom(GameCore::TerrainTypes terrain, int amount, const GameCore::Map::Plot::Instance * plot) const {
+    int total = 0;
+    auto * map = Context::Globals::GetMap();
+    for (int direction = 0; direction < 6; ++direction) {
+        const auto * adjacent = map->GetAdjacentPlot(plot->GetLocation(), static_cast<GameCore::DirectionTypes>(direction));
+        if (adjacent && terrain != static_cast<GameCore::TerrainTypes>(-1) && terrain == adjacent->GetTerrainType()) {
+            total += amount;
+        }
+    }
+    return total;
+}
+
+// Linux XP2 RVA 0x2a3fae0
+int Yields::GetYieldFrom(GameCore::ImprovementTypes improvement, int amount, const GameCore::Map::Plot::Instance * plot) const {
+    int total = 0;
+    auto * map = Context::Globals::GetMap();
+    for (int direction = 0; direction < 6; ++direction) {
+        const auto * adjacent = map->GetAdjacentPlot(plot->GetLocation(), static_cast<GameCore::DirectionTypes>(direction));
+        if (adjacent && improvement != static_cast<GameCore::ImprovementTypes>(-1) && improvement == adjacent->GetImprovementType()) {
+            total += amount;
+        }
+    }
+    return total;
+}
+
+// Linux XP2 RVA 0x2a3fb70
+int Yields::GetYieldFromAdjacentDistrict(int amount, const GameCore::Map::Plot::Instance * plot, const GameCore::AI::AiMapChanges * changes) const {
+    int total = 0;
+    const auto player = plot ? plot->GetCityAttributes().GetPlayer() : static_cast<GameCore::PlayerTypes>(-1);
+    auto & players = GameCore::Player::Manager::Get();
+    if (!players.IsValid(player)) {
+        return total;
+    }
+    (void)Context::Globals::GetPlayer(plot->GetCityAttributes().GetPlayer());
+    auto * map = Context::Globals::GetMap();
+    // Linux XP2 RVA 0x2a41190
+    const auto callback = [player, amount, changes, &total](const GameCore::Map::Plot::Instance * adjacent) {
+        if (changes) {
+            // Linux XP2 RVA 0x2a41270
+            auto it = std::find_if(changes->begin(), changes->end(), [adjacent](const GameCore::AI::AiMapChange & change) {
+                return change.PlotIndex == adjacent->GetIndex();
+            });
+            if (it != changes->end() && it->AddedDistrict != static_cast<GameCore::DistrictTypes>(-1)) {
+                total += amount;
+                return;
+            }
+        }
+        const auto districtID = adjacent->GetCityAttributes().GetDistrict();
+        const auto * district = GameCore::City::CManager::GetDistrict(districtID);
+        if (district && district->GetOwner() == player && district->IsComplete()
+            && !district->GetDefinition()->IsInternalOnly()) {
+            total += amount;
+        }
+    };
+    map->IterateRing(plot, 1, callback);
+    return total;
+}
+
+// Linux XP2 RVA 0x2a3ff50
+bool Yields::IsBonusValid(GameCore::PlayerTypes player, const GameCore::Definition::Adjacency_YieldChangeReference yieldChange) const {
+    if (!yieldChange) {
+        return false;
+    }
+    const auto & owner = Context::Globals::GetPlayer(player);
+    if (yieldChange->GetYieldChange() == 0) {
+        return false;
+    }
+    bool bCivicValid = true;
+    const GameCore::Definition::Civic * const prereqCivic = yieldChange->GetPrereqCivicReference();
+    if (prereqCivic) {
+        const auto eCivic = static_cast<GameCore::CivicTypes>(prereqCivic->GetCollectionIndex());
+        bCivicValid = owner.GetCulture().HasCivic(eCivic);
+    }
+    if (bCivicValid) {
+        const GameCore::Definition::Civic * const obsoleteCivic = yieldChange->GetObsoleteCivicReference();
+        if (obsoleteCivic) {
+            const auto eCivic = static_cast<GameCore::CivicTypes>(obsoleteCivic->GetCollectionIndex());
+            bCivicValid = !owner.GetCulture().HasCivic(eCivic);
+        }
+    }
+    if (!bCivicValid) {
+        return false;
+    }
+
+    bool bTechValid = true;
+    const GameCore::Definition::Technology * const prereqTech = yieldChange->GetPrereqTechReference();
+    if (prereqTech) {
+        const auto eTech = static_cast<GameCore::TechTypes>(prereqTech->GetCollectionIndex());
+        bTechValid = owner.GetTechs().HasTech(eTech);
+    }
+    if (bTechValid) {
+        const GameCore::Definition::Technology * const obsoleteTech = yieldChange->GetObsoleteTechReference();
+        if (obsoleteTech) {
+            const auto eTech = static_cast<GameCore::TechTypes>(obsoleteTech->GetCollectionIndex());
+            bTechValid = !owner.GetTechs().HasTech(eTech);
+        }
+    }
+    if (!bTechValid) {
+        return false;
+    }
+
+    const auto & exclusions = GameCore::Definitions::GetExcludedAdjacencyDefinitions();
+    for (GameCore::Definition::ExcludedAdjacency * const & exclusion : exclusions) {
+        if (std::strcmp(exclusion->GetYieldChangeId(), yieldChange->GetID()) != 0) {
+            continue;
+        }
+        const auto * trait = exclusion->GetTraitReference();
+        const auto & configuration = Context::Globals::GetContext()->GetConfiguration();
+        const auto & playerConfig = configuration.GetPlayerConfiguration(static_cast<unsigned int>(owner.GetID()));
+        const auto civilizationID = playerConfig.GetCivilizationTypeID();
+        const auto& civilizationDefinitions = GameCore::Definitions::GetCivilizationDefinitions();
+        const auto * civilization = civilizationDefinitions.Find(static_cast<unsigned int>(civilizationID));
+        if (!civilization || civilization->GetTraitCollection().Contains(trait)) {
+            return false;
+        }
+        const auto & leaderConfig = configuration.GetPlayerConfiguration(static_cast<unsigned int>(owner.GetID()));
+        const auto leaderID = leaderConfig.GetLeaderTypeID();
+        const auto & leaderDefinitions = GameCore::Definitions::GetLeaderDefinitions();
+        const auto * leader = leaderDefinitions.Find(static_cast<unsigned int>(leaderID));
+        if (!leader || leader->GetTraitCollection().Contains(trait)) {
+            return false;
+        }
+    }
+    return true;
+}
+
 // Linux XP2 RVA 0x2a3fc60
 GameCore::FixedPoint Yields::GetPlayerBonusYieldFromModifiers(GameCore::ImprovementTypes improvement, const GameCore::Map::Plot::Instance * plot, GameCore::YieldTypes yield) const {
     GameCore::FixedPoint total(0);
@@ -761,6 +819,60 @@ GameCore::FixedPoint Yields::GetPlayerBonusYieldFromModifiers(GameCore::Improvem
         }
     }
     return total;
+}
+
+// Linux XP2 RVA 0x2a3fd30
+GameCore::FixedPoint Yields::GetPlayerBonusTechYieldFrom(GameCore::PlayerTypes player, GameCore::ImprovementTypes improvement, GameCore::YieldTypes yield) const {
+    GameCore::FixedPoint currentBonus(0);
+
+    if (GameCore::Player::Manager::Get().IsValid(player)) {
+        const auto * pkPlayer = &GameCore::Context::Globals::GetPlayer(player);
+        if (pkPlayer) {
+            const auto & kPlayerTechs = pkPlayer->GetTechs();
+            const auto * improvementDef = GameCore::Definitions::GetImprovementDefinitions().Find(static_cast<unsigned int>(improvement));
+            if (improvementDef) {
+                for (const auto & change : improvementDef->GetBonusYieldChanges()) {
+                    if (change) {
+                        const auto * const yieldReference = change->GetYieldReference();
+                        if (yieldReference && yieldReference->GetCollectionIndex() == static_cast<unsigned int>(yield)) {
+                            const auto * const prereqRef = change->GetPrereqTechReference();
+                            if (prereqRef && kPlayerTechs.HasTech(static_cast<GameCore::TechTypes>(prereqRef->GetCollectionIndex()))) {
+                                currentBonus += GameCore::FixedPoint(change->GetBonusYieldChange());
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    return currentBonus;
+}
+
+// Linux XP2 RVA 0x2a3fe40
+GameCore::FixedPoint Yields::GetPlayerBonusCivicYieldFrom(GameCore::PlayerTypes player, GameCore::ImprovementTypes improvement, GameCore::YieldTypes yield) const {
+    GameCore::FixedPoint currentBonus(0);
+
+    if (GameCore::Player::Manager::Get().IsValid(player)) {
+        const auto * pkPlayer = &GameCore::Context::Globals::GetPlayer(player);
+        if (pkPlayer) {
+            const auto & kPlayerCulture = pkPlayer->GetCulture();
+            const auto * improvementDef = GameCore::Definitions::GetImprovementDefinitions().Find(static_cast<unsigned int>(improvement));
+            if (improvementDef) {
+                for (const auto & change : improvementDef->GetBonusYieldChanges()) {
+                    if (change) {
+                        const auto * const yieldReference = change->GetYieldReference();
+                        if (yieldReference && yieldReference->GetCollectionIndex() == static_cast<unsigned int>(yield)) {
+                            const auto * const prereqRef = change->GetPrereqCivicReference();
+                            if (prereqRef && kPlayerCulture.HasCivic(static_cast<GameCore::CivicTypes>(prereqRef->GetCollectionIndex()))) {
+                                currentBonus += GameCore::FixedPoint(change->GetBonusYieldChange());
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    return currentBonus;
 }
 
 int Yields::GetYieldFrom(GameCore::ImprovementTypes improvement, GameCore::YieldTypes yield, int x, int y) const {

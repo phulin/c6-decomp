@@ -1,94 +1,185 @@
 #include <EASTL/vector.h>
+
 #include "Civ6/Src/GameCore/Shared/XP1/UnitOperations/XP1_Unit_Operations_SpyFabricateScandal.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.h"
+
 #include "Civ6/Src/GameCore/Core/Common/City_CManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/City_IInstance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Rules_Espionage.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Espionage.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Experience.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Manager.h"
+
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_BaseHandler.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Governor_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Plot_CityAttributes.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Espionage.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Governors.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Influence.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_NameManager.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+
 #include "Civ6/Src/GameCore/Shared/Reporting_Event.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Notifications/Notification_Instance.h"
+
 #include "Civ6/Src/GameCore/Shared/Reporting_Notification.h"
+
 #include "Civ6/Src/GameCore/Shared/Random.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals.h"
+
 #include "CivTech/Libs/String/Common/String_Basic.h"
+
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
 #include "CivTech/Libs/Types/Types_FastDelegate.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Control_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Region.h"
+
 #include "CivTech/Libs/Localization/include/Localization.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Trade_Graph.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Core_Component.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Core_Component_Container.h"
+
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_BuildQueue.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Buildings.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Culture.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Districts.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Growth.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/CityOperations/City_Operations_Build.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Power.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Religion.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Resources.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.h"
+
 #include "Civ6/Src/GameCore/Shared/Optional.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ParentPtr.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+
 #include "Civ6/Src/GameCore/Shared/SharedParameters.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Archaeology.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_GreatPerson.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariable.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Hero.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Unit_IInstance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Religion.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities_Queue.h"
+
 #include "CivTech/Libs/Types/Types_BaseMath.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchive.h"
+
 #include "CivTech/Libs/String/Common/String_PaletteAllocator.h"
+
 #include "CivTech/Libs/Types/Types_HashTable.h"
+
 #include "CivTech/Libs/Types/Types_Array.h"
+
 #include "CivTech/Libs/Types/Types_Vector.h"
+
 #include "CivTech/Libs/Types/Types_Pair.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+
 #include "Civ6/Src/GameCore/Core/Common/City_CInstance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Citizens.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Combat.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_CulturalIdentity.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Gold.h"
+
 #include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_BaseHandler.h"
+
 #include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_Request.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+
 #include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+
 #include "CivTech/Libs/Database/include/Database_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Plot_Reflection.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_DiplomacyBlackboard.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Unit_CInstance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Queue.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_RockBand.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Trade.h"
 
 namespace GameCore::Unit::Operations::XP1 {
@@ -101,6 +192,37 @@ void SpyFabricateScandal::Register() {
 // Linux XP2 RVA 0x2dbaf10
 UnitOperationTypes SpyFabricateScandal::GetOperationType() {
     return Manager::Get().GetHandlerIDFromHash(GetOperationHash());
+}
+
+// Linux XP2 RVA 0x2dbaea0
+SpyFabricateScandal * SpyFabricateScandal::Create() {
+    return new (Platform::GetMemBlockType(),
+        C6_GAME_FILE(R"(Shared\XP1\UnitOperations\XP1_Unit_Operations_SpyFabricateScandal.cpp)", "Shared/XP1/UnitOperations/XP1_Unit_Operations_SpyFabricateScandal.cpp"),
+        40, 51, 0) SpyFabricateScandal();
+}
+
+// Linux XP2 RVA 0x2dbaf40
+SpyFabricateScandal::SpyFabricateScandal() {
+    m_uiOperationTypeHash = GetOperationHash();
+}
+
+// Linux XP2 RVA 0x2dbaf70
+bool SpyFabricateScandal::CanStart(const Unit::Instance *pkUnit, const Operation &, const Map::Plot::Instance *pkPlot, bool, ResultsType *) const {
+    if (pkUnit) {
+        const auto *unitDefinition = Definitions::GetUnitDefinitions().At(static_cast<uint>(pkUnit->GetType()));
+        if (unitDefinition && !unitDefinition->IsSpy()) return false;
+        if (!pkUnit->GetLocation().IsValid()) return false;
+        if (!pkPlot->GetLocation().IsValid()) return false;
+        if (!pkPlot->IsCity()) return false;
+        if (pkUnit->GetEspionage().GetOperation() != UnitOperationTypes::NO_OPERATION) return false;
+        if (pkPlot->GetOwner() == pkUnit->GetOwner()) return false;
+        if (Context::Globals::GetPlayer(pkPlot->GetOwner()).GetLevel() != CivilizationLevelTypes::CIVILIZATION_LEVEL_CITY_STATE) return false;
+
+        const auto *city = City::CManager::GetCity(pkPlot->GetCityAttributes().GetOwningCity());
+        if (!HasEnvoysToRemove(pkUnit, city)) return false;
+        return !Rules::Espionage::Get().DoesPlayerHaveMissionUnderwayAt(pkUnit->GetOwner(), GetOperationType(), pkPlot->GetLocation());
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x2dbb0e0
@@ -127,31 +249,6 @@ bool SpyFabricateScandal::CheckComplete(Unit::Instance * pkUnit, const Node & kN
     return true;
 }
 
-// Linux XP2 RVA 0x2dbb2b0
-int SpyFabricateScandal::GetTimeToComplete(Unit::Instance * pkUnit) const {
-    const auto type = static_cast<UnitOperationTypes>(GetHash());
-    return Rules::Espionage::Get().GetTimeToComplete(type, pkUnit);
-}
-
-// Linux XP2 RVA 0x2dbaf70
-bool SpyFabricateScandal::CanStart(const Unit::Instance *pkUnit, const Operation &, const Map::Plot::Instance *pkPlot, bool, ResultsType *) const {
-    if (pkUnit) {
-        const auto *unitDefinition = Definitions::GetUnitDefinitions().At(static_cast<uint>(pkUnit->GetType()));
-        if (unitDefinition && !unitDefinition->IsSpy()) return false;
-        if (!pkUnit->GetLocation().IsValid()) return false;
-        if (!pkPlot->GetLocation().IsValid()) return false;
-        if (!pkPlot->IsCity()) return false;
-        if (pkUnit->GetEspionage().GetOperation() != UnitOperationTypes::NO_OPERATION) return false;
-        if (pkPlot->GetOwner() == pkUnit->GetOwner()) return false;
-        if (Context::Globals::GetPlayer(pkPlot->GetOwner()).GetLevel() != CivilizationLevelTypes::CIVILIZATION_LEVEL_CITY_STATE) return false;
-
-        const auto *city = City::CManager::GetCity(pkPlot->GetCityAttributes().GetOwningCity());
-        if (!HasEnvoysToRemove(pkUnit, city)) return false;
-        return !Rules::Espionage::Get().DoesPlayerHaveMissionUnderwayAt(pkUnit->GetOwner(), GetOperationType(), pkPlot->GetLocation());
-    }
-    return false;
-}
-
 // Linux XP2 RVA 0x2dbb200
 bool SpyFabricateScandal::TurnStartCheck(Unit::Instance *pkUnit) {
     const auto *pkCity = City::CManager::GetCity(pkUnit->GetPlot()->GetCityAttributes().GetOwningCity());
@@ -165,6 +262,134 @@ bool SpyFabricateScandal::TurnStartCheck(Unit::Instance *pkUnit) {
         return true;
     }
     return false;
+}
+
+// Linux XP2 RVA 0x2dbb2b0
+int SpyFabricateScandal::GetTimeToComplete(Unit::Instance * pkUnit) const {
+    const auto type = static_cast<UnitOperationTypes>(GetHash());
+    return Rules::Espionage::Get().GetTimeToComplete(type, pkUnit);
+}
+
+// Linux XP2 RVA 0x2dbb2e0
+Localization::String SpyFabricateScandal::GetOperationConfirmationText(GameCore::Unit::Instance * pkUnit) const {
+    const Localization::String text = Localization::Lookup("LOC_ESPIONAGE_FABRICATE_SCANDAL_REWARD");
+    return Rules::Espionage::Get().BuildOperationConfirmationText(static_cast<GameCore::UnitOperationTypes>(GetHash()), pkUnit, text);
+}
+
+// Linux XP2 RVA 0x2dbb3a0
+Localization::String SpyFabricateScandal::GetOperationDetailText(
+    GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot) const {
+    int iNumToRemove = Context::Globals::GetParameters()->ESPIONAGE_FABRICATE_SCANDAL_BASE_ENVOYS_REMOVED();
+    iNumToRemove += pkUnit->GetExperience().GetLevel() * Context::Globals::GetParameters()->ESPIONAGE_FABRICATE_SCANDAL_LEVEL_ENVOYS_REMOVED();
+    Localization::String szReturnValue = Localization::Lookup("LOC_ESPIONAGE_FABRICATE_SCANDAL_ESTIMATE");
+    szReturnValue << iNumToRemove;
+    return szReturnValue;
+}
+
+// Linux XP2 RVA 0x2dbb420
+void SpyFabricateScandal::ResolveOperation(Unit::Instance *pkUnit) {
+    UnitOperationTypes eOperation = static_cast<UnitOperationTypes>(GetHash());
+    Unit::Instance *pkCounterSpy = Rules::Espionage::Get().GetCounterSpy(pkUnit->GetLocation());
+    City::Instance *pkCity = City::CManager::EditCity(pkUnit->GetPlot()->GetCityAttributes().GetOwningCity());
+    int iPlotIndex = pkUnit->GetPlot()->GetIndex();
+
+    if (!pkCity) {
+        Manager::Edit().SetActivityType(pkUnit, UnitActivityTypes::ACTIVITY_AWAKE);
+        pkUnit->EditEspionage().SetOperation(UnitOperationTypes::NO_OPERATION);
+        pkUnit->EditEspionage().SetOperationEndTurn(0);
+        return;
+    }
+
+    auto eResult = Rules::Espionage::Get().GetEspionageResult(eOperation, pkUnit, pkCounterSpy);
+    if (pkUnit->GetPlot()->IsCity()) {
+        if (Context::Globals::GetPlayer(pkUnit->GetPlot()->GetOwner()).IsMinor()) {
+            if (eResult == Rules::EspionageResultTypes::ESPIONAGE_CAPTURED)
+                eResult = Rules::EspionageResultTypes::ESPIONAGE_KILLED;
+        }
+    }
+
+    switch (eResult) {
+    case Rules::EspionageResultTypes::ESPIONAGE_SUCCESS_UNDETECTED: {
+        AffectedPlayerList govList = RemoveGovernors(pkUnit, pkCity);
+        AffectedPlayerList envoyList = RemoveEnvoys(pkUnit, pkCity);
+        Context::Globals::GetGame()->GetSignals().OnSpyFabricateScandal.Dispatch(pkUnit->GetOwner(), pkCity, false);
+        Rules::Espionage::Get().JumpToCityCenter(pkUnit, UnitOperationTypes::NO_OPERATION);
+        Rules::Espionage::Get().LevelUpSpy(pkUnit);
+        Rules::Espionage::Get().ResetSpyData(pkUnit);
+        Manager::Edit().SetActivityType(pkUnit, UnitActivityTypes::ACTIVITY_AWAKE);
+
+        Localization::String szSummary;
+        szSummary = Localization::Lookup("LOC_NOTIFICATION_SPY_FABRICATE_SCANDAL_SUMMARY");
+        szSummary << pkUnit->GetName();
+        szSummary << pkCity->GetName();
+        Localization::String szMessage;
+        szMessage = Localization::Lookup("LOC_NOTIFICATION_SPY_FABRICATE_SCANDAL_MESSAGE");
+        Reporting::Notification::Send(pkUnit->GetOwner(), 0xb8d11e4bu, pkUnit->GetComponentID(), szMessage, szSummary);
+
+        for (auto ePlayer : envoyList) {
+            szSummary = Localization::Lookup("LOC_NOTIFICATION_SPY_ENEMY_FABRICATE_SCANDAL_SUMMARY");
+            szSummary << pkCity->GetName();
+            szMessage = Localization::Lookup("LOC_NOTIFICATION_SPY_ENEMY_FABRICATE_SCANDAL_MESSAGE");
+            Reporting::Notification::Send(ePlayer, 0x26235ad5u, pkUnit->GetLocation(), szMessage, szSummary);
+        }
+        break;
+    }
+    case Rules::EspionageResultTypes::ESPIONAGE_SUCCESS_MUST_ESCAPE: {
+        AffectedPlayerList govList = RemoveGovernors(pkUnit, pkCity);
+        AffectedPlayerList envoyList = RemoveEnvoys(pkUnit, pkCity);
+        Context::Globals::GetGame()->GetSignals().OnSpyFabricateScandal.Dispatch(pkUnit->GetOwner(), pkCity, true);
+        Rules::Espionage::Get().LevelUpSpy(pkUnit);
+
+        Localization::String szSummary;
+        szSummary = Localization::Lookup("LOC_NOTIFICATION_SPY_FABRICATE_SCANDAL_SUMMARY");
+        szSummary << pkUnit->GetName();
+        szSummary << pkCity->GetName();
+        Localization::String szMessage;
+        szMessage = Localization::Lookup("LOC_NOTIFICATION_SPY_FABRICATE_SCANDAL_MESSAGE");
+        Reporting::Notification::Send(pkUnit->GetOwner(), 0xb8d11e4bu, pkUnit->GetComponentID(), szMessage, szSummary);
+
+        for (auto ePlayer : envoyList) {
+            szSummary = Localization::Lookup("LOC_NOTIFICATION_SPY_ENEMY_FABRICATE_SCANDAL_SUMMARY");
+            szSummary << pkCity->GetName();
+            szMessage = Localization::Lookup("LOC_NOTIFICATION_SPY_ENEMY_FABRICATE_SCANDAL_MESSAGE");
+            Reporting::Notification::Send(ePlayer, 0x26235ad5u, pkUnit->GetLocation(), szMessage, szSummary);
+        }
+
+        pkUnit->EditEspionage().SetIsEscaping(true);
+        Manager::Edit().SetActivityType(pkUnit, UnitActivityTypes::ACTIVITY_SLEEP);
+        Context::Globals::EditPlayer(pkUnit->GetOwner()).EditEspionage().CheckNotifications();
+        break;
+    }
+    case Rules::EspionageResultTypes::ESPIONAGE_FAIL_UNDETECTED:
+        Rules::Espionage::Get().ResetFailedSpy(eOperation, pkUnit);
+        break;
+    case Rules::EspionageResultTypes::ESPIONAGE_FAIL_MUST_ESCAPE:
+        pkUnit->EditEspionage().SetIsEscaping(true);
+        Manager::Edit().SetActivityType(pkUnit, UnitActivityTypes::ACTIVITY_SLEEP);
+        Context::Globals::EditPlayer(pkUnit->GetOwner()).EditEspionage().CheckNotifications();
+        break;
+    case Rules::EspionageResultTypes::ESPIONAGE_CAPTURED:
+        Rules::Espionage::Get().AwardCounterYield(pkUnit, pkCity->GetOwner());
+        Rules::Espionage::Get().CaptureSpy(eOperation, pkUnit, pkCounterSpy);
+        if (pkCounterSpy) Rules::Espionage::Get().RewardCounterSpy(eOperation, eResult, pkCounterSpy);
+        break;
+    case Rules::EspionageResultTypes::ESPIONAGE_KILLED:
+        Rules::Espionage::Get().AwardCounterYield(pkUnit, pkCity->GetOwner());
+        Rules::Espionage::Get().KillSpy(eOperation, pkUnit, pkCounterSpy);
+        if (pkCounterSpy) Rules::Espionage::Get().RewardCounterSpy(eOperation, eResult, pkCounterSpy);
+        break;
+    default:
+        break;
+    }
+
+    if (!pkUnit->GetEspionage().IsEscapingSpy())
+        pkUnit->EditEspionage().SetOperation(UnitOperationTypes::NO_OPERATION);
+    pkUnit->EditEspionage().SetOperationEndTurn(0);
+
+    int iNameIndex = Context::Globals::GetPlayer(pkUnit->GetOwner())
+                         .GetNameManager().GetIndexFromCitizenName(pkUnit->GetName());
+    Context::Globals::EditPlayer(pkUnit->GetOwner()).EditEspionage().AddSpyMission(
+        iNameIndex, eOperation, pkCity->GetOwner(), iPlotIndex, pkCity->GetID(), eResult, (pkUnit->GetExperience().GetLevel() + pkUnit->GetExperience().CanPromote()), -1);
 }
 
 // Linux XP2 RVA 0x2dbbe70
@@ -328,112 +553,6 @@ SpyFabricateScandal::AffectedPlayerList SpyFabricateScandal::DistributeEnvoyRemo
     return aList;
 }
 
-// Linux XP2 RVA 0x2dbb420
-void SpyFabricateScandal::ResolveOperation(Unit::Instance *pkUnit) {
-    UnitOperationTypes eOperation = static_cast<UnitOperationTypes>(GetHash());
-    Unit::Instance *pkCounterSpy = Rules::Espionage::Get().GetCounterSpy(pkUnit->GetLocation());
-    City::Instance *pkCity = City::CManager::EditCity(pkUnit->GetPlot()->GetCityAttributes().GetOwningCity());
-    int iPlotIndex = pkUnit->GetPlot()->GetIndex();
-
-    if (!pkCity) {
-        Manager::Edit().SetActivityType(pkUnit, UnitActivityTypes::ACTIVITY_AWAKE);
-        pkUnit->EditEspionage().SetOperation(UnitOperationTypes::NO_OPERATION);
-        pkUnit->EditEspionage().SetOperationEndTurn(0);
-        return;
-    }
-
-    auto eResult = Rules::Espionage::Get().GetEspionageResult(eOperation, pkUnit, pkCounterSpy);
-    if (pkUnit->GetPlot()->IsCity()) {
-        if (Context::Globals::GetPlayer(pkUnit->GetPlot()->GetOwner()).IsMinor()) {
-            if (eResult == Rules::EspionageResultTypes::ESPIONAGE_CAPTURED)
-                eResult = Rules::EspionageResultTypes::ESPIONAGE_KILLED;
-        }
-    }
-
-    switch (eResult) {
-    case Rules::EspionageResultTypes::ESPIONAGE_SUCCESS_UNDETECTED: {
-        AffectedPlayerList govList = RemoveGovernors(pkUnit, pkCity);
-        AffectedPlayerList envoyList = RemoveEnvoys(pkUnit, pkCity);
-        Context::Globals::GetGame()->GetSignals().OnSpyFabricateScandal.Dispatch(pkUnit->GetOwner(), pkCity, false);
-        Rules::Espionage::Get().JumpToCityCenter(pkUnit, UnitOperationTypes::NO_OPERATION);
-        Rules::Espionage::Get().LevelUpSpy(pkUnit);
-        Rules::Espionage::Get().ResetSpyData(pkUnit);
-        Manager::Edit().SetActivityType(pkUnit, UnitActivityTypes::ACTIVITY_AWAKE);
-
-        Localization::String szSummary;
-        szSummary = Localization::Lookup("LOC_NOTIFICATION_SPY_FABRICATE_SCANDAL_SUMMARY");
-        szSummary << pkUnit->GetName();
-        szSummary << pkCity->GetName();
-        Localization::String szMessage;
-        szMessage = Localization::Lookup("LOC_NOTIFICATION_SPY_FABRICATE_SCANDAL_MESSAGE");
-        Reporting::Notification::Send(pkUnit->GetOwner(), 0xb8d11e4bu, pkUnit->GetComponentID(), szMessage, szSummary);
-
-        for (auto ePlayer : envoyList) {
-            szSummary = Localization::Lookup("LOC_NOTIFICATION_SPY_ENEMY_FABRICATE_SCANDAL_SUMMARY");
-            szSummary << pkCity->GetName();
-            szMessage = Localization::Lookup("LOC_NOTIFICATION_SPY_ENEMY_FABRICATE_SCANDAL_MESSAGE");
-            Reporting::Notification::Send(ePlayer, 0x26235ad5u, pkUnit->GetLocation(), szMessage, szSummary);
-        }
-        break;
-    }
-    case Rules::EspionageResultTypes::ESPIONAGE_SUCCESS_MUST_ESCAPE: {
-        AffectedPlayerList govList = RemoveGovernors(pkUnit, pkCity);
-        AffectedPlayerList envoyList = RemoveEnvoys(pkUnit, pkCity);
-        Context::Globals::GetGame()->GetSignals().OnSpyFabricateScandal.Dispatch(pkUnit->GetOwner(), pkCity, true);
-        Rules::Espionage::Get().LevelUpSpy(pkUnit);
-
-        Localization::String szSummary;
-        szSummary = Localization::Lookup("LOC_NOTIFICATION_SPY_FABRICATE_SCANDAL_SUMMARY");
-        szSummary << pkUnit->GetName();
-        szSummary << pkCity->GetName();
-        Localization::String szMessage;
-        szMessage = Localization::Lookup("LOC_NOTIFICATION_SPY_FABRICATE_SCANDAL_MESSAGE");
-        Reporting::Notification::Send(pkUnit->GetOwner(), 0xb8d11e4bu, pkUnit->GetComponentID(), szMessage, szSummary);
-
-        for (auto ePlayer : envoyList) {
-            szSummary = Localization::Lookup("LOC_NOTIFICATION_SPY_ENEMY_FABRICATE_SCANDAL_SUMMARY");
-            szSummary << pkCity->GetName();
-            szMessage = Localization::Lookup("LOC_NOTIFICATION_SPY_ENEMY_FABRICATE_SCANDAL_MESSAGE");
-            Reporting::Notification::Send(ePlayer, 0x26235ad5u, pkUnit->GetLocation(), szMessage, szSummary);
-        }
-
-        pkUnit->EditEspionage().SetIsEscaping(true);
-        Manager::Edit().SetActivityType(pkUnit, UnitActivityTypes::ACTIVITY_SLEEP);
-        Context::Globals::EditPlayer(pkUnit->GetOwner()).EditEspionage().CheckNotifications();
-        break;
-    }
-    case Rules::EspionageResultTypes::ESPIONAGE_FAIL_UNDETECTED:
-        Rules::Espionage::Get().ResetFailedSpy(eOperation, pkUnit);
-        break;
-    case Rules::EspionageResultTypes::ESPIONAGE_FAIL_MUST_ESCAPE:
-        pkUnit->EditEspionage().SetIsEscaping(true);
-        Manager::Edit().SetActivityType(pkUnit, UnitActivityTypes::ACTIVITY_SLEEP);
-        Context::Globals::EditPlayer(pkUnit->GetOwner()).EditEspionage().CheckNotifications();
-        break;
-    case Rules::EspionageResultTypes::ESPIONAGE_CAPTURED:
-        Rules::Espionage::Get().AwardCounterYield(pkUnit, pkCity->GetOwner());
-        Rules::Espionage::Get().CaptureSpy(eOperation, pkUnit, pkCounterSpy);
-        if (pkCounterSpy) Rules::Espionage::Get().RewardCounterSpy(eOperation, eResult, pkCounterSpy);
-        break;
-    case Rules::EspionageResultTypes::ESPIONAGE_KILLED:
-        Rules::Espionage::Get().AwardCounterYield(pkUnit, pkCity->GetOwner());
-        Rules::Espionage::Get().KillSpy(eOperation, pkUnit, pkCounterSpy);
-        if (pkCounterSpy) Rules::Espionage::Get().RewardCounterSpy(eOperation, eResult, pkCounterSpy);
-        break;
-    default:
-        break;
-    }
-
-    if (!pkUnit->GetEspionage().IsEscapingSpy())
-        pkUnit->EditEspionage().SetOperation(UnitOperationTypes::NO_OPERATION);
-    pkUnit->EditEspionage().SetOperationEndTurn(0);
-
-    int iNameIndex = Context::Globals::GetPlayer(pkUnit->GetOwner())
-                         .GetNameManager().GetIndexFromCitizenName(pkUnit->GetName());
-    Context::Globals::EditPlayer(pkUnit->GetOwner()).EditEspionage().AddSpyMission(
-        iNameIndex, eOperation, pkCity->GetOwner(), iPlotIndex, pkCity->GetID(), eResult, (pkUnit->GetExperience().GetLevel() + pkUnit->GetExperience().CanPromote()), -1);
-}
-
 // Linux XP2 RVA 0x2dbc800
 bool SpyFabricateScandal::Deactivate(Unit::Instance * pkUnit, const Node & kNode) {
     if (!pkUnit->GetEspionage().IsEscapingSpy()) {
@@ -442,34 +561,6 @@ bool SpyFabricateScandal::Deactivate(Unit::Instance * pkUnit, const Node & kNode
         Rules::Espionage::Get().ResetSpyData(pkUnit);
     }
     return BaseHandler::Deactivate(pkUnit, kNode);
-}
-
-// Linux XP2 RVA 0x2dbb2e0
-Localization::String SpyFabricateScandal::GetOperationConfirmationText(GameCore::Unit::Instance * pkUnit) const {
-    const Localization::String text = Localization::Lookup("LOC_ESPIONAGE_FABRICATE_SCANDAL_REWARD");
-    return Rules::Espionage::Get().BuildOperationConfirmationText(static_cast<GameCore::UnitOperationTypes>(GetHash()), pkUnit, text);
-}
-
-// Linux XP2 RVA 0x2dbb3a0
-Localization::String SpyFabricateScandal::GetOperationDetailText(
-    GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot) const {
-    int iNumToRemove = Context::Globals::GetParameters()->ESPIONAGE_FABRICATE_SCANDAL_BASE_ENVOYS_REMOVED();
-    iNumToRemove += pkUnit->GetExperience().GetLevel() * Context::Globals::GetParameters()->ESPIONAGE_FABRICATE_SCANDAL_LEVEL_ENVOYS_REMOVED();
-    Localization::String szReturnValue = Localization::Lookup("LOC_ESPIONAGE_FABRICATE_SCANDAL_ESTIMATE");
-    szReturnValue << iNumToRemove;
-    return szReturnValue;
-}
-
-// Linux XP2 RVA 0x2dbaea0
-SpyFabricateScandal * SpyFabricateScandal::Create() {
-    return new (Platform::GetMemBlockType(),
-        C6_GAME_FILE(R"(Shared\XP1\UnitOperations\XP1_Unit_Operations_SpyFabricateScandal.cpp)", "Shared/XP1/UnitOperations/XP1_Unit_Operations_SpyFabricateScandal.cpp"),
-        40, 51, 0) SpyFabricateScandal();
-}
-
-// Linux XP2 RVA 0x2dbaf40
-SpyFabricateScandal::SpyFabricateScandal() {
-    m_uiOperationTypeHash = GetOperationHash();
 }
 
 } // namespace GameCore::Unit::Operations::XP1

@@ -1,151 +1,336 @@
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/OperationCityAttack.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTree.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/CityBuild.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Operation.h"
+
 #include "Civ6/Src/GameCore/Core/Common/City_CManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Plot_CityAttributes.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Diplomacy.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/SiteEvaluator.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Climate.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Game_EconomicManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_History_Moment.h"
+
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Region.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/Terrain_Builder.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Pathfinder_Node.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Resources.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Culture.h"
+
 #include "Civ6/Src/GameCore/Shared/Reflection_BaseInstance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Sight.h"
+
 #include "CivTech/Libs/Localization/include/Localization.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Core_Component_Container.h"
+
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariable.h"
+
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/CivKnowledge.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/GameEffects.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Control_Contract.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Trade.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_BuildQueue.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Buildings.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Culture.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Districts.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Growth.h"
+
 #include "Civ6/Src/GameCore/Core/Common/City_IInstance.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/CityOperations/City_Operations_Build.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Power.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Religion.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Resources.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.inl"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_UnitContainer.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ParentPtr.h"
+
 #include "Civ6/Src/GameCore/Shared/SharedParameters.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities_Queue.h"
+
 #include "CivTech/Libs/Types/Types_BaseMath.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchive.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.h"
+
 #include "CivTech/Libs/String/Common/String_Basic.h"
+
 #include "CivTech/Libs/String/Common/String_PaletteAllocator.h"
+
 #include "CivTech/Libs/Types/Types_BlockAllocator.h"
+
 #include "CivTech/Libs/Types/Types_Vector.h"
+
 #include "CivTech/Libs/Types/Types_Pair.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+
 #include "Civ6/Src/GameCore/Core/Common/City_CInstance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Citizens.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Combat.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_CulturalIdentity.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Gold.h"
+
 #include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_BaseHandler.h"
+
 #include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_Request.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Plot_Reflection.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
+
 #include "CivTech/Libs/Platform/MultiPlatform/Platform_TBBJobManager.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_JobManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTreeUtility.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Targets.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTreeData.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Tactical.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Control_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ILogging.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Units.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_IDList.h"
+
 #include "Civ6/Src/GameCore/Shared/Random.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Archaeology.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Espionage.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Experience.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_GreatPerson.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Hero.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Unit_IInstance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Religion.h"
+
 #include "Civ6/Src/GameCore/Interfaces/RecycledIDContainer.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/Blackboard.h"
+
 #include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesContainers.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Moves.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+
 #include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
 #include "CivTech/Libs/Database/include/Database_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Unit_CInstance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Queue.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Placement.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_RockBand.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Trade.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Control_Factory.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Contracts.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/GlobalAi.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/GrandStrategic.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/UnitProduction.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Rules_Movement.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_AirAttack.h"
+
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Manager.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_ReBase.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Core_Component.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BoostSupport.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Utilities_ListManagement.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/AiTypes.h"
+
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_BaseHandler.h"
+
 #include "WIP/ASL.Shared/Public/Emu/MSVC/ASL.MSVCXhash2012.h"
+
 #include "WIP/ASL.Shared/Public/Emu/MSVC/Override/unordered_map"
+
 #include "WIP/ASL.Shared/Public/Emu/MSVC/Override/unordered_set"
+
 #include "CivTech/Libs/Types/Types_BitField.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/EspionageManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/ReligiousManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/VictoryStrategy.h"
+
 #include <EASTL/vector.h>
+
 #include <algorithm>
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/UnitPlanning_Manager.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Unit_CManager.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_Fortify.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_MoveTo.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_SwapUnits.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/DiplomaticActions.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Formation_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Rules_Combat.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_CoastalRaid.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_Pillage.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_CombatProposals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/District_Instance.h"
+
+namespace GameCore::AI {
+
+extern AiTargetType TARGET_ENEMY_COMBAT_DISTRICT;
+
+extern AiTargetType TARGET_ENEMY_IMPROVEMENT;
+
+extern AiTargetType TARGET_ENEMY_COMBAT_DISTRICT;
+
+extern AiTargetType TARGET_ENEMY_PASSIVE_DISTRICT;
+
+extern AiTargetType TARGET_ENEMY_IMPROVEMENT;
+
+extern AiTargetType TARGET_ENEMY_PASSIVE_DISTRICT;
+
+extern AiTargetType TARGET_GOODY_HUT;
+
+} // namespace GameCore::AI
+
+#include "Civ6/Src/GameCore/XP2/Common/FreeCities_Instance.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Cities.h"
+
+#include "Civ6/Src/GameCore/Shared/MathAlgorithm_GeneralizedAssignmentProblem.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/FreeCities_Manager.h"
+
+#include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_RangeAttack.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/City_Placement.h"
+
+namespace GameCore::AI {
+
+extern AiTargetType TARGET_ENEMY_COMBAT_DISTRICT;
+
+} // namespace GameCore::AI
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/NodeDataStructs.h"
 
 namespace GameCore::AI::BehaviorTree {
 
@@ -171,13 +356,68 @@ ACTION_STATE IsCityThreatenedNode::Update(NodeData &, ACTION_STATE, bool,
         : ACTION_STATE::BT_FAILURE;
 }
 
-} // namespace GameCore::AI::BehaviorTree
-
-namespace GameCore::AI {
-extern AiTargetType TARGET_ENEMY_COMBAT_DISTRICT;
+// Linux XP2 RVA 0x26f4ba0
+const char* IsCityThreatenedNode::Log(const NodeData&, ACTION_STATE result, const BehaviorTree&, ::String::Basic&) {
+    return result == ACTION_STATE::BT_SUCCESS ? "City under threat" : "City safe";
 }
 
-namespace GameCore::AI::BehaviorTree {
+// Linux XP2 RVA 0x26f4bc0
+ACTION_STATE CanAlphaStrikeCityNode::Update(NodeData &, ACTION_STATE, bool,
+                                             const GameCore::Player::Instance & owner,
+                                             BehaviorTree & currentTree) {
+    const GameCore::AI::Operation::Operation * op = currentTree.GetOperation();
+    if (!op) return ACTION_STATE::BT_FAILURE;
+    if (op->IsFinished()) return ACTION_STATE::BT_FAILURE;
+
+    GameCore::PlotCoord goalLocation = op->GetTargetPoint();
+    if (!goalLocation.IsValid()) return ACTION_STATE::BT_FAILURE;
+
+    const GameCore::Player::CityID cityId =
+        GameCore::Context::Globals::GetMap()->GetPlot(goalLocation)->GetCityAttributes().GetOwningCity();
+    const auto & city = GameCore::City::CManager::GetCity(cityId);
+    if (!city) return ACTION_STATE::BT_FAILURE;
+
+    GameCore::Player::DistrictID cityCenterId = city->GetDistrict().GetComponentID();
+    const GameCore::Map::Instance * const map = GameCore::Context::Globals::GetMap();
+    (void)map;
+
+    int expectedGarrisonDamage = 0;
+    for (const GameCore::AI::Operation::OperationTeam & team : *op) {
+        ::Types::Vector<const GameCore::Unit::Instance *, ::Types::LinearAlloc::Default<1, 0> > teamUnits;
+        teamUnits.reserve(team.size());
+
+        for (const unsigned int & unitId : team) {
+            const auto & unit = owner.GetUnits().Find(unitId);
+            if (unit && !unit->IsDelayedDeath() && unit->CanMove()) {
+                if (unit->GetAiPlanner()) {
+                    const auto * cityTarget = unit->GetAiPlanner()->TargetInfo(
+                        cityCenterId, GameCore::AI::TARGET_ENEMY_COMBAT_DISTRICT);
+                    if (cityTarget && cityTarget->NumAttackPositions > 0) {
+                        const int bestDamage = *std::max_element(
+                            cityTarget->ExpectedDamage,
+                            cityTarget->ExpectedDamage + cityTarget->NumAttackPositions);
+                        expectedGarrisonDamage = static_cast<int>(
+                            static_cast<unsigned int>(expectedGarrisonDamage) +
+                            static_cast<unsigned int>(bestDamage));
+                    }
+                }
+                teamUnits.push_back(unit);
+            }
+        }
+    }
+
+    if (expectedGarrisonDamage >= 0.5f * (
+            city->GetDistrict().GetMaxDamage(GameCore::DefenseTypes::DISTRICT_DEFENSE_GARRISON) -
+            city->GetDistrict().GetDamage(GameCore::DefenseTypes::DISTRICT_DEFENSE_GARRISON)))
+        return ACTION_STATE::BT_SUCCESS;
+
+    return ACTION_STATE::BT_FAILURE;
+}
+
+// Linux XP2 RVA 0x26f4ea0
+const char* CanAlphaStrikeCityNode::Log(const NodeData&, ACTION_STATE result, const BehaviorTree&, ::String::Basic&) {
+    return result == ACTION_STATE::BT_SUCCESS ? "Can Alpha Strike" : "No Alpha";
+}
 
 // Linux XP2 RVA 0x26f4ec0
 ACTION_STATE OperationAttackCityNode::Update(NodeData &, const GameCore::Player::Instance & owner, BehaviorTree & currentTree) {
@@ -251,16 +491,6 @@ void OperationAttackCityNode::Execute(NodeData & data, BehaviorTree & currentTre
     }
 }
 
-} // namespace GameCore::AI::BehaviorTree
-
-namespace GameCore::AI {
-extern AiTargetType TARGET_ENEMY_IMPROVEMENT;
-extern AiTargetType TARGET_ENEMY_COMBAT_DISTRICT;
-extern AiTargetType TARGET_ENEMY_PASSIVE_DISTRICT;
-}
-
-namespace GameCore::AI::BehaviorTree {
-
 // Linux XP2 RVA 0x26f54e0
 ACTION_STATE OperationAirstrikeCityNode::Update(NodeData &, const GameCore::Player::Instance &, BehaviorTree & currentTree) {
     const auto * op = currentTree.GetOperation();
@@ -272,6 +502,12 @@ ACTION_STATE OperationAirstrikeCityNode::Update(NodeData &, const GameCore::Play
          !Definitions::GetDistrictDefinitions().At(static_cast<unsigned int>(district))->IsZOC()))
         return ACTION_STATE::BT_FAILURE;
     return ACTION_STATE::BT_SUCCESS;
+}
+
+// Linux XP2 RVA 0x26f5590
+const char* OperationAirstrikeCityNode::Log(const NodeData& data, ACTION_STATE, const BehaviorTree&, ::String::Basic& output) {
+    if (data.OperationAirAssault.ContractId) output.Format("Contract %d", data.OperationAirAssault.ContractId);
+    return output.c_str();
 }
 
 // Linux XP2 RVA 0x26f55c0
@@ -421,6 +657,11 @@ ACTION_STATE OperationGarrisonCityNode::Update(NodeData &, const GameCore::Playe
     return myUnits.size() <= 0 ? ACTION_STATE::BT_FAILURE : ACTION_STATE::BT_RUNNING;
 }
 
+// Linux XP2 RVA 0x26f6350
+const char* OperationGarrisonCityNode::Log(const NodeData&, ACTION_STATE, const BehaviorTree&, ::String::Basic& output) {
+    return output.c_str();
+}
+
 // Linux XP2 RVA 0x26f6360
 void OperationGarrisonCityNode::Execute(NodeData &, BehaviorTree & currentTree, Manager &,
                                         GameCore::Player::Instance & player) {
@@ -527,16 +768,6 @@ void OperationGarrisonCityNode::Execute(NodeData &, BehaviorTree & currentTree, 
     }
 }
 
-} // namespace GameCore::AI::BehaviorTree
-
-namespace GameCore::AI {
-extern AiTargetType TARGET_ENEMY_IMPROVEMENT;
-extern AiTargetType TARGET_ENEMY_PASSIVE_DISTRICT;
-extern AiTargetType TARGET_GOODY_HUT;
-}
-
-namespace GameCore::AI::BehaviorTree {
-
 // Linux XP2 RVA 0x26f6970
 GameCore::AI::BehaviorTree::ACTION_STATE OperationPillageCityNode::Update(
     GameCore::AI::BehaviorTree::NodeData& data,
@@ -556,6 +787,11 @@ GameCore::AI::BehaviorTree::ACTION_STATE OperationPillageCityNode::Update(
     GameCore::IdList myUnits;
     owner.GetAiControlManager().GetMyUnits(currentTree.GetControlId(), myUnits);
     return myUnits.size() ? ACTION_STATE::BT_SUCCESS : ACTION_STATE::BT_FAILURE;
+}
+
+// Linux XP2 RVA 0x26f6a80
+const char* OperationPillageCityNode::Log(const NodeData&, ACTION_STATE, const BehaviorTree&, ::String::Basic& output) {
+    return output.c_str();
 }
 
 // Linux XP2 RVA 0x26f6a90
@@ -695,17 +931,6 @@ void OperationPillageCityNode::Execute(
     (void)movePoint;
 }
 
-} // namespace GameCore::AI::BehaviorTree
-
-#include "Civ6/Src/GameCore/XP2/Common/FreeCities_Instance.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Cities.h"
-#include "Civ6/Src/GameCore/Shared/MathAlgorithm_GeneralizedAssignmentProblem.h"
-#include "Civ6/Src/GameCore/XP2/Common/FreeCities_Manager.h"
-#include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_RangeAttack.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_Placement.h"
-
-namespace GameCore::AI::BehaviorTree {
-
 // Linux XP2 RVA 0x26f75d0
 ACTION_STATE OperationSiegeCityNode::Update(NodeData &, const GameCore::Player::Instance & owner, BehaviorTree & currentTree) {
     const GameCore::AI::Operation::Operation * op = currentTree.GetOperation();
@@ -715,6 +940,11 @@ ACTION_STATE OperationSiegeCityNode::Update(NodeData &, const GameCore::Player::
     owner.GetAiControlManager().GetMyUnits(currentTree.GetControlId(), myUnits);
     if (myUnits.size() > 0) return ACTION_STATE::BT_SUCCESS;
     return ACTION_STATE::BT_FAILURE;
+}
+
+// Linux XP2 RVA 0x26f7680
+const char* OperationSiegeCityNode::Log(const NodeData&, ACTION_STATE, const BehaviorTree&, ::String::Basic& output) {
+    return output.c_str();
 }
 
 // Linux XP2 RVA 0x26f7690
@@ -1025,104 +1255,6 @@ void OperationSiegeCityNode::Execute(NodeData &, BehaviorTree & currentTree, Man
             unit, rangedAttack, GameCore::Unit::Operations::USE_REQUEST);
         unit->SetProcessedTurn(true);
     }
-}
-
-} // namespace GameCore::AI::BehaviorTree
-
-namespace GameCore::AI {
-extern AiTargetType TARGET_ENEMY_COMBAT_DISTRICT;
-}
-
-namespace GameCore::AI::BehaviorTree {
-
-// Linux XP2 RVA 0x26f4bc0
-ACTION_STATE CanAlphaStrikeCityNode::Update(NodeData &, ACTION_STATE, bool,
-                                             const GameCore::Player::Instance & owner,
-                                             BehaviorTree & currentTree) {
-    const GameCore::AI::Operation::Operation * op = currentTree.GetOperation();
-    if (!op) return ACTION_STATE::BT_FAILURE;
-    if (op->IsFinished()) return ACTION_STATE::BT_FAILURE;
-
-    GameCore::PlotCoord goalLocation = op->GetTargetPoint();
-    if (!goalLocation.IsValid()) return ACTION_STATE::BT_FAILURE;
-
-    const GameCore::Player::CityID cityId =
-        GameCore::Context::Globals::GetMap()->GetPlot(goalLocation)->GetCityAttributes().GetOwningCity();
-    const auto & city = GameCore::City::CManager::GetCity(cityId);
-    if (!city) return ACTION_STATE::BT_FAILURE;
-
-    GameCore::Player::DistrictID cityCenterId = city->GetDistrict().GetComponentID();
-    const GameCore::Map::Instance * const map = GameCore::Context::Globals::GetMap();
-    (void)map;
-
-    int expectedGarrisonDamage = 0;
-    for (const GameCore::AI::Operation::OperationTeam & team : *op) {
-        ::Types::Vector<const GameCore::Unit::Instance *, ::Types::LinearAlloc::Default<1, 0> > teamUnits;
-        teamUnits.reserve(team.size());
-
-        for (const unsigned int & unitId : team) {
-            const auto & unit = owner.GetUnits().Find(unitId);
-            if (unit && !unit->IsDelayedDeath() && unit->CanMove()) {
-                if (unit->GetAiPlanner()) {
-                    const auto * cityTarget = unit->GetAiPlanner()->TargetInfo(
-                        cityCenterId, GameCore::AI::TARGET_ENEMY_COMBAT_DISTRICT);
-                    if (cityTarget && cityTarget->NumAttackPositions > 0) {
-                        const int bestDamage = *std::max_element(
-                            cityTarget->ExpectedDamage,
-                            cityTarget->ExpectedDamage + cityTarget->NumAttackPositions);
-                        expectedGarrisonDamage = static_cast<int>(
-                            static_cast<unsigned int>(expectedGarrisonDamage) +
-                            static_cast<unsigned int>(bestDamage));
-                    }
-                }
-                teamUnits.push_back(unit);
-            }
-        }
-    }
-
-    if (expectedGarrisonDamage >= 0.5f * (
-            city->GetDistrict().GetMaxDamage(GameCore::DefenseTypes::DISTRICT_DEFENSE_GARRISON) -
-            city->GetDistrict().GetDamage(GameCore::DefenseTypes::DISTRICT_DEFENSE_GARRISON)))
-        return ACTION_STATE::BT_SUCCESS;
-
-    return ACTION_STATE::BT_FAILURE;
-}
-
-} // namespace GameCore::AI::BehaviorTree
-
-#include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/NodeDataStructs.h"
-
-namespace GameCore::AI::BehaviorTree {
-
-// Linux XP2 RVA 0x26f4ba0
-const char* IsCityThreatenedNode::Log(const NodeData&, ACTION_STATE result, const BehaviorTree&, ::String::Basic&) {
-    return result == ACTION_STATE::BT_SUCCESS ? "City under threat" : "City safe";
-}
-
-// Linux XP2 RVA 0x26f4ea0
-const char* CanAlphaStrikeCityNode::Log(const NodeData&, ACTION_STATE result, const BehaviorTree&, ::String::Basic&) {
-    return result == ACTION_STATE::BT_SUCCESS ? "Can Alpha Strike" : "No Alpha";
-}
-
-// Linux XP2 RVA 0x26f5590
-const char* OperationAirstrikeCityNode::Log(const NodeData& data, ACTION_STATE, const BehaviorTree&, ::String::Basic& output) {
-    if (data.OperationAirAssault.ContractId) output.Format("Contract %d", data.OperationAirAssault.ContractId);
-    return output.c_str();
-}
-
-// Linux XP2 RVA 0x26f6350
-const char* OperationGarrisonCityNode::Log(const NodeData&, ACTION_STATE, const BehaviorTree&, ::String::Basic& output) {
-    return output.c_str();
-}
-
-// Linux XP2 RVA 0x26f6a80
-const char* OperationPillageCityNode::Log(const NodeData&, ACTION_STATE, const BehaviorTree&, ::String::Basic& output) {
-    return output.c_str();
-}
-
-// Linux XP2 RVA 0x26f7680
-const char* OperationSiegeCityNode::Log(const NodeData&, ACTION_STATE, const BehaviorTree&, ::String::Basic& output) {
-    return output.c_str();
 }
 
 } // namespace GameCore::AI::BehaviorTree

@@ -1,113 +1,242 @@
 #include "CivTech/Libs/AutoVariable/FAutoVariable.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Research.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Technology.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
+
 #include "Civ6/Src/GameCore/Shared/Serialization_Helpers.h"
+
 #include "Civ6/Src/GameCore/Shared/GameAttribute.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/MapChanges.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Targets.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTree.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/Blackboard.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/CityBuild.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Homeland.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Military.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/OperationEvaluator.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/SiteEvaluator.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Buildings.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_CulturalIdentity.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Religion.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Growth.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Formation_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Game_Capabilities.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Game_EconomicManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Culture.h"
+
 #include "Civ6/Src/GameCore/Shared/Reflection_BaseInstance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Sight.h"
+
 #include "CivTech/Libs/Localization/include/Localization.h"
+
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
+
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTreeUtility.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.h"
+
 #include "Civ6/Src/GameCore/Shared/Optional.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Memory.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Allocators.h"
+
 #include "Civ6/Src/GameCore/Interfaces/RecycledIDContainer.h"
+
 #include "CivTech/Libs/Types/Types_BaseMath.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchive.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.h"
+
 #include "CivTech/Libs/String/Common/String_Base.h"
+
 #include "CivTech/Libs/String/Common/String_Basic.h"
+
 #include "CivTech/Libs/String/Common/String_Buffer.h"
+
 #include "CivTech/Libs/String/Common/String_PaletteAllocator.h"
+
 #include "CivTech/Libs/Types/Types_Array.h"
+
 #include "CivTech/Libs/Types/Types_Vector.h"
+
 #include "CivTech/Libs/Types/Types_Pair.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+
 #include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
 #include "CivTech/Libs/Database/include/Database_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Religious.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities_WeightedVector.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Control_Contract.h"
+
 #include "Civ6/Src/GameCore/Shared/Reporting_Event.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Economic.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/GlobalAi.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Governors.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/GameEffects.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Value_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GovernorPromotion.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Leader.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Policy.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Route_XP2.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Yield.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ILogging.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_GreatPeople.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Route_Builder.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Governors.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Signals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Techs.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Instance.h"
+
 #include "CivTech/Libs/Types/Types_FastDelegate.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_AiScoutUse.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitOperation.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Core_Component.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Core_Component_Container.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BoostSupport.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Utilities_ListManagement.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Trade.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/AiTypes.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ParentPtr.h"
+
 #include "Civ6/Src/GameCore/Shared/Random.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities_Queue.h"
+
 #include "WIP/ASL.Shared/Public/Emu/MSVC/ASL.MSVCXhash2012.h"
+
 #include "WIP/ASL.Shared/Public/Emu/MSVC/Override/unordered_map"
+
 #include "WIP/ASL.Shared/Public/Emu/MSVC/Override/unordered_set"
+
 #include "CivTech/Libs/Platform/MultiPlatform/Platform_TBBJobManager.h"
+
 #include "CivTech/Libs/Types/Types_BitField.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/EspionageManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/ReligiousManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/UnitProduction.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_DatabaseUtility.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_MetaDataProvider.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TextProvider.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_JobManager.h"
+
+#include <algorithm>
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/GrandStrategic.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Game_Techs.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/VictoryStrategy.h"
+
+#include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesContainers.h"
+
+#include "Civ6/Src/GameCore/Shared/Serialization_STL.h"
+
+#include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesArray.h"
+
+#include "CivTech/Libs/AutoVariable/ToString_CommonTypes.h"
+
+#include "Civ6/Src/GameCore/Shared/ToString_Helpers.h"
 
 namespace Serialization {
 
@@ -154,14 +283,25 @@ IStream& operator>>(IStream& stream, GameCore::AI::TechTreeAnalysis& value) {
     return stream;
 }
 
+// Linux XP2 RVA 0x2183d00
+OStream& operator<<(OStream& stream, const GameCore::AI::Research& value) {
+    value.Write(stream);
+    return stream;
+}
+
+// Linux XP2 RVA 0x2183e20
+IStream& operator>>(IStream& stream, GameCore::AI::Research& value) {
+    value.Read(stream);
+    return stream;
+}
+
 } // namespace Serialization
 
-#include <algorithm>
-
-#include "Civ6/Src/GameCore/XP2/Common/AI/GrandStrategic.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.h"
-#include "Civ6/Src/GameCore/XP2/Common/Game_Techs.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/VictoryStrategy.h"
+// Linux XP2 RVA 0x2184020
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::AI::TechTreeAnalysis & readFrom) {
+    saveTo += readFrom.toString();
+    return saveTo;
+}
 
 namespace GameCore::AI {
 
@@ -219,41 +359,11 @@ void TechTreeAnalysis::Initialize(GameCore::TechTypes tech,
     }
 }
 
-// Linux XP2 RVA 0x2184770
-void TechTreeAnalysis::CalculateFullValue(
-    const ::Types::Vector<GameCore::AI::TechTreeAnalysis,
-                          ::Types::LinearAlloc::Default<1, 0> >& techAnalysis,
-    bool isFavored) {
-    if (m_turnsToResearch < 0) return;
-
-    ::Types::Vector<GameCore::TechTypes,
-                    ::Types::LinearAlloc::Default<1, 0> > neededTechs;
-    neededTechs.push_back(m_tech);
-    const GameCore::Game::Techs& gameTechs = GameCore::Game::Techs::Get();
-
-    int currentDepth = 0;
-    while (currentDepth < ALLOWED_DEPTH && neededTechs.size() > 0) {
-        ++currentDepth;
-        ::Types::Vector<GameCore::TechTypes,
-                        ::Types::LinearAlloc::Default<1, 0> > depthTechs;
-        for (const GameCore::TechTypes tech : neededTechs) {
-            if (tech != m_tech) {
-                m_fullValue += std::max(
-                    techAnalysis[static_cast<int>(tech)].m_value, FixedPoint{0});
-            }
-
-            for (const GameCore::TechTypes prereq :
-                 gameTechs.GetTechPrerequisites(tech)) {
-                if (!m_player->GetTechs().HasTech(prereq) &&
-                    std::find(depthTechs.begin(), depthTechs.end(), prereq) == depthTechs.end()) {
-                    depthTechs.push_back(prereq);
-                }
-            }
-        }
-        neededTechs = depthTechs;
-    }
-
-    if (isFavored) m_fullValue *= GameCore::FixedPoint(1.5f);
+// Linux XP2 RVA 0x21843a0
+void TechTreeAnalysis::Reset() {
+    m_turnsToResearch = -1;
+    m_units.clear();
+    m_buildings.clear();
 }
 
 // Linux XP2 RVA 0x21843d0
@@ -323,146 +433,143 @@ void TechTreeAnalysis::Evaluate() {
     m_fullValue = m_value;
 }
 
+// Linux XP2 RVA 0x2184770
+void TechTreeAnalysis::CalculateFullValue(
+    const ::Types::Vector<GameCore::AI::TechTreeAnalysis,
+                          ::Types::LinearAlloc::Default<1, 0> >& techAnalysis,
+    bool isFavored) {
+    if (m_turnsToResearch < 0) return;
+
+    ::Types::Vector<GameCore::TechTypes,
+                    ::Types::LinearAlloc::Default<1, 0> > neededTechs;
+    neededTechs.push_back(m_tech);
+    const GameCore::Game::Techs& gameTechs = GameCore::Game::Techs::Get();
+
+    int currentDepth = 0;
+    while (currentDepth < ALLOWED_DEPTH && neededTechs.size() > 0) {
+        ++currentDepth;
+        ::Types::Vector<GameCore::TechTypes,
+                        ::Types::LinearAlloc::Default<1, 0> > depthTechs;
+        for (const GameCore::TechTypes tech : neededTechs) {
+            if (tech != m_tech) {
+                m_fullValue += std::max(
+                    techAnalysis[static_cast<int>(tech)].m_value, FixedPoint{0});
+            }
+
+            for (const GameCore::TechTypes prereq :
+                 gameTechs.GetTechPrerequisites(tech)) {
+                if (!m_player->GetTechs().HasTech(prereq) &&
+                    std::find(depthTechs.begin(), depthTechs.end(), prereq) == depthTechs.end()) {
+                    depthTechs.push_back(prereq);
+                }
+            }
+        }
+        neededTechs = depthTechs;
+    }
+
+    if (isFavored) m_fullValue *= GameCore::FixedPoint(1.5f);
+}
+
+// Linux XP2 RVA 0x2184070
+AutoVariableString TechTreeAnalysis::toString() const {
+    AutoVariableString text;
+    text.reserve(0x80);
+    text.sprintf("Goal: %d, Next: %d, Value: %3.1f, Full Value: %3.1f, Turns: %d",
+        m_tech, m_nextTech, m_value.AsFloat(), m_fullValue.AsFloat(), m_turnsToResearch);
+    return text;
+}
+
+// Linux XP2 RVA 0x21849d0
+TechAnalyzer::TechAnalyzer()
+    : m_analyzers(nullptr), m_isUpdated(false) {}
+
+// Linux XP2 RVA 0x2184a00
+void TechAnalyzer::Initialize(::Types::Vector<GameCore::AI::TechTreeAnalysis, ::Types::LinearAlloc::Default<1, 0> > & analyzers) { m_analyzers = &analyzers; }
+
+Research::~Research() = default;
+
+// Linux XP2 RVA 0x2184a10
+void TechAnalyzer::Execute(const uint32) {
+    if (m_analyzers) {
+        for (GameCore::AI::TechTreeAnalysis &analyzer : *m_analyzers) {
+            analyzer.Evaluate();
+        }
+    }
+    m_isUpdated = true;
+}
+
+// Linux XP2 RVA 0x2184a60
+Research::Research()
+    : m_syncArchive(*this, AutoVariableString("AI::Research"), AutoVariable::GetSyncManager()),
+      m_Initialized(false),
+      m_priority("m_priority", m_syncArchive, static_cast<Control::ControlPriority>(3), false),
+      m_doneOffTurn("m_doneOffTurn", m_syncArchive, false, false),
+      m_managedContracts("m_managedContracts", m_syncArchive),
+      m_boostManager("m_boostManager", m_syncArchive),
+      m_treeAnalysis("m_treeAnalysis", m_syncArchive),
+      m_turnsToResearchUnit("m_turnsToResearchUnit", m_syncArchive),
+      m_researchTarget("m_researchTarget", m_syncArchive, static_cast<GameCore::TechTypes>(-1), false),
+      m_favoredTechs("m_favoredTechs", m_syncArchive),
+      m_turnsRemainingOnCurrentResearch("m_turnsRemainingOnCurrentResearch", m_syncArchive) {
+    m_pPlayer = nullptr;
+}
+
+// Linux XP2 RVA 0x2185090
+bool Research::Initialize(GameCore::Player::Instance * pPlayer) {
+    if (!m_Initialized) {
+        m_pPlayer = pPlayer;
+        InitArchive();
+        InitializeLists(m_pPlayer);
+        m_researchTarget = static_cast<TechTypes>(-1);
+        m_turnsRemainingOnCurrentResearch = 0;
+        m_Initialized = true;
+    }
+    return true;
+}
+
 } // namespace GameCore::AI
 
-// Linux XP2 RVA 0x2184020
-AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::AI::TechTreeAnalysis & readFrom) {
-    saveTo += readFrom.toString();
-    return saveTo;
+// Linux XP2 RVA 0x2185920
+bool GameCore::AI::Research::IsInitialized() const {
+    return m_Initialized;
 }
 
 namespace GameCore::AI {
 
-// Linux XP2 RVA 0x2186dd0
-TechTypes Research::GetBestResearchAgreementTech(PlayerTypes partner) const {
-    FixedPoint bestValue = 0;
-    TechTypes bestTech = static_cast<TechTypes>(-1);
-    if (partner != static_cast<PlayerTypes>(-1)) {
-        const auto& partnerTechs = GameCore::Player::Manager::GetInstance().GetPlayer(partner).GetTechs();
-        for (const TechTreeAnalysis& analysis : m_treeAnalysis.get()) {
-            if (!analysis.HasBoost() && !analysis.HasTech() && analysis.Value() > bestValue &&
-                !partnerTechs.HasTech(analysis.GoalTech()) && !partnerTechs.HasBoostBeenTriggered(analysis.GoalTech())) {
-                bestValue = analysis.Value();
-                bestTech = analysis.GoalTech();
-            }
-        }
+// Linux XP2 RVA 0x2185100
+void Research::InitArchive() {
+    if (m_pPlayer->IsParticipant()) {
+        m_syncArchive.SetID(
+            Player::ComponentID{m_pPlayer->GetID(), 0, Player::ComponentID::AI_RESEARCH}.GetBits());
+    } else {
+        m_syncArchive.SetID(UINT32_MAX);
     }
-    return bestTech;
+    Context::Globals::GetLogging()->SetLogFileName(
+        AI_TECH_RESEARCH,
+        L"AI_Research.csv",
+        0,
+        "Game Turn, Player, Action, Tech, Score, Boost, Turns");
+    GameCore::Interfaces::ILoggingManager1* logging = Context::Globals::GetLogging();
+    logging->SetTypeEnabled(
+        AI_TECH_RESEARCH,
+        Context::Globals::GetLogging()->IsEnabled(0x10b39140u));
 }
 
-// Linux XP2 RVA 0x2186410
-void Research::LogTechScores() {
-    Interfaces::ILogFile1* log = Context::Globals::GetLogging()->GetLogFile(0xa461f845u);
-    if (!log || !log->IsEnabled()) return;
-    const auto& definitions = Definitions::GetTechnologyDefinitions();
-    const TechTypes current = m_pPlayer->GetTechs().GetResearchingTech();
-    const int gameTurn = Context::Globals::GetGame()->GetCurrentGameTurn();
-    for (const TechTreeAnalysis& analysis : m_treeAnalysis.get()) {
-        if (analysis.GetNumTurns() < 0 && !analysis.HasTech()) continue;
-        log->Message("%d, %d, Tech, %s, %3.1f, %s, %d", gameTurn, m_pPlayer->GetID(),
-                     definitions.At(static_cast<uint>(analysis.GoalTech()))->GetTechnologyType(),
-                     analysis.HasTech() ? 0.0f : analysis.Value().AsFloat(),
-                     analysis.HasTech() ? "OWNED"
-                     : analysis.GoalTech() == current ? "RESEARCHING"
-                     : analysis.GoalTech() == m_researchTarget.get() ? "GOAL"
-                     : analysis.HasBoost() ? "BOOSTED" : "",
-                     analysis.GetNumTurns());
-    }
-    for (const auto& contract : m_managedContracts.get()) contract->LogContract(log, *this);
-}
-
-// Linux XP2 RVA 0x21867e0
-void Research::GetBestTechsToResearch(
-    uint numTechs, GameCore::FixedPoint minScore,
-    ::Types::Vector<unsigned int, ::Types::LinearAlloc::Default<1, 0>>& techs,
-    ::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0>>& scores) const {
-    techs.clear();
-    scores.clear();
-    FixedPoint lowestScore = minScore;
-    Context::Globals::GetMap();
-    for (const TechTreeAnalysis& analysis : m_treeAnalysis.get()) {
-        if (analysis.GoalTech() == TechTypes(-1)
-            || !m_pPlayer->GetTechs().CanResearch(analysis.GoalTech())) continue;
-        const uint techHash =
-            Definitions::GetTechnologyDefinitions().At(static_cast<uint>(analysis.GoalTech()))->GetTypeHash();
-        const FixedPoint score = analysis.Value();
-        if (score <= minScore) break;
-        if (scores.size() >= numTechs && score < lowestScore) break;
-        if (scores.size() < numTechs) {
-            lowestScore = scores.size() ? std::min(lowestScore, score) : score;
-            techs.push_back(techHash);
-            scores.push_back(score.AsInt());
-        } else {
-            const int index = std::min_element(scores.begin(), scores.end()) - scores.begin();
-            techs[index] = techHash;
-            scores[index] = score.AsInt();
-            lowestScore = *std::min_element(scores.begin(), scores.end());
-        }
-    }
-}
-
-// Linux XP2 RVA 0x2187060
-void Research::IncreasePriority(GameCore::TechTypes tech, GameCore::FixedPoint amount) {
-    const auto& kTechAnalysis = m_treeAnalysis.get()[static_cast<int>(tech)];
-    if (kTechAnalysis.Value() >= GameCore::FixedPoint{0}) {
-        m_treeAnalysis.edit()[static_cast<int>(tech)].Increase(amount);
-    }
-}
-
-// Linux XP2 RVA 0x2186f60
-int Research::EstimatedTurnsToResearch(GameCore::TechTypes tech) const {
-    if (tech != static_cast<GameCore::TechTypes>(-1)) {
-        const auto& kTechAnalysis = m_treeAnalysis.get()[static_cast<int>(tech)];
-        if (kTechAnalysis.HasTech()) return 0;
-        int numTurns = kTechAnalysis.GetNumTurns();
-        if (numTurns > 0) {
-            numTurns = kTechAnalysis.GetNumTurns();
-        } else {
-            numTurns = 500;
-        }
-        GameCore::TechTypes currentResearch = m_pPlayer->GetTechs().GetResearchingTech();
-        if (numTurns < 500 && kTechAnalysis.NextTech() != currentResearch &&
-            kTechAnalysis.GoalTech() != currentResearch) {
-            numTurns += m_turnsRemainingOnCurrentResearch.get();
-        }
-        return numTurns;
-    }
-    return 0;
-}
-
-// Linux XP2 RVA 0x2186b50
-void Research::OnResearchCompleted(GameCore::TechTypes completedTech) {
-    m_turnsRemainingOnCurrentResearch = 0;
-    auto& rows = m_treeAnalysis.edit();
-    for (auto& techAnalysis : rows) {
-        techAnalysis.CalculateFullValue(
-            m_treeAnalysis.get(), m_favoredTechs.get()[static_cast<int>(techAnalysis.GoalTech())]);
-    }
-    const auto& controlManager = m_pPlayer->GetAiControlManager();
-    (void)controlManager;
-    for (auto& handle : m_managedContracts.edit()) {
-        if (handle.get() &&
-            (handle->GetProgress() == Control::Contract::ContractProgress::CP_IN_PROGRESS ||
-             handle->GetProgress() == Control::Contract::ContractProgress::CP_ACCEPTED)) {
-            handle->Update(*this);
-            handle->Execute(*this);
-        } else {
-            handle.Release();
-        }
-    }
-    for (const auto* const roadDef : Definitions::GetRoute_XP2Definitions()) {
-        if (!roadDef) continue;
-        if (!roadDef->GetPrereqTechReference()) continue;
-        const GameCore::RouteTypes road =
-            static_cast<GameCore::RouteTypes>(roadDef->GetCollectionIndex());
-        const GameCore::TechTypes roadUnlock = static_cast<GameCore::TechTypes>(
-            roadDef->GetPrereqTechReference()->GetCollectionIndex());
-        if (roadUnlock != static_cast<GameCore::TechTypes>(-1) && road != static_cast<GameCore::RouteTypes>(-1) &&
-            roadUnlock == completedTech) {
-            m_pPlayer->GetEconomicAI().UnlockNewTradeRoute(road);
-        }
-    }
-    QueueNextTech(completedTech);
+// Linux XP2 RVA 0x2185930
+void Research::Uninitialize() {
+    if (!m_Initialized) return;
+    m_Initialized = false;
+    m_syncArchive.SetID(UINT32_MAX);
+    m_managedContracts.edit().clear();
+    m_boostManager.edit().Uninitialize();
+    if (!m_pPlayer) return;
+    m_pPlayer->GetSignals().OnTechAdded.Unsubscribe(m_techAddedSignal);
+    m_pPlayer->GetSignals().OnTurnActivate.Unsubscribe(m_turnActivatedSignal);
+    m_pPlayer->GetSignals().OnDoTurnDeactivate.Unsubscribe(m_turnDeactivatedSignal);
+    m_pPlayer->GetSignals().OnStartNewTurn.Unsubscribe(m_startNewTurnSignal);
+    m_pPlayer->GetSignals().OnOffTurnProcessing.Unsubscribe(m_offTurnProcessingSignal);
+    m_pPlayer->GetSignals().OnReceivedNewContract.Unsubscribe(m_receivedContractSignal);
+    m_pPlayer->GetSignals().NeedsUnitEfficiency.Unsubscribe(m_getEfficiencySignal);
 }
 
 // Linux XP2 RVA 0x2185a70
@@ -545,6 +652,96 @@ void Research::DoTurnActivate(GameCore::AI::Control::ControlPriority priority,
     if (firstActivation) LogTechScores();
 }
 
+// Linux XP2 RVA 0x2186670
+void Research::DoTurnDeactivate(GameCore::AI::Control::ControlPriority priority) {
+    UpdateTreeSearchInfo();
+    if (m_pPlayer->GetTechs().GetResearchingTech() == static_cast<GameCore::TechTypes>(-1) &&
+        !m_pPlayer->IsHuman()) {
+        QueueNextTech(static_cast<GameCore::TechTypes>(-1));
+    }
+}
+
+// Linux XP2 RVA 0x21867e0
+void Research::GetBestTechsToResearch(
+    uint numTechs, GameCore::FixedPoint minScore,
+    ::Types::Vector<unsigned int, ::Types::LinearAlloc::Default<1, 0>>& techs,
+    ::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0>>& scores) const {
+    techs.clear();
+    scores.clear();
+    FixedPoint lowestScore = minScore;
+    Context::Globals::GetMap();
+    for (const TechTreeAnalysis& analysis : m_treeAnalysis.get()) {
+        if (analysis.GoalTech() == TechTypes(-1)
+            || !m_pPlayer->GetTechs().CanResearch(analysis.GoalTech())) continue;
+        const uint techHash =
+            Definitions::GetTechnologyDefinitions().At(static_cast<uint>(analysis.GoalTech()))->GetTypeHash();
+        const FixedPoint score = analysis.Value();
+        if (score <= minScore) break;
+        if (scores.size() >= numTechs && score < lowestScore) break;
+        if (scores.size() < numTechs) {
+            lowestScore = scores.size() ? std::min(lowestScore, score) : score;
+            techs.push_back(techHash);
+            scores.push_back(score.AsInt());
+        } else {
+            const int index = std::min_element(scores.begin(), scores.end()) - scores.begin();
+            techs[index] = techHash;
+            scores[index] = score.AsInt();
+            lowestScore = *std::min_element(scores.begin(), scores.end());
+        }
+    }
+}
+
+// Linux XP2 RVA 0x2186aa0
+GameCore::AI::OffTurnProcessingStatus Research::DoOffTurn(
+    GameCore::AI::ShouldContinueFunction shouldContinue) {
+    if (!m_doneOffTurn.get()) {
+        m_doneOffTurn = true;
+        AnalyzeMilitaryTech();
+        return shouldContinue();
+    }
+    return GameCore::AI::OffTurnProcessingStatus::NOT_PROCESSED;
+}
+
+// Linux XP2 RVA 0x2186b40
+GameCore::PlayerTypes Research::GetOwner() const {
+    return m_pPlayer->GetID();
+}
+
+// Linux XP2 RVA 0x2186b50
+void Research::OnResearchCompleted(GameCore::TechTypes completedTech) {
+    m_turnsRemainingOnCurrentResearch = 0;
+    auto& rows = m_treeAnalysis.edit();
+    for (auto& techAnalysis : rows) {
+        techAnalysis.CalculateFullValue(
+            m_treeAnalysis.get(), m_favoredTechs.get()[static_cast<int>(techAnalysis.GoalTech())]);
+    }
+    const auto& controlManager = m_pPlayer->GetAiControlManager();
+    (void)controlManager;
+    for (auto& handle : m_managedContracts.edit()) {
+        if (handle.get() &&
+            (handle->GetProgress() == Control::Contract::ContractProgress::CP_IN_PROGRESS ||
+             handle->GetProgress() == Control::Contract::ContractProgress::CP_ACCEPTED)) {
+            handle->Update(*this);
+            handle->Execute(*this);
+        } else {
+            handle.Release();
+        }
+    }
+    for (const auto* const roadDef : Definitions::GetRoute_XP2Definitions()) {
+        if (!roadDef) continue;
+        if (!roadDef->GetPrereqTechReference()) continue;
+        const GameCore::RouteTypes road =
+            static_cast<GameCore::RouteTypes>(roadDef->GetCollectionIndex());
+        const GameCore::TechTypes roadUnlock = static_cast<GameCore::TechTypes>(
+            roadDef->GetPrereqTechReference()->GetCollectionIndex());
+        if (roadUnlock != static_cast<GameCore::TechTypes>(-1) && road != static_cast<GameCore::RouteTypes>(-1) &&
+            roadUnlock == completedTech) {
+            m_pPlayer->GetEconomicAI().UnlockNewTradeRoute(road);
+        }
+    }
+    QueueNextTech(completedTech);
+}
+
 // Linux XP2 RVA 0x2186110
 void Research::QueueNextTech(GameCore::TechTypes completedTech) {
     if (m_pPlayer->IsHuman()) return;
@@ -616,17 +813,127 @@ void Research::QueueNextTech(GameCore::TechTypes completedTech) {
     }
 }
 
-// Linux XP2 RVA 0x2185090
-bool Research::Initialize(GameCore::Player::Instance * pPlayer) {
-    if (!m_Initialized) {
-        m_pPlayer = pPlayer;
-        InitArchive();
-        InitializeLists(m_pPlayer);
-        m_researchTarget = static_cast<TechTypes>(-1);
-        m_turnsRemainingOnCurrentResearch = 0;
-        m_Initialized = true;
+// Linux XP2 RVA 0x2186d70
+GameCore::TechTypes Research::GetCurrentResearch() const {
+    return m_pPlayer->GetTechs().GetResearchingTech();
+}
+
+// Linux XP2 RVA 0x2186d90
+void Research::SetResearchTarget(GameCore::TechTypes tech) {
+    m_researchTarget = tech;
+}
+
+// Linux XP2 RVA 0x2186db0
+bool Research::HasTech(GameCore::TechTypes tech) const {
+    return m_pPlayer->GetTechs().HasTech(tech);
+}
+
+// Linux XP2 RVA 0x2186dd0
+TechTypes Research::GetBestResearchAgreementTech(PlayerTypes partner) const {
+    FixedPoint bestValue = 0;
+    TechTypes bestTech = static_cast<TechTypes>(-1);
+    if (partner != static_cast<PlayerTypes>(-1)) {
+        const auto& partnerTechs = GameCore::Player::Manager::GetInstance().GetPlayer(partner).GetTechs();
+        for (const TechTreeAnalysis& analysis : m_treeAnalysis.get()) {
+            if (!analysis.HasBoost() && !analysis.HasTech() && analysis.Value() > bestValue &&
+                !partnerTechs.HasTech(analysis.GoalTech()) && !partnerTechs.HasBoostBeenTriggered(analysis.GoalTech())) {
+                bestValue = analysis.Value();
+                bestTech = analysis.GoalTech();
+            }
+        }
     }
-    return true;
+    return bestTech;
+}
+
+// Linux XP2 RVA 0x2186f00
+bool Research::ReceiveContract(GameCore::AI::Control::Handle& contract) {
+    if (contract != nullptr && contract->Validate(*this)) {
+        m_managedContracts.edit().push_back(contract);
+        return true;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x21866c0
+void Research::UpdateTreeSearchInfo() {
+    const int numTechs = Definitions::GetTechnologyDefinitions().GetCount();
+    const int numUnits = Definitions::GetUnitDefinitions().GetCount();
+    m_turnsToResearchUnit.edit().assign(numUnits, 0);
+    for (int i = 0; i < numTechs; ++i) {
+        const int turns = m_treeAnalysis.get()[i].GetNumTurns();
+        if (turns < 0) continue;
+        for (int j = 0; j < m_treeAnalysis.get()[i].GetNumUnits(); ++j) {
+            m_turnsToResearchUnit.edit()[static_cast<int>(m_treeAnalysis.get()[i].GetUnit(j))] = turns;
+        }
+    }
+}
+
+// Linux XP2 RVA 0x2186410
+void Research::LogTechScores() {
+    Interfaces::ILogFile1* log = Context::Globals::GetLogging()->GetLogFile(0xa461f845u);
+    if (!log || !log->IsEnabled()) return;
+    const auto& definitions = Definitions::GetTechnologyDefinitions();
+    const TechTypes current = m_pPlayer->GetTechs().GetResearchingTech();
+    const int gameTurn = Context::Globals::GetGame()->GetCurrentGameTurn();
+    for (const TechTreeAnalysis& analysis : m_treeAnalysis.get()) {
+        if (analysis.GetNumTurns() < 0 && !analysis.HasTech()) continue;
+        log->Message("%d, %d, Tech, %s, %3.1f, %s, %d", gameTurn, m_pPlayer->GetID(),
+                     definitions.At(static_cast<uint>(analysis.GoalTech()))->GetTechnologyType(),
+                     analysis.HasTech() ? 0.0f : analysis.Value().AsFloat(),
+                     analysis.HasTech() ? "OWNED"
+                     : analysis.GoalTech() == current ? "RESEARCHING"
+                     : analysis.GoalTech() == m_researchTarget.get() ? "GOAL"
+                     : analysis.HasBoost() ? "BOOSTED" : "",
+                     analysis.GetNumTurns());
+    }
+    for (const auto& contract : m_managedContracts.get()) contract->LogContract(log, *this);
+}
+
+// Linux XP2 RVA 0x2186f60
+int Research::EstimatedTurnsToResearch(GameCore::TechTypes tech) const {
+    if (tech != static_cast<GameCore::TechTypes>(-1)) {
+        const auto& kTechAnalysis = m_treeAnalysis.get()[static_cast<int>(tech)];
+        if (kTechAnalysis.HasTech()) return 0;
+        int numTurns = kTechAnalysis.GetNumTurns();
+        if (numTurns > 0) {
+            numTurns = kTechAnalysis.GetNumTurns();
+        } else {
+            numTurns = 500;
+        }
+        GameCore::TechTypes currentResearch = m_pPlayer->GetTechs().GetResearchingTech();
+        if (numTurns < 500 && kTechAnalysis.NextTech() != currentResearch &&
+            kTechAnalysis.GoalTech() != currentResearch) {
+            numTurns += m_turnsRemainingOnCurrentResearch.get();
+        }
+        return numTurns;
+    }
+    return 0;
+}
+
+// Linux XP2 RVA 0x2187000
+GameCore::FixedPoint Research::TechValue(GameCore::TechTypes tech) const {
+    if (tech == static_cast<GameCore::TechTypes>(-1)) return ValueManager::INVALID_PV;
+    return m_treeAnalysis.get()[static_cast<int>(tech)].Value();
+}
+
+// Linux XP2 RVA 0x2187040
+bool Research::HasTechBoostFor(GameCore::TechTypes tech) const {
+    return m_pPlayer->GetTechs().HasBoostBeenTriggered(tech);
+}
+
+// Linux XP2 RVA 0x2187060
+void Research::IncreasePriority(GameCore::TechTypes tech, GameCore::FixedPoint amount) {
+    const auto& kTechAnalysis = m_treeAnalysis.get()[static_cast<int>(tech)];
+    if (kTechAnalysis.Value() >= GameCore::FixedPoint{0}) {
+        m_treeAnalysis.edit()[static_cast<int>(tech)].Increase(amount);
+    }
+}
+
+// Linux XP2 RVA 0x2187100
+void Research::AddFavoredTech(GameCore::TechTypes tech, bool favored) {
+    if (m_favoredTechs.get()[static_cast<int>(tech)] != favored) {
+        m_favoredTechs.edit()[static_cast<int>(tech)] = favored;
+    }
 }
 
 // Linux XP2 RVA 0x21851b0
@@ -717,88 +1024,24 @@ void Research::InitializeLists(const GameCore::Player::Instance * player) {
     }
 }
 
-// Linux XP2 RVA 0x2184a60
-Research::Research()
-    : m_syncArchive(*this, AutoVariableString("AI::Research"), AutoVariable::GetSyncManager()),
-      m_Initialized(false),
-      m_priority("m_priority", m_syncArchive, static_cast<Control::ControlPriority>(3), false),
-      m_doneOffTurn("m_doneOffTurn", m_syncArchive, false, false),
-      m_managedContracts("m_managedContracts", m_syncArchive),
-      m_boostManager("m_boostManager", m_syncArchive),
-      m_treeAnalysis("m_treeAnalysis", m_syncArchive),
-      m_turnsToResearchUnit("m_turnsToResearchUnit", m_syncArchive),
-      m_researchTarget("m_researchTarget", m_syncArchive, static_cast<GameCore::TechTypes>(-1), false),
-      m_favoredTechs("m_favoredTechs", m_syncArchive),
-      m_turnsRemainingOnCurrentResearch("m_turnsRemainingOnCurrentResearch", m_syncArchive) {
-    m_pPlayer = nullptr;
+// Linux XP2 RVA 0x21871b0
+void Research::InitializePostLoad() {
+    for (auto& contract : m_managedContracts.edit()) contract.InitializePostLoad();
 }
 
-// Linux XP2 RVA 0x2187000
-GameCore::FixedPoint Research::TechValue(GameCore::TechTypes tech) const {
-    if (tech == static_cast<GameCore::TechTypes>(-1)) return ValueManager::INVALID_PV;
-    return m_treeAnalysis.get()[static_cast<int>(tech)].Value();
+// Linux XP2 RVA 0x2187200
+void Research::AddPlayerAgenda(GameCore::AgendaTypes agenda) {
+    auto& handler = Context::Globals::GetGame()->GetGlobalAi().GetTechsHandler();
+    handler.ExecuteAgendaQuery(m_favoredTechs.edit().edit(), agenda, m_pPlayer->GetHandicap());
+    m_boostManager.edit().AddPlayerAgenda(agenda);
 }
 
-// Linux XP2 RVA 0x2186670
-void Research::DoTurnDeactivate(GameCore::AI::Control::ControlPriority priority) {
-    UpdateTreeSearchInfo();
-    if (m_pPlayer->GetTechs().GetResearchingTech() == static_cast<GameCore::TechTypes>(-1) &&
-        !m_pPlayer->IsHuman()) {
-        QueueNextTech(static_cast<GameCore::TechTypes>(-1));
-    }
-}
-
-// Linux XP2 RVA 0x2186aa0
-GameCore::AI::OffTurnProcessingStatus Research::DoOffTurn(
-    GameCore::AI::ShouldContinueFunction shouldContinue) {
-    if (!m_doneOffTurn.get()) {
-        m_doneOffTurn = true;
-        AnalyzeMilitaryTech();
-        return shouldContinue();
-    }
-    return GameCore::AI::OffTurnProcessingStatus::NOT_PROCESSED;
-}
-
-// Linux XP2 RVA 0x2186f00
-bool Research::ReceiveContract(GameCore::AI::Control::Handle& contract) {
-    if (contract != nullptr && contract->Validate(*this)) {
-        m_managedContracts.edit().push_back(contract);
-        return true;
-    }
-    return false;
-}
-
-// Linux XP2 RVA 0x2183d20
-void Research::Write(Serialization::OStream& stream) const {
-    const int version = 4;
-    stream << version;
-    GameCore::PlayerTypes owner = m_pPlayer->GetID();
-    stream << owner;
-    Serialization::WriteIndexToHash(
-        stream, static_cast<uint>(m_researchTarget.get()), Definitions::GetTechnologyDefinitions());
-    Serialization::WriteIndexHashArray(
-        stream, m_turnsToResearchUnit.get().data(), Definitions::GetUnitDefinitions());
-    stream << m_favoredTechs;
-    Serialization::WriteIndexHashArray(
-        stream, m_treeAnalysis.get().data(), Definitions::GetTechnologyDefinitions());
-    stream << m_doneOffTurn;
-    stream << m_managedContracts;
-    stream << m_boostManager;
-    stream << m_turnsRemainingOnCurrentResearch;
-}
-
-// Linux XP2 RVA 0x21866c0
-void Research::UpdateTreeSearchInfo() {
-    const int numTechs = Definitions::GetTechnologyDefinitions().GetCount();
-    const int numUnits = Definitions::GetUnitDefinitions().GetCount();
-    m_turnsToResearchUnit.edit().assign(numUnits, 0);
-    for (int i = 0; i < numTechs; ++i) {
-        const int turns = m_treeAnalysis.get()[i].GetNumTurns();
-        if (turns < 0) continue;
-        for (int j = 0; j < m_treeAnalysis.get()[i].GetNumUnits(); ++j) {
-            m_turnsToResearchUnit.edit()[static_cast<int>(m_treeAnalysis.get()[i].GetUnit(j))] = turns;
-        }
-    }
+// Linux XP2 RVA 0x2186af0
+void Research::AnalyzeMilitaryTech() {
+    auto& global = Context::Globals::GetGame()->GetGlobalAi();
+    (void)Definitions::GetTechnologyDefinitions().GetCount();
+    global.SubmitJob(m_treeAnalyzer, "Tech Tree Analysis");
+    global.RunJobs();
 }
 
 // Linux XP2 RVA 0x2183e40
@@ -836,173 +1079,24 @@ void Research::Read(Serialization::IStream& stream) {
     m_Initialized = true;
 }
 
-// Linux XP2 RVA 0x2185930
-void Research::Uninitialize() {
-    if (!m_Initialized) return;
-    m_Initialized = false;
-    m_syncArchive.SetID(UINT32_MAX);
-    m_managedContracts.edit().clear();
-    m_boostManager.edit().Uninitialize();
-    if (!m_pPlayer) return;
-    m_pPlayer->GetSignals().OnTechAdded.Unsubscribe(m_techAddedSignal);
-    m_pPlayer->GetSignals().OnTurnActivate.Unsubscribe(m_turnActivatedSignal);
-    m_pPlayer->GetSignals().OnDoTurnDeactivate.Unsubscribe(m_turnDeactivatedSignal);
-    m_pPlayer->GetSignals().OnStartNewTurn.Unsubscribe(m_startNewTurnSignal);
-    m_pPlayer->GetSignals().OnOffTurnProcessing.Unsubscribe(m_offTurnProcessingSignal);
-    m_pPlayer->GetSignals().OnReceivedNewContract.Unsubscribe(m_receivedContractSignal);
-    m_pPlayer->GetSignals().NeedsUnitEfficiency.Unsubscribe(m_getEfficiencySignal);
+// Linux XP2 RVA 0x2183d20
+void Research::Write(Serialization::OStream& stream) const {
+    const int version = 4;
+    stream << version;
+    GameCore::PlayerTypes owner = m_pPlayer->GetID();
+    stream << owner;
+    Serialization::WriteIndexToHash(
+        stream, static_cast<uint>(m_researchTarget.get()), Definitions::GetTechnologyDefinitions());
+    Serialization::WriteIndexHashArray(
+        stream, m_turnsToResearchUnit.get().data(), Definitions::GetUnitDefinitions());
+    stream << m_favoredTechs;
+    Serialization::WriteIndexHashArray(
+        stream, m_treeAnalysis.get().data(), Definitions::GetTechnologyDefinitions());
+    stream << m_doneOffTurn;
+    stream << m_managedContracts;
+    stream << m_boostManager;
+    stream << m_turnsRemainingOnCurrentResearch;
 }
-
-// Linux XP2 RVA 0x21871b0
-void Research::InitializePostLoad() {
-    for (auto& contract : m_managedContracts.edit()) contract.InitializePostLoad();
-}
-
-// Linux XP2 RVA 0x2187200
-void Research::AddPlayerAgenda(GameCore::AgendaTypes agenda) {
-    auto& handler = Context::Globals::GetGame()->GetGlobalAi().GetTechsHandler();
-    handler.ExecuteAgendaQuery(m_favoredTechs.edit().edit(), agenda, m_pPlayer->GetHandicap());
-    m_boostManager.edit().AddPlayerAgenda(agenda);
-}
-
-// Linux XP2 RVA 0x2186b40
-GameCore::PlayerTypes Research::GetOwner() const {
-    return m_pPlayer->GetID();
-}
-
-// Linux XP2 RVA 0x2186d70
-GameCore::TechTypes Research::GetCurrentResearch() const {
-    return m_pPlayer->GetTechs().GetResearchingTech();
-}
-
-// Linux XP2 RVA 0x2186db0
-bool Research::HasTech(GameCore::TechTypes tech) const {
-    return m_pPlayer->GetTechs().HasTech(tech);
-}
-
-// Linux XP2 RVA 0x2185100
-void Research::InitArchive() {
-    if (m_pPlayer->IsParticipant()) {
-        m_syncArchive.SetID(
-            Player::ComponentID{m_pPlayer->GetID(), 0, Player::ComponentID::AI_RESEARCH}.GetBits());
-    } else {
-        m_syncArchive.SetID(UINT32_MAX);
-    }
-    Context::Globals::GetLogging()->SetLogFileName(
-        AI_TECH_RESEARCH,
-        L"AI_Research.csv",
-        0,
-        "Game Turn, Player, Action, Tech, Score, Boost, Turns");
-    GameCore::Interfaces::ILoggingManager1* logging = Context::Globals::GetLogging();
-    logging->SetTypeEnabled(
-        AI_TECH_RESEARCH,
-        Context::Globals::GetLogging()->IsEnabled(0x10b39140u));
-}
-
-} // namespace GameCore::AI
-
-#include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesContainers.h"
-#include "Civ6/Src/GameCore/Shared/Serialization_STL.h"
-#include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesArray.h"
-#include "CivTech/Libs/AutoVariable/ToString_CommonTypes.h"
-#include "Civ6/Src/GameCore/Shared/ToString_Helpers.h"
-
-namespace GameCore::AI {
-Research::~Research() = default;
-}
-
-namespace GameCore::AI {
-
-// Linux XP2 RVA 0x2184a10
-void TechAnalyzer::Execute(const uint32) {
-    if (m_analyzers) {
-        for (GameCore::AI::TechTreeAnalysis &analyzer : *m_analyzers) {
-            analyzer.Evaluate();
-        }
-    }
-    m_isUpdated = true;
-}
-
-} // namespace GameCore::AI
-
-namespace Serialization {
-
-// Linux XP2 RVA 0x2183d00
-OStream& operator<<(OStream& stream, const GameCore::AI::Research& value) {
-    value.Write(stream);
-    return stream;
-}
-
-// Linux XP2 RVA 0x2183e20
-IStream& operator>>(IStream& stream, GameCore::AI::Research& value) {
-    value.Read(stream);
-    return stream;
-}
-
-} // namespace Serialization
-
-namespace GameCore::AI {
-
-// Linux XP2 RVA 0x2184070
-AutoVariableString TechTreeAnalysis::toString() const {
-    AutoVariableString text;
-    text.reserve(0x80);
-    text.sprintf("Goal: %d, Next: %d, Value: %3.1f, Full Value: %3.1f, Turns: %d",
-        m_tech, m_nextTech, m_value.AsFloat(), m_fullValue.AsFloat(), m_turnsToResearch);
-    return text;
-}
-
-// Linux XP2 RVA 0x21843a0
-void TechTreeAnalysis::Reset() {
-    m_turnsToResearch = -1;
-    m_units.clear();
-    m_buildings.clear();
-}
-
-// Linux XP2 RVA 0x21849d0
-TechAnalyzer::TechAnalyzer()
-    : m_analyzers(nullptr), m_isUpdated(false) {}
-
-// Linux XP2 RVA 0x2184a00
-void TechAnalyzer::Initialize(::Types::Vector<GameCore::AI::TechTreeAnalysis, ::Types::LinearAlloc::Default<1, 0> > & analyzers) { m_analyzers = &analyzers; }
-
-} // namespace GameCore::AI
-
-// Linux XP2 RVA 0x2185920
-bool GameCore::AI::Research::IsInitialized() const {
-    return m_Initialized;
-}
-
-namespace GameCore::AI {
-
-// Linux XP2 RVA 0x2186af0
-void Research::AnalyzeMilitaryTech() {
-    auto& global = Context::Globals::GetGame()->GetGlobalAi();
-    (void)Definitions::GetTechnologyDefinitions().GetCount();
-    global.SubmitJob(m_treeAnalyzer, "Tech Tree Analysis");
-    global.RunJobs();
-}
-
-// Linux XP2 RVA 0x2186d90
-void Research::SetResearchTarget(GameCore::TechTypes tech) {
-    m_researchTarget = tech;
-}
-
-// Linux XP2 RVA 0x2187040
-bool Research::HasTechBoostFor(GameCore::TechTypes tech) const {
-    return m_pPlayer->GetTechs().HasBoostBeenTriggered(tech);
-}
-
-// Linux XP2 RVA 0x2187100
-void Research::AddFavoredTech(GameCore::TechTypes tech, bool favored) {
-    if (m_favoredTechs.get()[static_cast<int>(tech)] != favored) {
-        m_favoredTechs.edit()[static_cast<int>(tech)] = favored;
-    }
-}
-
-} // namespace GameCore::AI
-
-namespace GameCore::AI {
 
 TechTreeAnalysis::~TechTreeAnalysis() = default;
 

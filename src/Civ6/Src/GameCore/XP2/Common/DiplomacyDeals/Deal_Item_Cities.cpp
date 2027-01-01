@@ -1,112 +1,208 @@
 #include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Item_Cities.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Item_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Districts.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Cities.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Configuration_Player.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Culture.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Districts.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Resources.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Buildings.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/District_Instance.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Value_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Item_Agreements.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Item_GreatWork.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Item_Resources.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
+
 #include "CivTech/SDKSources/HavokScript/source/lua.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Messages/Messages_DiplomacyDeal.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Notifications/Notification_Instance.h"
+
 #include "Civ6/Src/GameCore/Shared/Reporting_Notification.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Rules_Placement.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_String.h"
+
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_MakeTradeRoute.h"
+
 #include "CivTech/Libs/Types/Types_Array.h"
+
 #include "CivTech/Libs/Types/Types_Vector.h"
+
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Control_Instance.h"
+
 #include "CivTech/Libs/Localization/include/Localization.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Trade_Graph.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Core_Component_Container.h"
+
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_BuildQueue.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Culture.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Growth.h"
+
 #include "Civ6/Src/GameCore/Core/Common/City_IInstance.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/CityOperations/City_Operations_Build.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Placement.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Power.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Religion.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Resources.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Messages/Messages_BaseMessage.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ParentPtr.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+
 #include "Civ6/Src/GameCore/Shared/Random.h"
+
 #include "Civ6/Src/GameCore/Shared/SharedParameters.h"
+
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_BaseHandler.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities_Queue.h"
+
 #include "Civ6/Src/GameCore/Interfaces/RecycledIDContainer.h"
+
 #include "CivTech/Libs/Types/Types_BaseMath.h"
+
 #include "CivTech/Libs/Types/Types_FastDelegate.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchive.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariable.h"
+
 #include "CivTech/Libs/String/Common/String_Basic.h"
+
 #include "CivTech/Libs/String/Common/String_PaletteAllocator.h"
+
 #include "CivTech/Libs/Types/Types_Pair.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+
 #include "Civ6/Src/GameCore/Core/Common/City_CInstance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Citizens.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Combat.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_CulturalIdentity.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Gold.h"
+
 #include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_BaseHandler.h"
+
 #include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_Request.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ILogging.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Item_Captive.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Item_Favor.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Item_Gold.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Diplomatic.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_DiplomacyBlackboard.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Session.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement_MakeDeal.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement_MakeDemand.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Messages/Messages_Manager.h"
+
 #include "Civ6/Src/GameCore/Shared/Reporting_Event.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Notifications/Notification_DiplomacySession.h"
+
 #include "Civ6/Src/GameCore/Shared/Serialization_Helpers.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
 
 namespace GameCore::Diplomacy::Deal::Item {
+
 const int CurrentVersion = 1;
-}
 
-namespace GameCore::Diplomacy::Deal::Item {
+// Linux XP2 RVA 0x2c6e510
+Cities::Cities() { SetCityID(~0u); }
 
-// Linux XP2 RVA 0x2c6e560
-void Cities::SetCityID(uint uiCityID) {
-    SetValueType(::Data::TypedVariant(uiCityID));
-}
+// Linux XP2 RVA 0x2c6e5f0
+void Cities::DoTurn(uint dealId) {}
 
 // Linux XP2 RVA 0x2c6e600
 void Cities::Enact(uint dealId) {
@@ -153,6 +249,20 @@ void Cities::Enact(uint dealId) {
     (void)kFromPlayer;
 }
 
+// Linux XP2 RVA 0x2c6e970
+const char* Cities::ItemDescription(char* pszBuffer, size_t uiBufferSize) const {
+    if (reinterpret_cast<std::uintptr_t>(pszBuffer) > 0) {
+        *pszBuffer = '\0';
+        const auto * const city = GetCity();
+        if (!city) {
+            Platform::strcpy_s(pszBuffer, uiBufferSize, "City");
+        } else {
+            Platform::snprintf(pszBuffer, uiBufferSize, "%s %s", city->GetName(), GetSubType() == 1 ? "Ceded" : "Traded");
+        }
+    }
+    return pszBuffer;
+}
+
 // Linux XP2 RVA 0x2c6eaa0
 GameCore::Diplomacy::Deal::ValidationResult Cities::IsValid(
     const GameCore::Diplomacy::Deal::Instance* pkDeal,
@@ -196,6 +306,14 @@ GameCore::Diplomacy::Deal::ValidationResult Cities::IsValid(
     return eResult;
 }
 
+// Linux XP2 RVA 0x2c6ec80
+Instance& Cities::operator=(const Instance& rhs) {
+    if (this != &rhs && GetType() == rhs.GetType()) {
+        Instance::operator=(rhs);
+    }
+    return *this;
+}
+
 // Linux XP2 RVA 0x2c6ecc0
 void Cities::Read(Serialization::IStream& kLoadFrom) {
     Instance::Read(kLoadFrom);
@@ -207,6 +325,11 @@ void Cities::Read(Serialization::IStream& kLoadFrom) {
 void Cities::Write(Serialization::OStream& kSaveTo) {
     Instance::Write(kSaveTo);
     kSaveTo << CurrentVersion;
+}
+
+// Linux XP2 RVA 0x2c6e560
+void Cities::SetCityID(uint uiCityID) {
+    SetValueType(::Data::TypedVariant(uiCityID));
 }
 
 // Linux XP2 RVA 0x2c6ed00
@@ -331,15 +454,23 @@ void Cities::SetPossibleTableItems(lua_State* L, GameCore::PlayerTypes aiPlayer)
     (void)kFromPlayer;
 }
 
-// Linux XP2 RVA 0x2c6f660
-GameCore::Player::CityID Cities::GetCityComponentID() const {
-    if ((GetSubType() == 0 || GetSubType() == 2) &&
-        Player::Manager::GetInstance().IsValid(m_eFromPlayer))
-        return GameCore::Player::CityID(m_eFromPlayer, GetCityID());
-    if (GetSubType() == 1 && Player::Manager::GetInstance().IsValid(m_eToPlayer))
-        return GameCore::Player::CityID(m_eToPlayer, GetCityID());
-    return GameCore::Player::CityID();
+// Linux XP2 RVA 0x3c00524
+uint Cities::ms_uiTypeHash = 0xd384eeb7;
+
+// Linux XP2 RVA 0x2c6f5f0
+Types Cities::GetValueCategory() const { return Types::CITIES; }
+
+// Linux XP2 RVA 0x2c6f600
+bool Cities::IsEquivalent(const Instance& other) const {
+    if (GetType() == other.GetType()) {
+        if (GetCityComponentID() == static_cast<const Cities&>(other).GetCityComponentID())
+            return true;
+    }
+    return false;
 }
+
+// Linux XP2 RVA 0x2c6f6f0
+bool Cities::IsMutuallyExclusiveWith(const GameCore::Diplomacy::Deal::Item::Instance & other) const { return IsEquivalent(other); }
 
 // Linux XP2 RVA 0x2c6f700
 void Cities::OnRemoveFromDeal(GameCore::Diplomacy::Deal::Instance* pkParentDeal) {
@@ -358,6 +489,76 @@ void Cities::SetValueType(const Instance::ValueType& kValue) {
     const uint translated = TranslateValueType(
         GetSubType(), static_cast<uint>(kValue));
     m_kParameters.SetVariant(0x234988cfu, translated);
+}
+
+// Linux XP2 RVA 0x2c6f800
+const char* Cities::GetValueTypeID(char* pszBuffer, size_t uiBufferSize) {
+    if (reinterpret_cast<std::uintptr_t>(pszBuffer) > 0) {
+        *pszBuffer = '\0';
+        Platform::strcpy_s(pszBuffer, uiBufferSize, "CITY");
+        return pszBuffer;
+    }
+    return pszBuffer;
+}
+
+// Linux XP2 RVA 0x2c6f830
+const char* Cities::GetValueTypeNameID(char* pszBuffer, size_t uiBufferSize) {
+    if (reinterpret_cast<std::uintptr_t>(pszBuffer) > 0) {
+        *pszBuffer = '\0';
+        if ((GetSubType() == 0 || GetSubType() == 2) &&
+            Player::Manager::GetInstance().IsValid(m_eFromPlayer)) {
+            if (const auto* city = GetCity()) {
+                if (city->IsOccupied(true)) {
+                    Localization::String szTypeName;
+                    szTypeName = Localization::Lookup("LOC_DIPLOMACY_DEAL_RETURN_CITY");
+                    szTypeName << city->GetName();
+                    Platform::strcpy_s(pszBuffer, uiBufferSize, szTypeName.toUTF8());
+                } else {
+                    Platform::strcpy_s(pszBuffer, uiBufferSize, city->GetName());
+                }
+            }
+        } else if (GetSubType() == 1 && Player::Manager::GetInstance().IsValid(m_eToPlayer)) {
+            if (const auto* city = GetCity()) {
+                Localization::String szTypeName;
+                szTypeName = Localization::Lookup("LOC_DIPLOMACY_DEAL_CEDE_CITY");
+                szTypeName << city->GetName();
+                Platform::strcpy_s(pszBuffer, uiBufferSize, szTypeName.toUTF8());
+            }
+        }
+        return pszBuffer;
+    }
+    return pszBuffer;
+}
+
+// Linux XP2 RVA 0x2c6f660
+GameCore::Player::CityID Cities::GetCityComponentID() const {
+    if ((GetSubType() == 0 || GetSubType() == 2) &&
+        Player::Manager::GetInstance().IsValid(m_eFromPlayer))
+        return GameCore::Player::CityID(m_eFromPlayer, GetCityID());
+    if (GetSubType() == 1 && Player::Manager::GetInstance().IsValid(m_eToPlayer))
+        return GameCore::Player::CityID(m_eToPlayer, GetCityID());
+    return GameCore::Player::CityID();
+}
+
+// Linux XP2 RVA 0x2c6ea00
+const City::Instance* Cities::GetCity() const {
+    if ((GetSubType() == 0 || GetSubType() == 2) && Player::Manager::GetInstance().IsValid(m_eFromPlayer))
+        return Player::Manager::GetInstance().GetPlayer(m_eFromPlayer).GetCities().Find(GetCityID());
+    if (GetSubType() == 1 && Player::Manager::GetInstance().IsValid(m_eToPlayer))
+        return Player::Manager::GetInstance().GetPlayer(m_eToPlayer).GetCities().Find(GetCityID());
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x2c6e8d0
+City::Instance* Cities::EditCity() {
+    if ((GetSubType() == 0 || GetSubType() == 2) && Player::Manager::GetInstance().IsValid(m_eFromPlayer)) {
+        const auto & kPlayer = Player::Manager::GetInstance().GetPlayer(m_eFromPlayer);
+        return kPlayer.GetCities().Find(GetCityID());
+    } else if (GetSubType() == 1 && Player::Manager::GetInstance().IsValid(m_eToPlayer)) {
+        const auto & kPlayer = Player::Manager::GetInstance().GetPlayer(m_eToPlayer);
+        return kPlayer.GetCities().Find(GetCityID());
+    }
+    return nullptr;
 }
 
 // Linux XP2 RVA 0x2c6fa20
@@ -404,39 +605,6 @@ void Cities::MakeAssociated(GameCore::Diplomacy::Deal::ItemArray& kList) const {
     }
 }
 
-// Linux XP2 RVA 0x2c6f6f0
-bool Cities::IsMutuallyExclusiveWith(const GameCore::Diplomacy::Deal::Item::Instance & other) const { return IsEquivalent(other); }
-
-// Linux XP2 RVA 0x2c6e8d0
-City::Instance* Cities::EditCity() {
-    if ((GetSubType() == 0 || GetSubType() == 2) && Player::Manager::GetInstance().IsValid(m_eFromPlayer)) {
-        const auto & kPlayer = Player::Manager::GetInstance().GetPlayer(m_eFromPlayer);
-        return kPlayer.GetCities().Find(GetCityID());
-    } else if (GetSubType() == 1 && Player::Manager::GetInstance().IsValid(m_eToPlayer)) {
-        const auto & kPlayer = Player::Manager::GetInstance().GetPlayer(m_eToPlayer);
-        return kPlayer.GetCities().Find(GetCityID());
-    }
-    return nullptr;
-}
-
-// Linux XP2 RVA 0x2c6ea00
-const City::Instance* Cities::GetCity() const {
-    if ((GetSubType() == 0 || GetSubType() == 2) && Player::Manager::GetInstance().IsValid(m_eFromPlayer))
-        return Player::Manager::GetInstance().GetPlayer(m_eFromPlayer).GetCities().Find(GetCityID());
-    if (GetSubType() == 1 && Player::Manager::GetInstance().IsValid(m_eToPlayer))
-        return Player::Manager::GetInstance().GetPlayer(m_eToPlayer).GetCities().Find(GetCityID());
-    return nullptr;
-}
-
-// Linux XP2 RVA 0x2c6f600
-bool Cities::IsEquivalent(const Instance& other) const {
-    if (GetType() == other.GetType()) {
-        if (GetCityComponentID() == static_cast<const Cities&>(other).GetCityComponentID())
-            return true;
-    }
-    return false;
-}
-
 // Linux XP2 RVA 0x2c6fe00
 bool Cities::ValidateAssociated(Instance& child) const {
     if (child.GetParentID() == GetID()) {
@@ -445,83 +613,6 @@ bool Cities::ValidateAssociated(Instance& child) const {
     }
     return false;
 }
-
-// Linux XP2 RVA 0x2c6e970
-const char* Cities::ItemDescription(char* pszBuffer, size_t uiBufferSize) const {
-    if (reinterpret_cast<std::uintptr_t>(pszBuffer) > 0) {
-        *pszBuffer = '\0';
-        const auto * const city = GetCity();
-        if (!city) {
-            Platform::strcpy_s(pszBuffer, uiBufferSize, "City");
-        } else {
-            Platform::snprintf(pszBuffer, uiBufferSize, "%s %s", city->GetName(), GetSubType() == 1 ? "Ceded" : "Traded");
-        }
-    }
-    return pszBuffer;
-}
-
-// Linux XP2 RVA 0x2c6f800
-const char* Cities::GetValueTypeID(char* pszBuffer, size_t uiBufferSize) {
-    if (reinterpret_cast<std::uintptr_t>(pszBuffer) > 0) {
-        *pszBuffer = '\0';
-        Platform::strcpy_s(pszBuffer, uiBufferSize, "CITY");
-        return pszBuffer;
-    }
-    return pszBuffer;
-}
-
-// Linux XP2 RVA 0x2c6f830
-const char* Cities::GetValueTypeNameID(char* pszBuffer, size_t uiBufferSize) {
-    if (reinterpret_cast<std::uintptr_t>(pszBuffer) > 0) {
-        *pszBuffer = '\0';
-        if ((GetSubType() == 0 || GetSubType() == 2) &&
-            Player::Manager::GetInstance().IsValid(m_eFromPlayer)) {
-            if (const auto* city = GetCity()) {
-                if (city->IsOccupied(true)) {
-                    Localization::String szTypeName;
-                    szTypeName = Localization::Lookup("LOC_DIPLOMACY_DEAL_RETURN_CITY");
-                    szTypeName << city->GetName();
-                    Platform::strcpy_s(pszBuffer, uiBufferSize, szTypeName.toUTF8());
-                } else {
-                    Platform::strcpy_s(pszBuffer, uiBufferSize, city->GetName());
-                }
-            }
-        } else if (GetSubType() == 1 && Player::Manager::GetInstance().IsValid(m_eToPlayer)) {
-            if (const auto* city = GetCity()) {
-                Localization::String szTypeName;
-                szTypeName = Localization::Lookup("LOC_DIPLOMACY_DEAL_CEDE_CITY");
-                szTypeName << city->GetName();
-                Platform::strcpy_s(pszBuffer, uiBufferSize, szTypeName.toUTF8());
-            }
-        }
-        return pszBuffer;
-    }
-    return pszBuffer;
-}
-
-// Linux XP2 RVA 0x3c00524
-uint Cities::ms_uiTypeHash = 0xd384eeb7;
-
-// Linux XP2 RVA 0x2c6f5f0
-Types Cities::GetValueCategory() const { return Types::CITIES; }
-
-// Linux XP2 RVA 0x2c6ec80
-Instance& Cities::operator=(const Instance& rhs) {
-    if (this != &rhs && GetType() == rhs.GetType()) {
-        Instance::operator=(rhs);
-    }
-    return *this;
-}
-
-// Linux XP2 RVA 0x2c6e510
-Cities::Cities() { SetCityID(~0u); }
-
-// Linux XP2 RVA 0x2c6e5f0
-void Cities::DoTurn(uint dealId) {}
-
-} // namespace GameCore::Diplomacy::Deal::Item
-
-namespace GameCore::Diplomacy::Deal::Item {
 
 Cities::~Cities() {}
 

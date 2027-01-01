@@ -1,15 +1,104 @@
 #include "Civ6/Src/GameCore/Core/Common/Map_UnitContainer.h"
+
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Allocators.h"
+
 #include "CivTech/Libs/Types/Types_Array.h"
+
 #include "CivTech/Libs/Types/Types_BlockAllocator.h"
+
 #include "CivTech/Libs/Types/Types_Vector.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.h"
 
 namespace Serialization {
 
 static const int UnitContainer_CurrentVersion = 1;
+
+} // namespace Serialization
+
+#include "Civ6/Src/GameCore/Shared/Serialization_Helpers.h"
+
+#include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
+#include "Civ6/Src/GameCore/Shared/Base/Game_EconomicManager.h"
+
+#include "CivTech/Libs/AutoVariable/FAutoVariable.h"
+
+#include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTreeUtility.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Memory.h"
+
+#include "Civ6/Src/GameCore/Interfaces/RecycledIDContainer.h"
+
+#include "CivTech/Libs/String/Common/String_Base.h"
+
+#include "CivTech/Libs/String/Common/String_Basic.h"
+
+#include "CivTech/Libs/String/Common/String_Buffer.h"
+
+#include "CivTech/Libs/Types/Types_Pair.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+
+#include <cstring>
+
+#include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+
+#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/MapGen/Start_Positioner.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/MapGen/MapAnalysis.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Map_IInstance.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
+
+#include "Civ6/Src/GameCore/Shared/GameAttribute.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/MapChanges.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/GameEffects.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/City_Buildings.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/City_CulturalIdentity.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/City_Religion.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/City_Growth.h"
+
+#include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Region.h"
+
+#include "Civ6/Src/GameCore/Shared/Reflection_BaseInstance.h"
+
+#include "CivTech/Libs/Localization/include/Localization.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Core_Component_Container.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Map_Utility.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Map_IInstance.inl"
+
+#include "CivTech/Libs/Types/Types_BaseMath.h"
+
+#include "CivTech/Libs/AutoVariable/FAutoArchive.h"
+
+#include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.h"
+
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
+
+namespace Serialization {
 
 // Linux XP2 RVA 0x2a4dab0
 OStream& operator<<(OStream& stream, const GameCore::Map::UnitContainer& value) {
@@ -44,41 +133,24 @@ IStream& operator>>(IStream& stream, GameCore::Map::UnitContainer& value) {
 
 } // namespace Serialization
 
-#include "Civ6/Src/GameCore/Shared/Serialization_Helpers.h"
-#include "CivTech/Libs/Platform/Common/Platform_Memory.h"
-#include "Civ6/Src/GameCore/Shared/Base/Game_EconomicManager.h"
-#include "CivTech/Libs/AutoVariable/FAutoVariable.h"
-#include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTreeUtility.h"
-#include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Memory.h"
-#include "Civ6/Src/GameCore/Interfaces/RecycledIDContainer.h"
-#include "CivTech/Libs/String/Common/String_Base.h"
-#include "CivTech/Libs/String/Common/String_Basic.h"
-#include "CivTech/Libs/String/Common/String_Buffer.h"
-#include "CivTech/Libs/Types/Types_Pair.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
-#include <cstring>
-
-namespace GameCore::Map {
-static const int SparseComponentIDGrid_CurrentVersion = 1;
-}
-
 namespace GameCore::Map {
 
-// Linux XP2 RVA 0x2a4ddc0
-void SparseComponentIDGrid::Clear() {
-    uint uiCount = m_uiWidth * m_uiHeight;
-    auto** ppkEntry = m_paEntries;
-    while (uiCount-- > 0) {
-        auto* pkEntry = *ppkEntry;
-        if (pkEntry) {
-            m_pkAllocator->Free(pkEntry);
-            *ppkEntry = nullptr;
-        }
-        ++ppkEntry;
-    }
+// Linux XP2 RVA 0x2a4df10
+SparseComponentIDGrid::SparseComponentIDGrid(
+    uint uiWidth, uint uiHeight, ComponentIDFixedVectorAllocator* pkAllocator) {
+    m_uiWidth = uiWidth;
+    m_uiHeight = uiHeight;
+    m_uiMaxIndex = uiHeight * uiWidth;
     m_uiNumAllocated = 0;
+    if (m_uiMaxIndex) {
+        m_paEntries = new (Platform::GetMemBlockType(),
+            C6_GAME_FILE(R"(Core\Common\Map_UnitContainer.cpp)", "Core/Common/Map_UnitContainer.cpp"),
+            95, 51, 0) ComponentIDFixedVector*[m_uiMaxIndex];
+        std::memset(m_paEntries, 0, m_uiMaxIndex * sizeof(*m_paEntries));
+    } else {
+        m_paEntries = nullptr;
+    }
+    m_pkAllocator = pkAllocator;
 }
 
 // Linux XP2 RVA 0x2a4dfa0
@@ -160,6 +232,21 @@ bool SparseComponentIDGrid::Contains(const GameCore::Player::ComponentID & id, i
     return false;
 }
 
+// Linux XP2 RVA 0x2a4ddc0
+void SparseComponentIDGrid::Clear() {
+    uint uiCount = m_uiWidth * m_uiHeight;
+    auto** ppkEntry = m_paEntries;
+    while (uiCount-- > 0) {
+        auto* pkEntry = *ppkEntry;
+        if (pkEntry) {
+            m_pkAllocator->Free(pkEntry);
+            *ppkEntry = nullptr;
+        }
+        ++ppkEntry;
+    }
+    m_uiNumAllocated = 0;
+}
+
 // Linux XP2 RVA 0x2a4e1a0
 void SparseComponentIDGrid::Clear(int x, int y) {
     const unsigned index = y * m_uiWidth + x;
@@ -168,43 +255,6 @@ void SparseComponentIDGrid::Clear(int x, int y) {
     if (cell) {
         m_pkAllocator->Free(cell);
         m_paEntries[index] = nullptr;
-    }
-}
-
-// Linux XP2 RVA 0x2a4df10
-SparseComponentIDGrid::SparseComponentIDGrid(
-    uint uiWidth, uint uiHeight, ComponentIDFixedVectorAllocator* pkAllocator) {
-    m_uiWidth = uiWidth;
-    m_uiHeight = uiHeight;
-    m_uiMaxIndex = uiHeight * uiWidth;
-    m_uiNumAllocated = 0;
-    if (m_uiMaxIndex) {
-        m_paEntries = new (Platform::GetMemBlockType(),
-            C6_GAME_FILE(R"(Core\Common\Map_UnitContainer.cpp)", "Core/Common/Map_UnitContainer.cpp"),
-            95, 51, 0) ComponentIDFixedVector*[m_uiMaxIndex];
-        std::memset(m_paEntries, 0, m_uiMaxIndex * sizeof(*m_paEntries));
-    } else {
-        m_paEntries = nullptr;
-    }
-    m_pkAllocator = pkAllocator;
-}
-
-// Linux XP2 RVA 0x2a4db70
-void SparseComponentIDGrid::Write(Serialization::OStream& stream) const {
-    stream << SparseComponentIDGrid_CurrentVersion;
-    stream << m_uiNumAllocated;
-    stream << m_uiMaxIndex;
-    const uint count = m_uiWidth * m_uiHeight;
-    uint i = 0;
-    if (count) {
-        auto** entry = m_paEntries;
-        for (; i < count; ++entry, ++i) {
-            auto* cell = *entry;
-            if (!cell) continue;
-            stream << i;
-            stream << static_cast<uint>(cell->size());
-            for (auto it = cell->begin(); it != cell->end(); ++it) stream << *it;
-        }
     }
 }
 
@@ -228,66 +278,33 @@ void SparseComponentIDGrid::Read(Serialization::IStream& stream) {
     }
 }
 
-} // namespace GameCore::Map
+static const int SparseComponentIDGrid_CurrentVersion = 1;
 
-#include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
-#include "Civ6/Src/GameCore/XP2/Common/MapGen/Start_Positioner.h"
-#include "Civ6/Src/GameCore/XP2/Common/MapGen/MapAnalysis.h"
-#include "Civ6/Src/GameCore/Core/Common/Map_IInstance.h"
-#include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
-#include "Civ6/Src/GameCore/Shared/GameAttribute.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/MapChanges.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/GameEffects.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_Buildings.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_CulturalIdentity.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_Religion.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_Growth.h"
-#include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Region.h"
-#include "Civ6/Src/GameCore/Shared/Reflection_BaseInstance.h"
-#include "CivTech/Libs/Localization/include/Localization.h"
-#include "Civ6/Src/GameCore/Core/Common/Core_Component_Container.h"
-#include "Civ6/Src/GameCore/Core/Common/Map_Utility.h"
-#include "Civ6/Src/GameCore/Core/Common/Map_IInstance.inl"
-#include "CivTech/Libs/Types/Types_BaseMath.h"
-#include "CivTech/Libs/AutoVariable/FAutoArchive.h"
-#include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
-
-namespace GameCore::Map {
+// Linux XP2 RVA 0x2a4db70
+void SparseComponentIDGrid::Write(Serialization::OStream& stream) const {
+    stream << SparseComponentIDGrid_CurrentVersion;
+    stream << m_uiNumAllocated;
+    stream << m_uiMaxIndex;
+    const uint count = m_uiWidth * m_uiHeight;
+    uint i = 0;
+    if (count) {
+        auto** entry = m_paEntries;
+        for (; i < count; ++entry, ++i) {
+            auto* cell = *entry;
+            if (!cell) continue;
+            stream << i;
+            stream << static_cast<uint>(cell->size());
+            for (auto it = cell->begin(); it != cell->end(); ++it) stream << *it;
+        }
+    }
+}
 
 // Linux XP2 RVA 0x2a4e1e0
 UnitContainer::UnitContainer()
     : m_uiWidth(0), m_uiHeight(0), m_kAllocator(::Platform::StaticHeapAllocator<51, 0>()) {}
 
-// Linux XP2 RVA 0x2a4dd00
-GameCore::Map::SparseComponentIDGrid * UnitContainer::AddLayer(uint layer) {
-    auto entry = m_aLayers.begin();
-    while (entry != m_aLayers.end()) {
-        if (entry->m_uiID == layer) return entry->m_pkGrid;
-        ++entry;
-    }
-    auto* grid = new SparseComponentIDGrid(m_uiWidth, m_uiHeight, &m_kAllocator);
-    SparseComponentIDGridEntry newEntry(layer, grid);
-    m_aLayers.push_back(std::move(newEntry));
-    return grid;
-}
-
 // Linux XP2 RVA 0x2a4e240
 UnitContainer::~UnitContainer() { DestroyLayers(); }
-
-// Linux XP2 RVA 0x2a4e270
-void UnitContainer::DestroyLayers() {
-    auto layer = m_aLayers.begin();
-    if (layer != m_aLayers.end()) {
-        do {
-            delete layer->m_pkGrid;
-            ++layer;
-        } while (layer != m_aLayers.end());
-    }
-    m_aLayers.clear();
-}
 
 // Linux XP2 RVA 0x2a4e350
 GameCore::Map::UnitContainer & UnitContainer::operator=(const GameCore::Map::UnitContainer & rhs) {
@@ -337,6 +354,18 @@ void UnitContainer::Initialize(uint width, uint height) {
 // Linux XP2 RVA 0x2a4e520
 void UnitContainer::Uninitialize() { DestroyLayers(); }
 
+// Linux XP2 RVA 0x2a4e270
+void UnitContainer::DestroyLayers() {
+    auto layer = m_aLayers.begin();
+    if (layer != m_aLayers.end()) {
+        do {
+            delete layer->m_pkGrid;
+            ++layer;
+        } while (layer != m_aLayers.end());
+    }
+    m_aLayers.clear();
+}
+
 // Linux XP2 RVA 0x2a4e530
 int UnitContainer::GetLayerCount() const { return static_cast<int>(m_aLayers.size()); }
 
@@ -356,6 +385,19 @@ int UnitContainer::GetLayerIDIndex(uint layer) const {
 uint UnitContainer::GetLayerIndexID(int index) const {
     return index >= 0 && index < static_cast<int>(m_aLayers.size())
         ? m_aLayers[index].GetID() : UINT32_MAX;
+}
+
+// Linux XP2 RVA 0x2a4dd00
+GameCore::Map::SparseComponentIDGrid * UnitContainer::AddLayer(uint layer) {
+    auto entry = m_aLayers.begin();
+    while (entry != m_aLayers.end()) {
+        if (entry->m_uiID == layer) return entry->m_pkGrid;
+        ++entry;
+    }
+    auto* grid = new SparseComponentIDGrid(m_uiWidth, m_uiHeight, &m_kAllocator);
+    SparseComponentIDGridEntry newEntry(layer, grid);
+    m_aLayers.push_back(std::move(newEntry));
+    return grid;
 }
 
 // Linux XP2 RVA 0x2a4e660
@@ -421,18 +463,6 @@ uint UnitContainer::RemoveUnit(const GameCore::Player::ComponentID & id, int x, 
     return last;
 }
 
-// Linux XP2 RVA 0x2a4eb20
-bool UnitContainer::ChangeUnitLayer(const GameCore::Player::ComponentID & id, const GameCore::PlotCoord & p,
-                                    uint from, uint to) {
-    const bool removedFromDefaultLayer = RemoveUnit(id, p, from) == 0;
-    if (removedFromDefaultLayer)
-        --GameCore::Map::EditInstance().EditPlot(p)->m_kVariants.m_cUnitCount;
-    AddUnit(id, p, to);
-    if (to == 0)
-        ++GameCore::Map::EditInstance().EditPlot(p)->m_kVariants.m_cUnitCount;
-    return true;
-}
-
 // Linux XP2 RVA 0x2a4e8f0
 bool UnitContainer::IsUnitAt(const GameCore::Player::ComponentID & id, int x, int y, uint layer) const {
     if (layer != UINT32_MAX) {
@@ -482,11 +512,29 @@ int UnitContainer::GetUnitCountByIndex(int x, int y, int index) const {
     return 0;
 }
 
+// Linux XP2 RVA 0x2a4eb20
+bool UnitContainer::ChangeUnitLayer(const GameCore::Player::ComponentID & id, const GameCore::PlotCoord & p,
+                                    uint from, uint to) {
+    const bool removedFromDefaultLayer = RemoveUnit(id, p, from) == 0;
+    if (removedFromDefaultLayer)
+        --GameCore::Map::EditInstance().EditPlot(p)->m_kVariants.m_cUnitCount;
+    AddUnit(id, p, to);
+    if (to == 0)
+        ++GameCore::Map::EditInstance().EditPlot(p)->m_kVariants.m_cUnitCount;
+    return true;
+}
+
 // Linux XP2 RVA 0x2a4eb90
 void UnitContainer::Clear() {
     for (auto itr = m_aLayers.begin(); itr != m_aLayers.end(); ++itr) {
         itr->m_pkGrid->Clear();
     }
+}
+
+// Linux XP2 RVA 0x2a4ebe0
+AutoVariableString UnitContainer::toString() const {
+    AutoVariableString text;
+    return text;
 }
 
 } // namespace GameCore::Map
@@ -496,16 +544,6 @@ AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Map
     saveTo += readFrom.toString();
     return saveTo;
 }
-
-namespace GameCore::Map {
-
-// Linux XP2 RVA 0x2a4ebe0
-AutoVariableString UnitContainer::toString() const {
-    AutoVariableString text;
-    return text;
-}
-
-} // namespace GameCore::Map
 
 namespace GameCore::Map {
 

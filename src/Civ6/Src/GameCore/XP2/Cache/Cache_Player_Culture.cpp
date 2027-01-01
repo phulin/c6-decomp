@@ -1,106 +1,243 @@
 #include "Civ6/Src/GameCore/XP2/Common/Player_Bonuses.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameCoreTypes_Conversion.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
 #include "Civ6/Src/GameCore/Core/Lua/Lua_Utility.h"
+
 #include "Civ6/Src/GameCore/Shared/Optional.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariable.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Culture.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Culture.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Culture.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_City_EventStream.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Culture_EventStream.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerCulture_Reflection.h"
+
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Control_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Region.h"
+
 #include "CivTech/Libs/Localization/include/Localization.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Trade_Graph.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Core_Component.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Core_Component_Container.h"
+
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
+
 #include "Civ6/Src/GameCore/Shared/GameAttribute.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_BuildQueue.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Buildings.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Culture.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Districts.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Growth.h"
+
 #include "Civ6/Src/GameCore/Core/Common/City_IInstance.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/CityOperations/City_Operations_Build.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Power.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Religion.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Resources.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.inl"
+
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_UnitContainer.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ParentPtr.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+
 #include "Civ6/Src/GameCore/Shared/SharedParameters.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities_Queue.h"
+
 #include "CivTech/Libs/Types/Types_BaseMath.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchive.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.h"
+
 #include "CivTech/Libs/String/Common/String_Basic.h"
+
 #include "CivTech/Libs/String/Common/String_PaletteAllocator.h"
+
 #include "CivTech/Libs/Types/Types_BlockAllocator.h"
+
 #include "CivTech/Libs/Types/Types_Vector.h"
+
 #include "CivTech/Libs/Types/Types_Pair.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+
 #include "CivTech/Libs/Types/Types_FastDelegate.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Plot_CityAttributes.h"
+
 #include "Civ6/Src/GameCore/Shared/Reporting_Event.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Cities.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/Start_Positioner.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_Utility.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/MapAnalysis.h"
+
 #include "Civ6/Src/GameCore/Core/Common/City_CManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Dispatcher.h"
+
 #include "Civ6/Src/GameCore/Core/Cache/Cache_Context_Instance.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_IUtility.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_City_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_City_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_City_BuildQueue_EventStream.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_City_Citizens_EventStream.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Cache_EventStreamNodePolicy.h"
+
 #include "Civ6/Src/GameCore/Core/Cache/Cache_Map_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Cache/Cache_Plot_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Cities.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Treasury_EventStream.h"
+
 #include "Civ6/Src/GameCore/Core/Cache/Cache_System_EventStream_IComponentManager.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Events.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Messages/Messages_CityOperation.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_TeleportTo.h"
+
 #include "Civ6/Src/GameCore/Core/Common/City_CInstance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Citizens.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Combat.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_CulturalIdentity.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Gold.h"
+
 #include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_BaseHandler.h"
+
 #include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_Request.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Messages/Messages_BaseMessage.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Player_Reflection.h"
+
 #include "CivTech/Libs/Types/Types_Array.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Resources.h"
 
+#include <cstring>
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Messages/Messages_CivicsCommand.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Messages/Messages_Manager.h"
+
+using Heap = ::Types::LinearAlloc::Default<1, 0>;
+
+using VisibilityList = ::Types::Vector<GameCore::DiplomaticVisibilityTypes, Heap>;
+
+using CityResourceList = ::Types::Vector<GameCore::Player::CityResource, Heap>;
+
 namespace GameCore::Cache::Player {
+
+// Linux XP2 RVA 0x27ca080
+Culture::Culture(GameCore::Cache::Player::Instance* pkPlayer) : m_pkPlayer(pkPlayer) {}
+
+bool Culture::IsDominantOver(PlayerTypes player) const {
+    return GameCore::Context::Globals::GetPlayer(m_pkPlayer->GetID()).GetCulture().IsDominantOver(player);
+}
+
+bool Culture::IsPolicyActive(HashID hash) const {
+    const auto policy = GameCore::Types::GetIndexT<PolicyTypes>(hash);
+    return policy != PolicyTypes(-1) &&
+        GameCore::Context::Globals::GetPlayer(m_pkPlayer->GetID()).GetCulture().IsPolicyActive(policy);
+}
+
+std::string Culture::GetCultureYieldToolTip() const {
+    return m_kValues.m_CultureYield.GenerateToolTip();
+}
+
+// Linux XP2 RVA 0x27ca0d0
+void Culture::Initialize(const GameCore::Player::Culture* pkSource, bool) { Update(pkSource, false, false); }
 
 // Linux XP2 RVA 0x27ca140
 void Culture::Uninitialize() {
     m_kValues.m_kCivicsQueue.clear();
+}
+
+// Linux XP2 RVA 0x27ca0e0
+void Culture::Update(const GameCore::Player::Culture* pkCulture, bool, bool bSyncCheck) {
+    if (bSyncCheck) Check(pkCulture, m_kValues);
+    Fill(pkCulture, m_kValues);
+    GetTurnsLeftForCivics(pkCulture, m_TurnsLeftForCivic, m_kValues.m_CultureYield.Value());
 }
 
 // Linux XP2 RVA 0x27ca470
@@ -109,76 +246,6 @@ void Culture::Update(const GameCore::Cache::PlayerCulture::EventStream::Entry & 
     m_kValues.m_kCivicsQueue = event.m_kValues.m_kCivicsQueue;
     m_TurnsLeftForCivic = event.m_TurnsLeftForCivic;
 }
-
-// Linux XP2 RVA 0x27ca5e0
-int Culture::GetStaycationers() const {
-    return m_kValues.m_Variants.m_iStaycationers;
-}
-
-// Linux XP2 RVA 0x27ca5f0
-int Culture::GetTouristsTo() const {
-    return m_kValues.m_Variants.m_iTouristsTo;
-}
-
-// Linux XP2 RVA 0x27ca6d0
-int Culture::GetCurrentGovernment() const {
-    return m_kValues.m_Variants.m_iCurrentGovernment;
-}
-
-// Linux XP2 RVA 0x27ca6e0
-bool Culture::IsInAnarchy() const {
-    return m_kValues.m_Variants.m_bAnarchy;
-}
-
-// Linux XP2 RVA 0x27ca6f0
-int Culture::GetNumPolicySlots() const {
-    return m_kValues.m_Variants.m_iNumPolicySlots;
-}
-
-// Linux XP2 RVA 0x27ca700
-int Culture::GetNumPolicySlotsOpen() const {
-    return m_kValues.m_Variants.m_iNumPolicySlotsOpen;
-}
-
-// Linux XP2 RVA 0x27ca710
-int Culture::GetNumPoliciesUnlocked() const {
-    return m_kValues.m_Variants.m_iNumPoliciesUnlocked;
-}
-
-// Linux XP2 RVA 0x27cada0
-int Culture::GetProgressingCivic() const {
-    return static_cast<int>(m_kValues.m_Variants.m_iProgressingCivic);
-}
-
-// Linux XP2 RVA 0x27cadb0
-int Culture::GetTurnsLeft(GameCore::CivicTypes civic) const {
-    const int index = static_cast<int>(civic);
-    if (index < 0 || index >= static_cast<int>(m_TurnsLeftForCivic.size())) return -1;
-    return m_TurnsLeftForCivic[index];
-}
-
-// Linux XP2 RVA 0x27cb030
-bool Culture::DoesLockExist(GameCore::PolicyTypes) const {
-    return true;
-}
-
-// Linux XP2 RVA 0x27cb040
-bool Culture::DoesLockExist(GameCore::GovernmentTypes) const {
-    return true;
-}
-
-// Linux XP2 RVA 0x27ca580
-GameCore::FixedPoint Culture::GetCultureYield() const {
-    return m_kValues.m_CultureYield.Value();
-}
-
-// Linux XP2 RVA 0x27ca5c0
-GameCore::FixedPoint Culture::GetLifetimeCulture() const {
-    return m_kValues.m_Variants.m_xLifetimeCulture;
-}
-
-// Linux XP2 RVA 0x27ca080
-Culture::Culture(GameCore::Cache::Player::Instance* pkPlayer) : m_pkPlayer(pkPlayer) {}
 
 // Linux XP2 RVA 0x27ca4d0
 void Culture::Fill(const GameCore::Player::Culture * pkCulture, GameCore::PlayerCulture::Reflection::Variants1 * pkBuffer) {
@@ -194,23 +261,6 @@ void Culture::Fill(const GameCore::Player::Culture * pkCulture, GameCore::Player
     pkBuffer->m_iTurnsLeft = pkCulture->GetTurnsLeftOnCurrentCivic();
     pkBuffer->m_iExtraTradeRouteTourismModifier = pkCulture->GetExtraTradeRouteTourismModifier();
 }
-
-// Linux XP2 RVA 0x27ca3f0
-void Culture::GetTurnsLeftForCivics(const GameCore::Player::Culture * pkCulture, std::vector<int> & rTurnsLeftForCivic, GameCore::FixedPoint xCultureYield) {
-    const uint count = GameCore::Game::Culture::Get().GetNumCivics();
-    rTurnsLeftForCivic.resize(count);
-    for (uint i = 0; i < count; ++i)
-        rTurnsLeftForCivic[i] = pkCulture->GetTurnsLeft(static_cast<CivicTypes>(i), xCultureYield);
-}
-
-} // namespace GameCore::Cache::Player
-
-#include <cstring>
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
-#include "Civ6/Src/GameCore/Core/Common/Messages/Messages_CivicsCommand.h"
-#include "Civ6/Src/GameCore/Core/Common/Messages/Messages_Manager.h"
-
-namespace GameCore::Cache::Player {
 
 // Linux XP2 RVA 0x27ca1f0
 void Culture::Fill(const GameCore::Player::Culture * pkCulture, Culture::Values & kValues) {
@@ -251,6 +301,103 @@ void Culture::Fill(const GameCore::Player::Culture * pkCulture, Culture::Values 
     kValues.m_aActivePolicies = pkCulture->m_aActivePolicies.get();
 }
 
+// Linux XP2 RVA 0x27ca150
+void Culture::Check(const GameCore::Player::Culture* pkCulture, const Values& kValues) {
+    Values kCurrent;
+    Fill(pkCulture, kCurrent);
+    const auto sOld = kValues.m_CultureYield.GenerateToolTip();
+    const auto sNew = kCurrent.m_CultureYield.GenerateToolTip();
+}
+
+// Linux XP2 RVA 0x27ca3f0
+void Culture::GetTurnsLeftForCivics(const GameCore::Player::Culture * pkCulture, std::vector<int> & rTurnsLeftForCivic, GameCore::FixedPoint xCultureYield) {
+    const uint count = GameCore::Game::Culture::Get().GetNumCivics();
+    rTurnsLeftForCivic.resize(count);
+    for (uint i = 0; i < count; ++i)
+        rTurnsLeftForCivic[i] = pkCulture->GetTurnsLeft(static_cast<CivicTypes>(i), xCultureYield);
+}
+
+// Linux XP2 RVA 0x27ca580
+GameCore::FixedPoint Culture::GetCultureYield() const {
+    return m_kValues.m_CultureYield.Value();
+}
+
+// Linux XP2 RVA 0x27ca5c0
+GameCore::FixedPoint Culture::GetLifetimeCulture() const {
+    return m_kValues.m_Variants.m_xLifetimeCulture;
+}
+
+// Linux XP2 RVA 0x27ca5e0
+int Culture::GetStaycationers() const {
+    return m_kValues.m_Variants.m_iStaycationers;
+}
+
+// Linux XP2 RVA 0x27ca5f0
+int Culture::GetTouristsTo() const {
+    return m_kValues.m_Variants.m_iTouristsTo;
+}
+
+// Linux XP2 RVA 0x27ca600
+int Culture::GetTouristsFrom(GameCore::PlayerTypes ePlayer) const {
+    return GameCore::Context::Globals::GetPlayer(m_pkPlayer->GetID()).GetCulture().GetTouristsFrom(ePlayer);
+}
+
+// Linux XP2 RVA 0x27ca630
+Localization::String Culture::GetTouristsFromTooltip(GameCore::PlayerTypes ePlayer) const {
+    return GameCore::Context::Globals::GetPlayer(m_pkPlayer->GetID()).GetCulture().GetTouristsFromTooltip(ePlayer);
+}
+
+// Linux XP2 RVA 0x27ca670
+int Culture::GetTurnsUntilDominant(GameCore::PlayerTypes ePlayer) const {
+    return GameCore::Context::Globals::GetPlayer(m_pkPlayer->GetID()).GetCulture().GetTurnsUntilDominant(ePlayer);
+}
+
+// Linux XP2 RVA 0x27ca6a0
+int Culture::GetTurnsUntilVictory() const {
+    return GameCore::Context::Globals::GetPlayer(m_pkPlayer->GetID()).GetCulture().GetTurnsUntilVictory();
+}
+
+// Linux XP2 RVA 0x27ca6d0
+int Culture::GetCurrentGovernment() const {
+    return m_kValues.m_Variants.m_iCurrentGovernment;
+}
+
+// Linux XP2 RVA 0x27ca6e0
+bool Culture::IsInAnarchy() const {
+    return m_kValues.m_Variants.m_bAnarchy;
+}
+
+// Linux XP2 RVA 0x27ca6f0
+int Culture::GetNumPolicySlots() const {
+    return m_kValues.m_Variants.m_iNumPolicySlots;
+}
+
+// Linux XP2 RVA 0x27ca700
+int Culture::GetNumPolicySlotsOpen() const {
+    return m_kValues.m_Variants.m_iNumPolicySlotsOpen;
+}
+
+// Linux XP2 RVA 0x27ca710
+int Culture::GetNumPoliciesUnlocked() const {
+    return m_kValues.m_Variants.m_iNumPoliciesUnlocked;
+}
+
+// Linux XP2 RVA 0x27ca720
+bool Culture::IsPolicyUnlocked(GameCore::HashID ePolicyHash) const {
+    const auto indexT = GameCore::Types::GetIndexT<GameCore::PolicyTypes>(ePolicyHash);
+    auto& culture = GameCore::Context::Globals::GetPlayer(m_pkPlayer->GetID()).GetCulture();
+    if (indexT == static_cast<GameCore::PolicyTypes>(-1) || (culture.DoesLockExist(indexT) && !culture.IsPolicyUnlocked(indexT))) return false;
+    return true;
+}
+
+// Linux XP2 RVA 0x27ca780
+bool Culture::CanPolicyBeSlotted(GameCore::HashID ePolicyHash) const {
+    const auto indexT = GameCore::Types::GetIndexT<GameCore::PolicyTypes>(ePolicyHash);
+    auto& culture = GameCore::Context::Globals::GetPlayer(m_pkPlayer->GetID()).GetCulture();
+    if (indexT == static_cast<GameCore::PolicyTypes>(-1) || (culture.DoesLockExist(indexT) && !culture.CanPolicyBeSlotted(indexT, culture.GetCurrentGovernment()))) return false;
+    return true;
+}
+
 // Linux XP2 RVA 0x27ca7f0
 bool Culture::IsPolicyObsolete(GameCore::HashID ePolicyHash) const {
     const auto policy = GameCore::Types::GetIndexT<GameCore::PolicyTypes>(ePolicyHash);
@@ -259,6 +406,25 @@ bool Culture::IsPolicyObsolete(GameCore::HashID ePolicyHash) const {
         if (culture.IsPolicyObsolete(policy)) return true;
     }
     return false;
+}
+
+// Linux XP2 RVA 0x27ca890
+bool Culture::IsPolicyBanned(GameCore::HashID ePolicyHash) const {
+    const auto indexT = GameCore::Types::GetIndexT<GameCore::PolicyTypes>(ePolicyHash);
+    return indexT != static_cast<GameCore::PolicyTypes>(-1) &&
+        GameCore::Context::Globals::GetPlayer(m_pkPlayer->GetID()).GetCulture().IsPolicyBanned(indexT);
+}
+
+// Linux XP2 RVA 0x27ca8e0
+GameCore::GovernmentSlotTypes Culture::GetSlotType(int iSlotIndex) const {
+    if (iSlotIndex >= static_cast<int>(m_kValues.m_aActivePolicies.size())) return static_cast<GameCore::GovernmentSlotTypes>(-1);
+    return m_kValues.m_aActivePolicies[iSlotIndex].m_eSlotType;
+}
+
+// Linux XP2 RVA 0x27ca920
+GameCore::PolicyTypes Culture::GetSlotPolicy(int iSlotIndex) const {
+    if (iSlotIndex >= static_cast<int>(m_kValues.m_aActivePolicies.size())) return static_cast<GameCore::PolicyTypes>(-1);
+    return m_kValues.m_aActivePolicies[iSlotIndex].m_ePolicyType;
 }
 
 // Linux XP2 RVA 0x27ca960
@@ -296,6 +462,16 @@ bool Culture::RequestClearSlot(int iSlotIndex) const {
     return false;
 }
 
+// Linux XP2 RVA 0x27caaf0
+int Culture::GetEnactPolicyCost(GameCore::HashID ePolicyHash) const {
+    const auto indexT = GameCore::Types::GetIndexT<GameCore::PolicyTypes>(ePolicyHash);
+    if (indexT != static_cast<GameCore::PolicyTypes>(-1)) {
+        auto& culture = GameCore::Context::Globals::GetPlayer(m_pkPlayer->GetID()).GetCulture();
+        return culture.GetEnactPolicyCost(indexT);
+    }
+    return 0;
+}
+
 // Linux XP2 RVA 0x27cab40
 bool Culture::CanSlotPolicy(GameCore::HashID ePolicyHash, int iSlotIndex) const {
     const auto policy = GameCore::Types::GetIndexT<GameCore::PolicyTypes>(ePolicyHash);
@@ -303,6 +479,14 @@ bool Culture::CanSlotPolicy(GameCore::HashID ePolicyHash, int iSlotIndex) const 
         return GameCore::Context::Globals::GetPlayer(m_pkPlayer->GetID()).GetCulture().CanSlotPolicy(policy, iSlotIndex);
     }
     return false;
+}
+
+// Linux XP2 RVA 0x27cab90
+bool Culture::IsGovernmentUnlocked(GameCore::HashID governmentHash) const {
+    const auto indexT = GameCore::Types::GetIndexT<GameCore::GovernmentTypes>(governmentHash);
+    auto& culture = GameCore::Context::Globals::GetPlayer(m_pkPlayer->GetID()).GetCulture();
+    if (indexT == static_cast<GameCore::GovernmentTypes>(-1) || (culture.DoesLockExist(indexT) && !culture.IsGovernmentUnlocked(indexT))) return false;
+    return true;
 }
 
 // Linux XP2 RVA 0x27cabf0
@@ -313,6 +497,11 @@ int Culture::GetAnarchyTurns(GameCore::GovernmentTypes eGovernment) const {
 // Linux XP2 RVA 0x27cac20
 int Culture::GetAnarchyEndTurn() const {
     return GameCore::Context::Globals::GetPlayer(m_pkPlayer->GetID()).GetCulture().GetAnarchyEndTurn();
+}
+
+// Linux XP2 RVA 0x27cac50
+int Culture::GetPolicyToUnlock(GameCore::BuildingTypes eBuilding) const {
+    return GameCore::Context::Globals::GetPlayer(m_pkPlayer->GetID()).GetCulture().GetPolicyToUnlock(eBuilding);
 }
 
 // Linux XP2 RVA 0x27cac80
@@ -346,6 +535,24 @@ bool Culture::RequestChangeGovernment(GameCore::HashID governmentHash) const {
         }
     }
     return false;
+}
+
+// Linux XP2 RVA 0x27cada0
+int Culture::GetProgressingCivic() const {
+    return static_cast<int>(m_kValues.m_Variants.m_iProgressingCivic);
+}
+
+// Linux XP2 RVA 0x27cadb0
+int Culture::GetTurnsLeft(GameCore::CivicTypes civic) const {
+    const int index = static_cast<int>(civic);
+    if (index < 0 || index >= static_cast<int>(m_TurnsLeftForCivic.size())) return -1;
+    return m_TurnsLeftForCivic[index];
+}
+
+// Linux XP2 RVA 0x27cade0
+int Culture::GetCultureCost(GameCore::CivicTypes eCivic) const {
+    if (eCivic != static_cast<GameCore::CivicTypes>(-1)) return GameCore::Context::Globals::GetPlayer(m_pkPlayer->GetID()).GetCulture().GetCultureCost(eCivic);
+    return -1;
 }
 
 // Linux XP2 RVA 0x27cae20
@@ -394,137 +601,13 @@ void Culture::SetGovernmentChangeConsidered(bool bNewValue) {
     GameCore::Context::Globals::EditPlayer(m_pkPlayer->GetID()).EditCulture().SetGovernmentChangeConsidered(bNewValue);
 }
 
-Culture::~Culture() = default;
-}
-
-namespace GameCore::Cache::Player {
-
-// Linux XP2 RVA 0x27cb120
-GameCore::BuildingTypes Culture::GetAutoThemedBuilding() const {
-    return GameCore::Context::Globals::GetPlayer(m_pkPlayer->GetID()).GetCulture().GetAutoThemedBuilding();
-}
-
-// Linux XP2 RVA 0x27cade0
-int Culture::GetCultureCost(GameCore::CivicTypes eCivic) const {
-    if (eCivic != static_cast<GameCore::CivicTypes>(-1)) return GameCore::Context::Globals::GetPlayer(m_pkPlayer->GetID()).GetCulture().GetCultureCost(eCivic);
-    return -1;
-}
-
 // Linux XP2 RVA 0x27cafd0
 int Culture::GetFlatBonus(GameCore::GovernmentBonusTypes eBonus) const {
     return GameCore::Player::Bonuses::Get(m_pkPlayer->GetID()).GetFlatBonus(eBonus);
 }
 
-// Linux XP2 RVA 0x27cb180
-void Culture::GetGreatWorksInCity(uint cityID, GameCore::Player::Culture::GreatWorkList & kList) {
-    GameCore::Context::Globals::GetPlayer(m_pkPlayer->GetID()).GetCulture().GetGreatWorksInCity(cityID, kList);
-}
-
-// Linux XP2 RVA 0x27cac50
-int Culture::GetPolicyToUnlock(GameCore::BuildingTypes eBuilding) const {
-    return GameCore::Context::Globals::GetPlayer(m_pkPlayer->GetID()).GetCulture().GetPolicyToUnlock(eBuilding);
-}
-
-// Linux XP2 RVA 0x27cb0c0
-int Culture::GetTourismAt(int iPlotIndex) const {
-    return GameCore::Context::Globals::GetPlayer(m_pkPlayer->GetID()).GetCulture().GetTourismAt(iPlotIndex, nullptr);
-}
-
-// Linux XP2 RVA 0x27cb080
-Localization::String Culture::GetTourismTooltipAt(int iPlotIndex) const {
-    return GameCore::Context::Globals::GetPlayer(m_pkPlayer->GetID()).GetCulture().GetTourismTooltipAt(iPlotIndex);
-}
-
-// Linux XP2 RVA 0x27cb050
-int Culture::GetTouristsAt(int iPlotIndex) const {
-    return GameCore::Context::Globals::GetPlayer(m_pkPlayer->GetID()).GetCulture().GetTouristsAt(iPlotIndex);
-}
-
-// Linux XP2 RVA 0x27ca600
-int Culture::GetTouristsFrom(GameCore::PlayerTypes ePlayer) const {
-    return GameCore::Context::Globals::GetPlayer(m_pkPlayer->GetID()).GetCulture().GetTouristsFrom(ePlayer);
-}
-
-// Linux XP2 RVA 0x27ca630
-Localization::String Culture::GetTouristsFromTooltip(GameCore::PlayerTypes ePlayer) const {
-    return GameCore::Context::Globals::GetPlayer(m_pkPlayer->GetID()).GetCulture().GetTouristsFromTooltip(ePlayer);
-}
-
-// Linux XP2 RVA 0x27ca670
-int Culture::GetTurnsUntilDominant(GameCore::PlayerTypes ePlayer) const {
-    return GameCore::Context::Globals::GetPlayer(m_pkPlayer->GetID()).GetCulture().GetTurnsUntilDominant(ePlayer);
-}
-
-// Linux XP2 RVA 0x27ca6a0
-int Culture::GetTurnsUntilVictory() const {
-    return GameCore::Context::Globals::GetPlayer(m_pkPlayer->GetID()).GetCulture().GetTurnsUntilVictory();
-}
-
-// Linux XP2 RVA 0x27cb150
-bool Culture::IsEverAutoThemable(GameCore::BuildingTypes eBuilding) const {
-    return GameCore::Context::Globals::GetPlayer(m_pkPlayer->GetID()).GetCulture().IsEverAutoThemable(eBuilding);
-}
-
-// Linux XP2 RVA 0x27ca780
-bool Culture::CanPolicyBeSlotted(GameCore::HashID ePolicyHash) const {
-    const auto indexT = GameCore::Types::GetIndexT<GameCore::PolicyTypes>(ePolicyHash);
-    auto& culture = GameCore::Context::Globals::GetPlayer(m_pkPlayer->GetID()).GetCulture();
-    if (indexT == static_cast<GameCore::PolicyTypes>(-1) || (culture.DoesLockExist(indexT) && !culture.CanPolicyBeSlotted(indexT, culture.GetCurrentGovernment()))) return false;
-    return true;
-}
-
-// Linux XP2 RVA 0x27caaf0
-int Culture::GetEnactPolicyCost(GameCore::HashID ePolicyHash) const {
-    const auto indexT = GameCore::Types::GetIndexT<GameCore::PolicyTypes>(ePolicyHash);
-    if (indexT != static_cast<GameCore::PolicyTypes>(-1)) {
-        auto& culture = GameCore::Context::Globals::GetPlayer(m_pkPlayer->GetID()).GetCulture();
-        return culture.GetEnactPolicyCost(indexT);
-    }
-    return 0;
-}
-
-// Linux XP2 RVA 0x27ca920
-GameCore::PolicyTypes Culture::GetSlotPolicy(int iSlotIndex) const {
-    if (iSlotIndex >= static_cast<int>(m_kValues.m_aActivePolicies.size())) return static_cast<GameCore::PolicyTypes>(-1);
-    return m_kValues.m_aActivePolicies[iSlotIndex].m_ePolicyType;
-}
-
-// Linux XP2 RVA 0x27ca8e0
-GameCore::GovernmentSlotTypes Culture::GetSlotType(int iSlotIndex) const {
-    if (iSlotIndex >= static_cast<int>(m_kValues.m_aActivePolicies.size())) return static_cast<GameCore::GovernmentSlotTypes>(-1);
-    return m_kValues.m_aActivePolicies[iSlotIndex].m_eSlotType;
-}
-
-// Linux XP2 RVA 0x27cab90
-bool Culture::IsGovernmentUnlocked(GameCore::HashID governmentHash) const {
-    const auto indexT = GameCore::Types::GetIndexT<GameCore::GovernmentTypes>(governmentHash);
-    auto& culture = GameCore::Context::Globals::GetPlayer(m_pkPlayer->GetID()).GetCulture();
-    if (indexT == static_cast<GameCore::GovernmentTypes>(-1) || (culture.DoesLockExist(indexT) && !culture.IsGovernmentUnlocked(indexT))) return false;
-    return true;
-}
-
-// Linux XP2 RVA 0x27ca890
-bool Culture::IsPolicyBanned(GameCore::HashID ePolicyHash) const {
-    const auto indexT = GameCore::Types::GetIndexT<GameCore::PolicyTypes>(ePolicyHash);
-    return indexT != static_cast<GameCore::PolicyTypes>(-1) &&
-        GameCore::Context::Globals::GetPlayer(m_pkPlayer->GetID()).GetCulture().IsPolicyBanned(indexT);
-}
-
-// Linux XP2 RVA 0x27ca720
-bool Culture::IsPolicyUnlocked(GameCore::HashID ePolicyHash) const {
-    const auto indexT = GameCore::Types::GetIndexT<GameCore::PolicyTypes>(ePolicyHash);
-    auto& culture = GameCore::Context::Globals::GetPlayer(m_pkPlayer->GetID()).GetCulture();
-    if (indexT == static_cast<GameCore::PolicyTypes>(-1) || (culture.DoesLockExist(indexT) && !culture.IsPolicyUnlocked(indexT))) return false;
-    return true;
-}
-
 // Linux XP2 RVA 0x27caff0
 int Culture::GetIncrementingBonus(GameCore::GovernmentBonusTypes eBonus) const {
-    return 0;
-}
-
-// Linux XP2 RVA 0x27cb010
-int Culture::GetIncrementingBonusIncrement(GameCore::GovernmentBonusTypes eBonus) const {
     return 0;
 }
 
@@ -533,75 +616,78 @@ int Culture::GetIncrementingBonusInterval(GameCore::GovernmentBonusTypes eBonus)
     return 1;
 }
 
+// Linux XP2 RVA 0x27cb010
+int Culture::GetIncrementingBonusIncrement(GameCore::GovernmentBonusTypes eBonus) const {
+    return 0;
+}
+
 // Linux XP2 RVA 0x27cb020
 int Culture::GetIncrementingBonusTurnsUntilNext(GameCore::GovernmentBonusTypes eBonus) const {
     return 1;
 }
 
-} // namespace GameCore::Cache::Player
-
-
-namespace GameCore::Cache::Player {
-
-bool Culture::IsDominantOver(PlayerTypes player) const {
-    return GameCore::Context::Globals::GetPlayer(m_pkPlayer->GetID()).GetCulture().IsDominantOver(player);
+// Linux XP2 RVA 0x27cb030
+bool Culture::DoesLockExist(GameCore::PolicyTypes) const {
+    return true;
 }
 
-bool Culture::IsPolicyActive(HashID hash) const {
-    const auto policy = GameCore::Types::GetIndexT<PolicyTypes>(hash);
-    return policy != PolicyTypes(-1) &&
-        GameCore::Context::Globals::GetPlayer(m_pkPlayer->GetID()).GetCulture().IsPolicyActive(policy);
+// Linux XP2 RVA 0x27cb040
+bool Culture::DoesLockExist(GameCore::GovernmentTypes) const {
+    return true;
 }
 
-} // namespace GameCore::Cache::Player
-
-
-namespace GameCore::Cache::Player {
-
-std::string Culture::GetCultureYieldToolTip() const {
-    return m_kValues.m_CultureYield.GenerateToolTip();
+// Linux XP2 RVA 0x27cb050
+int Culture::GetTouristsAt(int iPlotIndex) const {
+    return GameCore::Context::Globals::GetPlayer(m_pkPlayer->GetID()).GetCulture().GetTouristsAt(iPlotIndex);
 }
 
-} // namespace GameCore::Cache::Player
-
-namespace GameCore::Cache::Player {
-
-// Linux XP2 RVA 0x27ca0d0
-void Culture::Initialize(const GameCore::Player::Culture* pkSource, bool) { Update(pkSource, false, false); }
-
-// Linux XP2 RVA 0x27ca0e0
-void Culture::Update(const GameCore::Player::Culture* pkCulture, bool, bool bSyncCheck) {
-    if (bSyncCheck) Check(pkCulture, m_kValues);
-    Fill(pkCulture, m_kValues);
-    GetTurnsLeftForCivics(pkCulture, m_TurnsLeftForCivic, m_kValues.m_CultureYield.Value());
+// Linux XP2 RVA 0x27cb080
+Localization::String Culture::GetTourismTooltipAt(int iPlotIndex) const {
+    return GameCore::Context::Globals::GetPlayer(m_pkPlayer->GetID()).GetCulture().GetTourismTooltipAt(iPlotIndex);
 }
 
-// Linux XP2 RVA 0x27ca150
-void Culture::Check(const GameCore::Player::Culture* pkCulture, const Values& kValues) {
-    Values kCurrent;
-    Fill(pkCulture, kCurrent);
-    const auto sOld = kValues.m_CultureYield.GenerateToolTip();
-    const auto sNew = kCurrent.m_CultureYield.GenerateToolTip();
+// Linux XP2 RVA 0x27cb0c0
+int Culture::GetTourismAt(int iPlotIndex) const {
+    return GameCore::Context::Globals::GetPlayer(m_pkPlayer->GetID()).GetCulture().GetTourismAt(iPlotIndex, nullptr);
+}
+
+Culture::~Culture() = default;
+
+// Linux XP2 RVA 0x27cb120
+GameCore::BuildingTypes Culture::GetAutoThemedBuilding() const {
+    return GameCore::Context::Globals::GetPlayer(m_pkPlayer->GetID()).GetCulture().GetAutoThemedBuilding();
+}
+
+// Linux XP2 RVA 0x27cb150
+bool Culture::IsEverAutoThemable(GameCore::BuildingTypes eBuilding) const {
+    return GameCore::Context::Globals::GetPlayer(m_pkPlayer->GetID()).GetCulture().IsEverAutoThemable(eBuilding);
+}
+
+// Linux XP2 RVA 0x27cb180
+void Culture::GetGreatWorksInCity(uint cityID, GameCore::Player::Culture::GreatWorkList & kList) {
+    GameCore::Context::Globals::GetPlayer(m_pkPlayer->GetID()).GetCulture().GetGreatWorksInCity(cityID, kList);
 }
 
 } // namespace GameCore::Cache::Player
-
-using Heap = ::Types::LinearAlloc::Default<1, 0>;
-using VisibilityList = ::Types::Vector<GameCore::DiplomaticVisibilityTypes, Heap>;
-using CityResourceList = ::Types::Vector<GameCore::Player::CityResource, Heap>;
 
 template class ::Types::LinearAlloc::DefaultInline<unsigned int, 256, 1, 0>;
 
 template class ::Types::LinearAlloc::DefaultInlineStatic<unsigned int, 256, Platform::StaticHeapAllocator<1, 0>>;
 
 template GameCore::DiplomaticVisibilityTypes& Types::StaticArray<GameCore::DiplomaticVisibilityTypes, 64>::operator[](size_t);
+
 template GameCore::AI::DiplomaticTrust& Types::StaticArray<GameCore::AI::DiplomaticTrust, 64>::operator[](size_t);
+
 template GameCore::AI::DiplomaticThreat& Types::StaticArray<GameCore::AI::DiplomaticThreat, 64>::operator[](size_t);
 
 template GameCore::DiplomaticVisibilityTypes& VisibilityList::operator[](size_t);
+
 template const GameCore::DiplomaticVisibilityTypes& VisibilityList::at(size_t) const;
+
 template const GameCore::AgendaTypes& ::Types::Vector<GameCore::AgendaTypes, Heap>::at(size_t) const;
 
 template GameCore::Player::CityResource* CityResourceList::data();
+
 template const GameCore::Player::CityResource* CityResourceList::data() const;
+
 template void CityResourceList::resize(size_t);

@@ -1,41 +1,644 @@
 #include "CivTech/Libs/AutoVariable/FAutoVariable.h"
+
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
 #include "CivTech/Libs/Types/Types_Vector.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Project.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Yield.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Stats.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.h"
+
 #include "Civ6/Src/GameCore/Shared/Serialization_Helpers.h"
+
 #include "CivTech/Libs/Localization/include/Localization.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTreeUtility.h"
+
 #include "Civ6/Src/GameCore/Shared/Optional.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Memory.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Allocators.h"
+
 #include "Civ6/Src/GameCore/Interfaces/RecycledIDContainer.h"
+
 #include "Civ6/Src/GameCore/Shared/GameAttribute.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchive.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.h"
+
 #include "CivTech/Libs/String/Common/String_Base.h"
+
 #include "CivTech/Libs/String/Common/String_Basic.h"
+
 #include "CivTech/Libs/String/Common/String_Buffer.h"
+
 #include "CivTech/Libs/Types/Types_Array.h"
+
 #include "CivTech/Libs/Types/Types_Pair.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
+
 #include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
 #include "CivTech/Libs/Database/include/Database_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
 
 namespace Serialization {
 
 static const int CurrentVersion = 27;
+
+} // namespace Serialization
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/World_Congress.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Culture.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Sight.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Game_Climate.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Context_Instance.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Configuration_Player.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Configuration_Game.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civilization.h"
+
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ILogging.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_TerrainClass.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Terrain.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
+
+#include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
+
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+
+#include "Civ6/Src/GameCore/Shared/Signals.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Cities.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Congress.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/City_Culture.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/City_Districts.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/District_Instance.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Game_RandomEvents.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Game_Stats.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Game_Religion.h"
+
+#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Map_CityPlots.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Improvement_Builder.h"
+
+#include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Landmass.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Improvement_Yields.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Plot_CityAttributes.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_EventManager.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Districts.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Improvements.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Religion.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Treasury.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_WMDs.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/City_Growth.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Religion.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civic.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomEvent.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Feature.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Era.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Technology.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitPromotionClass.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Game_GreatPeople.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Units.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit_XP2.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Converter.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Techs.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Rules_Economic.h"
+
+#include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Region.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Core_Component.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Core_Component_Container.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/DiplomaticActions.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/CivKnowledge.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTree.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTreeData.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/BoostSupport.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/CityBuild.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/CultureAi.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/GameEffects.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/Tactical.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/Control_Contract.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/Diplomatic.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/DiplomaticState.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/Espionage.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/GlobalAi.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/GrandStrategic.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/Homeland.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/Utilities_ListManagement.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/Military.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/Operation.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/UnitPlanning_Manager.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/SiteEvaluator.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/Research.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/Targets.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/Trade.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/AiTypes.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/BarbarianTribe_Instance.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/BarbarianTribe_Manager.h"
+
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Ability.h"
+
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Instance.h"
+
+#include "Civ6/Src/GameCore/Shared/Utilities.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/City_BuildQueue.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/City_Buildings.h"
+
+#include "Civ6/Src/GameCore/Core/Common/City_IInstance.h"
+
+#include "Civ6/Src/GameCore/Shared/Base/CityOperations/City_Operations_Build.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/City_Placement.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/City_Power.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/City_Religion.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/City_Resources.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/World_Congress_Resolutions.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Boost.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_DiplomaticAction.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Era_XP2.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GoodyHut.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_HeroClass.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resource.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement_ValidResource.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Action.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Instance.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Item_Instance.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement.h"
+
+#include "Civ6/Src/GameCore/Interfaces/GameCore_GameComponentID.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Emergency_Manager.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Formation_Instance.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/FreeCities_Instance.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Game_Capabilities.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Game_Diplomacy.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Game_Eras.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Game_GossipManager.h"
+
+#include "Civ6/Src/GameCore/Shared/Base/Game_HeroesManager.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Game_History_Moment.h"
+
+#include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Area.h"
+
+#include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_Feature_Manager.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Map_Utility.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Map_IInstance.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Map_IInstance.inl"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.h"
+
+#include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_River_Manager.h"
+
+#include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_Sparse_Plot_Vector.h"
+
+#include "Civ6/Src/GameCore/Core/Common/MapGen/Map_StartRegion.h"
+
+#include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_Terrain_Manager.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Map_UnitContainer.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Messages/Messages_BaseMessage.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Pathfinder_Instance.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Pathfinder_NodeVector.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Influence.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Espionage.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Resources.h"
+
+#include "Civ6/Src/GameCore/Shared/Base/Quests_Manager.h"
+
+#include "Civ6/Src/GameCore/Shared/Random.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Notifications/Notification_Instance.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Notifications/Notification_Player.h"
+
+#include "Civ6/Src/GameCore/Shared/SharedParameters.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Archaeology.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Espionage.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Experience.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Unit_GreatPerson.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Hero.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Unit_IInstance.h"
+
+#include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_BaseHandler.h"
+
+#include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Queue.h"
+
+#include "Civ6/Src/GameCore/Shared/Utilities_Queue.h"
+
+#include "Civ6/Src/GameCore/Shared/WorldBuilder_Value_Manager.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Modifiers_DynamicModifier.h"
+
+#include "CivTech/Libs/Math/Common/Math_Hex.h"
+
+#include "WIP/ASL.Shared/Public/Emu/MSVC/ASL.MSVCXhash2012.h"
+
+#include "WIP/ASL.Shared/Public/Emu/MSVC/Override/unordered_map"
+
+#include "WIP/ASL.Shared/Public/Emu/MSVC/Override/unordered_set"
+
+#include "CivTech/Libs/FileSystem/Common/Path_Buffer.h"
+
+#include "CivTech/Libs/Platform/MultiPlatform/Platform_TBBJobManager.h"
+
+#include "CivTech/Libs/Platform/Common/Platform_Atomics.h"
+
+#include "CivTech/Libs/Types/Types_BaseMath.h"
+
+#include "CivTech/Libs/Types/Types_FastDelegate.h"
+
+#include "CivTech/Libs/String/Common/String_PaletteAllocator.h"
+
+#include "CivTech/Libs/String/Common/String_Palette.h"
+
+#include "CivTech/Libs/Types/Types_BlockAllocator.h"
+
+#include "CivTech/Libs/Types/Types_HashTable.h"
+
+#include "CivTech/Libs/Types/Types_List.h"
+
+#include "CivTech/Libs/Types/Types_BitField.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/MapChanges.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/Blackboard.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/Religious.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/Culture_GreatWorks.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/Economic.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/EspionageManager.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/InfluenceMap.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/Moves.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/OperationEvaluator.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/ReligiousManager.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/UnitProduction.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/VictoryStrategy.h"
+
+#include "Civ6/Src/GameCore/Shared/Base/BarbarianClans_Manager.h"
+
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Visibility_Instance.h"
+
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Instance.h"
+
+#include "Civ6/Src/GameCore/Core/Cache/Cache_System_EventStream_IComponentManager.h"
+
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Archaeology.h"
+
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Experience.h"
+
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Manager.h"
+
+#include "Civ6/Src/GameCore/Core/Common/City_CInstance.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/City_Citizens.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/City_CulturalIdentity.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/City_Combat.h"
+
+#include "Civ6/Src/GameCore/Core/Common/CityCommands/City_Commands_BaseHandler.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/City_Gold.h"
+
+#include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_BaseHandler.h"
+
+#include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_Request.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Configuration_Map.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Government.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_ScoringLineItem.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_TurnPhase.h"
+
+#include "Civ6/Src/GameCore/Interfaces/GameCore_Diplomacy_Types.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Session.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Game_Archaeology.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Game_Culture.h"
+
+#include "Civ6/Src/GameCore/Shared/Base/Game_EconomicManager.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Game_FalloutManager.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Gossip.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_NameManager.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Game_Gossip_Occurrence.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Game_NationalParks.h"
+
+#include "Civ6/Src/GameCore/Shared/XP1/Game_SecretSocietyManager.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Game_IInstance.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Governor_Instance.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Governors.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Governor.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GovernorPromotion.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GovernorPromotionCondition.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_SecretSociety.h"
+
+#include "Civ6/Src/GameCore/Shared/Reporting_Notification.h"
+
+#include "Civ6/Src/GameCore/Shared/Reporting_Event.h"
+
+#include "Civ6/Src/GameCore/Shared/Reporting_Value.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Game_Techs.h"
+
+#include "Civ6/Src/GameCore/Shared/GameSummary_NewRepository.h"
+
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
+
+#include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.h"
+
+#include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.h"
+
+#include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Continent.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/MapGen/MapAnalysis.h"
+
+#include "Civ6/Src/GameCore/Interfaces/GameCore_Plot_Reflection.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Types.h"
+
+#include "Civ6/Src/GameCore/Core/Common/City_CManager.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_NamedRiver.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/Value_Manager.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/MapGen/Terrain_Builder.h"
+
+#include "Civ6/Src/GameCore/Shared/Utilities_WeightedVector.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/MapGen/Start_Positioner.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Pathfinder_Node.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Pathfinder_TwoLayer.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_DiplomacyBlackboard.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomAgendaForCivic.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Visibility.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Game_Initializer.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_GreatPeoplePoints.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Signals.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Trade.h"
+
+#include "Civ6/Src/GameCore/Shared/Base/Player_Heroes.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Player_Operations_Types.h"
+
+#include "Civ6/Src/GameCore/Interfaces/GameCore_Player_Reflection.h"
+
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerCulture_Reflection.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Trade_Graph.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Trade_Route.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Unit_CInstance.h"
+
+#include "Civ6/Src/GameCore/Core/Common/UnitCommands/Unit_Commands_BaseHandler.h"
+
+#include "Civ6/Src/GameCore/Core/Common/UnitCommands/Unit_Commands_Request.h"
+
+#include "Civ6/Src/GameCore/Shared/Base/Unit_Manager.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Placement.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Unit_RockBand.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Trade.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Modifier.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierDefinition.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Requirement.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_RequirementDefinition.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_RequirementSet.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_RequirementSetDefinition.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
+
+#include "CivTech/Libs/Platform/Common/Platform_JobManager.h"
+
+#include <algorithm>
+
+namespace GameCore {
+
+ extern int NUM_YIELD_TYPES;
+
+extern YieldTypes YIELD_FOOD;
+
+extern YieldTypes YIELD_PRODUCTION;
+
+} // namespace GameCore
+
+#include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesContainers.h"
+
+#include "Civ6/Src/GameCore/Shared/Serialization_STL.h"
+
+#include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesArray.h"
+
+#include "CivTech/Libs/AutoVariable/ToString_CommonTypes.h"
+
+#include "Civ6/Src/GameCore/Shared/ToString_Helpers.h"
+
+namespace Serialization {
 
 // Linux XP2 RVA 0x2b7c710
 OStream& operator<<(OStream& stream, const GameCore::Player::Stats& value) {
@@ -194,283 +797,7 @@ IStream& operator>>(IStream& stream, GameCore::Player::Stats& value) {
 
 } // namespace Serialization
 
-#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
-#include "Civ6/Src/GameCore/XP2/Common/World_Congress.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Culture.h"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Sight.h"
-#include "Civ6/Src/GameCore/XP2/Common/Game_Climate.h"
-#include "Civ6/Src/GameCore/Core/Common/Context_Instance.h"
-#include "Civ6/Src/GameCore/XP2/Common/Configuration_Player.h"
-#include "Civ6/Src/GameCore/XP2/Common/Configuration_Game.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civilization.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ILogging.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_TerrainClass.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Terrain.h"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
-#include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
-#include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
-#include "Civ6/Src/GameCore/Shared/Signals.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Cities.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Congress.h"
-#include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.h"
-#include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_Culture.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_Districts.h"
-#include "Civ6/Src/GameCore/XP2/Common/District_Instance.h"
-#include "Civ6/Src/GameCore/XP2/Common/Game_RandomEvents.h"
-#include "Civ6/Src/GameCore/XP2/Common/Game_Stats.h"
-#include "Civ6/Src/GameCore/XP2/Common/Game_Religion.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
-#include "Civ6/Src/GameCore/Core/Common/Map_CityPlots.h"
-#include "Civ6/Src/GameCore/XP2/Common/Improvement_Builder.h"
-#include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Landmass.h"
-#include "Civ6/Src/GameCore/XP2/Common/Improvement_Yields.h"
-#include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
-#include "Civ6/Src/GameCore/Core/Common/Plot_CityAttributes.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_EventManager.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Districts.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Improvements.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Religion.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Treasury.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_WMDs.h"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_Growth.h"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Religion.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civic.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomEvent.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Feature.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Era.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Technology.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitPromotionClass.h"
-#include "Civ6/Src/GameCore/XP2/Common/Game_GreatPeople.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Units.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit_XP2.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Converter.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Techs.h"
-#include "Civ6/Src/GameCore/XP2/Common/Rules_Economic.h"
-#include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Region.h"
-#include "Civ6/Src/GameCore/Core/Common/Core_Component.h"
-#include "Civ6/Src/GameCore/Core/Common/Core_Component_Container.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/DiplomaticActions.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/CivKnowledge.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTree.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTreeData.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/BoostSupport.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/CityBuild.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/CultureAi.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/GameEffects.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/Tactical.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/Control_Contract.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/Diplomatic.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/DiplomaticState.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/Espionage.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/GlobalAi.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/GrandStrategic.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/Homeland.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/Utilities_ListManagement.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/Military.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/Operation.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/UnitPlanning_Manager.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/SiteEvaluator.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/Research.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/Targets.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/Trade.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/AiTypes.h"
-#include "Civ6/Src/GameCore/XP2/Common/BarbarianTribe_Instance.h"
-#include "Civ6/Src/GameCore/XP2/Common/BarbarianTribe_Manager.h"
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Ability.h"
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Instance.h"
-#include "Civ6/Src/GameCore/Shared/Utilities.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_BuildQueue.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_Buildings.h"
-#include "Civ6/Src/GameCore/Core/Common/City_IInstance.h"
-#include "Civ6/Src/GameCore/Shared/Base/CityOperations/City_Operations_Build.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_Placement.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_Power.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_Religion.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_Resources.h"
-#include "Civ6/Src/GameCore/XP2/Common/World_Congress_Resolutions.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Boost.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_DiplomaticAction.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Era_XP2.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GoodyHut.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_HeroClass.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resource.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement_ValidResource.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement.h"
-#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Action.h"
-#include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Instance.h"
-#include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Item_Instance.h"
-#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_GameComponentID.h"
-#include "Civ6/Src/GameCore/XP2/Common/Emergency_Manager.h"
-#include "Civ6/Src/GameCore/XP2/Common/Formation_Instance.h"
-#include "Civ6/Src/GameCore/XP2/Common/FreeCities_Instance.h"
-#include "Civ6/Src/GameCore/Core/Common/Game_Capabilities.h"
-#include "Civ6/Src/GameCore/XP2/Common/Game_Diplomacy.h"
-#include "Civ6/Src/GameCore/XP2/Common/Game_Eras.h"
-#include "Civ6/Src/GameCore/XP2/Common/Game_GossipManager.h"
-#include "Civ6/Src/GameCore/Shared/Base/Game_HeroesManager.h"
-#include "Civ6/Src/GameCore/XP2/Common/Game_History_Moment.h"
-#include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Area.h"
-#include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_Feature_Manager.h"
-#include "Civ6/Src/GameCore/Core/Common/Map_Utility.h"
-#include "Civ6/Src/GameCore/Core/Common/Map_IInstance.h"
-#include "Civ6/Src/GameCore/Core/Common/Map_IInstance.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.h"
-#include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_River_Manager.h"
-#include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_Sparse_Plot_Vector.h"
-#include "Civ6/Src/GameCore/Core/Common/MapGen/Map_StartRegion.h"
-#include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_Terrain_Manager.h"
-#include "Civ6/Src/GameCore/Core/Common/Map_UnitContainer.h"
-#include "Civ6/Src/GameCore/Core/Common/Messages/Messages_BaseMessage.h"
-#include "Civ6/Src/GameCore/Core/Common/Pathfinder_Instance.h"
-#include "Civ6/Src/GameCore/Core/Common/Pathfinder_NodeVector.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Influence.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Espionage.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Resources.h"
-#include "Civ6/Src/GameCore/Shared/Base/Quests_Manager.h"
-#include "Civ6/Src/GameCore/Shared/Random.h"
-#include "Civ6/Src/GameCore/Core/Common/Notifications/Notification_Instance.h"
-#include "Civ6/Src/GameCore/Core/Common/Notifications/Notification_Player.h"
-#include "Civ6/Src/GameCore/Shared/SharedParameters.h"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Archaeology.h"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Espionage.h"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Experience.h"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_GreatPerson.h"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Hero.h"
-#include "Civ6/Src/GameCore/Core/Common/Unit_IInstance.h"
-#include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_BaseHandler.h"
-#include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Queue.h"
-#include "Civ6/Src/GameCore/Shared/Utilities_Queue.h"
-#include "Civ6/Src/GameCore/Shared/WorldBuilder_Value_Manager.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Modifiers_DynamicModifier.h"
-#include "CivTech/Libs/Math/Common/Math_Hex.h"
-#include "WIP/ASL.Shared/Public/Emu/MSVC/ASL.MSVCXhash2012.h"
-#include "WIP/ASL.Shared/Public/Emu/MSVC/Override/unordered_map"
-#include "WIP/ASL.Shared/Public/Emu/MSVC/Override/unordered_set"
-#include "CivTech/Libs/FileSystem/Common/Path_Buffer.h"
-#include "CivTech/Libs/Platform/MultiPlatform/Platform_TBBJobManager.h"
-#include "CivTech/Libs/Platform/Common/Platform_Atomics.h"
-#include "CivTech/Libs/Types/Types_BaseMath.h"
-#include "CivTech/Libs/Types/Types_FastDelegate.h"
-#include "CivTech/Libs/String/Common/String_PaletteAllocator.h"
-#include "CivTech/Libs/String/Common/String_Palette.h"
-#include "CivTech/Libs/Types/Types_BlockAllocator.h"
-#include "CivTech/Libs/Types/Types_HashTable.h"
-#include "CivTech/Libs/Types/Types_List.h"
-#include "CivTech/Libs/Types/Types_BitField.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/MapChanges.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/Blackboard.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/Religious.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/Culture_GreatWorks.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/Economic.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/EspionageManager.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/InfluenceMap.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/Moves.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/OperationEvaluator.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/ReligiousManager.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/UnitProduction.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/VictoryStrategy.h"
-#include "Civ6/Src/GameCore/Shared/Base/BarbarianClans_Manager.h"
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Visibility_Instance.h"
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Instance.h"
-#include "Civ6/Src/GameCore/Core/Cache/Cache_System_EventStream_IComponentManager.h"
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Archaeology.h"
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Experience.h"
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Manager.h"
-#include "Civ6/Src/GameCore/Core/Common/City_CInstance.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_Citizens.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_CulturalIdentity.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_Combat.h"
-#include "Civ6/Src/GameCore/Core/Common/CityCommands/City_Commands_BaseHandler.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_Gold.h"
-#include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_BaseHandler.h"
-#include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_Request.h"
-#include "Civ6/Src/GameCore/XP2/Common/Configuration_Map.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Government.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_ScoringLineItem.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_TurnPhase.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_Diplomacy_Types.h"
-#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Session.h"
-#include "Civ6/Src/GameCore/XP2/Common/Game_Archaeology.h"
-#include "Civ6/Src/GameCore/XP2/Common/Game_Culture.h"
-#include "Civ6/Src/GameCore/Shared/Base/Game_EconomicManager.h"
-#include "Civ6/Src/GameCore/XP2/Common/Game_FalloutManager.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Gossip.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_NameManager.h"
-#include "Civ6/Src/GameCore/XP2/Common/Game_Gossip_Occurrence.h"
-#include "Civ6/Src/GameCore/XP2/Common/Game_NationalParks.h"
-#include "Civ6/Src/GameCore/Shared/XP1/Game_SecretSocietyManager.h"
-#include "Civ6/Src/GameCore/Core/Common/Game_IInstance.h"
-#include "Civ6/Src/GameCore/XP2/Common/Governor_Instance.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Governors.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Governor.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GovernorPromotion.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GovernorPromotionCondition.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_SecretSociety.h"
-#include "Civ6/Src/GameCore/Shared/Reporting_Notification.h"
-#include "Civ6/Src/GameCore/Shared/Reporting_Event.h"
-#include "Civ6/Src/GameCore/Shared/Reporting_Value.h"
-#include "Civ6/Src/GameCore/XP2/Common/Game_Techs.h"
-#include "Civ6/Src/GameCore/Shared/GameSummary_NewRepository.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.h"
-#include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Continent.h"
-#include "Civ6/Src/GameCore/XP2/Common/MapGen/MapAnalysis.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_Plot_Reflection.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Types.h"
-#include "Civ6/Src/GameCore/Core/Common/City_CManager.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_NamedRiver.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/Value_Manager.h"
-#include "Civ6/Src/GameCore/XP2/Common/MapGen/Terrain_Builder.h"
-#include "Civ6/Src/GameCore/Shared/Utilities_WeightedVector.h"
-#include "Civ6/Src/GameCore/XP2/Common/MapGen/Start_Positioner.h"
-#include "Civ6/Src/GameCore/Core/Common/Pathfinder_Node.h"
-#include "Civ6/Src/GameCore/Core/Common/Pathfinder_TwoLayer.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_DiplomacyBlackboard.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomAgendaForCivic.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Visibility.h"
-#include "Civ6/Src/GameCore/XP2/Common/Game_Initializer.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_GreatPeoplePoints.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Signals.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Trade.h"
-#include "Civ6/Src/GameCore/Shared/Base/Player_Heroes.h"
-#include "Civ6/Src/GameCore/Core/Common/Player_Operations_Types.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_Player_Reflection.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerCulture_Reflection.h"
-#include "Civ6/Src/GameCore/XP2/Common/Trade_Graph.h"
-#include "Civ6/Src/GameCore/XP2/Common/Trade_Route.h"
-#include "Civ6/Src/GameCore/Core/Common/Unit_CInstance.h"
-#include "Civ6/Src/GameCore/Core/Common/UnitCommands/Unit_Commands_BaseHandler.h"
-#include "Civ6/Src/GameCore/Core/Common/UnitCommands/Unit_Commands_Request.h"
-#include "Civ6/Src/GameCore/Shared/Base/Unit_Manager.h"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Placement.h"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_RockBand.h"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Trade.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Modifier.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierDefinition.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Requirement.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_RequirementDefinition.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_RequirementSet.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_RequirementSetDefinition.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
-#include "CivTech/Libs/Platform/Common/Platform_JobManager.h"
-#include <algorithm>
-
 // Both terrain bit accesses in GetNumDifferentTerrainTypesForCities can unwind.
-
-namespace GameCore { extern int NUM_YIELD_TYPES; }
 
 namespace GameCore::Player {
 
@@ -534,6 +861,11 @@ Stats::Stats(const GameCore::Player::Instance* player)
       m_UnitsKilledByVolcanos("m_UnitsKilledByVolcanos", m_syncArchive),
       m_pPlayer(player) {}
 
+// Linux XP2 RVA 0x2b7f0e0
+Stats::~Stats() {
+    Uninitialize();
+}
+
 // Linux XP2 RVA 0x2b7f6a0
 void Stats::Initialize(GameCore::Player::Instance* pkPlayer) {
     m_pPlayer = pkPlayer;
@@ -560,48 +892,11 @@ void Stats::Initialize(GameCore::Player::Instance* pkPlayer) {
     Reset();
 }
 
-// Linux XP2 RVA 0x2b7f910
-void Stats::OnCityTransferred(const GameCore::City::Instance* city, GameCore::PlayerTypes toPlayer,
-    GameCore::CityTransferTypes reason) {
-    if (reason != GameCore::CityTransferTypes::BY_CULTURAL_IDENTITY) return;
-    if (city->GetOwner() == m_pPlayer->GetID()) {
-        ++m_iCitiesRevolted;
-    } else if (toPlayer == m_pPlayer->GetID()) {
-        ++m_iCitiesAnnexed;
-    }
-}
-
-// Linux XP2 RVA 0x2b7f9c0
-void Stats::OnRandomEventDamage(GameCore::RandomEventTypes eEvent,
-    const GameCore::Game::PlayerRandomDamageArray& damages) {
-    if (!GetPlayer().WasEverAlive() || GetPlayer().IsScratch()) return;
-    const auto playerID = GetPlayer().GetID();
-    const auto& defs_ = Definitions::GetRandomEventDefinitions();
-    const auto* event = defs_.Find(static_cast<uint>(eEvent));
-    if (!event) return;
-
-    const auto eEffectOperator = event->GetEffectOperatorTypeHash();
-    if (eEffectOperator == 0x949223bau) {
-        m_FertilityAddedByDroughts.edit() += damages.GetFertilityAdded(playerID);
-        m_PopulationLostByDroughts.edit() += damages.GetKilledPopCount(playerID);
-        m_TilesDamagedByDroughts.edit() += damages.GetAffectedTilesCount(playerID);
-        m_UnitsKilledByDroughts.edit() += damages.GetKilledUnitsCount(playerID);
-    } else if (eEffectOperator == 0x4916dab4u) {
-        m_FertilityAddedByFloods.edit() += damages.GetFertilityAdded(playerID);
-        m_PopulationLostByFloods.edit() += damages.GetKilledPopCount(playerID);
-        m_TilesDamagedByFloods.edit() += damages.GetAffectedTilesCount(playerID);
-        m_UnitsKilledByFloods.edit() += damages.GetKilledUnitsCount(playerID);
-    } else if (eEffectOperator == 0xf927ed0au) {
-        m_FertilityAddedByStorms.edit() += damages.GetFertilityAdded(playerID);
-        m_PopulationLostByStorms.edit() += damages.GetKilledPopCount(playerID);
-        m_TilesDamagedByStorms.edit() += damages.GetAffectedTilesCount(playerID);
-        m_UnitsKilledByStorms.edit() += damages.GetKilledUnitsCount(playerID);
-    } else if (eEffectOperator == 0x31fbdf53u) {
-        m_FertilityAddedByVolcanos.edit() += damages.GetFertilityAdded(playerID);
-        m_PopulationLostByVolcanos.edit() += damages.GetKilledPopCount(playerID);
-        m_TilesDamagedByVolcanos.edit() += damages.GetAffectedTilesCount(playerID);
-        m_UnitsKilledByVolcanos.edit() += damages.GetKilledUnitsCount(playerID);
-    }
+// Linux XP2 RVA 0x2b7f670
+void Stats::Uninitialize() {
+    m_syncArchive.SetID(0xffffffffu);
+    m_onCityTransferred.Unsubscribe();
+    m_OnRandomEventDamageEventHandle.Unsubscribe();
 }
 
 // Linux XP2 RVA 0x2b7d5b0
@@ -668,235 +963,24 @@ void Stats::Reset() {
     m_UnitsKilledByVolcanos = 0;
 }
 
-// Linux XP2 RVA 0x2b7f0e0
-Stats::~Stats() {
-    Uninitialize();
-}
-
-// Linux XP2 RVA 0x2b83690
-TrackedValue & Stats::ChangeDiplomaticVictoryPoints() {
-    return m_iDiplomaticVictoryPoints.edit();
-}
-
-// Linux XP2 RVA 0x2b801c0
-GameCore::FixedPoint Stats::GetScienceVictoryPointsPerTurn() const {
-    return m_xScienceVictoryPointsPerTurn.get();
-}
-
-// Linux XP2 RVA 0x2b81a70
-int Stats::GetMaxMeleeStrengthTrained() const {
-    return m_iMaxMeleeStrengthTrained.get();
-}
-
-// Linux XP2 RVA 0x2b835d0
-int Stats::GetTotalCitiesLostToDisloyalty() const {
-    return m_iTotalCitiesLostToDisloyalty.get();
-}
-
-// Linux XP2 RVA 0x2b835e0
-int Stats::GetTotalCitiesGainedFromDisloyalty() const {
-    return m_iTotalCitiesGainedFromDisloyalty.get();
-}
-
-// Linux XP2 RVA 0x2b835f0
-int Stats::GetTotalNumberOfAlliancesFormed() const {
-    return m_iTotalNumberOfAlliancesFormed.get();
-}
-
-// Linux XP2 RVA 0x2b83600
-int Stats::GetTotalNumberOfEmergencyAlliancesFormed() const {
-    return m_iTotalNumberOfEmergencyAlliancesFormed.get();
-}
-
-// Linux XP2 RVA 0x2b83610
-int Stats::GetGoldSpentLevying() const {
-    return m_iGoldSpentLevying.get();
-}
-
-// Linux XP2 RVA 0x2b83620
-void Stats::ChangeGoldSpentLevying(int iDelta) {
-    m_iGoldSpentLevying += iDelta;
-}
-
-// Linux XP2 RVA 0x2b83640
-int Stats::GetEmergenciesJoined() const {
-    return m_iEmergenciesJoined.get();
-}
-
-// Linux XP2 RVA 0x2b83650
-void Stats::ChangeEmergenciesJoined(int iDelta) {
-    m_iEmergenciesJoined += iDelta;
-}
-
-// Linux XP2 RVA 0x2b83680
-const TrackedValue & Stats::GetDiplomaticVictoryPoints() const {
-    return m_iDiplomaticVictoryPoints.get();
-}
-
-// Linux XP2 RVA 0x2b837f0
-GameCore::FixedPoint Stats::GetScienceVictoryPoints() const {
-    return m_xScienceVictoryPoints.get();
-}
-
-// Linux XP2 RVA 0x2b83810
-void Stats::ChangeScienceVictoryPointsPerTurn(GameCore::FixedPoint xDelta) {
-    m_xScienceVictoryPointsPerTurn += xDelta;
-}
-
-// Linux XP2 RVA 0x2b838c0
-int Stats::GetTotalGovernorsAppointed() const {
-    return m_iTotalGovernorsAppointed.get();
-}
-
-// Linux XP2 RVA 0x2b838d0
-int Stats::GetTotalGovernorAssignments() const {
-    return m_iTotalGovernorAssignments.get();
-}
-
-// Linux XP2 RVA 0x2b838e0
-int Stats::GetFertilityAddedByDroughts() const {
-    return m_FertilityAddedByDroughts.get();
-}
-
-// Linux XP2 RVA 0x2b838f0
-int Stats::GetTilesDamagedByDroughts() const {
-    return m_TilesDamagedByDroughts.get();
-}
-
-// Linux XP2 RVA 0x2b83900
-int Stats::GetPopulationLostByDroughts() const {
-    return m_PopulationLostByDroughts.get();
-}
-
-// Linux XP2 RVA 0x2b83910
-int Stats::GetUnitsKilledByDroughts() const {
-    return m_UnitsKilledByDroughts.get();
-}
-
-// Linux XP2 RVA 0x2b83920
-int Stats::GetFertilityAddedByFloods() const {
-    return m_FertilityAddedByFloods.get();
-}
-
-// Linux XP2 RVA 0x2b83930
-int Stats::GetTilesDamagedByFloods() const {
-    return m_TilesDamagedByFloods.get();
-}
-
-// Linux XP2 RVA 0x2b83940
-int Stats::GetPopulationLostByFloods() const {
-    return m_PopulationLostByFloods.get();
-}
-
-// Linux XP2 RVA 0x2b83950
-int Stats::GetUnitsKilledByFloods() const {
-    return m_UnitsKilledByFloods.get();
-}
-
-// Linux XP2 RVA 0x2b83960
-int Stats::GetFertilityAddedByStorms() const {
-    return m_FertilityAddedByStorms.get();
-}
-
-// Linux XP2 RVA 0x2b83970
-int Stats::GetTilesDamagedByStorms() const {
-    return m_TilesDamagedByStorms.get();
-}
-
-// Linux XP2 RVA 0x2b83980
-int Stats::GetPopulationLostByStorms() const {
-    return m_PopulationLostByStorms.get();
-}
-
-// Linux XP2 RVA 0x2b83990
-int Stats::GetUnitsKilledByStorms() const {
-    return m_UnitsKilledByStorms.get();
-}
-
-// Linux XP2 RVA 0x2b839a0
-int Stats::GetFertilityAddedByVolcanos() const {
-    return m_FertilityAddedByVolcanos.get();
-}
-
-// Linux XP2 RVA 0x2b839b0
-int Stats::GetTilesDamagedByVolcanos() const {
-    return m_TilesDamagedByVolcanos.get();
-}
-
-// Linux XP2 RVA 0x2b839c0
-int Stats::GetPopulationLostByVolcanos() const {
-    return m_PopulationLostByVolcanos.get();
-}
-
-// Linux XP2 RVA 0x2b839d0
-int Stats::GetUnitsKilledByVolcanos() const {
-    return m_UnitsKilledByVolcanos.get();
-}
-
-// Linux XP2 RVA 0x2b848a0
-int Stats::GetMetOtherPlayerPlotFeatureRemovedCount(GameCore::PlayerTypes otherPlayer) const {
-    return m_aRemovedFeatureCounts.get()[static_cast<size_t>(otherPlayer)];
-}
-
-// Linux XP2 RVA 0x2b84920
-int Stats::GetMetOtherPlayerParkConstructedCount(GameCore::PlayerTypes otherPlayer) const {
-    return m_aNationalParkCounts.get()[static_cast<size_t>(otherPlayer)];
-}
-
-// Linux XP2 RVA 0x2b849e0
-int Stats::GetMetOtherPlayerPlacedForestCount(GameCore::PlayerTypes otherPlayer) const {
-    return m_aPlacedForestCounts.get()[static_cast<size_t>(otherPlayer)];
-}
-
-// Linux XP2 RVA 0x2b84a90
-int Stats::GetOtherPlayerKnownWMDCount(GameCore::PlayerTypes otherPlayer) const {
-    return m_aKnownWMDCounts.get()[static_cast<size_t>(otherPlayer)];
-}
-
-// Linux XP2 RVA 0x2b84b60
-int Stats::GetMetOtherPlayerClearedBanditCampCount(GameCore::PlayerTypes otherPlayer) const {
-    return m_aClearedBanditCampCounts.get()[static_cast<size_t>(otherPlayer)];
-}
-
-// Linux XP2 RVA 0x2b84b80
-void Stats::AddWonderLostPlot(int iPlotIndex) {
-    m_aiWondersLostPlots.edit().push_back(iPlotIndex);
-}
-
-// Linux XP2 RVA 0x2b7f670
-void Stats::Uninitialize() {
-    m_syncArchive.SetID(0xffffffffu);
-    m_onCityTransferred.Unsubscribe();
-    m_OnRandomEventDamageEventHandle.Unsubscribe();
-}
-
-// Linux XP2 RVA 0x2b80b90
-int Stats::GetNumBuildingsOfType(GameCore::BuildingTypes eBuilding) const {
-    return GetPlayer().GetCities().GetNumBuildings(eBuilding);
-}
-
-// Linux XP2 RVA 0x2b81a80
-int Stats::GetMaxRangedStrengthTrained() const {
-    const int minimum = Context::Globals::GetParameters()->COMBAT_MINIMUM_CITY_STRIKE_STRENGTH();
-    const int strength = m_iMaxRangedStrengthTrained.get();
-    if (strength < minimum) return minimum;
-    return strength;
-}
-
-// Linux XP2 RVA 0x2b81c30
-void Stats::UpdateMaxBombardStrengthTrained(int iNewUnitStrength) {
-    if (iNewUnitStrength > m_iMaxBombardStrengthTrained.get()) m_iMaxBombardStrengthTrained = iNewUnitStrength;
-}
-
-// Linux XP2 RVA 0x2b83670
-int Stats::GetNewFavor() const {
-    return m_iCurrentTurnFavor.get() - m_iLastTurnFavor.get();
-}
-
-// Linux XP2 RVA 0x2b84ba0
-bool Stats::IsWonderLostPlot(int iPlotIndex) const {
-    const auto& entries = m_aiWondersLostPlots.get();
-    return eastl::find(entries.begin(), entries.end(), iPlotIndex) != entries.end();
+// Linux XP2 RVA 0x2b7fc20
+void Stats::DoTurnActivate() {
+    m_iMilitaryStrength = CalculateMilitaryStrength(DomainTypes(-1));
+    m_iAirMilitaryStrength = CalculateMilitaryStrength(DomainTypes::DOMAIN_AIR);
+    m_iLandMilitaryStrength = CalculateMilitaryStrength(DomainTypes::DOMAIN_LAND);
+    m_iNavalMilitaryStrength = CalculateMilitaryStrength(DomainTypes::DOMAIN_SEA);
+    m_iMilitaryStrengthFromGold.edit() = (GetPlayer().GetTreasury().GetGoldBalance()
+        / GameCore::FixedPoint(12)).AsInt();
+    for (const auto& yieldDef : Definitions::GetYieldDefinitions()) {
+        m_axCachedYields.edit()[yieldDef->GetCollectionIndex()] = GetYield(
+            static_cast<YieldTypes>(yieldDef->GetCollectionIndex()), false);
+    }
+    m_iLastTurnFavor = m_iCurrentTurnFavor;
+    m_iCurrentTurnFavor = Congress::Get(GetPlayer().GetID()).GetDiplomaticFavor();
+    m_iLifetimeFavor.edit() += std::max(0, m_iCurrentTurnFavor.get() - m_iLastTurnFavor.get());
+    if (GetScienceVictoryPointsPerTurn() != GameCore::FixedPoint(0)) {
+        ChangeScienceVictoryPoints(GetScienceVictoryPointsPerTurn());
+    }
 }
 
 // Linux XP2 RVA 0x2b80280
@@ -911,258 +995,6 @@ int Stats::GetPopulation() const {
         total += it->GetPopulation();
     }
     return static_cast<int>(total);
-}
-
-// Linux XP2 RVA 0x2b80a10
-int Stats::GetNumCivicsCulturevated() const {
-    return !m_pPlayer ? 0 : GetPlayer().GetCulture().GetNumCivicsCompleted(false);
-}
-
-// Linux XP2 RVA 0x2b80ad0
-int Stats::GetNumTechsResearched() const {
-    return !m_pPlayer ? 0 : GetPlayer().GetTechs().GetNumTechsResearched(false);
-}
-
-// Linux XP2 RVA 0x2b81ab0
-int Stats::GetMilitaryStrength(DomainTypes eDomain, bool includeGold) const {
-    if (eDomain == DomainTypes::DOMAIN_LAND) return m_iLandMilitaryStrength.get();
-    if (eDomain == DomainTypes::DOMAIN_SEA) return m_iNavalMilitaryStrength.get();
-    if (eDomain == DomainTypes::DOMAIN_AIR) return m_iAirMilitaryStrength.get();
-    const uint strengthFromGold = (!includeGold) ? static_cast<uint>(m_iMilitaryStrengthFromGold.get()) : 0;
-    return m_iMilitaryStrength.get() - strengthFromGold;
-}
-
-// Linux XP2 RVA 0x2b81bf0
-void Stats::UpdateMaxMeleeStrengthTrained(int iNewUnitStrength) {
-    if (iNewUnitStrength > m_iMaxMeleeStrengthTrained.get()) m_iMaxMeleeStrengthTrained = iNewUnitStrength;
-}
-
-// Linux XP2 RVA 0x2b81c10
-void Stats::UpdateMaxRangedStrengthTrained(int iNewUnitStrength) {
-    if (iNewUnitStrength > m_iMaxRangedStrengthTrained.get()) m_iMaxRangedStrengthTrained = iNewUnitStrength;
-}
-
-// Linux XP2 RVA 0x2b826f0
-void Stats::ProjectAdvanced(ProjectTypes eProject) {
-    IncrementNumProjectsAdvanced(eProject);
-}
-
-// Linux XP2 RVA 0x2b83580
-FixedPoint Stats::GetTourism() const {
-    return CalculateTourism(false).Value();
-}
-
-// Linux XP2 RVA 0x2b81d00
-int Stats::GetNumUnitsConstructed(UnitTypes eUnit) const {
-    const int index = static_cast<int>(eUnit);
-    if (index < 0) return 0;
-    if (index >= static_cast<int>(m_aiNumUnitsConstructed.get().size())) return 0;
-    return m_aiNumUnitsConstructed.get()[static_cast<uint>(index)];
-}
-
-// Linux XP2 RVA 0x2b82740
-int Stats::GetNumProjectsAdvanced(ProjectTypes eProject) const {
-    const int index = static_cast<int>(eProject);
-    if (index < 0) return 0;
-    if (index >= static_cast<int>(m_aiNumProjectsAdvanced.get().size())) return 0;
-    return m_aiNumProjectsAdvanced.get()[static_cast<uint>(index)];
-}
-
-// Linux XP2 RVA 0x2b80880
-int Stats::GetOverallHappiness() const {
-    uint total = 0;
-    for (auto it = GetPlayer().GetCities().Begin(); it != GetPlayer().GetCities().End(); ++it) {
-        total += static_cast<uint>(it->GetGrowth().GetHappiness());
-    }
-    return static_cast<int>(total);
-}
-
-// Linux XP2 RVA 0x2b80bb0
-int Stats::GetNumBuildingsCompleted() const {
-    int iReturnValue = 0;
-    const auto & definitions = Definitions::GetBuildingDefinitions();
-    for (const auto * it : definitions) {
-        const auto eBuilding = BuildingTypes(it->GetCollectionIndex());
-        const int iNumCreated = GetPlayer().GetCities().GetNumBuildings(eBuilding);
-        if (iNumCreated > 0) {
-            iReturnValue += iNumCreated;
-        }
-    }
-    return iReturnValue;
-}
-
-// Linux XP2 RVA 0x2b813c0
-int Stats::GetNumReligiousUnits(bool includeHealers) const {
-    int count = 0;
-    for (auto it = GetPlayer().GetUnits().Begin(); it != GetPlayer().GetUnits().End(); ++it) {
-        if (it->GetReligion().GetSpreadCharges() > 0 && !it->IsDelayedDeath()) {
-            ++count;
-        } else if (includeHealers && it->GetReligion().GetReligiousHealCharges() > 0 && !it->IsDelayedDeath()) {
-            ++count;
-        }
-    }
-    return count;
-}
-
-// Linux XP2 RVA 0x2b83210
-int Stats::GetNumGreatPeopleEarned() const {
-    return Game::GreatPeople::Get().GetNumPeopleReceived(GetPlayer().GetID());
-}
-
-// Linux XP2 RVA 0x2b811e0
-int Stats::GetNumCombatUnits() const {
-    int count = 0;
-    for (auto it = GetPlayer().GetUnits().Begin(); it != GetPlayer().GetUnits().End(); ++it) {
-        if (!it->IsCombat() || it->IsDelayedDeath()) continue;
-        ++count;
-    }
-    return count;
-}
-
-// Linux XP2 RVA 0x2b812c0
-int Stats::GetNumLandUnits() const {
-    int count = 0;
-    for (auto it = GetPlayer().GetUnits().Begin(); it != GetPlayer().GetUnits().End(); ++it) {
-        if (it->GetDomain() != DomainTypes::DOMAIN_LAND) continue;
-        if (!it->IsCombat() || it->IsDelayedDeath()) continue;
-        ++count;
-    }
-    return count;
-}
-
-// Linux XP2 RVA 0x2b81970
-int Stats::GetNumNavalUnits() const {
-    int count = 0;
-    for (auto it = GetPlayer().GetUnits().Begin(); it != GetPlayer().GetUnits().End(); ++it) {
-        if (it->GetDomain() != DomainTypes::DOMAIN_SEA) continue;
-        if (!it->IsCombat() || it->IsDelayedDeath()) continue;
-        ++count;
-    }
-    return count;
-}
-
-// Linux XP2 RVA 0x2b814f0
-int Stats::GetNumCorps() const {
-    int count = 0;
-    for (auto it = GetPlayer().GetUnits().Begin(); it != GetPlayer().GetUnits().End(); ++it) {
-        if (it->GetDomain() != DomainTypes::DOMAIN_LAND) continue;
-        if (!it->IsCombat() || it->IsDelayedDeath()) continue;
-        if (it->GetMilitaryFormation() != MilitaryFormationTypes::CORPS_MILITARY_FORMATION) continue;
-        ++count;
-    }
-    return count;
-}
-
-// Linux XP2 RVA 0x2b81610
-int Stats::GetNumArmy() const {
-    int count = 0;
-    for (auto it = GetPlayer().GetUnits().Begin(); it != GetPlayer().GetUnits().End(); ++it) {
-        if (it->GetDomain() != DomainTypes::DOMAIN_LAND) continue;
-        if (!it->IsCombat() || it->IsDelayedDeath()) continue;
-        if (it->GetMilitaryFormation() != MilitaryFormationTypes::ARMY_MILITARY_FORMATION) continue;
-        ++count;
-    }
-    return count;
-}
-
-// Linux XP2 RVA 0x2b81850
-int Stats::GetNumArmada() const {
-    int count = 0;
-    for (auto it = GetPlayer().GetUnits().Begin(); it != GetPlayer().GetUnits().End(); ++it) {
-        if (it->GetDomain() != DomainTypes::DOMAIN_SEA) continue;
-        if (!it->IsCombat() || it->IsDelayedDeath()) continue;
-        if (it->GetMilitaryFormation() != MilitaryFormationTypes::ARMY_MILITARY_FORMATION) continue;
-        ++count;
-    }
-    return count;
-}
-
-// Linux XP2 RVA 0x2b81af0
-void Stats::UnitConstructed(Unit::Instance * pkUnit) {
-    if (IsUnitAffectMaxStrengthStats(pkUnit->GetType())) {
-        UpdateMaxMeleeStrengthTrained(pkUnit->GetCombat(false));
-        UpdateMaxRangedStrengthTrained(pkUnit->GetRangedCombat());
-        UpdateMaxBombardStrengthTrained(pkUnit->GetBombardCombat());
-    }
-    IncrementNumUnitsConstructed(pkUnit->GetType());
-}
-
-// Linux XP2 RVA 0x2b81c90
-void Stats::UnitUpgraded(Unit::Instance * pkUnit) {
-    if (!IsUnitAffectMaxStrengthStats(pkUnit->GetType())) return;
-    UpdateMaxMeleeStrengthTrained(pkUnit->GetCombat(false));
-    UpdateMaxRangedStrengthTrained(pkUnit->GetRangedCombat());
-    UpdateMaxBombardStrengthTrained(pkUnit->GetBombardCombat());
-
-}
-
-// Linux XP2 RVA 0x2b82050
-int Stats::GetNumWMDsOfType(GameCore::WMDTypes eWMD) const {
-    (void)Definitions::GetWMDDefinitions();
-    return GetPlayer().GetWMDs().GetWMDs()[int(eWMD)];
-}
-
-// Linux XP2 RVA 0x2b820a0
-void Stats::ChangeWMDCityHits(int iDelta) {
-    m_iWMDCityHits += iDelta;
-    Context::Globals::GetGame()->GetSignals().OnWMDCityHitsChanged.Dispatch(&GetPlayer(), m_iWMDCityHits.get());
-}
-
-// Linux XP2 RVA 0x2b837a0
-void Stats::SendDiploVPSignal(int iChangeAmount, bool bFromResolution) {
-    Context::Globals::GetGame()->GetSignals().OnDiplomaticVPChanged.Dispatch(
-        GetPlayer().GetID(), iChangeAmount, bFromResolution);
-}
-
-// Linux XP2 RVA 0x2b80080
-GameCore::FixedPoint Stats::GetYield(GameCore::YieldTypes eYield, bool useChachedValue) const {
-    if (useChachedValue) return m_axCachedYields.get().at(static_cast<size_t>(eYield));
-
-    GameCore::FixedPoint value(0);
-    if (int(eYield) != -1) {
-        for (auto city = GetPlayer().GetCities().Begin(); city != GetPlayer().GetCities().End(); ++city) {
-            value = value + city->GetYield(eYield);
-        }
-    }
-    return value;
-}
-
-// Linux XP2 RVA 0x2b801e0
-void Stats::ChangeScienceVictoryPoints(GameCore::FixedPoint xDelta) {
-    m_xScienceVictoryPoints += xDelta;
-    GameCore::FixedPoint zero(0);
-    if (xDelta != zero) {
-        Context::Globals::GetGame()->GetSignals().OnScienceVPChanged.Dispatch(GetPlayer().GetID());
-    }
-}
-
-// Linux XP2 RVA 0x2b836a0
-void Stats::ChangeDiplomaticVictoryPointsBasedOnTooltip(std::string sTooltip, int iChangeAmount) {
-    const auto id = GameCore::Utilities::MakeHash(sTooltip.c_str());
-    const auto prior = m_iDiplomaticVictoryPoints.edit().DeleteSteps(id, false);
-    m_iDiplomaticVictoryPoints.edit().AddStep(
-        prior + GameCore::FixedPoint(iChangeAmount), id, 0, sTooltip.c_str(),
-        (prior + GameCore::FixedPoint(iChangeAmount)).AsInt());
-    SendDiploVPSignal(iChangeAmount, false);
-}
-
-// Linux XP2 RVA 0x2b83350
-GameAttribute Stats::CalculateTourism(bool bIncludeSteps) const {
-    GameAttribute tourism(bIncludeSteps, GameCore::FixedPoint(0), GameCore::FixedPoint(0));
-    TrackedValue fromCities(false, GameCore::FixedPoint(0));
-    const auto& kPlayerCities = GetPlayer().GetCities();
-    for (auto city = kPlayerCities.Begin(); city != kPlayerCities.End(); ++city) {
-        if (!city->IsDelayedDeath()) {
-            fromCities.AddStep(GameCore::FixedPoint(city->GetCulture().GetTourism()), city->GetName());
-        }
-    }
-    tourism.Base().AddStep(std::move(fromCities), "LOC_PLAYER_YIELD_CULTURE_FROM_CITIES");
-    if (tourism.Value() != GameCore::FixedPoint(0)) {
-        tourism.Modifier().AddStep(
-            GameCore::FixedPoint(100) * GetPlayer().GetDiplomacy().GetTourismFromAlliances() / tourism.Value(),
-            "LOC_PLAYER_YIELD_CULTURE_FROM_ALLIANCES");
-    }
-    return tourism;
 }
 
 // Linux XP2 RVA 0x2b80370
@@ -1208,18 +1040,6 @@ int Stats::GetNumDifferentTerrainTypesForCities() const {
     return iReturnValue;
 }
 
-// Linux XP2 RVA 0x2b80770
-int Stats::GetNumOwnedTiles() const {
-    int iReturnValue = 0;
-    const auto* pMap = Context::Globals::GetMap();
-    const int plotCount = pMap->GetPlotCount();
-    for (int i = 0; i < plotCount; ++i) {
-        const auto* pPlot = pMap->GetPlotUnchecked(i);
-        if (pPlot->GetOwner() == GetPlayer().GetID()) ++iReturnValue;
-    }
-    return iReturnValue;
-}
-
 // Linux XP2 RVA 0x2b80640
 int Stats::GetNumCitiesOnLandmassOfSize(int iMinSize, int iMaxSize) const {
     int count = 0;
@@ -1231,6 +1051,18 @@ int Stats::GetNumCitiesOnLandmassOfSize(int iMinSize, int iMaxSize) const {
         if (landmass->GetPlotCount() <= iMaxSize) ++count;
     }
     return count;
+}
+
+// Linux XP2 RVA 0x2b80770
+int Stats::GetNumOwnedTiles() const {
+    int iReturnValue = 0;
+    const auto* pMap = Context::Globals::GetMap();
+    const int plotCount = pMap->GetPlotCount();
+    for (int i = 0; i < plotCount; ++i) {
+        const auto* pPlot = pMap->GetPlotUnchecked(i);
+        if (pPlot->GetOwner() == GetPlayer().GetID()) ++iReturnValue;
+    }
+    return iReturnValue;
 }
 
 // Linux XP2 RVA 0x2b807f0
@@ -1245,6 +1077,15 @@ int Stats::GetNumOwnedCoastalLandTiles() const {
     return count;
 }
 
+// Linux XP2 RVA 0x2b80880
+int Stats::GetOverallHappiness() const {
+    uint total = 0;
+    for (auto it = GetPlayer().GetCities().Begin(); it != GetPlayer().GetCities().End(); ++it) {
+        total += static_cast<uint>(it->GetGrowth().GetHappiness());
+    }
+    return static_cast<int>(total);
+}
+
 // Linux XP2 RVA 0x2b80950
 int Stats::GetNumUnpillagedImprovements() const {
     int count = 0;
@@ -1256,18 +1097,346 @@ int Stats::GetNumUnpillagedImprovements() const {
     return count;
 }
 
-// Linux XP2 RVA 0x2b82640
-int Stats::GetNumImprovementsOfType(GameCore::ImprovementTypes eImprovement) const {
+// Linux XP2 RVA 0x2b80a10
+int Stats::GetNumCivicsCulturevated() const {
+    return !m_pPlayer ? 0 : GetPlayer().GetCulture().GetNumCivicsCompleted(false);
+}
+
+// Linux XP2 RVA 0x2b80a40
+int Stats::GetNumCivicsCulturevatedPerEra(GameCore::EraTypes eEra) const {
+    if (!m_pPlayer) {
+        return 0;
+    }
     int count = 0;
-    const auto* map = Context::Globals::GetMap();
-    const int plotCount = map->GetPlotCount();
-    for (int i = 0; i < plotCount; ++i) {
-        const auto* plot = map->GetPlotUnchecked(i);
-        if (plot->GetOwner() != GetPlayer().GetID()) continue;
-        if (plot->GetImprovementType() != eImprovement) continue;
-        if (!plot->IsImprovementPillaged()) ++count;
+    const auto & player_culture = m_pPlayer->GetCulture();
+    const auto & eras = Definitions::GetEraDefinitions();
+    const auto * era = eras.Find(static_cast<uint>(eEra));
+    if (era) {
+        const auto & civics = era->GetCivicCollectionReference();
+        for (const auto * const & civic : civics) {
+            if (player_culture.HasCivic(CivicTypes(civic->GetCollectionIndex()))) {
+                ++count;
+            }
+        }
     }
     return count;
+}
+
+// Linux XP2 RVA 0x2b80ad0
+int Stats::GetNumTechsResearched() const {
+    return !m_pPlayer ? 0 : GetPlayer().GetTechs().GetNumTechsResearched(false);
+}
+
+// Linux XP2 RVA 0x2b80b00
+int Stats::GetNumTechnologiesResearchedPerEra(GameCore::EraTypes eEra) const {
+    if (!m_pPlayer) {
+        return 0;
+    }
+    int count = 0;
+    const auto & player_techs = m_pPlayer->GetTechs();
+    const auto & eras = Definitions::GetEraDefinitions();
+    const auto * era = eras.Find(static_cast<uint>(eEra));
+    if (era) {
+        const auto & techs = era->GetTechCollectionReference();
+        for (const auto * const & tech : techs) {
+            if (player_techs.HasTech(TechTypes(tech->GetCollectionIndex()))) {
+                ++count;
+            }
+        }
+    }
+    return count;
+}
+
+// Linux XP2 RVA 0x2b80b90
+int Stats::GetNumBuildingsOfType(GameCore::BuildingTypes eBuilding) const {
+    return GetPlayer().GetCities().GetNumBuildings(eBuilding);
+}
+
+// Linux XP2 RVA 0x2b80bb0
+int Stats::GetNumBuildingsCompleted() const {
+    int iReturnValue = 0;
+    const auto & definitions = Definitions::GetBuildingDefinitions();
+    for (const auto * it : definitions) {
+        const auto eBuilding = BuildingTypes(it->GetCollectionIndex());
+        const int iNumCreated = GetPlayer().GetCities().GetNumBuildings(eBuilding);
+        if (iNumCreated > 0) {
+            iReturnValue += iNumCreated;
+        }
+    }
+    return iReturnValue;
+}
+
+// Linux XP2 RVA 0x2b80c40
+int Stats::GetNumWonders() const {
+    int iReturnValue = 0;
+    for (auto city = GetPlayer().GetCities().Begin(); city != GetPlayer().GetCities().End(); ++city) {
+        const auto& kBuildingTypes = Definitions::GetBuildingDefinitions();
+        for (const auto& building : kBuildingTypes) {
+            const BuildingTypes eBuilding = static_cast<BuildingTypes>(building->GetCollectionIndex());
+            if (city->GetBuildings().HasBuilding(eBuilding) && building->IsIsWonder())
+                ++iReturnValue;
+        }
+    }
+    return iReturnValue;
+}
+
+// Linux XP2 RVA 0x2b80d70
+int Stats::GetNumThemedBuildings() const {
+    int count = 0;
+    for (auto city = GetPlayer().GetCities().Begin(); city != GetPlayer().GetCities().End(); ++city) {
+        for (const auto* building : Definitions::GetBuildingDefinitions()) {
+            const BuildingTypes type = static_cast<BuildingTypes>(building->GetCollectionIndex());
+            if (city->GetBuildings().HasBuilding(type) && city->GetBuildings().IsBuildingThemedCorrectly(type)) ++count;
+        }
+    }
+    return count;
+}
+
+// Linux XP2 RVA 0x2b80eb0
+int Stats::GetNumUnitsOfType(GameCore::UnitTypes eUnit, GameCore::MilitaryFormationTypes eMilitaryFormation,
+    bool bIncludeLevied, bool bIncludeInTraining) const {
+    int count = 0;
+    for (auto unit = GetPlayer().GetUnits().Begin(); unit != GetPlayer().GetUnits().End(); ++unit) {
+        if (unit->GetType() != eUnit || unit->IsDelayedDeath()) continue;
+        if (!bIncludeLevied && unit->IsLevied()) continue;
+        const auto formation = unit->GetMilitaryFormation();
+        if (static_cast<int>(formation) == -1 && !static_cast<int>(eMilitaryFormation)) {
+            ++count;
+        } else if (unit->GetMilitaryFormation() == eMilitaryFormation) {
+            ++count;
+        }
+    }
+    if (bIncludeInTraining) {
+        for (auto city = GetPlayer().GetCities().Begin(); city != GetPlayer().GetCities().End(); ++city) {
+            if (city->GetBuildQueue().GetCurrentProductionUnit() == eUnit) ++count;
+        }
+    }
+    return count;
+}
+
+// Linux XP2 RVA 0x2b810c0
+int Stats::GetNumUnitsOfPromotionClass(GameCore::UnitPromotionClassTypes eClass) const {
+    const auto& unitDefs = Definitions::GetUnitDefinitions();
+    int count = 0;
+    for (auto unit = GetPlayer().GetUnits().Begin(); unit != GetPlayer().GetUnits().End(); ++unit) {
+        if (unit->IsDelayedDeath()) continue;
+        const auto* definition = unitDefs.At(static_cast<uint>(unit->GetType()));
+        const auto* promotionClass = definition->GetPromotionClassReference();
+        if (promotionClass && static_cast<int>(promotionClass->GetCollectionIndex()) == int(eClass)) ++count;
+    }
+    return count;
+}
+
+// Linux XP2 RVA 0x2b811e0
+int Stats::GetNumCombatUnits() const {
+    int count = 0;
+    for (auto it = GetPlayer().GetUnits().Begin(); it != GetPlayer().GetUnits().End(); ++it) {
+        if (!it->IsCombat() || it->IsDelayedDeath()) continue;
+        ++count;
+    }
+    return count;
+}
+
+// Linux XP2 RVA 0x2b812c0
+int Stats::GetNumLandUnits() const {
+    int count = 0;
+    for (auto it = GetPlayer().GetUnits().Begin(); it != GetPlayer().GetUnits().End(); ++it) {
+        if (it->GetDomain() != DomainTypes::DOMAIN_LAND) continue;
+        if (!it->IsCombat() || it->IsDelayedDeath()) continue;
+        ++count;
+    }
+    return count;
+}
+
+// Linux XP2 RVA 0x2b813c0
+int Stats::GetNumReligiousUnits(bool includeHealers) const {
+    int count = 0;
+    for (auto it = GetPlayer().GetUnits().Begin(); it != GetPlayer().GetUnits().End(); ++it) {
+        if (it->GetReligion().GetSpreadCharges() > 0 && !it->IsDelayedDeath()) {
+            ++count;
+        } else if (includeHealers && it->GetReligion().GetReligiousHealCharges() > 0 && !it->IsDelayedDeath()) {
+            ++count;
+        }
+    }
+    return count;
+}
+
+// Linux XP2 RVA 0x2b814f0
+int Stats::GetNumCorps() const {
+    int count = 0;
+    for (auto it = GetPlayer().GetUnits().Begin(); it != GetPlayer().GetUnits().End(); ++it) {
+        if (it->GetDomain() != DomainTypes::DOMAIN_LAND) continue;
+        if (!it->IsCombat() || it->IsDelayedDeath()) continue;
+        if (it->GetMilitaryFormation() != MilitaryFormationTypes::CORPS_MILITARY_FORMATION) continue;
+        ++count;
+    }
+    return count;
+}
+
+// Linux XP2 RVA 0x2b81610
+int Stats::GetNumArmy() const {
+    int count = 0;
+    for (auto it = GetPlayer().GetUnits().Begin(); it != GetPlayer().GetUnits().End(); ++it) {
+        if (it->GetDomain() != DomainTypes::DOMAIN_LAND) continue;
+        if (!it->IsCombat() || it->IsDelayedDeath()) continue;
+        if (it->GetMilitaryFormation() != MilitaryFormationTypes::ARMY_MILITARY_FORMATION) continue;
+        ++count;
+    }
+    return count;
+}
+
+void Stats::OnPlayerPlacedFeature(GameCore::Map::Plot::Instance * pPlot, GameCore::FeatureTypes placedFeatureType) {}
+
+bool Stats::IsUnitAffectMaxStrengthStats(GameCore::UnitTypes eUnitType) const {
+    if (int(eUnitType) == -1) return false;
+    const auto * unit = Definitions::GetUnitDefinitions().At(uint32(eUnitType));
+    if (!unit) return false;
+    if (Definition::Utility::NameToDomainType(unit->GetDomainHash()) == GameCore::DomainTypes::DOMAIN_AIR) return false;
+    if (unit->GetProperty(0x36c125c9u)) return false;
+
+    const auto * unitXP2 = Definitions::GetUnit_XP2Definitions().Find(unit->GetTypeHash());
+    if (unitXP2 && !unitXP2->IsCanFormMilitaryFormation()) return false;
+    return true;
+}
+
+// Linux XP2 RVA 0x2b81730
+int Stats::GetNumFleet() const {
+    int count = 0;
+    for (auto it = GetPlayer().GetUnits().Begin(); it != GetPlayer().GetUnits().End(); ++it) {
+        if (it->GetDomain() != DomainTypes::DOMAIN_SEA) continue;
+        if (!it->IsCombat() || it->IsDelayedDeath()) continue;
+        if (it->GetMilitaryFormation() != MilitaryFormationTypes::CORPS_MILITARY_FORMATION) continue;
+        ++count;
+    }
+    return count;
+}
+
+// Linux XP2 RVA 0x2b81850
+int Stats::GetNumArmada() const {
+    int count = 0;
+    for (auto it = GetPlayer().GetUnits().Begin(); it != GetPlayer().GetUnits().End(); ++it) {
+        if (it->GetDomain() != DomainTypes::DOMAIN_SEA) continue;
+        if (!it->IsCombat() || it->IsDelayedDeath()) continue;
+        if (it->GetMilitaryFormation() != MilitaryFormationTypes::ARMY_MILITARY_FORMATION) continue;
+        ++count;
+    }
+    return count;
+}
+
+// Linux XP2 RVA 0x2b81970
+int Stats::GetNumNavalUnits() const {
+    int count = 0;
+    for (auto it = GetPlayer().GetUnits().Begin(); it != GetPlayer().GetUnits().End(); ++it) {
+        if (it->GetDomain() != DomainTypes::DOMAIN_SEA) continue;
+        if (!it->IsCombat() || it->IsDelayedDeath()) continue;
+        ++count;
+    }
+    return count;
+}
+
+// Linux XP2 RVA 0x2b81a70
+int Stats::GetMaxMeleeStrengthTrained() const {
+    return m_iMaxMeleeStrengthTrained.get();
+}
+
+// Linux XP2 RVA 0x2b81a80
+int Stats::GetMaxRangedStrengthTrained() const {
+    const int minimum = Context::Globals::GetParameters()->COMBAT_MINIMUM_CITY_STRIKE_STRENGTH();
+    const int strength = m_iMaxRangedStrengthTrained.get();
+    if (strength < minimum) return minimum;
+    return strength;
+}
+
+// Linux XP2 RVA 0x2b81aa0
+int Stats::GetMaxBombardStrengthTrained() const {
+    return m_iMaxBombardStrengthTrained.get();
+}
+
+// Linux XP2 RVA 0x2b81ab0
+int Stats::GetMilitaryStrength(DomainTypes eDomain, bool includeGold) const {
+    if (eDomain == DomainTypes::DOMAIN_LAND) return m_iLandMilitaryStrength.get();
+    if (eDomain == DomainTypes::DOMAIN_SEA) return m_iNavalMilitaryStrength.get();
+    if (eDomain == DomainTypes::DOMAIN_AIR) return m_iAirMilitaryStrength.get();
+    const uint strengthFromGold = (!includeGold) ? static_cast<uint>(m_iMilitaryStrengthFromGold.get()) : 0;
+    return m_iMilitaryStrength.get() - strengthFromGold;
+}
+
+// Linux XP2 RVA 0x2b81af0
+void Stats::UnitConstructed(Unit::Instance * pkUnit) {
+    if (IsUnitAffectMaxStrengthStats(pkUnit->GetType())) {
+        UpdateMaxMeleeStrengthTrained(pkUnit->GetCombat(false));
+        UpdateMaxRangedStrengthTrained(pkUnit->GetRangedCombat());
+        UpdateMaxBombardStrengthTrained(pkUnit->GetBombardCombat());
+    }
+    IncrementNumUnitsConstructed(pkUnit->GetType());
+}
+
+// Linux XP2 RVA 0x2b81c90
+void Stats::UnitUpgraded(Unit::Instance * pkUnit) {
+    if (!IsUnitAffectMaxStrengthStats(pkUnit->GetType())) return;
+    UpdateMaxMeleeStrengthTrained(pkUnit->GetCombat(false));
+    UpdateMaxRangedStrengthTrained(pkUnit->GetRangedCombat());
+    UpdateMaxBombardStrengthTrained(pkUnit->GetBombardCombat());
+
+}
+
+// Linux XP2 RVA 0x2b81d00
+int Stats::GetNumUnitsConstructed(UnitTypes eUnit) const {
+    const int index = static_cast<int>(eUnit);
+    if (index < 0) return 0;
+    if (index >= static_cast<int>(m_aiNumUnitsConstructed.get().size())) return 0;
+    return m_aiNumUnitsConstructed.get()[static_cast<uint>(index)];
+}
+
+// Linux XP2 RVA 0x2b81d40
+GameCore::UnitTypes Stats::GetBestUnitOfPromotionClass(GameCore::UnitPromotionClassTypes eClass) const {
+    UnitTypes eReturnUnit = UnitTypes(-1);
+    int iMaxStrength = 0;
+    const auto& unitDefinitions = Definitions::GetUnitDefinitions();
+    for (const auto& entry : unitDefinitions) {
+        if (!m_pPlayer->GetUnits().CanEverTrain(static_cast<UnitTypes>(entry->GetCollectionIndex())) || entry->IsMustPurchase()) continue;
+        const auto* promotionClass = entry->GetPromotionClassReference();
+        if (!promotionClass || int(promotionClass->GetCollectionIndex()) != int(eClass)) continue;
+        if (entry->GetPrereqTechReference() && !m_pPlayer->GetTechs().HasTech(TechTypes(entry->GetPrereqTechReference()->GetCollectionIndex()))) continue;
+        if (entry->GetPrereqCivicReference() && !m_pPlayer->GetCulture().HasCivic(CivicTypes(entry->GetPrereqCivicReference()->GetCollectionIndex()))) continue;
+        const int iStrength = std::max(entry->GetCombat(), entry->GetRangedCombat());
+        if (iStrength >= iMaxStrength) {
+            iMaxStrength = iStrength;
+            eReturnUnit = static_cast<UnitTypes>(entry->GetCollectionIndex());
+        }
+    }
+    return eReturnUnit;
+}
+
+// Linux XP2 RVA 0x2b81ed0
+GameCore::UnitTypes Stats::GetBestUnitOfDomain(GameCore::DomainTypes eDomain) const {
+    UnitTypes eReturnUnit = UnitTypes(-1);
+    int iMaxStrength = 0;
+    const auto& unitDefinitions = Definitions::GetUnitDefinitions();
+    for (const auto& entry : unitDefinitions) {
+        if (!m_pPlayer->GetUnits().CanEverTrain(static_cast<UnitTypes>(entry->GetCollectionIndex())) || entry->IsMustPurchase()) continue;
+        if (Definition::Utility::NameToDomainType(entry->GetDomainHash()) != eDomain) continue;
+        if (entry->GetPrereqTechReference() && !m_pPlayer->GetTechs().HasTech(TechTypes(entry->GetPrereqTechReference()->GetCollectionIndex()))) continue;
+        if (entry->GetPrereqCivicReference() && !m_pPlayer->GetCulture().HasCivic(CivicTypes(entry->GetPrereqCivicReference()->GetCollectionIndex()))) continue;
+        const int iStrength = std::max(entry->GetCombat(), entry->GetRangedCombat());
+        if (iStrength >= iMaxStrength) {
+            iMaxStrength = iStrength;
+            eReturnUnit = static_cast<UnitTypes>(entry->GetCollectionIndex());
+        }
+    }
+    return eReturnUnit;
+}
+
+// Linux XP2 RVA 0x2b82050
+int Stats::GetNumWMDsOfType(GameCore::WMDTypes eWMD) const {
+    (void)Definitions::GetWMDDefinitions();
+    return GetPlayer().GetWMDs().GetWMDs()[int(eWMD)];
+}
+
+// Linux XP2 RVA 0x2b820a0
+void Stats::ChangeWMDCityHits(int iDelta) {
+    m_iWMDCityHits += iDelta;
+    Context::Globals::GetGame()->GetSignals().OnWMDCityHitsChanged.Dispatch(&GetPlayer(), m_iWMDCityHits.get());
 }
 
 // Linux XP2 RVA 0x2b82100
@@ -1334,6 +1503,49 @@ int Stats::GetNumUniqueDistrictsAvailable(bool bSpecialtyDistrictsOnly) const {
             && GetPlayer().GetDistricts().CanEverZone(type)) ++iReturnValue;
     }
     return iReturnValue;
+}
+
+// Linux XP2 RVA 0x2b82530
+GameCore::FixedPoint Stats::GetAverageNumConstructableDistricts() const {
+    int iBuildableDistricts = 0;
+    int iDistrictsConstructed = 0;
+    for (const auto* district : Definitions::GetDistrictDefinitions()) {
+        const DistrictTypes type = static_cast<DistrictTypes>(district->GetCollectionIndex());
+        if (!Rules::Economic::Get().IsSpecialtyDistrict(type)) continue;
+        if (!GetPlayer().GetDistricts().HaveTechAndCivicToZone(type, nullptr)
+            || !GetPlayer().GetDistricts().CanEverZone(type)) continue;
+        ++iBuildableDistricts;
+        iDistrictsConstructed += GetNumDistrictsOfType(type, false, false, true);
+    }
+    if (iBuildableDistricts == 0) return GameCore::FixedPoint(0);
+    return GameCore::FixedPoint(static_cast<float>(iDistrictsConstructed) / static_cast<float>(iBuildableDistricts));
+}
+
+// Linux XP2 RVA 0x2b82640
+int Stats::GetNumImprovementsOfType(GameCore::ImprovementTypes eImprovement) const {
+    int count = 0;
+    const auto* map = Context::Globals::GetMap();
+    const int plotCount = map->GetPlotCount();
+    for (int i = 0; i < plotCount; ++i) {
+        const auto* plot = map->GetPlotUnchecked(i);
+        if (plot->GetOwner() != GetPlayer().GetID()) continue;
+        if (plot->GetImprovementType() != eImprovement) continue;
+        if (!plot->IsImprovementPillaged()) ++count;
+    }
+    return count;
+}
+
+// Linux XP2 RVA 0x2b826f0
+void Stats::ProjectAdvanced(ProjectTypes eProject) {
+    IncrementNumProjectsAdvanced(eProject);
+}
+
+// Linux XP2 RVA 0x2b82740
+int Stats::GetNumProjectsAdvanced(ProjectTypes eProject) const {
+    const int index = static_cast<int>(eProject);
+    if (index < 0) return 0;
+    if (index >= static_cast<int>(m_aiNumProjectsAdvanced.get().size())) return 0;
+    return m_aiNumProjectsAdvanced.get()[static_cast<uint>(index)];
 }
 
 // Linux XP2 RVA 0x2b82780
@@ -1481,6 +1693,11 @@ int Stats::GetNumHolySitesFollowingReligion(bool bMustHaveFoundedReligion) const
     return iReturnValue;
 }
 
+// Linux XP2 RVA 0x2b83210
+int Stats::GetNumGreatPeopleEarned() const {
+    return Game::GreatPeople::Get().GetNumPeopleReceived(GetPlayer().GetID());
+}
+
 // Linux XP2 RVA 0x2b83240
 int Stats::GetNumGreatWorks() const {
     int iReturnValue = 0;
@@ -1493,54 +1710,123 @@ int Stats::GetNumGreatWorks() const {
     return iReturnValue;
 }
 
-// Linux XP2 RVA 0x2b84830
-void Stats::OnPlayerRemovedPlotFeature(GameCore::Map::Plot::Instance* pPlot, GameCore::FeatureTypes) {
-    const GameCore::PlayerTypes owner = pPlot->GetOwner();
-    if (GetPlayer().GetID() == owner) return;
-    if (!GetPlayer().GetDiplomacy().HasMet(owner)) return;
-    ++m_aRemovedFeatureCounts.edit()[static_cast<size_t>(owner)];
-}
-
-// Linux XP2 RVA 0x2b848c0
-void Stats::OnNationalParkConstructed(GameCore::PlayerTypes constructingPlayer, GameCore::PlotCoord) {
-    if (GetPlayer().GetID() == constructingPlayer) return;
-    if (!GetPlayer().GetDiplomacy().HasMet(constructingPlayer)) return;
-    ++m_aNationalParkCounts.edit()[static_cast<size_t>(constructingPlayer)];
-}
-
-// Linux XP2 RVA 0x2b84950
-void Stats::OnPlayerPlacedForest(GameCore::Map::Plot::Instance* pPlot, GameCore::FeatureTypes placedFeatureType) {
-    const auto* forest = Definitions::GetFeatureDefinitions().Find(0x0a220944u);
-    if (static_cast<int>(placedFeatureType) != static_cast<int>(forest->GetCollectionIndex())) return;
-    const GameCore::PlayerTypes owner = pPlot->GetOwner();
-    if (GetPlayer().GetID() == owner) return;
-    if (!GetPlayer().GetDiplomacy().HasMet(owner)) return;
-    ++m_aPlacedForestCounts.edit()[static_cast<size_t>(owner)];
-}
-
-// Linux XP2 RVA 0x2b84ab0
-void Stats::OnPlayerClearedBanditCamp(GameCore::ImprovementTypes impType, const GameCore::Unit::Instance* pUnit) {
-    if (GetPlayer().GetID() == pUnit->GetOwner()) return;
-    const auto camp = Context::Globals::GetMap()->GetImprovementBuilder().GetBarbarianCampImprovement();
-    if (camp == GameCore::ImprovementTypes(-1) || impType != camp) return;
-    if (!GetPlayer().GetDiplomacy().HasMet(pUnit->GetOwner())) return;
-    ++m_aClearedBanditCampCounts.edit()[static_cast<size_t>(pUnit->GetOwner())];
-}
-
-// Linux XP2 RVA 0x2b82530
-GameCore::FixedPoint Stats::GetAverageNumConstructableDistricts() const {
-    int iBuildableDistricts = 0;
-    int iDistrictsConstructed = 0;
-    for (const auto* district : Definitions::GetDistrictDefinitions()) {
-        const DistrictTypes type = static_cast<DistrictTypes>(district->GetCollectionIndex());
-        if (!Rules::Economic::Get().IsSpecialtyDistrict(type)) continue;
-        if (!GetPlayer().GetDistricts().HaveTechAndCivicToZone(type, nullptr)
-            || !GetPlayer().GetDistricts().CanEverZone(type)) continue;
-        ++iBuildableDistricts;
-        iDistrictsConstructed += GetNumDistrictsOfType(type, false, false, true);
+// Linux XP2 RVA 0x2b83350
+GameAttribute Stats::CalculateTourism(bool bIncludeSteps) const {
+    GameAttribute tourism(bIncludeSteps, GameCore::FixedPoint(0), GameCore::FixedPoint(0));
+    TrackedValue fromCities(false, GameCore::FixedPoint(0));
+    const auto& kPlayerCities = GetPlayer().GetCities();
+    for (auto city = kPlayerCities.Begin(); city != kPlayerCities.End(); ++city) {
+        if (!city->IsDelayedDeath()) {
+            fromCities.AddStep(GameCore::FixedPoint(city->GetCulture().GetTourism()), city->GetName());
+        }
     }
-    if (iBuildableDistricts == 0) return GameCore::FixedPoint(0);
-    return GameCore::FixedPoint(static_cast<float>(iDistrictsConstructed) / static_cast<float>(iBuildableDistricts));
+    tourism.Base().AddStep(std::move(fromCities), "LOC_PLAYER_YIELD_CULTURE_FROM_CITIES");
+    if (tourism.Value() != GameCore::FixedPoint(0)) {
+        tourism.Modifier().AddStep(
+            GameCore::FixedPoint(100) * GetPlayer().GetDiplomacy().GetTourismFromAlliances() / tourism.Value(),
+            "LOC_PLAYER_YIELD_CULTURE_FROM_ALLIANCES");
+    }
+    return tourism;
+}
+
+// Linux XP2 RVA 0x2b83580
+FixedPoint Stats::GetTourism() const {
+    return CalculateTourism(false).Value();
+}
+
+// Linux XP2 RVA 0x2b835d0
+int Stats::GetTotalCitiesLostToDisloyalty() const {
+    return m_iTotalCitiesLostToDisloyalty.get();
+}
+
+// Linux XP2 RVA 0x2b835e0
+int Stats::GetTotalCitiesGainedFromDisloyalty() const {
+    return m_iTotalCitiesGainedFromDisloyalty.get();
+}
+
+// Linux XP2 RVA 0x2b835f0
+int Stats::GetTotalNumberOfAlliancesFormed() const {
+    return m_iTotalNumberOfAlliancesFormed.get();
+}
+
+// Linux XP2 RVA 0x2b83600
+int Stats::GetTotalNumberOfEmergencyAlliancesFormed() const {
+    return m_iTotalNumberOfEmergencyAlliancesFormed.get();
+}
+
+// Linux XP2 RVA 0x2b83610
+int Stats::GetGoldSpentLevying() const {
+    return m_iGoldSpentLevying.get();
+}
+
+// Linux XP2 RVA 0x2b83620
+void Stats::ChangeGoldSpentLevying(int iDelta) {
+    m_iGoldSpentLevying += iDelta;
+}
+
+// Linux XP2 RVA 0x2b83640
+int Stats::GetEmergenciesJoined() const {
+    return m_iEmergenciesJoined.get();
+}
+
+// Linux XP2 RVA 0x2b83650
+void Stats::ChangeEmergenciesJoined(int iDelta) {
+    m_iEmergenciesJoined += iDelta;
+}
+
+// Linux XP2 RVA 0x2b83670
+int Stats::GetNewFavor() const {
+    return m_iCurrentTurnFavor.get() - m_iLastTurnFavor.get();
+}
+
+// Linux XP2 RVA 0x2b83680
+const TrackedValue & Stats::GetDiplomaticVictoryPoints() const {
+    return m_iDiplomaticVictoryPoints.get();
+}
+
+// Linux XP2 RVA 0x2b83690
+TrackedValue & Stats::ChangeDiplomaticVictoryPoints() {
+    return m_iDiplomaticVictoryPoints.edit();
+}
+
+// Linux XP2 RVA 0x2b836a0
+void Stats::ChangeDiplomaticVictoryPointsBasedOnTooltip(std::string sTooltip, int iChangeAmount) {
+    const auto id = GameCore::Utilities::MakeHash(sTooltip.c_str());
+    const auto prior = m_iDiplomaticVictoryPoints.edit().DeleteSteps(id, false);
+    m_iDiplomaticVictoryPoints.edit().AddStep(
+        prior + GameCore::FixedPoint(iChangeAmount), id, 0, sTooltip.c_str(),
+        (prior + GameCore::FixedPoint(iChangeAmount)).AsInt());
+    SendDiploVPSignal(iChangeAmount, false);
+}
+
+// Linux XP2 RVA 0x2b837a0
+void Stats::SendDiploVPSignal(int iChangeAmount, bool bFromResolution) {
+    Context::Globals::GetGame()->GetSignals().OnDiplomaticVPChanged.Dispatch(
+        GetPlayer().GetID(), iChangeAmount, bFromResolution);
+}
+
+// Linux XP2 RVA 0x2b837f0
+GameCore::FixedPoint Stats::GetScienceVictoryPoints() const {
+    return m_xScienceVictoryPoints.get();
+}
+
+// Linux XP2 RVA 0x2b801e0
+void Stats::ChangeScienceVictoryPoints(GameCore::FixedPoint xDelta) {
+    m_xScienceVictoryPoints += xDelta;
+    GameCore::FixedPoint zero(0);
+    if (xDelta != zero) {
+        Context::Globals::GetGame()->GetSignals().OnScienceVPChanged.Dispatch(GetPlayer().GetID());
+    }
+}
+
+// Linux XP2 RVA 0x2b801c0
+GameCore::FixedPoint Stats::GetScienceVictoryPointsPerTurn() const {
+    return m_xScienceVictoryPointsPerTurn.get();
+}
+
+// Linux XP2 RVA 0x2b83810
+void Stats::ChangeScienceVictoryPointsPerTurn(GameCore::FixedPoint xDelta) {
+    m_xScienceVictoryPointsPerTurn += xDelta;
 }
 
 // Linux XP2 RVA 0x2b83850
@@ -1550,268 +1836,95 @@ GameCore::FixedPoint Stats::GetScienceVictoryPointsTotalNeeded() const {
     return xNeeded;
 }
 
-// Linux XP2 RVA 0x2b842f0
-int Stats::CalculateImprovedTilePercentage() const {
-    GameCore::Map::Instance* kMap = Context::Globals::EditMap();
-    GameCore::Map::CityPlots& kMapCityPlots = kMap->GetCityPlots();
-    GameCore::FixedPoint numPlots(0);
-    GameCore::FixedPoint numImprovedPlots(0);
-    for (auto city = GetPlayer().GetCities().Begin(); city != GetPlayer().GetCities().End(); ++city) {
-        GameCore::Map::CityPlotArray kPlots;
-        kMapCityPlots.GetPurchasedPlots(city->GetComponentID(), kPlots);
-        numPlots = numPlots + GameCore::FixedPoint(static_cast<int>(kPlots.size()));
-        const auto& cityDistricts = city->GetDistricts();
-        for (const int kCityPlot : kPlots) {
-            const auto* district = cityDistricts.GetDistrictAt(kCityPlot);
-            const auto* pkPlot = kMap->GetPlot(kCityPlot);
-            if (!district && !pkPlot->IsNaturalWonder() && !pkPlot->IsMountain()) {
-                const ImprovementTypes improvtype = pkPlot->GetImprovementType();
-                if (improvtype != ImprovementTypes::NO_IMPROVEMENT) {
-                    numImprovedPlots = numImprovedPlots + GameCore::FixedPoint(1);
-                }
-            } else {
-                numPlots = numPlots - GameCore::FixedPoint(1);
-            }
-        }
-    }
-    if (numPlots <= GameCore::FixedPoint(0)) return 0;
-    return (numImprovedPlots / numPlots * GameCore::FixedPoint(100)).AsInt();
+// Linux XP2 RVA 0x2b838c0
+int Stats::GetTotalGovernorsAppointed() const {
+    return m_iTotalGovernorsAppointed.get();
 }
 
-// Linux XP2 RVA 0x2b80a40
-int Stats::GetNumCivicsCulturevatedPerEra(GameCore::EraTypes eEra) const {
-    if (!m_pPlayer) {
-        return 0;
-    }
-    int count = 0;
-    const auto & player_culture = m_pPlayer->GetCulture();
-    const auto & eras = Definitions::GetEraDefinitions();
-    const auto * era = eras.Find(static_cast<uint>(eEra));
-    if (era) {
-        const auto & civics = era->GetCivicCollectionReference();
-        for (const auto * const & civic : civics) {
-            if (player_culture.HasCivic(CivicTypes(civic->GetCollectionIndex()))) {
-                ++count;
-            }
-        }
-    }
-    return count;
+// Linux XP2 RVA 0x2b838d0
+int Stats::GetTotalGovernorAssignments() const {
+    return m_iTotalGovernorAssignments.get();
 }
 
-// Linux XP2 RVA 0x2b80b00
-int Stats::GetNumTechnologiesResearchedPerEra(GameCore::EraTypes eEra) const {
-    if (!m_pPlayer) {
-        return 0;
-    }
-    int count = 0;
-    const auto & player_techs = m_pPlayer->GetTechs();
-    const auto & eras = Definitions::GetEraDefinitions();
-    const auto * era = eras.Find(static_cast<uint>(eEra));
-    if (era) {
-        const auto & techs = era->GetTechCollectionReference();
-        for (const auto * const & tech : techs) {
-            if (player_techs.HasTech(TechTypes(tech->GetCollectionIndex()))) {
-                ++count;
-            }
-        }
-    }
-    return count;
+// Linux XP2 RVA 0x2b838e0
+int Stats::GetFertilityAddedByDroughts() const {
+    return m_FertilityAddedByDroughts.get();
 }
 
-// Linux XP2 RVA 0x2b80c40
-int Stats::GetNumWonders() const {
-    int iReturnValue = 0;
-    for (auto city = GetPlayer().GetCities().Begin(); city != GetPlayer().GetCities().End(); ++city) {
-        const auto& kBuildingTypes = Definitions::GetBuildingDefinitions();
-        for (const auto& building : kBuildingTypes) {
-            const BuildingTypes eBuilding = static_cast<BuildingTypes>(building->GetCollectionIndex());
-            if (city->GetBuildings().HasBuilding(eBuilding) && building->IsIsWonder())
-                ++iReturnValue;
-        }
-    }
-    return iReturnValue;
+// Linux XP2 RVA 0x2b838f0
+int Stats::GetTilesDamagedByDroughts() const {
+    return m_TilesDamagedByDroughts.get();
 }
 
-// Linux XP2 RVA 0x2b80d70
-int Stats::GetNumThemedBuildings() const {
-    int count = 0;
-    for (auto city = GetPlayer().GetCities().Begin(); city != GetPlayer().GetCities().End(); ++city) {
-        for (const auto* building : Definitions::GetBuildingDefinitions()) {
-            const BuildingTypes type = static_cast<BuildingTypes>(building->GetCollectionIndex());
-            if (city->GetBuildings().HasBuilding(type) && city->GetBuildings().IsBuildingThemedCorrectly(type)) ++count;
-        }
-    }
-    return count;
+// Linux XP2 RVA 0x2b83900
+int Stats::GetPopulationLostByDroughts() const {
+    return m_PopulationLostByDroughts.get();
 }
 
-// Linux XP2 RVA 0x2b80eb0
-int Stats::GetNumUnitsOfType(GameCore::UnitTypes eUnit, GameCore::MilitaryFormationTypes eMilitaryFormation,
-    bool bIncludeLevied, bool bIncludeInTraining) const {
-    int count = 0;
-    for (auto unit = GetPlayer().GetUnits().Begin(); unit != GetPlayer().GetUnits().End(); ++unit) {
-        if (unit->GetType() != eUnit || unit->IsDelayedDeath()) continue;
-        if (!bIncludeLevied && unit->IsLevied()) continue;
-        const auto formation = unit->GetMilitaryFormation();
-        if (static_cast<int>(formation) == -1 && !static_cast<int>(eMilitaryFormation)) {
-            ++count;
-        } else if (unit->GetMilitaryFormation() == eMilitaryFormation) {
-            ++count;
-        }
-    }
-    if (bIncludeInTraining) {
-        for (auto city = GetPlayer().GetCities().Begin(); city != GetPlayer().GetCities().End(); ++city) {
-            if (city->GetBuildQueue().GetCurrentProductionUnit() == eUnit) ++count;
-        }
-    }
-    return count;
+// Linux XP2 RVA 0x2b83910
+int Stats::GetUnitsKilledByDroughts() const {
+    return m_UnitsKilledByDroughts.get();
 }
 
-// Linux XP2 RVA 0x2b810c0
-int Stats::GetNumUnitsOfPromotionClass(GameCore::UnitPromotionClassTypes eClass) const {
-    const auto& unitDefs = Definitions::GetUnitDefinitions();
-    int count = 0;
-    for (auto unit = GetPlayer().GetUnits().Begin(); unit != GetPlayer().GetUnits().End(); ++unit) {
-        if (unit->IsDelayedDeath()) continue;
-        const auto* definition = unitDefs.At(static_cast<uint>(unit->GetType()));
-        const auto* promotionClass = definition->GetPromotionClassReference();
-        if (promotionClass && static_cast<int>(promotionClass->GetCollectionIndex()) == int(eClass)) ++count;
-    }
-    return count;
+// Linux XP2 RVA 0x2b83920
+int Stats::GetFertilityAddedByFloods() const {
+    return m_FertilityAddedByFloods.get();
 }
 
-// Linux XP2 RVA 0x2b7fe40
-int Stats::CalculateMilitaryStrength(GameCore::DomainTypes eDomain) const {
-    GameCore::FixedPoint powerTotal(0);
-    for (auto unit = GetPlayer().GetUnits().Begin(); unit != GetPlayer().GetUnits().End(); ++unit) {
-        if (int(eDomain) != -1 && eDomain != unit->GetDomain()) continue;
-        const GameCore::FixedPoint power(unit->GetCombat(false) > unit->GetRangedCombat()
-            ? unit->GetCombat(false) : unit->GetRangedCombat());
-        powerTotal += power * GameCore::FixedPoint(unit->GetMaxDamage() - unit->GetDamage())
-            / GameCore::FixedPoint(unit->GetMaxDamage());
-    }
-    if (int(eDomain) == -1) {
-        powerTotal += GetPlayer().GetTreasury().GetGoldBalance() / GameCore::FixedPoint(12);
-    }
-    return powerTotal.AsInt();
+// Linux XP2 RVA 0x2b83930
+int Stats::GetTilesDamagedByFloods() const {
+    return m_TilesDamagedByFloods.get();
 }
 
-// Linux XP2 RVA 0x2b7fc20
-void Stats::DoTurnActivate() {
-    m_iMilitaryStrength = CalculateMilitaryStrength(DomainTypes(-1));
-    m_iAirMilitaryStrength = CalculateMilitaryStrength(DomainTypes::DOMAIN_AIR);
-    m_iLandMilitaryStrength = CalculateMilitaryStrength(DomainTypes::DOMAIN_LAND);
-    m_iNavalMilitaryStrength = CalculateMilitaryStrength(DomainTypes::DOMAIN_SEA);
-    m_iMilitaryStrengthFromGold.edit() = (GetPlayer().GetTreasury().GetGoldBalance()
-        / GameCore::FixedPoint(12)).AsInt();
-    for (const auto& yieldDef : Definitions::GetYieldDefinitions()) {
-        m_axCachedYields.edit()[yieldDef->GetCollectionIndex()] = GetYield(
-            static_cast<YieldTypes>(yieldDef->GetCollectionIndex()), false);
-    }
-    m_iLastTurnFavor = m_iCurrentTurnFavor;
-    m_iCurrentTurnFavor = Congress::Get(GetPlayer().GetID()).GetDiplomaticFavor();
-    m_iLifetimeFavor.edit() += std::max(0, m_iCurrentTurnFavor.get() - m_iLastTurnFavor.get());
-    if (GetScienceVictoryPointsPerTurn() != GameCore::FixedPoint(0)) {
-        ChangeScienceVictoryPoints(GetScienceVictoryPointsPerTurn());
-    }
+// Linux XP2 RVA 0x2b83940
+int Stats::GetPopulationLostByFloods() const {
+    return m_PopulationLostByFloods.get();
 }
 
-// Linux XP2 RVA 0x2b81d40
-GameCore::UnitTypes Stats::GetBestUnitOfPromotionClass(GameCore::UnitPromotionClassTypes eClass) const {
-    UnitTypes eReturnUnit = UnitTypes(-1);
-    int iMaxStrength = 0;
-    const auto& unitDefinitions = Definitions::GetUnitDefinitions();
-    for (const auto& entry : unitDefinitions) {
-        if (!m_pPlayer->GetUnits().CanEverTrain(static_cast<UnitTypes>(entry->GetCollectionIndex())) || entry->IsMustPurchase()) continue;
-        const auto* promotionClass = entry->GetPromotionClassReference();
-        if (!promotionClass || int(promotionClass->GetCollectionIndex()) != int(eClass)) continue;
-        if (entry->GetPrereqTechReference() && !m_pPlayer->GetTechs().HasTech(TechTypes(entry->GetPrereqTechReference()->GetCollectionIndex()))) continue;
-        if (entry->GetPrereqCivicReference() && !m_pPlayer->GetCulture().HasCivic(CivicTypes(entry->GetPrereqCivicReference()->GetCollectionIndex()))) continue;
-        const int iStrength = std::max(entry->GetCombat(), entry->GetRangedCombat());
-        if (iStrength >= iMaxStrength) {
-            iMaxStrength = iStrength;
-            eReturnUnit = static_cast<UnitTypes>(entry->GetCollectionIndex());
-        }
-    }
-    return eReturnUnit;
+// Linux XP2 RVA 0x2b83950
+int Stats::GetUnitsKilledByFloods() const {
+    return m_UnitsKilledByFloods.get();
 }
 
-// Linux XP2 RVA 0x2b81ed0
-GameCore::UnitTypes Stats::GetBestUnitOfDomain(GameCore::DomainTypes eDomain) const {
-    UnitTypes eReturnUnit = UnitTypes(-1);
-    int iMaxStrength = 0;
-    const auto& unitDefinitions = Definitions::GetUnitDefinitions();
-    for (const auto& entry : unitDefinitions) {
-        if (!m_pPlayer->GetUnits().CanEverTrain(static_cast<UnitTypes>(entry->GetCollectionIndex())) || entry->IsMustPurchase()) continue;
-        if (Definition::Utility::NameToDomainType(entry->GetDomainHash()) != eDomain) continue;
-        if (entry->GetPrereqTechReference() && !m_pPlayer->GetTechs().HasTech(TechTypes(entry->GetPrereqTechReference()->GetCollectionIndex()))) continue;
-        if (entry->GetPrereqCivicReference() && !m_pPlayer->GetCulture().HasCivic(CivicTypes(entry->GetPrereqCivicReference()->GetCollectionIndex()))) continue;
-        const int iStrength = std::max(entry->GetCombat(), entry->GetRangedCombat());
-        if (iStrength >= iMaxStrength) {
-            iMaxStrength = iStrength;
-            eReturnUnit = static_cast<UnitTypes>(entry->GetCollectionIndex());
-        }
-    }
-    return eReturnUnit;
+// Linux XP2 RVA 0x2b83960
+int Stats::GetFertilityAddedByStorms() const {
+    return m_FertilityAddedByStorms.get();
 }
 
-// Linux XP2 RVA 0x2b83f90
-GameCore::FixedPoint Stats::GetBuildingYields() const {
-    GameCore::FixedPoint total(0);
-    for (auto it = GetPlayer().GetCities().Begin(); it != GetPlayer().GetCities().End(); ++it) {
-        for (int i = 0; i < NUM_YIELD_TYPES; ++i)
-            total = total + it->GetYieldFromBuildings(YieldTypes(i));
-    }
-    return total;
+// Linux XP2 RVA 0x2b83970
+int Stats::GetTilesDamagedByStorms() const {
+    return m_TilesDamagedByStorms.get();
 }
 
-// Linux XP2 RVA 0x2b840b0
-GameCore::FixedPoint Stats::GetPopulationYields() const {
-    GameCore::FixedPoint total(0);
-    for (auto it = GetPlayer().GetCities().Begin(); it != GetPlayer().GetCities().End(); ++it) {
-        for (int i = 0; i < NUM_YIELD_TYPES; ++i)
-            total = total + it->GetYieldFromPopulation(YieldTypes(i));
-    }
-    return total;
+// Linux XP2 RVA 0x2b83980
+int Stats::GetPopulationLostByStorms() const {
+    return m_PopulationLostByStorms.get();
 }
 
-// Linux XP2 RVA 0x2b841d0
-GameCore::FixedPoint Stats::GetOutgoingTradeRouteYields() const {
-    GameCore::FixedPoint total(0);
-    for (auto it = GetPlayer().GetCities().Begin(); it != GetPlayer().GetCities().End(); ++it) {
-        for (int i = 0; i < NUM_YIELD_TYPES; ++i)
-            total = total + it->GetYieldFromOutgoingTradeRoutes(YieldTypes(i));
-    }
-    return total;
+// Linux XP2 RVA 0x2b83990
+int Stats::GetUnitsKilledByStorms() const {
+    return m_UnitsKilledByStorms.get();
 }
 
-// Linux XP2 RVA 0x2b845f0
-GameCore::FixedPoint Stats::GetTileYields() const {
-    GameCore::FixedPoint total(0);
-    for (auto it = GetPlayer().GetCities().Begin(); it != GetPlayer().GetCities().End(); ++it) {
-        for (int i = 0; i < NUM_YIELD_TYPES; ++i)
-            total = total + it->GetYieldFromTiles(YieldTypes(i));
-    }
-    return total;
+// Linux XP2 RVA 0x2b839a0
+int Stats::GetFertilityAddedByVolcanos() const {
+    return m_FertilityAddedByVolcanos.get();
 }
 
-// Linux XP2 RVA 0x2b84710
-GameCore::FixedPoint Stats::GetDistrictYields() const {
-    GameCore::FixedPoint total(0);
-    for (auto it = GetPlayer().GetCities().Begin(); it != GetPlayer().GetCities().End(); ++it) {
-        for (int i = 0; i < NUM_YIELD_TYPES; ++i)
-            total = total + it->GetYieldFromDistricts(YieldTypes(i));
-    }
-    return total;
+// Linux XP2 RVA 0x2b839b0
+int Stats::GetTilesDamagedByVolcanos() const {
+    return m_TilesDamagedByVolcanos.get();
 }
 
-} // namespace GameCore::Player
+// Linux XP2 RVA 0x2b839c0
+int Stats::GetPopulationLostByVolcanos() const {
+    return m_PopulationLostByVolcanos.get();
+}
 
-namespace GameCore {
-extern YieldTypes YIELD_FOOD;
-extern YieldTypes YIELD_PRODUCTION;
-} // namespace GameCore
-
-namespace GameCore::Player {
+// Linux XP2 RVA 0x2b839d0
+int Stats::GetUnitsKilledByVolcanos() const {
+    return m_UnitsKilledByVolcanos.get();
+}
 
 // Linux XP2 RVA 0x2b839e0
 void Stats::LogStats() {
@@ -1852,45 +1965,63 @@ void Stats::LogStats() {
                       Game::Climate::Manager::Get().GetPlayerLastTurnCO2(GetPlayer().GetID()));
 }
 
-} // namespace GameCore::Player
-
-#include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesContainers.h"
-#include "Civ6/Src/GameCore/Shared/Serialization_STL.h"
-#include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesArray.h"
-#include "CivTech/Libs/AutoVariable/ToString_CommonTypes.h"
-#include "Civ6/Src/GameCore/Shared/ToString_Helpers.h"
-
-namespace GameCore::Player {
-
-void Stats::OnPlayerPlacedFeature(GameCore::Map::Plot::Instance * pPlot, GameCore::FeatureTypes placedFeatureType) {}
-
-bool Stats::IsUnitAffectMaxStrengthStats(GameCore::UnitTypes eUnitType) const {
-    if (int(eUnitType) == -1) return false;
-    const auto * unit = Definitions::GetUnitDefinitions().At(uint32(eUnitType));
-    if (!unit) return false;
-    if (Definition::Utility::NameToDomainType(unit->GetDomainHash()) == GameCore::DomainTypes::DOMAIN_AIR) return false;
-    if (unit->GetProperty(0x36c125c9u)) return false;
-
-    const auto * unitXP2 = Definitions::GetUnit_XP2Definitions().Find(unit->GetTypeHash());
-    if (unitXP2 && !unitXP2->IsCanFormMilitaryFormation()) return false;
-    return true;
+// Linux XP2 RVA 0x2b81bf0
+void Stats::UpdateMaxMeleeStrengthTrained(int iNewUnitStrength) {
+    if (iNewUnitStrength > m_iMaxMeleeStrengthTrained.get()) m_iMaxMeleeStrengthTrained = iNewUnitStrength;
 }
 
-// Linux XP2 RVA 0x2b81730
-int Stats::GetNumFleet() const {
-    int count = 0;
-    for (auto it = GetPlayer().GetUnits().Begin(); it != GetPlayer().GetUnits().End(); ++it) {
-        if (it->GetDomain() != DomainTypes::DOMAIN_SEA) continue;
-        if (!it->IsCombat() || it->IsDelayedDeath()) continue;
-        if (it->GetMilitaryFormation() != MilitaryFormationTypes::CORPS_MILITARY_FORMATION) continue;
-        ++count;
+// Linux XP2 RVA 0x2b81c10
+void Stats::UpdateMaxRangedStrengthTrained(int iNewUnitStrength) {
+    if (iNewUnitStrength > m_iMaxRangedStrengthTrained.get()) m_iMaxRangedStrengthTrained = iNewUnitStrength;
+}
+
+// Linux XP2 RVA 0x2b81c30
+void Stats::UpdateMaxBombardStrengthTrained(int iNewUnitStrength) {
+    if (iNewUnitStrength > m_iMaxBombardStrengthTrained.get()) m_iMaxBombardStrengthTrained = iNewUnitStrength;
+}
+
+// Linux XP2 RVA 0x2b7fe40
+int Stats::CalculateMilitaryStrength(GameCore::DomainTypes eDomain) const {
+    GameCore::FixedPoint powerTotal(0);
+    for (auto unit = GetPlayer().GetUnits().Begin(); unit != GetPlayer().GetUnits().End(); ++unit) {
+        if (int(eDomain) != -1 && eDomain != unit->GetDomain()) continue;
+        const GameCore::FixedPoint power(unit->GetCombat(false) > unit->GetRangedCombat()
+            ? unit->GetCombat(false) : unit->GetRangedCombat());
+        powerTotal += power * GameCore::FixedPoint(unit->GetMaxDamage() - unit->GetDamage())
+            / GameCore::FixedPoint(unit->GetMaxDamage());
     }
-    return count;
+    if (int(eDomain) == -1) {
+        powerTotal += GetPlayer().GetTreasury().GetGoldBalance() / GameCore::FixedPoint(12);
+    }
+    return powerTotal.AsInt();
 }
 
-// Linux XP2 RVA 0x2b81aa0
-int Stats::GetMaxBombardStrengthTrained() const {
-    return m_iMaxBombardStrengthTrained.get();
+// Linux XP2 RVA 0x2b842f0
+int Stats::CalculateImprovedTilePercentage() const {
+    GameCore::Map::Instance* kMap = Context::Globals::EditMap();
+    GameCore::Map::CityPlots& kMapCityPlots = kMap->GetCityPlots();
+    GameCore::FixedPoint numPlots(0);
+    GameCore::FixedPoint numImprovedPlots(0);
+    for (auto city = GetPlayer().GetCities().Begin(); city != GetPlayer().GetCities().End(); ++city) {
+        GameCore::Map::CityPlotArray kPlots;
+        kMapCityPlots.GetPurchasedPlots(city->GetComponentID(), kPlots);
+        numPlots = numPlots + GameCore::FixedPoint(static_cast<int>(kPlots.size()));
+        const auto& cityDistricts = city->GetDistricts();
+        for (const int kCityPlot : kPlots) {
+            const auto* district = cityDistricts.GetDistrictAt(kCityPlot);
+            const auto* pkPlot = kMap->GetPlot(kCityPlot);
+            if (!district && !pkPlot->IsNaturalWonder() && !pkPlot->IsMountain()) {
+                const ImprovementTypes improvtype = pkPlot->GetImprovementType();
+                if (improvtype != ImprovementTypes::NO_IMPROVEMENT) {
+                    numImprovedPlots = numImprovedPlots + GameCore::FixedPoint(1);
+                }
+            } else {
+                numPlots = numPlots - GameCore::FixedPoint(1);
+            }
+        }
+    }
+    if (numPlots <= GameCore::FixedPoint(0)) return 0;
+    return (numImprovedPlots / numPlots * GameCore::FixedPoint(100)).AsInt();
 }
 
 // Linux XP2 RVA 0x2b81c50
@@ -1910,11 +2041,188 @@ void Stats::IncrementNumProjectsAdvanced(ProjectTypes eProject) {
     ++count;
 }
 
+// Linux XP2 RVA 0x2b80080
+GameCore::FixedPoint Stats::GetYield(GameCore::YieldTypes eYield, bool useChachedValue) const {
+    if (useChachedValue) return m_axCachedYields.get().at(static_cast<size_t>(eYield));
+
+    GameCore::FixedPoint value(0);
+    if (int(eYield) != -1) {
+        for (auto city = GetPlayer().GetCities().Begin(); city != GetPlayer().GetCities().End(); ++city) {
+            value = value + city->GetYield(eYield);
+        }
+    }
+    return value;
+}
+
+// Linux XP2 RVA 0x2b845f0
+GameCore::FixedPoint Stats::GetTileYields() const {
+    GameCore::FixedPoint total(0);
+    for (auto it = GetPlayer().GetCities().Begin(); it != GetPlayer().GetCities().End(); ++it) {
+        for (int i = 0; i < NUM_YIELD_TYPES; ++i)
+            total = total + it->GetYieldFromTiles(YieldTypes(i));
+    }
+    return total;
+}
+
+// Linux XP2 RVA 0x2b83f90
+GameCore::FixedPoint Stats::GetBuildingYields() const {
+    GameCore::FixedPoint total(0);
+    for (auto it = GetPlayer().GetCities().Begin(); it != GetPlayer().GetCities().End(); ++it) {
+        for (int i = 0; i < NUM_YIELD_TYPES; ++i)
+            total = total + it->GetYieldFromBuildings(YieldTypes(i));
+    }
+    return total;
+}
+
+// Linux XP2 RVA 0x2b84710
+GameCore::FixedPoint Stats::GetDistrictYields() const {
+    GameCore::FixedPoint total(0);
+    for (auto it = GetPlayer().GetCities().Begin(); it != GetPlayer().GetCities().End(); ++it) {
+        for (int i = 0; i < NUM_YIELD_TYPES; ++i)
+            total = total + it->GetYieldFromDistricts(YieldTypes(i));
+    }
+    return total;
+}
+
+// Linux XP2 RVA 0x2b840b0
+GameCore::FixedPoint Stats::GetPopulationYields() const {
+    GameCore::FixedPoint total(0);
+    for (auto it = GetPlayer().GetCities().Begin(); it != GetPlayer().GetCities().End(); ++it) {
+        for (int i = 0; i < NUM_YIELD_TYPES; ++i)
+            total = total + it->GetYieldFromPopulation(YieldTypes(i));
+    }
+    return total;
+}
+
+// Linux XP2 RVA 0x2b841d0
+GameCore::FixedPoint Stats::GetOutgoingTradeRouteYields() const {
+    GameCore::FixedPoint total(0);
+    for (auto it = GetPlayer().GetCities().Begin(); it != GetPlayer().GetCities().End(); ++it) {
+        for (int i = 0; i < NUM_YIELD_TYPES; ++i)
+            total = total + it->GetYieldFromOutgoingTradeRoutes(YieldTypes(i));
+    }
+    return total;
+}
+
+// Linux XP2 RVA 0x2b84830
+void Stats::OnPlayerRemovedPlotFeature(GameCore::Map::Plot::Instance* pPlot, GameCore::FeatureTypes) {
+    const GameCore::PlayerTypes owner = pPlot->GetOwner();
+    if (GetPlayer().GetID() == owner) return;
+    if (!GetPlayer().GetDiplomacy().HasMet(owner)) return;
+    ++m_aRemovedFeatureCounts.edit()[static_cast<size_t>(owner)];
+}
+
+// Linux XP2 RVA 0x2b848a0
+int Stats::GetMetOtherPlayerPlotFeatureRemovedCount(GameCore::PlayerTypes otherPlayer) const {
+    return m_aRemovedFeatureCounts.get()[static_cast<size_t>(otherPlayer)];
+}
+
+// Linux XP2 RVA 0x2b848c0
+void Stats::OnNationalParkConstructed(GameCore::PlayerTypes constructingPlayer, GameCore::PlotCoord) {
+    if (GetPlayer().GetID() == constructingPlayer) return;
+    if (!GetPlayer().GetDiplomacy().HasMet(constructingPlayer)) return;
+    ++m_aNationalParkCounts.edit()[static_cast<size_t>(constructingPlayer)];
+}
+
+// Linux XP2 RVA 0x2b84920
+int Stats::GetMetOtherPlayerParkConstructedCount(GameCore::PlayerTypes otherPlayer) const {
+    return m_aNationalParkCounts.get()[static_cast<size_t>(otherPlayer)];
+}
+
+// Linux XP2 RVA 0x2b84950
+void Stats::OnPlayerPlacedForest(GameCore::Map::Plot::Instance* pPlot, GameCore::FeatureTypes placedFeatureType) {
+    const auto* forest = Definitions::GetFeatureDefinitions().Find(0x0a220944u);
+    if (static_cast<int>(placedFeatureType) != static_cast<int>(forest->GetCollectionIndex())) return;
+    const GameCore::PlayerTypes owner = pPlot->GetOwner();
+    if (GetPlayer().GetID() == owner) return;
+    if (!GetPlayer().GetDiplomacy().HasMet(owner)) return;
+    ++m_aPlacedForestCounts.edit()[static_cast<size_t>(owner)];
+}
+
+// Linux XP2 RVA 0x2b849e0
+int Stats::GetMetOtherPlayerPlacedForestCount(GameCore::PlayerTypes otherPlayer) const {
+    return m_aPlacedForestCounts.get()[static_cast<size_t>(otherPlayer)];
+}
+
 // Linux XP2 RVA 0x2b84a00
 void Stats::OnPlayerBuiltWMD(GameCore::Player::Instance* builder, int count) {
     if (GetPlayer().GetID() == builder->GetID()) return;
     if (!GetPlayer().GetDiplomacy().HasMet(builder->GetID())) return;
     m_aKnownWMDCounts.edit()[static_cast<size_t>(builder->GetID())] += count;
+}
+
+// Linux XP2 RVA 0x2b84a90
+int Stats::GetOtherPlayerKnownWMDCount(GameCore::PlayerTypes otherPlayer) const {
+    return m_aKnownWMDCounts.get()[static_cast<size_t>(otherPlayer)];
+}
+
+// Linux XP2 RVA 0x2b84ab0
+void Stats::OnPlayerClearedBanditCamp(GameCore::ImprovementTypes impType, const GameCore::Unit::Instance* pUnit) {
+    if (GetPlayer().GetID() == pUnit->GetOwner()) return;
+    const auto camp = Context::Globals::GetMap()->GetImprovementBuilder().GetBarbarianCampImprovement();
+    if (camp == GameCore::ImprovementTypes(-1) || impType != camp) return;
+    if (!GetPlayer().GetDiplomacy().HasMet(pUnit->GetOwner())) return;
+    ++m_aClearedBanditCampCounts.edit()[static_cast<size_t>(pUnit->GetOwner())];
+}
+
+// Linux XP2 RVA 0x2b84b60
+int Stats::GetMetOtherPlayerClearedBanditCampCount(GameCore::PlayerTypes otherPlayer) const {
+    return m_aClearedBanditCampCounts.get()[static_cast<size_t>(otherPlayer)];
+}
+
+// Linux XP2 RVA 0x2b7f910
+void Stats::OnCityTransferred(const GameCore::City::Instance* city, GameCore::PlayerTypes toPlayer,
+    GameCore::CityTransferTypes reason) {
+    if (reason != GameCore::CityTransferTypes::BY_CULTURAL_IDENTITY) return;
+    if (city->GetOwner() == m_pPlayer->GetID()) {
+        ++m_iCitiesRevolted;
+    } else if (toPlayer == m_pPlayer->GetID()) {
+        ++m_iCitiesAnnexed;
+    }
+}
+
+// Linux XP2 RVA 0x2b84b80
+void Stats::AddWonderLostPlot(int iPlotIndex) {
+    m_aiWondersLostPlots.edit().push_back(iPlotIndex);
+}
+
+// Linux XP2 RVA 0x2b84ba0
+bool Stats::IsWonderLostPlot(int iPlotIndex) const {
+    const auto& entries = m_aiWondersLostPlots.get();
+    return eastl::find(entries.begin(), entries.end(), iPlotIndex) != entries.end();
+}
+
+// Linux XP2 RVA 0x2b7f9c0
+void Stats::OnRandomEventDamage(GameCore::RandomEventTypes eEvent,
+    const GameCore::Game::PlayerRandomDamageArray& damages) {
+    if (!GetPlayer().WasEverAlive() || GetPlayer().IsScratch()) return;
+    const auto playerID = GetPlayer().GetID();
+    const auto& defs_ = Definitions::GetRandomEventDefinitions();
+    const auto* event = defs_.Find(static_cast<uint>(eEvent));
+    if (!event) return;
+
+    const auto eEffectOperator = event->GetEffectOperatorTypeHash();
+    if (eEffectOperator == 0x949223bau) {
+        m_FertilityAddedByDroughts.edit() += damages.GetFertilityAdded(playerID);
+        m_PopulationLostByDroughts.edit() += damages.GetKilledPopCount(playerID);
+        m_TilesDamagedByDroughts.edit() += damages.GetAffectedTilesCount(playerID);
+        m_UnitsKilledByDroughts.edit() += damages.GetKilledUnitsCount(playerID);
+    } else if (eEffectOperator == 0x4916dab4u) {
+        m_FertilityAddedByFloods.edit() += damages.GetFertilityAdded(playerID);
+        m_PopulationLostByFloods.edit() += damages.GetKilledPopCount(playerID);
+        m_TilesDamagedByFloods.edit() += damages.GetAffectedTilesCount(playerID);
+        m_UnitsKilledByFloods.edit() += damages.GetKilledUnitsCount(playerID);
+    } else if (eEffectOperator == 0xf927ed0au) {
+        m_FertilityAddedByStorms.edit() += damages.GetFertilityAdded(playerID);
+        m_PopulationLostByStorms.edit() += damages.GetKilledPopCount(playerID);
+        m_TilesDamagedByStorms.edit() += damages.GetAffectedTilesCount(playerID);
+        m_UnitsKilledByStorms.edit() += damages.GetKilledUnitsCount(playerID);
+    } else if (eEffectOperator == 0x31fbdf53u) {
+        m_FertilityAddedByVolcanos.edit() += damages.GetFertilityAdded(playerID);
+        m_PopulationLostByVolcanos.edit() += damages.GetKilledPopCount(playerID);
+        m_TilesDamagedByVolcanos.edit() += damages.GetAffectedTilesCount(playerID);
+        m_UnitsKilledByVolcanos.edit() += damages.GetKilledUnitsCount(playerID);
+    }
 }
 
 } // namespace GameCore::Player

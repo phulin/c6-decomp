@@ -1,118 +1,243 @@
 #include <EASTL/vector.h>
+
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement.h"
+
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Rules_Movement.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
 #include "Civ6/Src/GameCore/Core/Common/City_CManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Feature.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Route.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Terrain.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/District_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Formation_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Formation_Movement.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/Start_Positioner.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/MapAnalysis.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Improvement_Yields.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Plot_CityAttributes.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Route_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_UnitContainer.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_Utility.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Districts.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Improvements.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Influence.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Religion.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Units.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/ObjectPairingManager.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Rules_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Rules_Placement.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Unit_CManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Placement.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Religion.h"
+
 #include "Civ6/Src/GameCore/Interfaces/RecycledIDContainer.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
+
 #include "CivTech/Libs/Types/Types_Vector.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Control_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Region.h"
+
 #include "CivTech/Libs/Localization/include/Localization.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Trade_Graph.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Core_Component.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Core_Component_Container.h"
+
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariable.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_BuildQueue.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Buildings.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Culture.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Districts.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Growth.h"
+
 #include "Civ6/Src/GameCore/Core/Common/City_IInstance.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/CityOperations/City_Operations_Build.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Power.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Religion.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Resources.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.inl"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_SparseAttributeTable.h"
+
 #include "Civ6/Src/GameCore/Shared/Optional.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ParentPtr.h"
+
 #include "Civ6/Src/GameCore/Shared/SharedParameters.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Archaeology.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Espionage.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Experience.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_GreatPerson.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Hero.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Unit_IInstance.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities_Queue.h"
+
 #include "CivTech/Libs/Types/Types_BaseMath.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchive.h"
+
 #include "CivTech/Libs/String/Common/String_PaletteAllocator.h"
+
 #include "CivTech/Libs/String/Common/String_Basic.h"
+
 #include "CivTech/Libs/Types/Types_BlockAllocator.h"
+
 #include "CivTech/Libs/Types/Types_HashTable.h"
+
 #include "CivTech/Libs/Types/Types_Pair.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+
 #include "Civ6/Src/GameCore/Core/Common/City_CInstance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Citizens.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Combat.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_CulturalIdentity.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Gold.h"
+
 #include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_BaseHandler.h"
+
 #include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_Request.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+
 #include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+
 #include "CivTech/Libs/Database/include/Database_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Plot_Reflection.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_DiplomacyBlackboard.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Unit_CInstance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Queue.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_RockBand.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Trade.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Rules_Movement_Shared.h"
 
 #include <algorithm>
+
 #include <functional>
 
 namespace GameCore::Rules::Movement {
+
+static Instance* ms_pkInstance = nullptr;
+
+// Linux XP2 RVA 0x2becde0
+IInstance* Create() {
+    if (!ms_pkInstance) {
+        ms_pkInstance = new (Platform::GetMemBlockType(),
+            C6_GAME_FILE(R"(XP2\Common\Rules_Movement.cpp)", "XP2/Common/Rules_Movement.cpp"),
+            48, 51, 0) Instance;
+    }
+    return ms_pkInstance;
+}
+
+// Linux XP2 RVA 0x2bece60
+Instance& Get() { return *ms_pkInstance; }
 
 // Linux XP2 RVA 0x2bece70
 bool Instance::IsKindOf(uint type) const {
@@ -123,6 +248,36 @@ bool Instance::IsKindOf(uint type) const {
 // Linux XP2 RVA 0x2bece90
 bool Instance::IsFinalKindOf(uint type) const {
     return type == 0xcd11f644;
+}
+
+// Linux XP2 RVA 0x2becea0
+Instance::Instance() : m_uiLastReadVersion(0) {}
+
+// Linux XP2 RVA 0x2beced0
+void Instance::Read(::Serialization::IStream& stream) { stream >> m_uiLastReadVersion; }
+
+} // namespace GameCore::Rules::Movement
+
+// Linux XP2 RVA 0x2becee0
+void GameCore::Rules::Movement::Instance::Write(::Serialization::OStream &) {}
+
+namespace GameCore::Rules::Movement {
+
+// Linux XP2 RVA 0x2becef0
+void Instance::Initialize() { m_uiLastReadVersion = 0; }
+
+} // namespace GameCore::Rules::Movement
+
+// Linux XP2 RVA 0x2becf00
+void GameCore::Rules::Movement::Instance::InitializePostLoad() {
+}
+
+namespace GameCore::Rules::Movement {
+
+// Linux XP2 RVA 0x2becf10
+void Instance::Uninitialize() {
+    delete ms_pkInstance;
+    ms_pkInstance = nullptr;
 }
 
 // Linux XP2 RVA 0x2becf40
@@ -434,25 +589,38 @@ bool Instance::CanDisembarkTo(const GameCore::Formation::Instance* formation,
     return false;
 }
 
-// Linux XP2 RVA 0x2bee850
-bool Instance::IsOccupiedByEnemy(GameCore::PlayerTypes player, int plot_id, bool major_only) {
-    const auto* owner = GameCore::Context::Globals::FindPlayer(player);
-    if (owner) {
-        const auto* map = GameCore::Context::Globals::GetMap();
-        const auto* plot = map->GetPlot(plot_id);
-        if (plot) {
-            const auto& list = map->GetUnits().GetUnits(plot->GetLocation(), uint(0));
-            for (auto it = list.begin(); it != list.end(); ++it) {
-                const auto* unit = GameCore::Unit::CManager::GetUnit(*it);
-                if (unit && !unit->IsDelayedDeath() && unit->IsCombat()) {
-                    if (owner->IsAtWarWith(unit->GetOwner())) {
-                        if (!major_only || owner->IsMajor()) return true;
-                    }
+// Linux XP2 RVA 0x2bedff0
+GameCore::PlotCoord Instance::GetBestRetreatLocation(const GameCore::Unit::Instance* unit,
+        GameCore::Player::CityID offlimits_city) {
+    GameCore::PlotCoord best;
+    best.SetInvalid();
+    const auto* map = GameCore::Context::Globals::GetMap();
+    if (unit) {
+        if (!map) return best;
+        const auto& player = GameCore::Context::Globals::GetPlayer(unit->GetOwner());
+        const auto& districts = player.GetDistricts().GetList();
+        int distance = 0x7fffffff;
+        for (const auto& district : districts) {
+            const auto* plot = district.GetPlot();
+            GameCore::Player::CityID city(district.GetOwner(), district.GetCityID());
+            if (plot && plot->GetOwner() == unit->GetOwner() ||
+                !(plot->GetLocation() != unit->GetLocation()) ||
+                !(city != offlimits_city)) {
+                if (unit->GetDomain() != GameCore::DomainTypes(0) && !plot->IsCity()) continue;
+                GameCore::PlotCoord location = plot->GetLocation();
+                if (GameCore::Unit::Placement::IsValidLocation(unit, location, 0, nullptr,
+                        0x7fffffff, std::function<bool(const GameCore::Map::Plot::Instance*, const GameCore::Unit::Instance*,
+                            const GameCore::Definition::Unit*)>{}) != 1) continue;
+                int candidate = map->GetPlotDistance(unit->GetLocation(), location);
+                if (candidate < distance) {
+                    best = location;
+                    distance = candidate;
                 }
             }
         }
+        return best;
     }
-    return false;
+    return best;
 }
 
 // Linux XP2 RVA 0x2bee230
@@ -526,40 +694,6 @@ bool Instance::GetReBaseLocations(const GameCore::Unit::Instance* unit,
     return target_plots.size() != 0;
 }
 
-// Linux XP2 RVA 0x2bedff0
-GameCore::PlotCoord Instance::GetBestRetreatLocation(const GameCore::Unit::Instance* unit,
-        GameCore::Player::CityID offlimits_city) {
-    GameCore::PlotCoord best;
-    best.SetInvalid();
-    const auto* map = GameCore::Context::Globals::GetMap();
-    if (unit) {
-        if (!map) return best;
-        const auto& player = GameCore::Context::Globals::GetPlayer(unit->GetOwner());
-        const auto& districts = player.GetDistricts().GetList();
-        int distance = 0x7fffffff;
-        for (const auto& district : districts) {
-            const auto* plot = district.GetPlot();
-            GameCore::Player::CityID city(district.GetOwner(), district.GetCityID());
-            if (plot && plot->GetOwner() == unit->GetOwner() ||
-                !(plot->GetLocation() != unit->GetLocation()) ||
-                !(city != offlimits_city)) {
-                if (unit->GetDomain() != GameCore::DomainTypes(0) && !plot->IsCity()) continue;
-                GameCore::PlotCoord location = plot->GetLocation();
-                if (GameCore::Unit::Placement::IsValidLocation(unit, location, 0, nullptr,
-                        0x7fffffff, std::function<bool(const GameCore::Map::Plot::Instance*, const GameCore::Unit::Instance*,
-                            const GameCore::Definition::Unit*)>{}) != 1) continue;
-                int candidate = map->GetPlotDistance(unit->GetLocation(), location);
-                if (candidate < distance) {
-                    best = location;
-                    distance = candidate;
-                }
-            }
-        }
-        return best;
-    }
-    return best;
-}
-
 // Linux XP2 RVA 0x2bee9c0
 bool Instance::CanDropOnLocation(const GameCore::Unit::Instance* unit, const GameCore::PlotCoord location) {
     if (location.IsValid()) {
@@ -586,41 +720,25 @@ bool Instance::CanDropOnLocation(const GameCore::Unit::Instance* unit, const Gam
     return false;
 }
 
-static Instance* ms_pkInstance = nullptr;
-
-// Linux XP2 RVA 0x2becde0
-IInstance* Create() {
-    if (!ms_pkInstance) {
-        ms_pkInstance = new (Platform::GetMemBlockType(),
-            C6_GAME_FILE(R"(XP2\Common\Rules_Movement.cpp)", "XP2/Common/Rules_Movement.cpp"),
-            48, 51, 0) Instance;
+// Linux XP2 RVA 0x2bee850
+bool Instance::IsOccupiedByEnemy(GameCore::PlayerTypes player, int plot_id, bool major_only) {
+    const auto* owner = GameCore::Context::Globals::FindPlayer(player);
+    if (owner) {
+        const auto* map = GameCore::Context::Globals::GetMap();
+        const auto* plot = map->GetPlot(plot_id);
+        if (plot) {
+            const auto& list = map->GetUnits().GetUnits(plot->GetLocation(), uint(0));
+            for (auto it = list.begin(); it != list.end(); ++it) {
+                const auto* unit = GameCore::Unit::CManager::GetUnit(*it);
+                if (unit && !unit->IsDelayedDeath() && unit->IsCombat()) {
+                    if (owner->IsAtWarWith(unit->GetOwner())) {
+                        if (!major_only || owner->IsMajor()) return true;
+                    }
+                }
+            }
+        }
     }
-    return ms_pkInstance;
+    return false;
 }
-
-// Linux XP2 RVA 0x2bece60
-Instance& Get() { return *ms_pkInstance; }
-
-// Linux XP2 RVA 0x2beced0
-void Instance::Read(::Serialization::IStream& stream) { stream >> m_uiLastReadVersion; }
-
-// Linux XP2 RVA 0x2becef0
-void Instance::Initialize() { m_uiLastReadVersion = 0; }
-
-// Linux XP2 RVA 0x2becf10
-void Instance::Uninitialize() {
-    delete ms_pkInstance;
-    ms_pkInstance = nullptr;
-}
-
-// Linux XP2 RVA 0x2becea0
-Instance::Instance() : m_uiLastReadVersion(0) {}
 
 } // namespace GameCore::Rules::Movement
-
-// Linux XP2 RVA 0x2becee0
-void GameCore::Rules::Movement::Instance::Write(::Serialization::OStream &) {}
-
-// Linux XP2 RVA 0x2becf00
-void GameCore::Rules::Movement::Instance::InitializePostLoad() {
-}

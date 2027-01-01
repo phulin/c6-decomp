@@ -1,120 +1,276 @@
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Upgrade_Manager.h"
+
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
+
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_BuildQueue.h"
+
 #include "Civ6/Src/GameCore/Core/Common/City_CManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_CivilizationLevel.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resource.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit_XP2.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/Start_Positioner.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/MapAnalysis.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Improvement_Builder.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Plot_CityAttributes.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Rules_Units.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Rules_Movement.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Rules_Economic.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Resources.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Treasury.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Units.h"
+
 #include "Civ6/Src/GameCore/Shared/Reporting_Event.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Game_IInstance.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Unit_CInstance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Experience.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Unit_Manager.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Allocators.h"
+
 #include "CivTech/Libs/String/Common/String_Basic.h"
+
 #include "CivTech/Libs/String/Common/String_Base.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Control_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Region.h"
+
 #include "CivTech/Libs/Localization/include/Localization.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Core_Component.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Core_Component_Container.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariable.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Buildings.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Culture.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Districts.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Growth.h"
+
 #include "Civ6/Src/GameCore/Core/Common/City_IInstance.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/CityOperations/City_Operations_Build.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Power.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Religion.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Resources.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement_ValidResource.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_Utility.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.inl"
+
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_UnitContainer.h"
+
 #include "Civ6/Src/GameCore/Shared/Optional.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ParentPtr.h"
+
 #include "Civ6/Src/GameCore/Shared/Random.h"
+
 #include "Civ6/Src/GameCore/Shared/SharedParameters.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Archaeology.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Espionage.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_GreatPerson.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Hero.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Unit_IInstance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Religion.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities_Queue.h"
+
 #include "Civ6/Src/GameCore/Interfaces/RecycledIDContainer.h"
+
 #include "CivTech/Libs/Types/Types_BaseMath.h"
+
 #include "CivTech/Libs/Types/Types_FastDelegate.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchive.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.h"
+
 #include "CivTech/Libs/String/Common/String_PaletteAllocator.h"
+
 #include "CivTech/Libs/Types/Types_BlockAllocator.h"
+
 #include "CivTech/Libs/Types/Types_Vector.h"
+
 #include "CivTech/Libs/Types/Types_HashTable.h"
+
 #include "CivTech/Libs/Types/Types_Pair.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+
 #include "Civ6/Src/GameCore/Core/Common/City_CInstance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Citizens.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Combat.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_CulturalIdentity.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Gold.h"
+
 #include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_BaseHandler.h"
+
 #include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_Request.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+
 #include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+
 #include "CivTech/Libs/Database/include/Database_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Plot_Reflection.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Rules_Units_Shared.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civic.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Era.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Technology.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitReplace.h"
+
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Queue.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Placement.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_RockBand.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Trade.h"
 
 #include <vector>
 
 namespace GameCore::Unit::Upgrade {
 
+// Linux XP2 RVA 0x2c48a20
+const Upgrade::Manager& Manager::Get() {
+    return *static_cast<const Manager*>(Game::GetInstance().GetComponentByIndex(ms_uiComponentIndex));
+}
+
+// Linux XP2 RVA 0x2c48a40
+Upgrade::Manager& Manager::Edit() {
+    return *static_cast<Manager*>(Game::GetInstance().EditComponentByIndex(ms_uiComponentIndex));
+}
+
+// Linux XP2 RVA 0x2c48a60
+void Manager::RegisterComponent(const char* pszComponentID, Game::CreateComponentFunc kFunc) {
+    ms_uiComponentIndex = Game::GetInstance().RegisterComponent(pszComponentID, kFunc);
+    ms_uiComponentID = Utilities::MakeHash(pszComponentID);
+}
+
+// Linux XP2 RVA 0x2c48ae0
+Upgrade::Manager* Manager::CreateComponent() {
+    return new (Platform::GetMemBlockType(),
+        C6_GAME_FILE(R"(XP2\Common\Unit_Upgrade_Manager.cpp)", "XP2/Common/Unit_Upgrade_Manager.cpp"),
+        42, 51, 0) Manager();
+}
+
+uint Manager::ms_uiComponentIndex = ~0u;
+
+// Linux XP2 RVA 0x3c068a8
+uint Manager::ms_uiComponentID;
+
+// Linux XP2 RVA 0x2c48b70
+Game::Instance& Manager::EditParent() {
+    return *static_cast<Game::Instance*>(m_pkParent);
+}
+
 // Linux XP2 RVA 0x2c48b80
 void Manager::Initialize(Game::IInstance* pkParent) {
     if (pkParent) m_pkParent = pkParent;
+}
+
+} // namespace GameCore::Unit::Upgrade
+
+// Linux XP2 RVA 0x2c48b90
+void GameCore::Unit::Upgrade::Manager::Uninitialize() {
+}
+
+namespace GameCore::Unit::Upgrade {
+
+// Linux XP2 RVA 0x2c48ba0
+void Manager::Reset() {
+    auto* parent = m_pkParent;
+    Uninitialize();
+    Initialize(parent);
 }
 
 // Linux XP2 RVA 0x2c48bd0
@@ -233,6 +389,21 @@ bool Manager::CanUpgrade(const Instance* pkUnit, bool exclusionTest, Commands::R
     return bCanUpgrade;
 }
 
+// Linux XP2 RVA 0x2c49340
+ResourceTypes Manager::ResourceForUpgrade(const Instance* pkUnit) const {
+    if (pkUnit) {
+        const UnitTypes eUpgradeUnit = GetUpgradeUnitType(pkUnit);
+        if (eUpgradeUnit != UnitTypes::NO_UNIT) {
+            const auto & pUpgradeUnit = Definitions::GetUnitDefinitions().At(static_cast<uint>(eUpgradeUnit));
+            const auto * const strategic = pUpgradeUnit->GetStrategicResourceReference();
+            if (strategic) {
+                return static_cast<ResourceTypes>(strategic->GetCollectionIndex());
+            }
+        }
+    }
+    return ResourceTypes::NO_RESOURCE;
+}
+
 // Linux XP2 RVA 0x2c49160
 int Manager::GetUpgradeResourceCost(const Instance* pkUnit) const {
     int iCost = 0;
@@ -328,63 +499,4 @@ Instance* Manager::GoodyHutUpgradeUnit(Instance* pkUnit) {
     return pkUnit;
 }
 
-// Linux XP2 RVA 0x2c49340
-ResourceTypes Manager::ResourceForUpgrade(const Instance* pkUnit) const {
-    if (pkUnit) {
-        const UnitTypes eUpgradeUnit = GetUpgradeUnitType(pkUnit);
-        if (eUpgradeUnit != UnitTypes::NO_UNIT) {
-            const auto & pUpgradeUnit = Definitions::GetUnitDefinitions().At(static_cast<uint>(eUpgradeUnit));
-            const auto * const strategic = pUpgradeUnit->GetStrategicResourceReference();
-            if (strategic) {
-                return static_cast<ResourceTypes>(strategic->GetCollectionIndex());
-            }
-        }
-    }
-    return ResourceTypes::NO_RESOURCE;
-}
-
-// Linux XP2 RVA 0x2c48a20
-const Upgrade::Manager& Manager::Get() {
-    return *static_cast<const Manager*>(Game::GetInstance().GetComponentByIndex(ms_uiComponentIndex));
-}
-
-// Linux XP2 RVA 0x2c48a40
-Upgrade::Manager& Manager::Edit() {
-    return *static_cast<Manager*>(Game::GetInstance().EditComponentByIndex(ms_uiComponentIndex));
-}
-
-// Linux XP2 RVA 0x2c48a60
-void Manager::RegisterComponent(const char* pszComponentID, Game::CreateComponentFunc kFunc) {
-    ms_uiComponentIndex = Game::GetInstance().RegisterComponent(pszComponentID, kFunc);
-    ms_uiComponentID = Utilities::MakeHash(pszComponentID);
-}
-
-// Linux XP2 RVA 0x2c48ae0
-Upgrade::Manager* Manager::CreateComponent() {
-    return new (Platform::GetMemBlockType(),
-        C6_GAME_FILE(R"(XP2\Common\Unit_Upgrade_Manager.cpp)", "XP2/Common/Unit_Upgrade_Manager.cpp"),
-        42, 51, 0) Manager();
-}
-
-// Linux XP2 RVA 0x2c48ba0
-void Manager::Reset() {
-    auto* parent = m_pkParent;
-    Uninitialize();
-    Initialize(parent);
-}
-
-uint Manager::ms_uiComponentIndex = ~0u;
-
-// Linux XP2 RVA 0x3c068a8
-uint Manager::ms_uiComponentID;
-
-// Linux XP2 RVA 0x2c48b70
-Game::Instance& Manager::EditParent() {
-    return *static_cast<Game::Instance*>(m_pkParent);
-}
-
 } // namespace GameCore::Unit::Upgrade
-
-// Linux XP2 RVA 0x2c48b90
-void GameCore::Unit::Upgrade::Manager::Uninitialize() {
-}

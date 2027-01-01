@@ -1,209 +1,358 @@
 #include "CivTech/Libs/Platform/Common/Platform_String.h"
+
 #include "Civ6/Src/GameCore/Shared/Lua_ScopedInstanceHelpers.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+
 #include "Civ6/Src/GameCore/Core/Lua/Lua_Utility.h"
+
 #include "CivTech/SDKSources/HavokScript/source/lua.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+
 #include "CivTech/Libs/Lua/Lua_Types.h"
+
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Allocators.h"
+
 #include "CivTech/Libs/Types/Types_BaseMath.h"
+
 #include "CivTech/Libs/String/Common/String_Base.h"
+
 #include "CivTech/Libs/String/Common/String_Basic.h"
+
 #include "CivTech/Libs/String/Common/String_Buffer.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_District_Instance.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IDistrict.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_IScriptSystem.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Districts.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Units.h"
+
 #include "Civ6/Src/GameCore/Core/Lua/Lua_DynamicPropertiesHelpers.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_IUtility.h"
+
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
+
 #include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/BarbarianTribe_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_City_Instance.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_ICity.h"
+
 #include "Civ6/Src/GameCore/Core/Common/City_CManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Districts.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/District_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Lua/Lua_IAutoplayManager.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Lua/Lua_ICities.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Lua/Lua_ICity.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Lua/Lua_ICombatManager.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Lua/Lua_IDealManager.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Lua/Lua_IDistrict.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Lua/Lua_IEnums.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Lua/Lua_IFractal.h"
+
 #include "Civ6/Src/GameCore/Shared/XP1/Lua/Lua_IFreeCities.h"
+
 #include "Civ6/Src/GameCore/Shared/Lua_IGameCapabilities.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Lua/Lua_IGameClimate.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Lua/Lua_IGameConfiguration.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Lua/Lua_IGameEffects.h"
+
 #include "Civ6/Src/GameCore/Shared/XP1/Lua/Lua_IGameEras.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Lua/Lua_IGameRandomEvents.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Lua/Lua_IGameSummary.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Lua/Lua_IHallofFame.h"
+
 #include "Civ6/Src/GameCore/Core/Lua/Lua_IMap.h"
+
 #include "Civ6/Src/GameCore/Core/Lua/Lua_IMapAreaBuilder.h"
+
 #include "Civ6/Src/GameCore/Core/Lua/Lua_IMapAreas.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Lua/Lua_IMapConfiguration.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Lua/Lua_IMapFeatureManager.h"
+
 #include "Civ6/Src/GameCore/Core/Lua/Lua_IMapImprovementBuilder.h"
+
 #include "Civ6/Src/GameCore/Core/Lua/Lua_IMapPlot.h"
+
 #include "Civ6/Src/GameCore/Core/Lua/Lua_IMapResourceBuilder.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Lua/Lua_IMapRiverManager.h"
+
 #include "Civ6/Src/GameCore/Core/Lua/Lua_IMapRouteBuilder.h"
+
 #include "Civ6/Src/GameCore/Core/Lua/Lua_IMapRoutes.h"
+
 #include "Civ6/Src/GameCore/Core/Lua/Lua_IMapStartPositioner.h"
+
 #include "Civ6/Src/GameCore/Core/Lua/Lua_IMapTerrainBuilder.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Lua/Lua_IMapTerrainManager.h"
+
 #include "Civ6/Src/GameCore/Core/Lua/Lua_IMapTerritories.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Lua/Lua_INotificationManager.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Lua/Lua_IPlayer.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Lua/Lua_IPlayerConfiguration.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Lua/Lua_IPlayerVisibility.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Lua/Lua_IPlayerVisibilityManager.h"
+
 #include "Civ6/Src/GameCore/Shared/Lua_IReportingEvents.h"
+
 #include "Civ6/Src/GameCore/Shared/Lua_ITunerManager.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Lua/Lua_IUnit.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Lua/Lua_IUnitManager.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Lua/Lua_IUnits.h"
+
 #include "Civ6/Src/GameCore/Shared/Lua_IWorldBuilderManager.h"
+
 #include "Civ6/Src/GameCore/Shared/XP1/Lua/XP1_Lua_ICity.h"
+
 #include "Civ6/Src/GameCore/Shared/XP1/Lua/XP1_Lua_ICityManager.h"
+
 #include "Civ6/Src/GameCore/Shared/XP1/Lua/XP1_Lua_IGame.h"
+
 #include "Civ6/Src/GameCore/Shared/XP1/Lua/XP1_Lua_IPlayer.h"
+
 #include "Civ6/Src/GameCore/Shared/XP1/Lua/XP1_Lua_IPlayerCulture.h"
+
 #include "Civ6/Src/GameCore/Shared/XP1/Lua/XP1_Lua_IPlayerManager.h"
+
 #include "Civ6/Src/GameCore/Shared/XP2/Lua/XP2_Lua_IGameDiplomacy.h"
+
 #include "Civ6/Src/GameCore/Shared/XP2/Lua/XP2_Lua_IFalloutManager.h"
+
 #include "Civ6/Src/GameCore/Shared/XP2/Lua/XP2_Lua_IPlayerDiplomacy.h"
+
 #include "Civ6/Src/GameCore/Shared/XP2/Lua/XP2_Lua_IPlayerResources.h"
+
 #include "Civ6/Src/GameCore/Shared/XP2/Lua/XP2_Lua_IPlayerStats.h"
+
 #include "Civ6/Src/GameCore/Shared/XP2/Lua/XP2_Lua_IPlayerTrade.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Lua/Lua_PlayerReference.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/Start_Positioner.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/MapAnalysis.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/Map_Generator.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Cities.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Unit_CManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_MakeTradeRoute.h"
+
 #include "Civ6/Src/GameCore/Shared/Lua_ScopedVirtualInstance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Control_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Region.h"
+
 #include "CivTech/Libs/Localization/include/Localization.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Core_Component.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Core_Component_Container.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/SiteEvaluator.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_BuildQueue.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Buildings.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Culture.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Growth.h"
+
 #include "Civ6/Src/GameCore/Core/Common/City_IInstance.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/CityOperations/City_Operations_Build.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Placement.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Power.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Religion.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Resources.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.h"
+
 #include "Civ6/Src/GameCore/Shared/Lua_StaticVirtualInstance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_Utility.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.inl"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_UnitContainer.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ParentPtr.h"
+
 #include "Civ6/Src/GameCore/Shared/SharedParameters.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Archaeology.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Espionage.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Experience.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_GreatPerson.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariable.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Hero.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Unit_IInstance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_BaseHandler.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Religion.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities_Queue.h"
+
 #include "Civ6/Src/GameCore/Interfaces/RecycledIDContainer.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchive.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.h"
+
 #include "CivTech/Libs/String/Common/String_PaletteAllocator.h"
+
 #include "CivTech/Libs/Types/Types_BlockAllocator.h"
+
 #include "CivTech/Libs/Types/Types_HashTable.h"
+
 #include "CivTech/Libs/Types/Types_Vector.h"
+
 #include "CivTech/Libs/Types/Types_Pair.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/BarbarianClans_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Ai_CityBuild.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_City_Buildings.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatWork.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatWorkObjectType.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Culture.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameCoreTypes_Conversion.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_City_Buildings_EventStream.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_City_CulturalIdentity.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_City_Districts.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_City_Growth.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_City_Power.h"
+
 #include "Civ6/Src/GameCore/Core/Common/City_CInstance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Citizens.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Combat.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_CulturalIdentity.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Gold.h"
+
 #include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_BaseHandler.h"
+
 #include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_Request.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Events.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Unit_CInstance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Queue.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Placement.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_RockBand.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Trade.h"
+
 #include "CivTech/Libs/Platform/MultiPlatform/Platform_TBBJobManager.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_JobManager.h"
 
-namespace GameCore::Lua::Utility {
+namespace Platform {
 
-// Linux XP2 RVA 0x2ce7ab0
-bool CallAccumulator(GameCore::Interfaces::IScriptSystem1* pkScriptSystem,
-                     const char* szName,
-                     GameCore::Interfaces::IScriptSystemArgs1* args,
-                     int& value) {
-    const bool hasGameCoreLock = GameCore::Context::Globals::GetEngineUtility()->HasGameCoreLock();
-    if (hasGameCoreLock)
-        GameCore::Context::Globals::GetEngineUtility()->ReleaseGameCoreLock();
-    const bool result = pkScriptSystem->CallAccumulator(szName, args, value);
-    if (hasGameCoreLock)
-        GameCore::Context::Globals::GetEngineUtility()->GetGameCoreLock();
-    return result;
-}
+ int _stricmp(const char*, const char*);
 
-// Linux XP2 RVA 0x2ce7b30
-bool CallAccumulator(GameCore::Interfaces::IScriptSystem1* pkScriptSystem,
-                     const char* szName,
-                     GameCore::Interfaces::IScriptSystemArgs1* args,
-                     float& value) {
-    const bool hasGameCoreLock = GameCore::Context::Globals::GetEngineUtility()->HasGameCoreLock();
-    if (hasGameCoreLock)
-        GameCore::Context::Globals::GetEngineUtility()->ReleaseGameCoreLock();
-    const bool result = pkScriptSystem->CallAccumulator(szName, args, value);
-    if (hasGameCoreLock)
-        GameCore::Context::Globals::GetEngineUtility()->GetGameCoreLock();
-    return result;
-}
-}
+} // namespace Platform
 
 namespace Lua::Details {
 
@@ -279,8 +428,6 @@ bool luaL_optbool(lua_State* L, int index, bool defaultValue) {
 
 } // namespace GameCore
 
-namespace Platform { int _stricmp(const char*, const char*); }
-
 namespace GameCore::Lua::Utility {
 
 // Linux XP2 RVA 0x2ce78b0
@@ -339,6 +486,34 @@ bool CallTestAny(GameCore::Interfaces::IScriptSystem1* pkScriptSystem,
     return result;
 }
 
+// Linux XP2 RVA 0x2ce7ab0
+bool CallAccumulator(GameCore::Interfaces::IScriptSystem1* pkScriptSystem,
+                     const char* szName,
+                     GameCore::Interfaces::IScriptSystemArgs1* args,
+                     int& value) {
+    const bool hasGameCoreLock = GameCore::Context::Globals::GetEngineUtility()->HasGameCoreLock();
+    if (hasGameCoreLock)
+        GameCore::Context::Globals::GetEngineUtility()->ReleaseGameCoreLock();
+    const bool result = pkScriptSystem->CallAccumulator(szName, args, value);
+    if (hasGameCoreLock)
+        GameCore::Context::Globals::GetEngineUtility()->GetGameCoreLock();
+    return result;
+}
+
+// Linux XP2 RVA 0x2ce7b30
+bool CallAccumulator(GameCore::Interfaces::IScriptSystem1* pkScriptSystem,
+                     const char* szName,
+                     GameCore::Interfaces::IScriptSystemArgs1* args,
+                     float& value) {
+    const bool hasGameCoreLock = GameCore::Context::Globals::GetEngineUtility()->HasGameCoreLock();
+    if (hasGameCoreLock)
+        GameCore::Context::Globals::GetEngineUtility()->ReleaseGameCoreLock();
+    const bool result = pkScriptSystem->CallAccumulator(szName, args, value);
+    if (hasGameCoreLock)
+        GameCore::Context::Globals::GetEngineUtility()->GetGameCoreLock();
+    return result;
+}
+
 // Linux XP2 RVA 0x2ce7bb0
 bool SendLuaEvent(GameCore::Interfaces::IScriptSystem1* pkScriptSystem,
                   GameCore::Interfaces::IScriptSystem1::EventTarget target,
@@ -358,6 +533,18 @@ bool GetPlotIndex(lua_State * L, int * piPlotIndex, int iParamIndex, int iExtraP
     return IMapPlot::GetPlotIndex(L, piPlotIndex, iParamIndex, iExtraParameters, piNextParamIndex);
 }
 
+// Linux XP2 RVA 0x2ce7c30
+bool GetPlotLocation(lua_State* L, GameCore::PlotCoord* pPlotLocation, int iParamIndex,
+                     int iExtraParameters, int* piNextParamIndex) {
+    return IMapPlot::GetPlotLocation(L, pPlotLocation, iParamIndex,
+                                     iExtraParameters, piNextParamIndex);
+}
+
+// Linux XP2 RVA 0x2ce7c40
+bool GetPlotInstance(lua_State* L, const Map::Plot::Instance** plot, int first, int trailing, int* next) {
+    return IMapPlot::GetPlotInstance(L, plot, first, trailing, next);
+}
+
 // Linux XP2 RVA 0x2ce7c50
 GameCore::Unit::Instance* GetUnitInstance(lua_State* L, int iParamIndex) {
     if (CheckScopedInstanceType(L, iParamIndex, IUnit::GetTypeName()))
@@ -366,51 +553,6 @@ GameCore::Unit::Instance* GetUnitInstance(lua_State* L, int iParamIndex) {
     if (::Lua::Details::Get(L, &id, iParamIndex) && id.IsValid() && id.GetType() == Player::ComponentID::UNIT)
         return Context::Globals::GetPlayer(id.GetPlayer()).GetUnits().Find(id.GetID());
     return nullptr;
-}
-
-// Linux XP2 RVA 0x2ce7c30
-bool GetPlotLocation(lua_State* L, GameCore::PlotCoord* pPlotLocation, int iParamIndex,
-                     int iExtraParameters, int* piNextParamIndex) {
-    return IMapPlot::GetPlotLocation(L, pPlotLocation, iParamIndex,
-                                     iExtraParameters, piNextParamIndex);
-}
-
-// Linux XP2 RVA 0x2ce8290
-GameCore::PlayerTypes GetPlayerID(lua_State * L, int iParamIndex) {
-    if (CheckScopedInstanceType(L, iParamIndex, IPlayer::GetTypeName()))
-        return IPlayer::GetInstance(L, iParamIndex, true)->m_id;
-    return static_cast<PlayerTypes>(lua_isnumber(L, iParamIndex) ? lua_tointeger(L, iParamIndex) : -1);
-}
-
-// Linux XP2 RVA 0x2ce7ef0
-Player::DistrictID GetDistrictID(lua_State* L, int first, int trailing, int* next) {
-    if (auto* district = IDistrict::GetInstance(L, first, false)) {
-        if (next) *next = first + 1;
-        return district->GetComponentID();
-    }
-    if (auto* district = Cache::Lua::IDistrict::GetInstance(L, first, false)) {
-        if (next) *next = first + 1;
-        return district->GetComponentID();
-    }
-    Player::ComponentID key;
-    if (::Lua::Details::Get(L, &key, first)) {
-        if (next) *next = first + 1;
-        if (key.IsValid() && key.GetType() == Player::ComponentID::DISTRICT) {
-            const auto player = key.GetPlayer();
-            return {player, key.GetID()};
-        }
-    } else if (lua_gettop(L) + 1 - first - trailing == 2) {
-        const auto player = static_cast<PlayerTypes>(lua_tointeger(L, first));
-        const auto id = static_cast<unsigned>(lua_tointeger(L, first + 1));
-        if (next) *next = first + 2;
-        return {player, id};
-    }
-    return {};
-}
-
-// Linux XP2 RVA 0x2ce7c40
-bool GetPlotInstance(lua_State* L, const Map::Plot::Instance** plot, int first, int trailing, int* next) {
-    return IMapPlot::GetPlotInstance(L, plot, first, trailing, next);
 }
 
 // Linux XP2 RVA 0x2ce7d10
@@ -447,6 +589,73 @@ District::Instance* GetDistrictInstance(lua_State* L, int index) {
     return nullptr;
 }
 
+// Linux XP2 RVA 0x2ce7ef0
+Player::DistrictID GetDistrictID(lua_State* L, int first, int trailing, int* next) {
+    if (auto* district = IDistrict::GetInstance(L, first, false)) {
+        if (next) *next = first + 1;
+        return district->GetComponentID();
+    }
+    if (auto* district = Cache::Lua::IDistrict::GetInstance(L, first, false)) {
+        if (next) *next = first + 1;
+        return district->GetComponentID();
+    }
+    Player::ComponentID key;
+    if (::Lua::Details::Get(L, &key, first)) {
+        if (next) *next = first + 1;
+        if (key.IsValid() && key.GetType() == Player::ComponentID::DISTRICT) {
+            const auto player = key.GetPlayer();
+            return {player, key.GetID()};
+        }
+    } else if (lua_gettop(L) + 1 - first - trailing == 2) {
+        const auto player = static_cast<PlayerTypes>(lua_tointeger(L, first));
+        const auto id = static_cast<unsigned>(lua_tointeger(L, first + 1));
+        if (next) *next = first + 2;
+        return {player, id};
+    }
+    return {};
+}
+
+// Linux XP2 RVA 0x2ce8020
+GameCore::City::Instance* GetCityInstance(lua_State* L, int iParamIndex) {
+    if (CheckScopedInstanceType(L, iParamIndex, ICity::GetTypeName()))
+        return ICity::GetInstance(L, iParamIndex, true);
+
+    GameCore::Player::ComponentID id;
+    if (!::Lua::Details::Get(L, &id, iParamIndex)) return nullptr;
+    if (!id.IsValid()) return nullptr;
+    if (id.GetType() != 2) return nullptr;
+
+    GameCore::Player::Instance& player = Context::Globals::GetPlayer(id.GetPlayer());
+    const GameCore::Player::Cities& cities = player.GetCities();
+    return cities.Find(id.GetID());
+}
+
+// Linux XP2 RVA 0x2ce80e0
+Player::CityID GetCityID(lua_State* L, int first, int trailing, int* next) {
+    if (auto* city = ICity::GetInstance(L, first, false)) {
+        if (next) *next = first + 1;
+        return city->GetComponentID();
+    }
+    if (auto* city = Cache::Lua::ICity::GetInstance(L, first, false)) {
+        if (next) *next = first + 1;
+        return city->GetComponentID();
+    }
+    Player::ComponentID key;
+    if (::Lua::Details::Get(L, &key, first)) {
+        if (next) *next = first + 1;
+        if (key.IsValid() && key.GetType() == Player::ComponentID::CITY) {
+            const auto player = key.GetPlayer();
+            return {player, key.GetID()};
+        }
+    } else if (lua_gettop(L) + 1 - first - trailing == 2) {
+        const auto player = static_cast<PlayerTypes>(lua_tointeger(L, first));
+        const auto id = static_cast<unsigned>(lua_tointeger(L, first + 1));
+        if (next) *next = first + 2;
+        return {player, id};
+    }
+    return {};
+}
+
 // Linux XP2 RVA 0x2ce8210
 Player::Instance* GetPlayerInstance(lua_State* L, int index) {
     PlayerTypes player = PlayerTypes::NO_PLAYER;
@@ -459,6 +668,54 @@ Player::Instance* GetPlayerInstance(lua_State* L, int index) {
     return nullptr;
 }
 
+// Linux XP2 RVA 0x2ce8290
+GameCore::PlayerTypes GetPlayerID(lua_State * L, int iParamIndex) {
+    if (CheckScopedInstanceType(L, iParamIndex, IPlayer::GetTypeName()))
+        return IPlayer::GetInstance(L, iParamIndex, true)->m_id;
+    return static_cast<PlayerTypes>(lua_isnumber(L, iParamIndex) ? lua_tointeger(L, iParamIndex) : -1);
+}
+
+// Linux XP2 RVA 0x2ce82f0
+int GetNumberOrHash(lua_State* L, int index) {
+    if (lua_gettop(L) < index) return -1;
+    if (lua_isnumber(L, index)) return lua_tointeger(L, index);
+    if (!lua_isstring(L, index)) return -1;
+    const char* name = lua_tostring(L, index);
+    return *name ? static_cast<int>(GameCore::Utilities::MakeHash(name)) : -1;
+}
+
+// Linux XP2 RVA 0x2ce83b0
+bool GetNumberOrHashArray(lua_State* L, int index, NumberOrHashArray& out) {
+    if (lua_istable(L, index)) {
+        int i = 1;
+        lua_rawgeti(L, index, i);
+        int t = lua_type(L, -1);
+        while (t != LUA_TNIL) {
+            switch (t) {
+            case LUA_TNUMBER:
+                out.push_back(lua_tointeger(L, -1));
+                break;
+            case LUA_TSTRING: {
+                const char* str = lua_tostring(L, -1);
+                if (str) {
+                    out.push_back(static_cast<int>(GameCore::Utilities::MakeHash(str)));
+                }
+                break;
+            }
+            default:
+                break;
+            }
+            ++i;
+            lua_pop(L, 1);
+            lua_rawgeti(L, index, i);
+            t = lua_type(L, -1);
+        }
+        lua_pop(L, 1);
+        return true;
+    }
+    return false;
+}
+
 // Linux XP2 RVA 0x2ce84c0
 void TableToTypedVariantMap(lua_State* L, int index, ::Data::TypedVariantMap* map) {
     Context::Globals::GetScriptSystem()->TableToTypedVariantMap(L, index, map);
@@ -467,6 +724,42 @@ void TableToTypedVariantMap(lua_State* L, int index, ::Data::TypedVariantMap* ma
 // Linux XP2 RVA 0x2ce84f0
 void TableToTypedVariantMap(lua_State* L, int index, ::Data::TypedVariantVectorMap* map) {
     Context::Globals::GetScriptSystem()->TableToTypedVariantMap(L, index, map);
+}
+
+// Linux XP2 RVA 0x2ce8520
+bool PushObject(lua_State* L, const GameCore::Player::ComponentID& id) {
+    const auto eType = id.GetType();
+    if (eType == GameCore::Player::ComponentID::GAME) {
+        return false;
+    } else if (eType == GameCore::Player::ComponentID::PLAYER) {
+        IPlayer::PushPlayer(L, id.GetPlayer());
+        return true;
+    } else if (eType == GameCore::Player::ComponentID::UNIT) {
+        auto* pkInstance = GameCore::Unit::CManager::EditUnit(id);
+        if (pkInstance) {
+            IUnit::Push(L, pkInstance);
+            return true;
+        }
+    } else if (eType == GameCore::Player::ComponentID::CITY) {
+        auto* pkInstance = GameCore::City::CManager::EditCity(id);
+        if (pkInstance) {
+            ICity::Push(L, pkInstance);
+            return true;
+        }
+    } else if (eType == GameCore::Player::ComponentID::DISTRICT) {
+        auto* pkInstance = GameCore::City::CManager::EditDistrict(id);
+        if (pkInstance) {
+            IDistrict::Push(L, pkInstance);
+            return true;
+        }
+    } else if (eType == GameCore::Player::ComponentID::MAP_PLOT) {
+        auto* pkInstance = GameCore::Map::EditInstance().EditPlot(id.GetID());
+        if (pkInstance) {
+            IMapPlot::Push(L, pkInstance);
+            return true;
+        }
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x2ce8600
@@ -546,124 +839,6 @@ bool GetTableValue(lua_State* L, int index, const char* field, bool& value) {
     }
     lua_pop(L, 1);
     return present;
-}
-
-// Linux XP2 RVA 0x2ce80e0
-Player::CityID GetCityID(lua_State* L, int first, int trailing, int* next) {
-    if (auto* city = ICity::GetInstance(L, first, false)) {
-        if (next) *next = first + 1;
-        return city->GetComponentID();
-    }
-    if (auto* city = Cache::Lua::ICity::GetInstance(L, first, false)) {
-        if (next) *next = first + 1;
-        return city->GetComponentID();
-    }
-    Player::ComponentID key;
-    if (::Lua::Details::Get(L, &key, first)) {
-        if (next) *next = first + 1;
-        if (key.IsValid() && key.GetType() == Player::ComponentID::CITY) {
-            const auto player = key.GetPlayer();
-            return {player, key.GetID()};
-        }
-    } else if (lua_gettop(L) + 1 - first - trailing == 2) {
-        const auto player = static_cast<PlayerTypes>(lua_tointeger(L, first));
-        const auto id = static_cast<unsigned>(lua_tointeger(L, first + 1));
-        if (next) *next = first + 2;
-        return {player, id};
-    }
-    return {};
-}
-
-// Linux XP2 RVA 0x2ce8020
-GameCore::City::Instance* GetCityInstance(lua_State* L, int iParamIndex) {
-    if (CheckScopedInstanceType(L, iParamIndex, ICity::GetTypeName()))
-        return ICity::GetInstance(L, iParamIndex, true);
-
-    GameCore::Player::ComponentID id;
-    if (!::Lua::Details::Get(L, &id, iParamIndex)) return nullptr;
-    if (!id.IsValid()) return nullptr;
-    if (id.GetType() != 2) return nullptr;
-
-    GameCore::Player::Instance& player = Context::Globals::GetPlayer(id.GetPlayer());
-    const GameCore::Player::Cities& cities = player.GetCities();
-    return cities.Find(id.GetID());
-}
-
-// Linux XP2 RVA 0x2ce82f0
-int GetNumberOrHash(lua_State* L, int index) {
-    if (lua_gettop(L) < index) return -1;
-    if (lua_isnumber(L, index)) return lua_tointeger(L, index);
-    if (!lua_isstring(L, index)) return -1;
-    const char* name = lua_tostring(L, index);
-    return *name ? static_cast<int>(GameCore::Utilities::MakeHash(name)) : -1;
-}
-
-// Linux XP2 RVA 0x2ce83b0
-bool GetNumberOrHashArray(lua_State* L, int index, NumberOrHashArray& out) {
-    if (lua_istable(L, index)) {
-        int i = 1;
-        lua_rawgeti(L, index, i);
-        int t = lua_type(L, -1);
-        while (t != LUA_TNIL) {
-            switch (t) {
-            case LUA_TNUMBER:
-                out.push_back(lua_tointeger(L, -1));
-                break;
-            case LUA_TSTRING: {
-                const char* str = lua_tostring(L, -1);
-                if (str) {
-                    out.push_back(static_cast<int>(GameCore::Utilities::MakeHash(str)));
-                }
-                break;
-            }
-            default:
-                break;
-            }
-            ++i;
-            lua_pop(L, 1);
-            lua_rawgeti(L, index, i);
-            t = lua_type(L, -1);
-        }
-        lua_pop(L, 1);
-        return true;
-    }
-    return false;
-}
-
-// Linux XP2 RVA 0x2ce8520
-bool PushObject(lua_State* L, const GameCore::Player::ComponentID& id) {
-    const auto eType = id.GetType();
-    if (eType == GameCore::Player::ComponentID::GAME) {
-        return false;
-    } else if (eType == GameCore::Player::ComponentID::PLAYER) {
-        IPlayer::PushPlayer(L, id.GetPlayer());
-        return true;
-    } else if (eType == GameCore::Player::ComponentID::UNIT) {
-        auto* pkInstance = GameCore::Unit::CManager::EditUnit(id);
-        if (pkInstance) {
-            IUnit::Push(L, pkInstance);
-            return true;
-        }
-    } else if (eType == GameCore::Player::ComponentID::CITY) {
-        auto* pkInstance = GameCore::City::CManager::EditCity(id);
-        if (pkInstance) {
-            ICity::Push(L, pkInstance);
-            return true;
-        }
-    } else if (eType == GameCore::Player::ComponentID::DISTRICT) {
-        auto* pkInstance = GameCore::City::CManager::EditDistrict(id);
-        if (pkInstance) {
-            IDistrict::Push(L, pkInstance);
-            return true;
-        }
-    } else if (eType == GameCore::Player::ComponentID::MAP_PLOT) {
-        auto* pkInstance = GameCore::Map::EditInstance().EditPlot(id.GetID());
-        if (pkInstance) {
-            IMapPlot::Push(L, pkInstance);
-            return true;
-        }
-    }
-    return false;
 }
 
 } // namespace GameCore::Lua::Utility

@@ -1,154 +1,251 @@
 #include "Civ6/Src/GameCore/Shared/ToString_Helpers.h"
+
 #include "Civ6/Src/GameCore/Core/Cache/Cache_Map_Utility.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariable.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
 
 static constexpr const char* kSourceFile = C6_GAME_FILE(R"(Core\Cache\Cache_Map_Instance.cpp)", "Core/Cache/Cache_Map_Instance.cpp");
 
 #include "Civ6/Src/GameCore/Core/Cache/Cache_Map_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/Start_Positioner.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/MapAnalysis.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/MapChanges.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/CityBuild.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/GameEffects.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/SiteEvaluator.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_Gossip_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Trade_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_CulturalIdentity.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Religion.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Growth.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Emergency_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Climate.h"
+
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Region.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/Terrain_Builder.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Pathfinder_Node.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Resources.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Culture.h"
+
 #include "Civ6/Src/GameCore/Shared/Reflection_BaseInstance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Trade_Route.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Sight.h"
+
 #include "CivTech/Libs/Localization/include/Localization.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Trade_Graph.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Core_Component.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Core_Component_Container.h"
+
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
+
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Manager.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_BuildQueue.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Buildings.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Culture.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Districts.h"
+
 #include "Civ6/Src/GameCore/Core/Common/City_IInstance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/CityOperations/City_Operations_Build.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Power.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Resources.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.h"
+
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Area_Container.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_Utility.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.inl"
+
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Landmass_Container.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Plot_CityAttributes.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_UnitContainer.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ParentPtr.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+
 #include "Civ6/Src/GameCore/Shared/SharedParameters.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities_Queue.h"
+
 #include "Civ6/Src/GameCore/Interfaces/RecycledIDContainer.h"
+
 #include "CivTech/Libs/Types/Types_BaseMath.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchive.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.h"
+
 #include "CivTech/Libs/String/Common/String_Basic.h"
+
 #include "CivTech/Libs/String/Common/String_PaletteAllocator.h"
+
 #include "CivTech/Libs/Types/Types_BlockAllocator.h"
+
 #include "CivTech/Libs/Types/Types_Vector.h"
+
 #include "CivTech/Libs/Types/Types_Pair.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Ai_CityBuild.h"
+
 #include "Civ6/Src/GameCore/Core/Cache/Cache_BarbarianTribe_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_City_Buildings.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatWork.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatWorkObjectType.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Culture.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Cities.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameCoreTypes_Conversion.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_City_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_City_Buildings_EventStream.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_City_CulturalIdentity.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_City_Districts.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_City_Growth.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_City_Power.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_Culture.h"
+
 #include "Civ6/Src/GameCore/Core/Cache/Cache_Game_EconomicManager.h"
+
 #include "EASTL/list.h"
+
 #include "Civ6/Src/GameCore/Core/Cache/Cache_Game_HeroesManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_Techs.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Techs.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Visibility_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/City_CInstance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Citizens.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Combat.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Gold.h"
+
 #include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_BaseHandler.h"
+
 #include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_Request.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Game_EconomicManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_FalloutManager.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_GameEras_Reflection.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Plot_Reflection.h"
+
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Region_Container.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_GameComponentID.h"
+
 #include "Civ6/Src/GameCore/Core/Cache/Cache_Map_CityPlots.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_CityContainer.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/BarbarianTribe_Manager.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/BarbarianClans_Manager.h"
+
 #include "CivTech/Libs/Platform/MultiPlatform/Platform_TBBJobManager.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_JobManager.h"
 
-namespace GameCore::Cache::Map {
-
-// Linux XP2 RVA 0x27c3b20
-const GameCore::Map::Area::Container & Instance::GetAreas() const {
-    return GameCore::Map::GetInstance().GetAreas();
-}
-
-// Linux XP2 RVA 0x27c3b40
-GameCore::Map::Area::Container & Instance::EditAreas() {
-    return GameCore::Map::EditInstance().EditAreas();
-}
-
-// Linux XP2 RVA 0x27c3ba0
-const GameCore::Map::Landmass::Container & Instance::GetLandmasses() const {
-    return GameCore::Map::GetInstance().GetLandmasses();
-}
-
-// Linux XP2 RVA 0x27c3bc0
-GameCore::Map::Landmass::Container & Instance::EditLandmasses() {
-    return GameCore::Map::EditInstance().EditLandmasses();
-}
-
-} // namespace GameCore::Cache::Map
-
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Map_Reflection.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_City_EventStream.h"
+
 #include "Civ6/Src/GameCore/Core/Cache/Cache_Context_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_District_EventStream.h"
+
 #include "Civ6/Src/GameCore/Core/Cache/Cache_Map_Component.h"
+
 #include "Civ6/Src/GameCore/Core/Cache/Cache_Map_EventStream.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Visibility_Manager.h"
+
 #include "Civ6/Src/GameCore/Core/Cache/Cache_Plot_Instance.h"
 
 namespace GameCore::Cache::Map {
@@ -163,93 +260,6 @@ bool Instance::IsFinalKindOf(uint uiType) const {
     return uiType == 0x49ec56a8;
 }
 
-// Linux XP2 RVA 0x27c3940
-void Instance::Get(GameCore::Map::Reflection::Counts1 * pkData, bool bOnlyChanged) const {
-    *pkData = m_kCounts;
-}
-
-// Linux XP2 RVA 0x27c3950
-void Instance::Get(GameCore::Map::Reflection::Resources1 * pkData, bool bOnlyChanged) const {
-    pkData->m_aiLandResourceCount = m_kResources.m_aiLandResourceCount;
-    pkData->m_aiResourceCount = m_kResources.m_aiResourceCount;
-}
-
-// Linux XP2 RVA 0x27c3ab0
-int Instance::GetResourceCount(GameCore::ResourceTypes eIndex) const {
-    return m_kResources.m_aiResourceCount[unsigned(eIndex)];
-}
-
-// Linux XP2 RVA 0x27c3ac0
-int Instance::GetLandResourceCount(GameCore::ResourceTypes eIndex) const {
-    return m_kResources.m_aiLandResourceCount[unsigned(eIndex)];
-}
-
-// Linux XP2 RVA 0x27c3c40
-void Instance::RegisterComponents() {
-    EditParent().EditParent().RegisterComponents(0x9946ba81);
-}
-
-static Plot::Instance* EditPlots(Plot::Instance* plots) { return plots; }
-static const Plot::Instance* GetPlots(const Plot::Instance* plots) { return plots; }
-
-#include "Civ6/Src/GameCore/Core/Common/Map_Instance.inl"
-
-// Linux XP2 RVA 0x27c3ae0
-int Instance::GetFeatureCount(GameCore::FeatureTypes eFeature) const {
-    return GameCore::Map::GetInstance().GetFeatureCount(eFeature);
-}
-
-// Linux XP2 RVA 0x27c3b60
-const GameCore::Map::Continent::ContVector & Instance::GetContinents() const {
-    return GameCore::Map::GetInstance().GetContinents();
-}
-
-// Linux XP2 RVA 0x27c3b80
-GameCore::Map::Continent::ContVector & Instance::EditContinents() {
-    return GameCore::Map::EditInstance().EditContinents();
-}
-
-// Linux XP2 RVA 0x27c3be0
-const GameCore::Map::Region::Container & Instance::GetRegions() const {
-    return GameCore::Map::GetInstance().GetRegions();
-}
-
-// Linux XP2 RVA 0x27c3c00
-GameCore::Map::Region::Container & Instance::EditRegions() {
-    return GameCore::Map::EditInstance().EditRegions();
-}
-
-// Linux XP2 RVA 0x27c3b00
-const Instance& GetInstance() {
-    return Context::GetMap();
-}
-
-// Linux XP2 RVA 0x27c3930
-void Instance::Get(GameCore::Map::Reflection::Constants1 * pkData) const {
-    *pkData = m_kConstants;
-}
-
-// Linux XP2 RVA 0x27c3880
-void Instance::Update(const GameCore::Cache::City::EventStream::Entry & kEventEntry) {
-    if (kEventEntry.m_kCommon.m_eCommand != City::EventStream::Command::CREATE) return;
-    if (auto* plot = EditPlot(kEventEntry.m_kCommon.m_kValues.m_kConstants.m_kLocation)) {
-        auto& attributes = plot->EditCityAttributes();
-        attributes.SetPlayer(kEventEntry.m_kCommon.m_kValues.m_kVariants.m_eOwner);
-        attributes.SetOwningCity(kEventEntry.m_kCommon.m_kValues.m_kConstants.m_id);
-    }
-}
-
-// Linux XP2 RVA 0x27c38d0
-void Instance::Update(const GameCore::Cache::District::EventStream::Entry & kEventEntry) {
-    using Command = District::EventStream::Command;
-    if (kEventEntry.m_eCommand != Command::CREATE && kEventEntry.m_eCommand != Command::UPDATE) return;
-    if (auto* plot = EditPlot(kEventEntry.m_kConstants.m_kLocation)) {
-        auto& attributes = plot->EditCityAttributes();
-        attributes.SetPlayer(kEventEntry.m_kVariants.m_eOwner);
-        attributes.SetDistrict(kEventEntry.m_kConstants.m_id);
-    }
-}
-
 // Linux XP2 RVA 0x27c2f00
 Instance::Instance(GameCore::Cache::Game::Instance* pkParent)
     : GameCore::Map::IInstance(pkParent), m_kUnits(), m_kCities(this),
@@ -262,35 +272,6 @@ Instance::~Instance() {
 #ifndef _MSC_VER
     m_aPlots = nullptr;
 #endif
-}
-
-// Linux XP2 RVA 0x27c34d0
-void Instance::Uninitialize() {
-    m_kUnits.Uninitialize();
-    m_kCities.Uninitialize();
-    m_kCityPlots.Uninitialize();
-    m_kPlayerVisibility.Uninitialize();
-    delete[] m_aPlots;
-    m_aPlots = nullptr;
-    m_uiAllocatedGidSize = 0;
-}
-
-// Linux XP2 RVA 0x27c3470
-void Instance::Fill(const GameCore::Map::Instance * pkMap, GameCore::Map::Reflection::Constants1 * pkData) {
-    *pkData = pkMap->m_kConstants;
-}
-
-// Linux XP2 RVA 0x27c3480
-void Instance::Fill(const GameCore::Map::Instance * pkMap, GameCore::Map::Reflection::Counts1 * pkData, bool) {
-    pkData->m_iLandPlots = pkMap->m_iLandPlots.get();
-    pkData->m_iOwnedPlots = pkMap->m_iOwnedPlots.get();
-    pkData->m_iNaturalWonderCount = pkMap->m_iNaturalWonderCount.get();
-}
-
-// Linux XP2 RVA 0x27c34a0
-void Instance::Fill(const GameCore::Map::Instance * pkMap, GameCore::Map::Reflection::Resources1 * pkData, bool) {
-    pkData->m_aiResourceCount = pkMap->m_aiResourceCount.get();
-    pkData->m_aiLandResourceCount = pkMap->m_aiLandResourceCount.get();
 }
 
 // Linux XP2 RVA 0x27c3120
@@ -323,6 +304,17 @@ void Instance::Initialize(const GameCore::Map::Instance* map, bool initializeChi
                                    m_kConstants.m_iGridWidth);
     m_kPlayerVisibility.Initialize(GameCore::Context::Globals::GetPlayerVisibility(), initializeChildren);
     InitializeComponents();
+}
+
+// Linux XP2 RVA 0x27c34d0
+void Instance::Uninitialize() {
+    m_kUnits.Uninitialize();
+    m_kCities.Uninitialize();
+    m_kCityPlots.Uninitialize();
+    m_kPlayerVisibility.Uninitialize();
+    delete[] m_aPlots;
+    m_aPlots = nullptr;
+    m_uiAllocatedGidSize = 0;
 }
 
 // Linux XP2 RVA 0x27c3580
@@ -369,12 +361,60 @@ void Instance::Update(const EventStream::PlotEntry& event, const Plot::Instance&
     }
 }
 
-// Linux XP2 RVA 0x27c3b10
-GameCore::Cache::Map::Instance & EditInstance() { return GameCore::Cache::Context::EditMap(); }
+// Linux XP2 RVA 0x27c3880
+void Instance::Update(const GameCore::Cache::City::EventStream::Entry & kEventEntry) {
+    if (kEventEntry.m_kCommon.m_eCommand != City::EventStream::Command::CREATE) return;
+    if (auto* plot = EditPlot(kEventEntry.m_kCommon.m_kValues.m_kConstants.m_kLocation)) {
+        auto& attributes = plot->EditCityAttributes();
+        attributes.SetPlayer(kEventEntry.m_kCommon.m_kValues.m_kVariants.m_eOwner);
+        attributes.SetOwningCity(kEventEntry.m_kCommon.m_kValues.m_kConstants.m_id);
+    }
+}
 
-} // namespace GameCore::Cache::Map
+// Linux XP2 RVA 0x27c38d0
+void Instance::Update(const GameCore::Cache::District::EventStream::Entry & kEventEntry) {
+    using Command = District::EventStream::Command;
+    if (kEventEntry.m_eCommand != Command::CREATE && kEventEntry.m_eCommand != Command::UPDATE) return;
+    if (auto* plot = EditPlot(kEventEntry.m_kConstants.m_kLocation)) {
+        auto& attributes = plot->EditCityAttributes();
+        attributes.SetPlayer(kEventEntry.m_kVariants.m_eOwner);
+        attributes.SetDistrict(kEventEntry.m_kConstants.m_id);
+    }
+}
 
-namespace GameCore::Cache::Map {
+// Linux XP2 RVA 0x27c3470
+void Instance::Fill(const GameCore::Map::Instance * pkMap, GameCore::Map::Reflection::Constants1 * pkData) {
+    *pkData = pkMap->m_kConstants;
+}
+
+// Linux XP2 RVA 0x27c3480
+void Instance::Fill(const GameCore::Map::Instance * pkMap, GameCore::Map::Reflection::Counts1 * pkData, bool) {
+    pkData->m_iLandPlots = pkMap->m_iLandPlots.get();
+    pkData->m_iOwnedPlots = pkMap->m_iOwnedPlots.get();
+    pkData->m_iNaturalWonderCount = pkMap->m_iNaturalWonderCount.get();
+}
+
+// Linux XP2 RVA 0x27c34a0
+void Instance::Fill(const GameCore::Map::Instance * pkMap, GameCore::Map::Reflection::Resources1 * pkData, bool) {
+    pkData->m_aiResourceCount = pkMap->m_aiResourceCount.get();
+    pkData->m_aiLandResourceCount = pkMap->m_aiLandResourceCount.get();
+}
+
+// Linux XP2 RVA 0x27c3930
+void Instance::Get(GameCore::Map::Reflection::Constants1 * pkData) const {
+    *pkData = m_kConstants;
+}
+
+// Linux XP2 RVA 0x27c3940
+void Instance::Get(GameCore::Map::Reflection::Counts1 * pkData, bool bOnlyChanged) const {
+    *pkData = m_kCounts;
+}
+
+// Linux XP2 RVA 0x27c3950
+void Instance::Get(GameCore::Map::Reflection::Resources1 * pkData, bool bOnlyChanged) const {
+    pkData->m_aiLandResourceCount = m_kResources.m_aiLandResourceCount;
+    pkData->m_aiResourceCount = m_kResources.m_aiResourceCount;
+}
 
 // Linux XP2 RVA 0x27c3980
 void Instance::InitPlots() {
@@ -388,6 +428,75 @@ void Instance::InitPlots() {
     }
 }
 
+// Linux XP2 RVA 0x27c3ab0
+int Instance::GetResourceCount(GameCore::ResourceTypes eIndex) const {
+    return m_kResources.m_aiResourceCount[unsigned(eIndex)];
+}
+
+// Linux XP2 RVA 0x27c3ac0
+int Instance::GetLandResourceCount(GameCore::ResourceTypes eIndex) const {
+    return m_kResources.m_aiLandResourceCount[unsigned(eIndex)];
+}
+
+static Plot::Instance* EditPlots(Plot::Instance* plots) { return plots; }
+
+static const Plot::Instance* GetPlots(const Plot::Instance* plots) { return plots; }
+
+#include "Civ6/Src/GameCore/Core/Common/Map_Instance.inl"
+
+// Linux XP2 RVA 0x27c3ae0
+int Instance::GetFeatureCount(GameCore::FeatureTypes eFeature) const {
+    return GameCore::Map::GetInstance().GetFeatureCount(eFeature);
+}
+
+// Linux XP2 RVA 0x27c3b00
+const Instance& GetInstance() {
+    return Context::GetMap();
+}
+
+// Linux XP2 RVA 0x27c3b10
+GameCore::Cache::Map::Instance & EditInstance() { return GameCore::Cache::Context::EditMap(); }
+
+// Linux XP2 RVA 0x27c3b20
+const GameCore::Map::Area::Container & Instance::GetAreas() const {
+    return GameCore::Map::GetInstance().GetAreas();
+}
+
+// Linux XP2 RVA 0x27c3b40
+GameCore::Map::Area::Container & Instance::EditAreas() {
+    return GameCore::Map::EditInstance().EditAreas();
+}
+
+// Linux XP2 RVA 0x27c3b60
+const GameCore::Map::Continent::ContVector & Instance::GetContinents() const {
+    return GameCore::Map::GetInstance().GetContinents();
+}
+
+// Linux XP2 RVA 0x27c3b80
+GameCore::Map::Continent::ContVector & Instance::EditContinents() {
+    return GameCore::Map::EditInstance().EditContinents();
+}
+
+// Linux XP2 RVA 0x27c3ba0
+const GameCore::Map::Landmass::Container & Instance::GetLandmasses() const {
+    return GameCore::Map::GetInstance().GetLandmasses();
+}
+
+// Linux XP2 RVA 0x27c3bc0
+GameCore::Map::Landmass::Container & Instance::EditLandmasses() {
+    return GameCore::Map::EditInstance().EditLandmasses();
+}
+
+// Linux XP2 RVA 0x27c3be0
+const GameCore::Map::Region::Container & Instance::GetRegions() const {
+    return GameCore::Map::GetInstance().GetRegions();
+}
+
+// Linux XP2 RVA 0x27c3c00
+GameCore::Map::Region::Container & Instance::EditRegions() {
+    return GameCore::Map::EditInstance().EditRegions();
+}
+
 // Linux XP2 RVA 0x27c3c20
 const GameCore::Cache::Game::Instance & Instance::GetParent() const {
     return *static_cast<GameCore::Cache::Game::Instance*>(m_pkParent);
@@ -396,6 +505,11 @@ const GameCore::Cache::Game::Instance & Instance::GetParent() const {
 // Linux XP2 RVA 0x27c3c30
 GameCore::Cache::Game::Instance & Instance::EditParent() {
     return *static_cast<GameCore::Cache::Game::Instance*>(m_pkParent);
+}
+
+// Linux XP2 RVA 0x27c3c40
+void Instance::RegisterComponents() {
+    EditParent().EditParent().RegisterComponents(0x9946ba81);
 }
 
 } // namespace GameCore::Cache::Map

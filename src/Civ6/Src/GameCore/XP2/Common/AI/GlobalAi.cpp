@@ -1,50 +1,97 @@
 #include "CivTech/Libs/AutoVariable/FAutoVariable.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Utilities_ListManagement.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_AiBuildSpecialization.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_AiOperationType.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_AiScoutUse.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_CityEvent.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civic.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Policy.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_PseudoYield.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_SavingType.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_SettlementPreference.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Strategy.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Technology.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitPromotionClass.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Yield.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BoostSupport.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/SiteEvaluator.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/AiTypes.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Agenda.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civilization.h"
+
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
 #include "CivTech/Libs/String/Common/String_Basic.h"
+
 #include "CivTech/Libs/Types/Types_Vector.h"
+
 #include "Civ6/Src/GameCore/Shared/GameAttribute.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/MapChanges.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/GameEffects.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Buildings.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_CulturalIdentity.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Religion.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Growth.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Culture.h"
+
 #include "CivTech/Libs/Localization/include/Localization.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_AgendaPreferredLeader.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_AgendaTag.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Leader.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomAgenda.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomAgenda_XP2.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+
 #include "Civ6/Src/GameCore/Shared/Optional.h"
+
 #include "CivTech/Libs/String/Common/String_Buffer.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
+
 #include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
 #include "CivTech/Libs/Database/include/Database_Interfaces.h"
+
 #include <type_traits>
 
 #ifdef C6_LINUX
@@ -53,279 +100,629 @@ extern template FixedPointT<8>& FixedPointT<8>::operator=(const FixedPointT<8>&)
 #endif
 
 #include "Civ6/Src/GameCore/XP2/Common/AI/GlobalAi.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Combat_Results.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/District_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ILogging.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Experience.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Control_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Region.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Core_Component_Container.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_BuildQueue.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Culture.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Districts.h"
+
 #include "Civ6/Src/GameCore/Core/Common/City_IInstance.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/CityOperations/City_Operations_Build.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Power.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Resources.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.inl"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_UnitContainer.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ParentPtr.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+
 #include "Civ6/Src/GameCore/Shared/Random.h"
+
 #include "Civ6/Src/GameCore/Shared/SharedParameters.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Archaeology.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Espionage.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_GreatPerson.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Hero.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Unit_IInstance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Religion.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities_Queue.h"
+
 #include "WIP/ASL.Shared/Public/Emu/MSVC/ASL.MSVCXhash2012.h"
+
 #include "WIP/ASL.Shared/Public/Emu/MSVC/Override/unordered_map"
+
 #include "WIP/ASL.Shared/Public/Emu/MSVC/Override/unordered_set"
+
 #include "CivTech/Libs/Platform/MultiPlatform/Platform_TBBJobManager.h"
+
 #include "CivTech/Libs/Types/Types_BaseMath.h"
+
 #include "CivTech/Libs/Types/Types_FastDelegate.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchive.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.h"
+
 #include "CivTech/Libs/String/Common/String_PaletteAllocator.h"
+
 #include "CivTech/Libs/Types/Types_BlockAllocator.h"
+
 #include "CivTech/Libs/Types/Types_HashTable.h"
+
 #include "CivTech/Libs/Types/Types_BitField.h"
+
 #include "CivTech/Libs/Types/Types_Pair.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/EspionageManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/ReligiousManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/UnitProduction.h"
+
 #include "Civ6/Src/GameCore/Core/Common/City_CInstance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Citizens.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Combat.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Gold.h"
+
 #include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_BaseHandler.h"
+
 #include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_Request.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Unit_CInstance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Queue.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_RockBand.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Trade.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_JobManager.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Plot_CityAttributes.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/CultureAi.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/Control_Contract.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/Research.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/Diplomatic.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/World_Congress.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Player_Operations_Types.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Sight.h"
+
+#include "Civ6/Src/GameCore/Shared/Signals.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/GrandStrategic.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Rules_Economic.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTreeData.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/GameCoreTypes_Conversion.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/Factory.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/Manager.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/DiplomaticActions.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/Military.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/OperationEvaluator.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Configuration_Game.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Configuration_Player.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_AiEvent.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Alliance.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_AllowedMove.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_BoostHandler.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_BoostName.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_CommemorationType.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_DiplomaticAction.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Discussion.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Governor.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GovernorPromotion.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_PlotEvalCondition.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Project.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resolution.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_TriggeredBehaviorTree.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Game_IInstance.h"
+
+#include "Civ6/Src/GameCore/Interfaces/GameCore_IUtility.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Improvement_Yields.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_EventManager.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Governors.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_DatabaseUtility.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Memory.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Instance.h"
+
+#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Core_Component.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTreeUtility.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/Blackboard.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/DiplomaticState.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/World_Congress_Resolutions.h"
+
+#include "Civ6/Src/GameCore/Interfaces/RecycledIDContainer.h"
+
+#include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesContainers.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/Culture_GreatWorks.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/VictoryStrategy.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Configuration_Map.h"
+
+#include "Civ6/Src/GameCore/Interfaces/GameCore_Events.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomAgendaForCivic.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Visibility.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Game_Initializer.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Districts.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_GreatPeoplePoints.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Influence.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Resources.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Signals.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Stats.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Techs.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Trade.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_MetaDataProvider.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TextProvider.h"
+
+#include "Civ6/Src/GameCore/Shared/Serialization_Helpers.h"
+
+#include <cmath>
+
+#include "Civ6/Src/GameCore/Shared/Serialization_STL.h"
+
+#include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesArray.h"
+
+#include "CivTech/Libs/AutoVariable/ToString_CommonTypes.h"
+
+#include "Civ6/Src/GameCore/Shared/ToString_Helpers.h"
 
 namespace GameCore::AI {
 
-// Linux XP2 RVA 0x20f5870
-void MayhemTracker::LogCapture(const GameCore::Unit::Instance * attacker,
-                               const GameCore::Unit::Instance * defender) {
-    float newMayhem = static_cast<float>(
-        Context::Globals::GetParameters()->MAYHEM_CAPTURE_CIVILIAN());
-    m_currentMayhem += newMayhem;
+GlobalAi::~GlobalAi() = default;
 
-    GameCore::Interfaces::ILogFile1 * log =
-        Context::Globals::GetLogging()->GetLogFile(AI_MAYHEM_TRACKER);
-    if (log) {
-        log->Message("%d, %s, %d, %s, %d, %s, %2.1f, %3.1f",
-            Context::Globals::GetGame()->GetCurrentGameTurn(), "Unit Capture",
-            attacker->GetOwner(),
-            Definitions::GetUnitDefinitions().At(static_cast<unsigned>(attacker->GetType()))->GetUnitType(),
-            defender->GetOwner(),
-            Definitions::GetUnitDefinitions().At(static_cast<unsigned>(defender->GetType()))->GetUnitType(),
-            newMayhem, m_currentMayhem);
-    }
+} // namespace GameCore::AI
+
+namespace GameCore::AI::Lists {
+
+// Linux XP2 RVA 0x2100d40
+template Handler<int>::Handler();
+
+// Linux XP2 RVA 0x2100d90
+template Handler<bool>::Handler();
+
+// Linux XP2 RVA 0x2100de0
+template Handler<TriggeredTreeInfo>::Handler();
+
+// Linux XP2 RVA 0x2100f10
+template Handler<BoostSupport>::Handler();
+
+// Linux XP2 RVA 0x2101040
+template Handler<DiplomaticPreference>::Handler();
+
+// Linux XP2 RVA 0x2101090
+template Handler<CitySiteEvaluation>::Handler();
+
+// Linux XP2 RVA 0x21011c0
+template Handler<FixedPointT<8>>::Handler();
+
+// Linux XP2 RVA 0x2101220
+template Handler<::String::Basic>::Handler();
+
+// Linux XP2 RVA 0x2103d10
+template void Handler<bool>::Uninitialize();
+
+// Linux XP2 RVA 0x2103d60
+template void Handler<int>::Uninitialize();
+
+// Linux XP2 RVA 0x2103db0
+template void Handler<TriggeredTreeInfo>::Uninitialize();
+
+// Linux XP2 RVA 0x2103e00
+template void Handler<BoostSupport>::Uninitialize();
+
+// Linux XP2 RVA 0x2103e50
+template void Handler<::String::Basic>::Uninitialize();
+
+// Linux XP2 RVA 0x2103ea0
+template void Handler<FixedPointT<8>>::Uninitialize();
+
+// Linux XP2 RVA 0x2113d00
+template int Handler<int>::GetRow(::Database::IDatabaseQuery1*);
+
+// Linux XP2 RVA 0x21124a0
+template int Handler<TriggeredTreeInfo>::GetIndexRow(::Database::IDatabaseQuery1*);
+
+// Linux XP2 RVA 0x21139f0
+template int Handler<BoostSupport>::GetIndexRow(::Database::IDatabaseQuery1*);
+
+// Linux XP2 RVA 0x1fcc350
+template void Handler<BoostSupport>::ExecuteLeaderQuery(LIST&, const char*, CivilizationTypes, HandicapTypes);
+
+// Linux XP2 RVA 0x1fe4280
+template void Handler<::String::Basic>::ExecuteLeaderQuery(LIST&, const char*, CivilizationTypes, HandicapTypes);
+
+// Linux XP2 RVA 0x203a940
+template void Handler<bool>::ExecuteLeaderQuery(LIST&, const char*, CivilizationTypes, HandicapTypes);
+
+// Linux XP2 RVA 0x203ac30
+template void Handler<int>::ExecuteLeaderQuery(LIST&, const char*, CivilizationTypes, HandicapTypes);
+
+// Linux XP2 RVA 0x206e330
+template void Handler<DiplomaticPreference>::ExecuteLeaderQuery(LIST&, const char*, CivilizationTypes, HandicapTypes);
+
+// Linux XP2 RVA 0x2126580
+template void Handler<CitySiteEvaluation>::ExecuteLeaderQuery(LIST&, const char*, CivilizationTypes, HandicapTypes);
+
+// Linux XP2 RVA 0x21274d0
+template void Handler<FixedPointT<8>>::ExecuteLeaderQuery(LIST&, const char*, CivilizationTypes, HandicapTypes);
+
+// Linux XP2 RVA 0x26e5c30
+template void Handler<TriggeredTreeInfo>::ExecuteLeaderQuery(LIST&, const char*, CivilizationTypes, HandicapTypes);
+
+// Linux XP2 RVA 0x1fcc660
+template void Handler<BoostSupport>::ExecuteAgendaQuery(LIST&, AgendaTypes, HandicapTypes);
+
+// Linux XP2 RVA 0x1fe4530
+template void Handler<::String::Basic>::ExecuteAgendaQuery(LIST&, AgendaTypes, HandicapTypes);
+
+// Linux XP2 RVA 0x203b170
+template void Handler<bool>::ExecuteAgendaQuery(LIST&, AgendaTypes, HandicapTypes);
+
+// Linux XP2 RVA 0x203b2e0
+template void Handler<int>::ExecuteAgendaQuery(LIST&, AgendaTypes, HandicapTypes);
+
+// Linux XP2 RVA 0x206ee80
+template void Handler<DiplomaticPreference>::ExecuteAgendaQuery(LIST&, AgendaTypes, HandicapTypes);
+
+// Linux XP2 RVA 0x2126830
+template void Handler<CitySiteEvaluation>::ExecuteAgendaQuery(LIST&, AgendaTypes, HandicapTypes);
+
+// Linux XP2 RVA 0x2127350
+template void Handler<FixedPointT<8>>::ExecuteAgendaQuery(LIST&, AgendaTypes, HandicapTypes);
+
+// Linux XP2 RVA 0x26e5fe0
+template void Handler<TriggeredTreeInfo>::ExecuteAgendaQuery(LIST&, AgendaTypes, HandicapTypes);
+
+// Linux XP2 RVA 0x21dd620
+template void Handler<FixedPointT<8>>::AddListDirectly(const char*, Player::Instance&, HandicapTypes, bool);
+
+// Linux XP2 RVA 0x21dd7b0
+template void Handler<CitySiteEvaluation>::AddListDirectly(const char*, Player::Instance&, HandicapTypes, bool);
+
+// Linux XP2 RVA 0x21dd940
+template void Handler<bool>::AddListDirectly(const char*, Player::Instance&, HandicapTypes, bool);
+
+// Linux XP2 RVA 0x21ddae0
+template void Handler<TriggeredTreeInfo>::AddListDirectly(const char*, Player::Instance&, HandicapTypes, bool);
+
+// Linux XP2 RVA 0x21ddc70
+template void Handler<int>::AddListDirectly(const char*, Player::Instance&, HandicapTypes, bool);
+
+// Linux XP2 RVA 0x21099e0  initialize list
+// Linux XP2 RVA 0x2109c50  read value
+// Linux XP2 RVA 0x2109ec0  modify value
+// Linux XP2 RVA 0x210a170  count
+// Linux XP2 RVA 0x210a420  index
+// Linux XP2 RVA 0x2101c40
+template void Handler<int>::Initialize(const char*, const char*, const int&&,
+    const Definition::SettlementPreferenceCollection&, LISTFUNC&&);
+
+// Linux XP2 RVA 0x210a8e0  initialize list
+// Linux XP2 RVA 0x210a9c0  read value
+// Linux XP2 RVA 0x210aaa0  modify value
+// Linux XP2 RVA 0x210abc0  count
+// Linux XP2 RVA 0x210ace0  index
+// Linux XP2 RVA 0x2101e10
+template void Handler<int>::Initialize(const char*, const char*, const int&&,
+    const Definition::AiBuildSpecializationCollection&, LISTFUNC&&);
+
+// Linux XP2 RVA 0x210af80  initialize list
+// Linux XP2 RVA 0x210b060  read value
+// Linux XP2 RVA 0x210b150  modify value
+// Linux XP2 RVA 0x210b270  count
+// Linux XP2 RVA 0x210b390  index
+// Linux XP2 RVA 0x2101fc0
+template void Handler<int>::Initialize(const char*, const char*, const int&&,
+    const Definition::AgendaCollection&, LISTFUNC&&);
+
+// Linux XP2 RVA 0x210b800  initialize list
+// Linux XP2 RVA 0x210ba80  read value
+// Linux XP2 RVA 0x210bd00  modify value
+// Linux XP2 RVA 0x210be20  count
+// Linux XP2 RVA 0x210bf20  index
+// Linux XP2 RVA 0x2102170
+template void Handler<bool>::Initialize(const char*, const char*, const bool&&,
+    const Definition::CivicCollection&, LISTFUNC&&);
+
+// Linux XP2 RVA 0x210c3a0  initialize list
+// Linux XP2 RVA 0x210c480  read value
+// Linux XP2 RVA 0x210c560  modify value
+// Linux XP2 RVA 0x210c660  count
+// Linux XP2 RVA 0x210c760  index
+// Linux XP2 RVA 0x2102340
+template void Handler<bool>::Initialize(const char*, const char*, const bool&&,
+    const Definition::PolicyCollection&, LISTFUNC&&);
+
+// Linux XP2 RVA 0x210c9f0  initialize list
+// Linux XP2 RVA 0x210cad0  read value
+// Linux XP2 RVA 0x210cbb0  modify value
+// Linux XP2 RVA 0x210ccb0  count
+// Linux XP2 RVA 0x210cdb0  index
+// Linux XP2 RVA 0x21024f0
+template void Handler<bool>::Initialize(const char*, const char*, const bool&&,
+    const Definition::TechnologyCollection&, LISTFUNC&&);
+
+// Linux XP2 RVA 0x210d0d0  initialize list
+// Linux XP2 RVA 0x210d1c0  read value
+// Linux XP2 RVA 0x210d2a0  modify value
+// Linux XP2 RVA 0x210d3c0  count
+// Linux XP2 RVA 0x210d4e0  index
+// Linux XP2 RVA 0x21026a0
+template void Handler<int>::Initialize(const char*, const char*, const int&&,
+    const Definition::SavingTypeCollection&, LISTFUNC&&);
+
+// Linux XP2 RVA 0x210d950  initialize list
+// Linux XP2 RVA 0x210dbf0  read value
+// Linux XP2 RVA 0x210de80  modify value
+// Linux XP2 RVA 0x210dfc0  count
+// Linux XP2 RVA 0x210e0e0  index
+// Linux XP2 RVA 0x2102850
+template void Handler<::String::Basic>::Initialize(const char*, const char*, const ::String::Basic&&,
+    const Definition::CityEventCollection&, LISTFUNC&&);
+
+// Linux XP2 RVA 0x210e8a0  initialize list
+// Linux XP2 RVA 0x210eb30  read value
+// Linux XP2 RVA 0x210edb0  modify value
+// Linux XP2 RVA 0x210ef20  count
+// Linux XP2 RVA 0x210f020  index
+// Linux XP2 RVA 0x2102a20
+template void Handler<FixedPointT<8>>::Initialize(const char*, const char*, const FixedPointT<8>&&,
+    const Definition::PseudoYieldCollection&, LISTFUNC&&);
+
+// Linux XP2 RVA 0x210f4c0  initialize list
+// Linux XP2 RVA 0x210f5d0  read value
+// Linux XP2 RVA 0x210f6c0  modify value
+// Linux XP2 RVA 0x210f820  count
+// Linux XP2 RVA 0x210f940  index
+// Linux XP2 RVA 0x2102bf0
+template void Handler<FixedPointT<8>>::Initialize(const char*, const char*, const FixedPointT<8>&&,
+    const Definition::AiScoutUseCollection&, LISTFUNC&&);
+
+// Linux XP2 RVA 0x210fc60  initialize list
+// Linux XP2 RVA 0x210fd60  read value
+// Linux XP2 RVA 0x210fe50  modify value
+// Linux XP2 RVA 0x210ffb0  count
+// Linux XP2 RVA 0x21100b0  index
+// Linux XP2 RVA 0x2102da0
+template void Handler<FixedPointT<8>>::Initialize(const char*, const char*, const FixedPointT<8>&&,
+    const Definition::YieldCollection&, LISTFUNC&&);
+
+// Linux XP2 RVA 0x2110350  initialize list
+// Linux XP2 RVA 0x2110450  read value
+// Linux XP2 RVA 0x2110550  modify value
+// Linux XP2 RVA 0x21106b0  count
+// Linux XP2 RVA 0x21107b0  index
+// Linux XP2 RVA 0x2102f50
+template void Handler<FixedPointT<8>>::Initialize(const char*, const char*, const FixedPointT<8>&&,
+    const Definition::UnitPromotionClassCollection&, LISTFUNC&&);
+
+// Linux XP2 RVA 0x2110a40  initialize list
+// Linux XP2 RVA 0x2110b40  read value
+// Linux XP2 RVA 0x2110c30  modify value
+// Linux XP2 RVA 0x2110d90  count
+// Linux XP2 RVA 0x2110e90  index
+// Linux XP2 RVA 0x2103100
+template void Handler<FixedPointT<8>>::Initialize(const char*, const char*, const char*, const FixedPointT<8>&&,
+    const Definition::YieldCollection&, LISTFUNC&&);
+
+// Linux XP2 RVA 0x2113f30  initialize list
+// Linux XP2 RVA 0x2114010  read value
+// Linux XP2 RVA 0x21140f0  modify value
+// Linux XP2 RVA 0x2114210  count
+// Linux XP2 RVA 0x2114330  index
+// Linux XP2 RVA 0x2103800
+template void Handler<int>::Initialize(const char*, const char*, const int&&,
+    const Definition::AiOperationTypeCollection&, LISTFUNC&&);
+
+// Linux XP2 RVA 0x2114620  initialize list
+// Linux XP2 RVA 0x2114700  read value
+// Linux XP2 RVA 0x21147e0  modify value
+// Linux XP2 RVA 0x2114900  count
+// Linux XP2 RVA 0x2114a00  index
+// Linux XP2 RVA 0x21039b0
+template void Handler<int>::Initialize(const char*, const char*, const int&&,
+    const Definition::UnitCollection&, LISTFUNC&&);
+
+// Linux XP2 RVA 0x2114c90  initialize list
+// Linux XP2 RVA 0x2114d70  read value
+// Linux XP2 RVA 0x2114e50  modify value
+// Linux XP2 RVA 0x2114f70  count
+// Linux XP2 RVA 0x2115090  index
+// Linux XP2 RVA 0x2103b60
+template void Handler<int>::Initialize(const char*, const char*, const int&&,
+    const Definition::StrategyCollection&, LISTFUNC&&);
+
+} // namespace GameCore::AI::Lists
+
+namespace Serialization {
+
+// Linux XP2 RVA 0x20f4140
+OStream& operator<<(OStream& stream, const GameCore::AI::MayhemTracker& value) {
+    const int version = 1;
+    stream << version;
+    stream << value.m_currentMayhem;
+    return stream;
 }
 
-// Linux XP2 RVA 0x20f4d90
-void MayhemTracker::LogDeath(const Unit::Instance* attacker, const District::Instance* deadDistrict,
-                             PlayerTypes districtOwner) {
-    const DistrictTypes districtType = deadDistrict->GetType();
-    const bool isCity =
-        Definitions::GetDistrictDefinitions().At(static_cast<uint>(districtType))->IsCityCenter();
-    float mayhem = isCity ? Context::Globals::GetParameters()->MAYHEM_CITY_DEATH()
-                          : Context::Globals::GetParameters()->MAYHEM_DISTRICT_DEATH();
-    const char* description = "District Death";
-    if (attacker->IsBarbarian()) {
-        mayhem = isCity ? Context::Globals::GetParameters()->MAYHEM_CITY_DEATH_WITH_BARBARIANS()
-                        : Context::Globals::GetParameters()->MAYHEM_DISTRICT_DEATH_WITH_BARBARIANS();
-        description = "Barb District Death";
-    }
-    m_currentMayhem += mayhem;
-
-    if (Interfaces::ILogFile1* log = Context::Globals::GetLogging()->GetLogFile(0x4be7ead8u))
-        log->Message("%d, %s, %d, %s, %d, %s, %2.1f, %3.1f", Context::Globals::GetGame()->GetCurrentGameTurn(),
-                     description, attacker->GetOwner(),
-                     Definitions::GetUnitDefinitions().At(static_cast<uint>(attacker->GetType()))->GetUnitType(),
-                     districtOwner,
-                     Definitions::GetDistrictDefinitions()
-                         .At(static_cast<uint>(deadDistrict->GetType()))->GetDistrictType(),
-                     mayhem, m_currentMayhem);
+// Linux XP2 RVA 0x20f4180
+IStream& operator>>(IStream& stream, GameCore::AI::MayhemTracker& value) {
+    int version;
+    stream >> version;
+    stream >> value.m_currentMayhem;
+    return stream;
 }
 
-// Linux XP2 RVA 0x20f52f0
-void MayhemTracker::LogPlayerDestruction(GameCore::Player::Instance * player) {
-    float newMayhem = Context::Globals::GetParameters()->MAYHEM_PLAYER_DESTROYED();
-    if (player->IsBarbarian())
-        return;
-    m_currentMayhem += newMayhem;
-
-    GameCore::Interfaces::ILogFile1 * log =
-        Context::Globals::GetLogging()->GetLogFile(AI_MAYHEM_TRACKER);
-    if (log) {
-        log->Message("%d, %s, %d, %s, %s, %s, %2.1f, %3.1f",
-            Context::Globals::GetGame()->GetCurrentGameTurn(),
-            "Player Destroyed", player->GetID(), "", "", "",
-            newMayhem, m_currentMayhem);
-    }
+// Linux XP2 RVA 0x20f41b0
+OStream& operator<<(OStream& stream, const GameCore::AI::GlobalAi& value) {
+    value.Write(stream);
+    return stream;
 }
 
-// Linux XP2 RVA 0x20f5790
-void MayhemTracker::LogDenouncement(const GameCore::Player::Instance * team1,
-                                    const GameCore::Player::Instance * team2) {
-    float newMayhem = static_cast<float>(
-        Context::Globals::GetParameters()->MAYHEM_DENOUNCEMENT());
-    m_currentMayhem += newMayhem;
-
-    GameCore::Interfaces::ILogFile1 * log =
-        Context::Globals::GetLogging()->GetLogFile(AI_MAYHEM_TRACKER);
-    if (log) {
-        log->Message("%d, %s, %d, %s, %d, %s, %2.1f, %3.1f",
-            Context::Globals::GetGame()->GetCurrentGameTurn(),
-            "Denounce Player", team1->GetID(), "", team2->GetID(), "",
-            newMayhem, m_currentMayhem);
-    }
+// Linux XP2 RVA 0x20f42b0
+IStream& operator>>(IStream& stream, GameCore::AI::GlobalAi& value) {
+    value.Read(stream);
+    return stream;
 }
 
-// Linux XP2 RVA 0x20f54c0
-void MayhemTracker::LogBuildingPillageEvent(const GameCore::City::Instance * city,
-                                            GameCore::BuildingTypes building) {
-    float newMayhem = Context::Globals::GetParameters()->MAYHEM_BUILDING_PILLAGED();
-    m_currentMayhem += newMayhem;
+} // namespace Serialization
 
-    GameCore::Interfaces::ILogFile1 * log =
-        Context::Globals::GetLogging()->GetLogFile(AI_MAYHEM_TRACKER);
-    if (log) {
-        log->Message("%d, %s, %d, %s, %d, %s, %2.1f, %3.1f",
-            Context::Globals::GetGame()->GetCurrentGameTurn(),
-            "Building Pillaged", -1, "", city->GetOwner(),
-            Definitions::GetBuildingDefinitions().At(static_cast<unsigned>(building))->GetBuildingType(),
-            newMayhem, m_currentMayhem);
-    }
+// Linux XP2 RVA 0x20f4610
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::AI::MayhemTracker & readFrom) {
+    saveTo += readFrom.toString();
+    return saveTo;
 }
 
-// Linux XP2 RVA 0x20f56a0
-void MayhemTracker::LogPillageEvent(GameCore::Map::Plot::Instance * plot,
-                                    GameCore::ImprovementTypes improvement) {
-    float newMayhem = Context::Globals::GetParameters()->MAYHEM_IMPROVEMENT_PILLAGED();
-    m_currentMayhem += newMayhem;
+namespace GameCore::AI {
 
-    GameCore::Interfaces::ILogFile1 * log =
-        Context::Globals::GetLogging()->GetLogFile(AI_MAYHEM_TRACKER);
-    if (log) {
-        log->Message("%d, %s, %d, %s, %d, %s, %2.1f, %3.1f",
-            Context::Globals::GetGame()->GetCurrentGameTurn(),
-            "Improvement Pillaged", -1, "", plot->GetOwner(),
-            Definitions::GetImprovementDefinitions().At(static_cast<unsigned>(improvement))->GetImprovementType(),
-            newMayhem, m_currentMayhem);
-    }
-}
+// Linux XP2 RVA 0x20f46c0
+MayhemTracker::MayhemTracker()
+    : m_currentMayhem(0.0f) {}
 
-// Linux XP2 RVA 0x20f55b0
-void MayhemTracker::LogDistrictPillageEvent(const GameCore::District::Instance * district) {
-    float newMayhem = Context::Globals::GetParameters()->MAYHEM_BUILDING_PILLAGED();
-    m_currentMayhem += newMayhem;
-
-    GameCore::Interfaces::ILogFile1 * log =
-        Context::Globals::GetLogging()->GetLogFile(AI_MAYHEM_TRACKER);
-    if (log) {
-        log->Message("%d, %s, %d, %s, %d, %s, %2.1f, %3.1f",
-            Context::Globals::GetGame()->GetCurrentGameTurn(),
-            "District Pillaged", -1, "", district->GetOwner(),
-            Definitions::GetDistrictDefinitions().At(static_cast<unsigned>(district->GetType()))->GetDistrictType(),
-            newMayhem, m_currentMayhem);
-    }
-}
-
-// Linux XP2 RVA 0x20f51d0
-void MayhemTracker::LogWarDeclaration(const GameCore::Player::Instance * attacker,
-                                      const GameCore::Player::Instance * defender,
-                                      GameCore::WarTypes warType) {
-    float newMayhem = static_cast<float>(
-        Context::Globals::GetParameters()->MAYHEM_DECLARATION_OF_WAR());
-    if (attacker->IsBarbarian() || defender->IsBarbarian())
-        return;
-    if (static_cast<unsigned>(warType) == 0x4396d725u)
-        newMayhem += newMayhem;
-    else if (static_cast<unsigned>(warType) == 0x73b8c966u)
-        newMayhem *= 0.5f;
-    m_currentMayhem += newMayhem;
-
-    GameCore::Interfaces::ILogFile1 * log =
-        Context::Globals::GetLogging()->GetLogFile(AI_MAYHEM_TRACKER);
-    if (log) {
-        log->Message("%d, %s, %d, %s, %d, %s, %2.1f, %3.1f",
-            Context::Globals::GetGame()->GetCurrentGameTurn(),
-            "Declare war", attacker->GetID(), "", defender->GetID(), "",
-            newMayhem, m_currentMayhem);
-    }
-}
-
-// Linux XP2 RVA 0x20f4c60
-void MayhemTracker::LogDeath(const GameCore::District::Instance * attacker,
-                             const GameCore::Unit::Instance * deadUnit) {
-    float newMayhem = Context::Globals::GetParameters()->MAYHEM_UNIT_DEATH();
-    m_currentMayhem += newMayhem;
-
-    GameCore::Interfaces::ILogFile1 * log =
-        Context::Globals::GetLogging()->GetLogFile(AI_MAYHEM_TRACKER);
-    if (log) {
-        log->Message("%d, %s, %d, %s, %d, %s, %2.1f, %3.1f",
-            Context::Globals::GetGame()->GetCurrentGameTurn(), "Death",
-            attacker->GetOwner(),
-            Definitions::GetDistrictDefinitions().At(static_cast<unsigned>(attacker->GetType()))->GetDistrictType(),
-            deadUnit->GetOwner(),
-            Definitions::GetUnitDefinitions().At(static_cast<unsigned>(deadUnit->GetType()))->GetUnitType(),
-            newMayhem, m_currentMayhem);
-    }
-}
-
-// Linux XP2 RVA 0x20f4af0
-void MayhemTracker::LogDeath(const GameCore::Unit::Instance * attacker,
-                             const GameCore::Unit::Instance * deadDefender) {
-    float newMayhem = Context::Globals::GetParameters()->MAYHEM_UNIT_DEATH();
-    bool involvesBarbarians = attacker->IsBarbarian() || deadDefender->IsBarbarian();
-    const char * deathType = involvesBarbarians ? "Barb Death" : "Death";
-    if (involvesBarbarians)
-        newMayhem = Context::Globals::GetParameters()->MAYHEM_UNIT_DEATH_WITH_BARBARIANS();
-    m_currentMayhem += newMayhem;
-
-    GameCore::Interfaces::ILogFile1 * log =
-        Context::Globals::GetLogging()->GetLogFile(AI_MAYHEM_TRACKER);
-    if (log) {
-        log->Message("%d, %s, %d, %s, %d, %s, %2.1f, %3.1f",
-            Context::Globals::GetGame()->GetCurrentGameTurn(), deathType,
-            attacker->GetOwner(),
-            Definitions::GetUnitDefinitions().At(static_cast<unsigned>(attacker->GetType()))->GetUnitType(),
-            deadDefender->GetOwner(),
-            Definitions::GetUnitDefinitions().At(static_cast<unsigned>(deadDefender->GetType()))->GetUnitType(),
-            newMayhem, m_currentMayhem);
-    }
+// Linux XP2 RVA 0x20f46e0
+void MayhemTracker::Reset(GameCore::AI::GlobalAi &) {
+    m_currentMayhem = 0.0f;
+    Context::Globals::GetLogging()->SetLogFileName(
+        AI_MAYHEM_TRACKER, L"AI_MayhemTracker.csv", 0,
+        "Game Turn, Event, Attacker, Unit, Defender, Unit, Mayhem, Current Total");
+    auto* logging = Context::Globals::GetLogging();
+    logging->SetTypeEnabled(AI_MAYHEM_TRACKER, Context::Globals::GetLogging()->IsEnabled(0x10b39140u));
 }
 
 // Linux XP2 RVA 0x20f4750
@@ -411,106 +808,72 @@ void MayhemTracker::LogCombatEvent(const GameCore::Combat::Results & results) {
     (void) interceptorUnit;
 }
 
-} // namespace GameCore::AI
+// Linux XP2 RVA 0x20f4af0
+void MayhemTracker::LogDeath(const GameCore::Unit::Instance * attacker,
+                             const GameCore::Unit::Instance * deadDefender) {
+    float newMayhem = Context::Globals::GetParameters()->MAYHEM_UNIT_DEATH();
+    bool involvesBarbarians = attacker->IsBarbarian() || deadDefender->IsBarbarian();
+    const char * deathType = involvesBarbarians ? "Barb Death" : "Death";
+    if (involvesBarbarians)
+        newMayhem = Context::Globals::GetParameters()->MAYHEM_UNIT_DEATH_WITH_BARBARIANS();
+    m_currentMayhem += newMayhem;
 
-// Linux XP2 RVA 0x20f4610
-AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::AI::MayhemTracker & readFrom) {
-    saveTo += readFrom.toString();
-    return saveTo;
+    GameCore::Interfaces::ILogFile1 * log =
+        Context::Globals::GetLogging()->GetLogFile(AI_MAYHEM_TRACKER);
+    if (log) {
+        log->Message("%d, %s, %d, %s, %d, %s, %2.1f, %3.1f",
+            Context::Globals::GetGame()->GetCurrentGameTurn(), deathType,
+            attacker->GetOwner(),
+            Definitions::GetUnitDefinitions().At(static_cast<unsigned>(attacker->GetType()))->GetUnitType(),
+            deadDefender->GetOwner(),
+            Definitions::GetUnitDefinitions().At(static_cast<unsigned>(deadDefender->GetType()))->GetUnitType(),
+            newMayhem, m_currentMayhem);
+    }
 }
 
-#include "Civ6/Src/GameCore/XP2/Common/AI/CultureAi.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/Control_Contract.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/Research.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/Diplomatic.h"
-#include "Civ6/Src/GameCore/XP2/Common/World_Congress.h"
-#include "Civ6/Src/GameCore/Core/Common/Player_Operations_Types.h"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Sight.h"
-#include "Civ6/Src/GameCore/Shared/Signals.h"
+// Linux XP2 RVA 0x20f4d90
+void MayhemTracker::LogDeath(const Unit::Instance* attacker, const District::Instance* deadDistrict,
+                             PlayerTypes districtOwner) {
+    const DistrictTypes districtType = deadDistrict->GetType();
+    const bool isCity =
+        Definitions::GetDistrictDefinitions().At(static_cast<uint>(districtType))->IsCityCenter();
+    float mayhem = isCity ? Context::Globals::GetParameters()->MAYHEM_CITY_DEATH()
+                          : Context::Globals::GetParameters()->MAYHEM_DISTRICT_DEATH();
+    const char* description = "District Death";
+    if (attacker->IsBarbarian()) {
+        mayhem = isCity ? Context::Globals::GetParameters()->MAYHEM_CITY_DEATH_WITH_BARBARIANS()
+                        : Context::Globals::GetParameters()->MAYHEM_DISTRICT_DEATH_WITH_BARBARIANS();
+        description = "Barb District Death";
+    }
+    m_currentMayhem += mayhem;
 
-#include "Civ6/Src/GameCore/XP2/Common/AI/GrandStrategic.h"
-#include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
-#include "Civ6/Src/GameCore/XP2/Common/Rules_Economic.h"
+    if (Interfaces::ILogFile1* log = Context::Globals::GetLogging()->GetLogFile(0x4be7ead8u))
+        log->Message("%d, %s, %d, %s, %d, %s, %2.1f, %3.1f", Context::Globals::GetGame()->GetCurrentGameTurn(),
+                     description, attacker->GetOwner(),
+                     Definitions::GetUnitDefinitions().At(static_cast<uint>(attacker->GetType()))->GetUnitType(),
+                     districtOwner,
+                     Definitions::GetDistrictDefinitions()
+                         .At(static_cast<uint>(deadDistrict->GetType()))->GetDistrictType(),
+                     mayhem, m_currentMayhem);
+}
 
-#include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTreeData.h"
-#include "Civ6/Src/GameCore/XP2/Common/GameCoreTypes_Conversion.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/Factory.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/Manager.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/DiplomaticActions.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/Military.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/OperationEvaluator.h"
-#include "Civ6/Src/GameCore/XP2/Common/Configuration_Game.h"
-#include "Civ6/Src/GameCore/XP2/Common/Configuration_Player.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_AiEvent.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Alliance.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_AllowedMove.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_BoostHandler.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_BoostName.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_CommemorationType.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_DiplomaticAction.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Discussion.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Governor.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GovernorPromotion.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_PlotEvalCondition.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Project.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resolution.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_TriggeredBehaviorTree.h"
-#include "Civ6/Src/GameCore/Core/Common/Game_IInstance.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_IUtility.h"
-#include "Civ6/Src/GameCore/XP2/Common/Improvement_Yields.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_EventManager.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Governors.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.h"
-#include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_DatabaseUtility.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Memory.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Instance.h"
-#include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
-#include "Civ6/Src/GameCore/Core/Common/Core_Component.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTreeUtility.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/Blackboard.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/DiplomaticState.h"
-#include "Civ6/Src/GameCore/XP2/Common/World_Congress_Resolutions.h"
-#include "Civ6/Src/GameCore/Interfaces/RecycledIDContainer.h"
-#include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesContainers.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/Culture_GreatWorks.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/VictoryStrategy.h"
-#include "Civ6/Src/GameCore/XP2/Common/Configuration_Map.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_Events.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomAgendaForCivic.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Visibility.h"
-#include "Civ6/Src/GameCore/XP2/Common/Game_Initializer.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Districts.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_GreatPeoplePoints.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Influence.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Resources.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Signals.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Stats.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Techs.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Trade.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_MetaDataProvider.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TextProvider.h"
+// Linux XP2 RVA 0x20f4c60
+void MayhemTracker::LogDeath(const GameCore::District::Instance * attacker,
+                             const GameCore::Unit::Instance * deadUnit) {
+    float newMayhem = Context::Globals::GetParameters()->MAYHEM_UNIT_DEATH();
+    m_currentMayhem += newMayhem;
 
-namespace GameCore::AI {
-
-int GlobalAi::s_barbarianLeader = -1;
-
-// Linux XP2 RVA 0x20f59a0
-GlobalAi::GlobalAi()
-    : m_syncArchive(*this, AutoVariableString("GlobalAI"), AutoVariable::GetSyncManager()),
-      m_yieldAdvantage(AutoVariableString("m_yieldAdvantage"), m_syncArchive),
-      m_yieldError(AutoVariableString("m_yieldError"), m_syncArchive),
-      m_numStartingCities(AutoVariableString("m_numStartingCities"), m_syncArchive, 0u, false),
-      m_processingAis(AutoVariableString("m_processingAis"), m_syncArchive, 0, false),
-      m_defaultAiDiscount(AutoVariableString("m_defaultAiDiscount"), m_syncArchive, FixedPoint{2}, false),
-      m_valueHorizons(AutoVariableString("m_valueHorizons"), m_syncArchive),
-      m_mayhemTracker(AutoVariableString("m_mayhemTracker"), m_syncArchive),
-      m_controlFactory(AutoVariableString("m_controlFactory"), m_syncArchive),
-      m_aiJobList(0) {
-    m_eState = InitializationState::UNINITIALIZED;
-    m_bJobsRunning = false;
-    m_bJobsReleasedGameCoreLock = false;
-    s_barbarianLeader = -1;
+    GameCore::Interfaces::ILogFile1 * log =
+        Context::Globals::GetLogging()->GetLogFile(AI_MAYHEM_TRACKER);
+    if (log) {
+        log->Message("%d, %s, %d, %s, %d, %s, %2.1f, %3.1f",
+            Context::Globals::GetGame()->GetCurrentGameTurn(), "Death",
+            attacker->GetOwner(),
+            Definitions::GetDistrictDefinitions().At(static_cast<unsigned>(attacker->GetType()))->GetDistrictType(),
+            deadUnit->GetOwner(),
+            Definitions::GetUnitDefinitions().At(static_cast<unsigned>(deadUnit->GetType()))->GetUnitType(),
+            newMayhem, m_currentMayhem);
+    }
 }
 
 // Linux XP2 RVA 0x20f50a0
@@ -531,188 +894,171 @@ void MayhemTracker::LogNuclearLaunch(const Unit::Instance* attacker, const Map::
     }
 }
 
-// Linux XP2 RVA 0x20f9a40
-void GlobalAi::InitializeModifierAnalyzers() {
-    if (!Context::Globals::GetGame()) return;
+// Linux XP2 RVA 0x20f51d0
+void MayhemTracker::LogWarDeclaration(const GameCore::Player::Instance * attacker,
+                                      const GameCore::Player::Instance * defender,
+                                      GameCore::WarTypes warType) {
+    float newMayhem = static_cast<float>(
+        Context::Globals::GetParameters()->MAYHEM_DECLARATION_OF_WAR());
+    if (attacker->IsBarbarian() || defender->IsBarbarian())
+        return;
+    if (static_cast<unsigned>(warType) == 0x4396d725u)
+        newMayhem += newMayhem;
+    else if (static_cast<unsigned>(warType) == 0x73b8c966u)
+        newMayhem *= 0.5f;
+    m_currentMayhem += newMayhem;
 
-    const auto& databaseUtility = Context::Globals::GetGame()->GetGameEffects()->GetDatabaseUtility();
-    const auto& alliances = Definitions::GetAllianceDefinitions();
-    for (int i = 0; i < 4; ++i)
-        m_allianceModifiers[i].reserve(alliances.GetCount());
-    const char* modQuery = GameEffects::DatabaseUtility::GetAllianceModifiersSql();
-    for (const auto& allianceDef : alliances) {
-        ::String::Basic level;
-        for (int i = 0; i < 4; ++i) {
-            level.Format("%d", i + 1);
-            auto modifiers = databaseUtility.GetModifierDefinitions(
-                modQuery, allianceDef->GetAllianceType(), level.c_str());
-            auto& modifierList = m_allianceModifiers[i].emplace_back();
-            modifierList.reserve(static_cast<unsigned int>(modifiers.size()));
-            for (const auto& mod : modifiers) {
-                auto& analyzer = modifierList.emplace_back();
-                m_gameEffectsAnalyzer.InitializeModifierAnalysis(mod, analyzer);
-            }
-        }
+    GameCore::Interfaces::ILogFile1 * log =
+        Context::Globals::GetLogging()->GetLogFile(AI_MAYHEM_TRACKER);
+    if (log) {
+        log->Message("%d, %s, %d, %s, %d, %s, %2.1f, %3.1f",
+            Context::Globals::GetGame()->GetCurrentGameTurn(),
+            "Declare war", attacker->GetID(), "", defender->GetID(), "",
+            newMayhem, m_currentMayhem);
     }
+}
 
-    const auto& buildings = Definitions::GetBuildingDefinitions();
-    m_buildingModifiers.reserve(buildings.GetCount());
-    modQuery = GameEffects::DatabaseUtility::GetBuildingModifiersSql();
-    for (const auto& buildingDef : buildings) {
-        auto modifiers = databaseUtility.GetModifierDefinitions(modQuery, buildingDef->GetBuildingType());
-        auto& modifierList = m_buildingModifiers.emplace_back();
-        modifierList.reserve(static_cast<unsigned int>(modifiers.size()));
-        for (const auto& mod : modifiers) {
-            auto& analyzer = modifierList.emplace_back();
-            m_gameEffectsAnalyzer.InitializeModifierAnalysis(mod, analyzer);
-        }
+// Linux XP2 RVA 0x20f52f0
+void MayhemTracker::LogPlayerDestruction(GameCore::Player::Instance * player) {
+    float newMayhem = Context::Globals::GetParameters()->MAYHEM_PLAYER_DESTROYED();
+    if (player->IsBarbarian())
+        return;
+    m_currentMayhem += newMayhem;
+
+    GameCore::Interfaces::ILogFile1 * log =
+        Context::Globals::GetLogging()->GetLogFile(AI_MAYHEM_TRACKER);
+    if (log) {
+        log->Message("%d, %s, %d, %s, %s, %s, %2.1f, %3.1f",
+            Context::Globals::GetGame()->GetCurrentGameTurn(),
+            "Player Destroyed", player->GetID(), "", "", "",
+            newMayhem, m_currentMayhem);
     }
+}
 
-    const auto& commemorations = Definitions::GetCommemorationTypeDefinitions();
-    m_commemorationModifiers.reserve(commemorations.GetCount());
-    modQuery = GameEffects::DatabaseUtility::GetCommemorationModifiersSql();
-    for (const auto& commemorationDef : commemorations) {
-        auto modifiers = databaseUtility.GetModifierDefinitions(modQuery, commemorationDef->GetCommemorationType());
-        auto& modifierList = m_commemorationModifiers.emplace_back();
-        modifierList.reserve(static_cast<unsigned int>(modifiers.size()));
-        for (const auto& mod : modifiers) {
-            auto& analyzer = modifierList.emplace_back();
-            m_gameEffectsAnalyzer.InitializeModifierAnalysis(mod, analyzer);
-        }
+// Linux XP2 RVA 0x20f53c0
+void MayhemTracker::LogPeace(const Player::Instance* team1, const Player::Instance* team2) {
+    const float mayhem = Context::Globals::GetParameters()->MAYHEM_PEACE();
+    if (team1->IsBarbarian() || team2->IsBarbarian()) return;
+    m_currentMayhem += mayhem;
+
+    if (Interfaces::ILogFile1* log = Context::Globals::GetLogging()->GetLogFile(0x4be7ead8u))
+        log->Message("%d, %s, %d, %s, %d, %s, %2.1f, %3.1f", Context::Globals::GetGame()->GetCurrentGameTurn(),
+                     "Make peace", team1->GetID(), "", team2->GetID(), "", mayhem, m_currentMayhem);
+}
+
+// Linux XP2 RVA 0x20f54c0
+void MayhemTracker::LogBuildingPillageEvent(const GameCore::City::Instance * city,
+                                            GameCore::BuildingTypes building) {
+    float newMayhem = Context::Globals::GetParameters()->MAYHEM_BUILDING_PILLAGED();
+    m_currentMayhem += newMayhem;
+
+    GameCore::Interfaces::ILogFile1 * log =
+        Context::Globals::GetLogging()->GetLogFile(AI_MAYHEM_TRACKER);
+    if (log) {
+        log->Message("%d, %s, %d, %s, %d, %s, %2.1f, %3.1f",
+            Context::Globals::GetGame()->GetCurrentGameTurn(),
+            "Building Pillaged", -1, "", city->GetOwner(),
+            Definitions::GetBuildingDefinitions().At(static_cast<unsigned>(building))->GetBuildingType(),
+            newMayhem, m_currentMayhem);
     }
+}
 
-    const auto& congressResolutions = Definitions::GetResolutionDefinitions();
-    m_congressResolutionOptOneModifiers.reserve(congressResolutions.GetCount());
-    m_congressResolutionOptTwoModifiers.reserve(congressResolutions.GetCount());
-    modQuery = GameEffects::DatabaseUtility::GetCongressResolutionModifiersSql();
-    for (const auto& resolutionDef : congressResolutions) {
-        auto modifiers = databaseUtility.GetModifierDefinitions(
-            modQuery, resolutionDef->GetResolutionType(), "1");
-        auto& modifierOneList = m_congressResolutionOptOneModifiers.emplace_back();
-        modifierOneList.reserve(static_cast<unsigned int>(modifiers.size()));
-        for (const auto& mod : modifiers) {
-            auto& analyzer = modifierOneList.emplace_back();
-            m_gameEffectsAnalyzer.InitializeModifierAnalysis(mod, analyzer);
-        }
+// Linux XP2 RVA 0x20f55b0
+void MayhemTracker::LogDistrictPillageEvent(const GameCore::District::Instance * district) {
+    float newMayhem = Context::Globals::GetParameters()->MAYHEM_BUILDING_PILLAGED();
+    m_currentMayhem += newMayhem;
 
-        modifiers = databaseUtility.GetModifierDefinitions(
-            modQuery, resolutionDef->GetResolutionType(), "2");
-        auto& modifierTwoList = m_congressResolutionOptTwoModifiers.emplace_back();
-        modifierTwoList.reserve(static_cast<unsigned int>(modifiers.size()));
-        for (const auto& mod : modifiers) {
-            auto& analyzer = modifierTwoList.emplace_back();
-            m_gameEffectsAnalyzer.InitializeModifierAnalysis(mod, analyzer);
-        }
+    GameCore::Interfaces::ILogFile1 * log =
+        Context::Globals::GetLogging()->GetLogFile(AI_MAYHEM_TRACKER);
+    if (log) {
+        log->Message("%d, %s, %d, %s, %d, %s, %2.1f, %3.1f",
+            Context::Globals::GetGame()->GetCurrentGameTurn(),
+            "District Pillaged", -1, "", district->GetOwner(),
+            Definitions::GetDistrictDefinitions().At(static_cast<unsigned>(district->GetType()))->GetDistrictType(),
+            newMayhem, m_currentMayhem);
     }
+}
 
-    const auto& districts = Definitions::GetDistrictDefinitions();
-    m_districtModifiers.reserve(districts.GetCount());
-    modQuery = GameEffects::DatabaseUtility::GetDistrictModifiersSql();
-    for (const auto& districtDef : districts) {
-        auto modifiers = databaseUtility.GetModifierDefinitions(modQuery, districtDef->GetDistrictType());
-        auto& modifierList = m_districtModifiers.emplace_back();
-        modifierList.reserve(static_cast<unsigned int>(modifiers.size()));
-        for (const auto& mod : modifiers) {
-            auto& analyzer = modifierList.emplace_back();
-            m_gameEffectsAnalyzer.InitializeModifierAnalysis(mod, analyzer);
-        }
-    }
+// Linux XP2 RVA 0x20f56a0
+void MayhemTracker::LogPillageEvent(GameCore::Map::Plot::Instance * plot,
+                                    GameCore::ImprovementTypes improvement) {
+    float newMayhem = Context::Globals::GetParameters()->MAYHEM_IMPROVEMENT_PILLAGED();
+    m_currentMayhem += newMayhem;
 
-    const auto& governors = Definitions::GetGovernorDefinitions();
-    m_governorModifiers.reserve(governors.GetCount());
-    modQuery = GameEffects::DatabaseUtility::GetGovernorModifiersSql();
-    for (const auto& governorDef : governors) {
-        auto modifiers = databaseUtility.GetModifierDefinitions(modQuery, governorDef->GetGovernorType());
-        auto& modifierList = m_governorModifiers.emplace_back();
-        modifierList.reserve(static_cast<unsigned int>(modifiers.size()));
-        for (const auto& mod : modifiers) {
-            auto& analyzer = modifierList.emplace_back();
-            m_gameEffectsAnalyzer.InitializeModifierAnalysis(mod, analyzer);
-        }
+    GameCore::Interfaces::ILogFile1 * log =
+        Context::Globals::GetLogging()->GetLogFile(AI_MAYHEM_TRACKER);
+    if (log) {
+        log->Message("%d, %s, %d, %s, %d, %s, %2.1f, %3.1f",
+            Context::Globals::GetGame()->GetCurrentGameTurn(),
+            "Improvement Pillaged", -1, "", plot->GetOwner(),
+            Definitions::GetImprovementDefinitions().At(static_cast<unsigned>(improvement))->GetImprovementType(),
+            newMayhem, m_currentMayhem);
     }
+}
 
-    const auto& govPromotions = Definitions::GetGovernorPromotionDefinitions();
-    m_governorPromotionModifiers.reserve(govPromotions.GetCount());
-    modQuery = GameEffects::DatabaseUtility::GetGovernorPromotionsModifiersSql();
-    for (const auto& promotionDef : govPromotions) {
-        auto modifiers = databaseUtility.GetModifierDefinitions(modQuery, promotionDef->GetGovernorPromotionType());
-        auto& modifierList = m_governorPromotionModifiers.emplace_back();
-        modifierList.reserve(static_cast<unsigned int>(modifiers.size()));
-        for (const auto& mod : modifiers) {
-            auto& analyzer = modifierList.emplace_back();
-            m_gameEffectsAnalyzer.InitializeModifierAnalysis(mod, analyzer);
-        }
-    }
+// Linux XP2 RVA 0x20f5790
+void MayhemTracker::LogDenouncement(const GameCore::Player::Instance * team1,
+                                    const GameCore::Player::Instance * team2) {
+    float newMayhem = static_cast<float>(
+        Context::Globals::GetParameters()->MAYHEM_DENOUNCEMENT());
+    m_currentMayhem += newMayhem;
 
-    const auto& improvements = Definitions::GetImprovementDefinitions();
-    m_improvementModifiers.reserve(improvements.GetCount());
-    modQuery = GameEffects::DatabaseUtility::GetImprovementModifiersSql();
-    for (const auto& improvementDef : improvements) {
-        auto modifiers = databaseUtility.GetModifierDefinitions(modQuery, improvementDef->GetImprovementType());
-        auto& modifierList = m_improvementModifiers.emplace_back();
-        modifierList.reserve(static_cast<unsigned int>(modifiers.size()));
-        for (const auto& mod : modifiers) {
-            auto& analyzer = modifierList.emplace_back();
-            m_gameEffectsAnalyzer.InitializeModifierAnalysis(mod, analyzer);
-        }
+    GameCore::Interfaces::ILogFile1 * log =
+        Context::Globals::GetLogging()->GetLogFile(AI_MAYHEM_TRACKER);
+    if (log) {
+        log->Message("%d, %s, %d, %s, %d, %s, %2.1f, %3.1f",
+            Context::Globals::GetGame()->GetCurrentGameTurn(),
+            "Denounce Player", team1->GetID(), "", team2->GetID(), "",
+            newMayhem, m_currentMayhem);
     }
+}
 
-    const auto& leaders = Definitions::GetLeaderDefinitions();
-    m_playerModifiers.reserve(leaders.GetCount());
-    modQuery = GameEffects::DatabaseUtility::GetPlayerTraitModifiersSql();
-    for (const auto& leaderDef : leaders) {
-        auto& modifierList = m_playerModifiers.emplace_back();
-        int numCivsForLeader = 0;
-        for (const auto& civilizationDef : leaderDef->GetCivilizationCollection()) {
-            if (numCivsForLeader++ != 0) break;
-            auto modifiers = databaseUtility.GetModifierDefinitions(
-                modQuery, leaderDef->GetLeaderType(), civilizationDef->GetCivilizationType());
-            modifierList.reserve(static_cast<unsigned int>(modifiers.size()));
-            for (const auto& mod : modifiers) {
-                auto& analyzer = modifierList.emplace_back();
-                m_gameEffectsAnalyzer.InitializeModifierAnalysis(mod, analyzer);
-            }
-        }
-    }
+// Linux XP2 RVA 0x20f5870
+void MayhemTracker::LogCapture(const GameCore::Unit::Instance * attacker,
+                               const GameCore::Unit::Instance * defender) {
+    float newMayhem = static_cast<float>(
+        Context::Globals::GetParameters()->MAYHEM_CAPTURE_CIVILIAN());
+    m_currentMayhem += newMayhem;
 
-    const auto& projects = Definitions::GetProjectDefinitions();
-    m_projectModifiers.reserve(projects.GetCount());
-    modQuery = GameEffects::DatabaseUtility::GetProjectModifiersSql();
-    for (const auto& projectDef : projects) {
-        auto modifiers = databaseUtility.GetModifierDefinitions(modQuery, projectDef->GetProjectType());
-        auto& modifierList = m_projectModifiers.emplace_back();
-        modifierList.reserve(static_cast<unsigned int>(modifiers.size()));
-        for (const auto& mod : modifiers) {
-            auto& analyzer = modifierList.emplace_back();
-            m_gameEffectsAnalyzer.InitializeModifierAnalysis(mod, analyzer);
-        }
+    GameCore::Interfaces::ILogFile1 * log =
+        Context::Globals::GetLogging()->GetLogFile(AI_MAYHEM_TRACKER);
+    if (log) {
+        log->Message("%d, %s, %d, %s, %d, %s, %2.1f, %3.1f",
+            Context::Globals::GetGame()->GetCurrentGameTurn(), "Unit Capture",
+            attacker->GetOwner(),
+            Definitions::GetUnitDefinitions().At(static_cast<unsigned>(attacker->GetType()))->GetUnitType(),
+            defender->GetOwner(),
+            Definitions::GetUnitDefinitions().At(static_cast<unsigned>(defender->GetType()))->GetUnitType(),
+            newMayhem, m_currentMayhem);
     }
+}
 
-    const auto& policies = Definitions::GetPolicyDefinitions();
-    m_policyModifiers.reserve(policies.GetCount());
-    modQuery = GameEffects::DatabaseUtility::GetPolicyModifiersSql();
-    for (const auto& policyDef : policies) {
-        auto modifiers = databaseUtility.GetModifierDefinitions(modQuery, policyDef->GetPolicyType());
-        auto& modifierList = m_policyModifiers.emplace_back();
-        modifierList.reserve(static_cast<unsigned int>(modifiers.size()));
-        for (const auto& mod : modifiers) {
-            auto& analyzer = modifierList.emplace_back();
-            m_gameEffectsAnalyzer.InitializeModifierAnalysis(mod, analyzer);
-        }
-    }
+// Linux XP2 RVA 0x20f4660
+AutoVariableString MayhemTracker::toString() const {
+    AutoVariableString text;
+    text.reserve(0x10);
+    text.sprintf("Mayhem: %d", m_currentMayhem);
+    return text;
+}
 
-    const auto& units = Definitions::GetUnitDefinitions();
-    m_unitAbilityModifiers.reserve(units.GetCount());
-    modQuery = GameEffects::DatabaseUtility::GetUnitAbilityModifiersForUnitSql();
-    for (const auto& unitDef : units) {
-        auto modifiers = databaseUtility.GetModifierDefinitions(modQuery, unitDef->GetUnitType());
-        auto& modifierList = m_unitAbilityModifiers.emplace_back();
-        modifierList.reserve(static_cast<unsigned int>(modifiers.size()));
-        for (const auto& mod : modifiers) {
-            auto& analyzer = modifierList.emplace_back();
-            m_gameEffectsAnalyzer.InitializeModifierAnalysis(mod, analyzer);
-        }
-    }
+int GlobalAi::s_barbarianLeader = -1;
+
+// Linux XP2 RVA 0x20f59a0
+GlobalAi::GlobalAi()
+    : m_syncArchive(*this, AutoVariableString("GlobalAI"), AutoVariable::GetSyncManager()),
+      m_yieldAdvantage(AutoVariableString("m_yieldAdvantage"), m_syncArchive),
+      m_yieldError(AutoVariableString("m_yieldError"), m_syncArchive),
+      m_numStartingCities(AutoVariableString("m_numStartingCities"), m_syncArchive, 0u, false),
+      m_processingAis(AutoVariableString("m_processingAis"), m_syncArchive, 0, false),
+      m_defaultAiDiscount(AutoVariableString("m_defaultAiDiscount"), m_syncArchive, FixedPoint{2}, false),
+      m_valueHorizons(AutoVariableString("m_valueHorizons"), m_syncArchive),
+      m_mayhemTracker(AutoVariableString("m_mayhemTracker"), m_syncArchive),
+      m_controlFactory(AutoVariableString("m_controlFactory"), m_syncArchive),
+      m_aiJobList(0) {
+    m_eState = InitializationState::UNINITIALIZED;
+    m_bJobsRunning = false;
+    m_bJobsReleasedGameCoreLock = false;
+    s_barbarianLeader = -1;
 }
 
 // Linux XP2 RVA 0x20f6b10
@@ -1109,145 +1455,20 @@ void GlobalAi::Initialize() {
     m_eState = InitializationState::INITIALIZED;
 }
 
-// Linux XP2 RVA 0x20faff0
-GameCore::FixedPoint GlobalAi::GetAverageYieldError(GameCore::YieldTypes yield) const {
-    return m_yieldError.get()[static_cast<std::uint64_t>(static_cast<int>(yield))];
-}
-
-// Linux XP2 RVA 0x20fafc0
-GameCore::FixedPoint GlobalAi::GetAverageYield(GameCore::YieldTypes yield) const {
-    return m_yieldAdvantage.get()[static_cast<std::uint64_t>(static_cast<int>(yield))];
-}
-
-// Linux XP2 RVA 0x20faa30
-void GlobalAi::WaitForJobs() {
-    m_aiJobs.Wait(nullptr, 0);
-    m_bJobsRunning = false;
-    if (m_bJobsReleasedGameCoreLock) {
-        Context::Globals::GetEngineUtility()->GetGameCoreLock();
-    }
-    m_bJobsReleasedGameCoreLock = false;
-}
-
-// Linux XP2 RVA 0x20fb070
-void GlobalAi::RunJobs() {
-    if (!m_bJobsRunning) {
-        m_bJobsReleasedGameCoreLock = Context::Globals::GetEngineUtility()->HasGameCoreLock();
-        if (m_bJobsReleasedGameCoreLock) {
-            Context::Globals::GetEngineUtility()->ReleaseGameCoreLock();
-        }
-        m_bJobsRunning = true;
-    }
-    Platform::JobManager::SpawnList(m_aiJobList);
-}
-
-// Linux XP2 RVA 0x20fb020
-void GlobalAi::SubmitJob(Platform::Job & job, const char * jobName) {
-    const Platform::JobListHandle jobList = m_aiJobList;
-    Platform::JobSet * pkJobSet = &m_aiJobs;
-    Platform::JobID jobID(jobName, 31);
-    Platform::JobManager::PushJobOntoList(jobList, &job, pkJobSet, jobID);
-}
-
-// Linux XP2 RVA 0x20fb0f0
-GameCore::LeaderTypes GlobalAi::GetLeaderType(const GameCore::Player::Instance * player) {
-    if (player->IsBarbarian()) {
-        if (s_barbarianLeader < 0) {
-            const GameCore::Definition::LeaderCollection & leaders = Definitions::GetLeaderDefinitions();
-            for (auto it = leaders.begin(); it != leaders.end(); ++it) {
-                if ((*it)->IsIsBarbarianLeader()) {
-                    s_barbarianLeader = (*it)->GetCollectionIndex();
-                    break;
-                }
-            }
-        }
-        return static_cast<GameCore::LeaderTypes>(s_barbarianLeader);
-    }
-
-    const GameCore::Configuration::Player::Instance & kConfig =
-        Context::Globals::GetConfiguration()->GetPlayerConfiguration(
-            static_cast<unsigned int>(player->GetID()));
-    GameCore::LeaderTypes eLeaderType = kConfig.GetLeaderTypeID();
-    return Types::GetIndex(eLeaderType);
-}
-
 // Linux XP2 RVA 0x20f9a10
 void GlobalAi::InitializeAiSystems() {
     m_espionageManager.Initialize();
     m_religiousManager.Initialize();
 }
 
+// Linux XP2 RVA 0x20f99d0
+void GlobalAi::InitArchive() {
+    m_syncArchive.SetID(Player::ComponentID{static_cast<PlayerTypes>(-1), 0, Player::ComponentID::AI_GLOBALAI}.GetBits());
+}
+
 // Linux XP2 RVA 0x20f9a30
 void GlobalAi::InitializeAnalyzers() {
     InitializeModifierAnalyzers();
-}
-
-// Linux XP2 RVA 0x20fb200
-const GameCore::AI::GlobalAi & GlobalAi::Get() {
-    const GameCore::Game::Instance & game = GameCore::Game::Instance::Get();
-    return game.GetGlobalAi();
-}
-
-// Linux XP2 RVA 0x20fb240
-bool GlobalAi::IsInstanced() {
-    if (!GameCore::Game::Instance::IsInstanced()) {
-        return false;
-    }
-    const GameCore::Game::Instance & game = GameCore::Game::Instance::Get();
-    return game.HasGlobalAi();
-}
-
-} // namespace GameCore::AI
-
-#include "Civ6/Src/GameCore/Shared/Serialization_Helpers.h"
-
-#include <cmath>
-
-namespace GameCore::AI {
-
-// Linux XP2 RVA 0x20fb210
-const GlobalAi & GlobalAi::Get(const GameCore::Game::IInstance * pkGame) {
-    return static_cast<const GameCore::Game::Instance *>(pkGame)->GetGlobalAi();
-}
-
-// Linux XP2 RVA 0x20fb260
-bool GlobalAi::IsInstanced(const GameCore::Game::IInstance * pkGame) {
-    return pkGame && static_cast<const GameCore::Game::Instance *>(pkGame)->HasGlobalAi();
-}
-
-// Linux XP2 RVA 0x20fb190
-GameCore::AgendaTypes GlobalAi::GetHistoricalAgenda(const GameCore::Player::Instance * pkPlayer) {
-    if (pkPlayer->IsBarbarian()) {
-        return GameCore::AgendaTypes::NO_AGENDUM;
-    }
-
-    const auto * configuration = Context::Globals::GetConfiguration();
-    const GameCore::AgendaTypes eAgendaType = configuration->GetPlayerConfiguration(
-        static_cast<uint>(pkPlayer->GetID())).GetAgendaTypeID();
-    if (static_cast<uint>(eAgendaType) + 1u <= 1u) {
-        return GameCore::AgendaTypes::NO_AGENDUM;
-    }
-
-    const auto & agenda = Definitions::GetAgendaDefinitions().Find(static_cast<uint>(eAgendaType));
-    if (agenda) return static_cast<GameCore::AgendaTypes>(agenda->GetCollectionIndex());
-    return GameCore::AgendaTypes::NO_AGENDUM;
-}
-
-// Linux XP2 RVA 0x20f41d0
-void GlobalAi::Write(Serialization::OStream & stream) const {
-    const uint version = 4;
-    stream << version;
-    stream << m_numStartingCities;
-    stream << m_mayhemTracker;
-    stream << m_controlFactory;
-    stream << m_espionageManager;
-    stream << m_religiousManager;
-    stream << m_defaultAiDiscount;
-    stream << m_valueHorizons;
-    Serialization::WriteIndexHashArray(stream, &m_yieldAdvantage.get().front(),
-                                       Definitions::GetYieldDefinitions());
-    Serialization::WriteIndexHashArray(stream, &m_yieldError.get().front(),
-                                       Definitions::GetYieldDefinitions());
 }
 
 // Linux XP2 RVA 0x20fa820
@@ -1294,44 +1515,6 @@ void GlobalAi::Uninitialize() {
     m_nuclearLaunchHandle.Unsubscribe();
     m_playerIntroducedHandle.Unsubscribe();
     m_eState = InitializationState::UNINITIALIZED;
-}
-
-// Linux XP2 RVA 0x20f42d0
-void GlobalAi::Read(Serialization::IStream & stream) {
-    InitializeAnalyzers();
-    uint version;
-    stream >> version;
-    stream >> m_numStartingCities;
-    stream >> m_mayhemTracker;
-    stream >> m_controlFactory;
-    if (version > 1) {
-        stream >> m_espionageManager;
-    }
-    stream >> m_religiousManager;
-    Serialization::ReadVersioned(stream, m_defaultAiDiscount, version, 3, FixedPoint{2});
-    Serialization::ReadVersioned(stream, m_valueHorizons, version, 3, m_valueHorizons);
-    m_processingAis = 0;
-
-    Serialization::ReadIndexHashArrayVersioned(
-        stream, &m_yieldAdvantage.edit().front(), Definitions::GetYieldDefinitions(),
-        version, 4, FixedPoint{0});
-    Serialization::ReadIndexHashArrayVersioned(
-        stream, &m_yieldError.edit().front(), Definitions::GetYieldDefinitions(),
-        version, 4, FixedPoint{0});
-
-    if (version < 4) {
-        ::Types::Vector<float, ::Types::LinearAlloc::Default<1, 0> > yieldInfo;
-        yieldInfo.assign(Definitions::GetYieldDefinitions().size(), 0.0f);
-        Serialization::ReadIndexHashArray(stream, &yieldInfo.front(), Definitions::GetYieldDefinitions());
-        for (uint i = 0; i < yieldInfo.size(); ++i) {
-            m_yieldAdvantage.edit()[i] = FixedPoint{yieldInfo[i]};
-        }
-        Serialization::ReadIndexHashArray(stream, &yieldInfo.front(), Definitions::GetYieldDefinitions());
-        for (uint i = 0; i < yieldInfo.size(); ++i) {
-            m_yieldError.edit()[i] = FixedPoint{yieldInfo[i]};
-        }
-    }
-    InitArchive();
 }
 
 // Linux XP2 RVA 0x20faa70
@@ -1407,319 +1590,346 @@ void GlobalAi::InitializeFromStartPositions() {
     }
 }
 
+} // namespace GameCore::AI
+
+// Linux XP2 RVA 0x20fafb0
+void GameCore::AI::GlobalAi::InitializePostLoad() {
+}
+
+namespace GameCore::AI {
+
+// Linux XP2 RVA 0x20fafc0
+GameCore::FixedPoint GlobalAi::GetAverageYield(GameCore::YieldTypes yield) const {
+    return m_yieldAdvantage.get()[static_cast<std::uint64_t>(static_cast<int>(yield))];
+}
+
+// Linux XP2 RVA 0x20faff0
+GameCore::FixedPoint GlobalAi::GetAverageYieldError(GameCore::YieldTypes yield) const {
+    return m_yieldError.get()[static_cast<std::uint64_t>(static_cast<int>(yield))];
+}
+
+// Linux XP2 RVA 0x20fb020
+void GlobalAi::SubmitJob(Platform::Job & job, const char * jobName) {
+    const Platform::JobListHandle jobList = m_aiJobList;
+    Platform::JobSet * pkJobSet = &m_aiJobs;
+    Platform::JobID jobID(jobName, 31);
+    Platform::JobManager::PushJobOntoList(jobList, &job, pkJobSet, jobID);
+}
+
+// Linux XP2 RVA 0x20fb070
+void GlobalAi::RunJobs() {
+    if (!m_bJobsRunning) {
+        m_bJobsReleasedGameCoreLock = Context::Globals::GetEngineUtility()->HasGameCoreLock();
+        if (m_bJobsReleasedGameCoreLock) {
+            Context::Globals::GetEngineUtility()->ReleaseGameCoreLock();
+        }
+        m_bJobsRunning = true;
+    }
+    Platform::JobManager::SpawnList(m_aiJobList);
+}
+
+// Linux XP2 RVA 0x20faa30
+void GlobalAi::WaitForJobs() {
+    m_aiJobs.Wait(nullptr, 0);
+    m_bJobsRunning = false;
+    if (m_bJobsReleasedGameCoreLock) {
+        Context::Globals::GetEngineUtility()->GetGameCoreLock();
+    }
+    m_bJobsReleasedGameCoreLock = false;
+}
+
+} // namespace GameCore::AI
+
+// Linux XP2 RVA 0x20fb0c0
+bool GameCore::AI::GlobalAi::AreJobsRunning() const {
+    return m_bJobsRunning;
+}
+
+namespace GameCore::AI {
+
 // Linux XP2 RVA 0x20fb0d0
 bool GlobalAi::HasAiPersonality(const GameCore::Player::Instance * player) {
     if (player->IsBarbarian()) return true;
     return player->WasEverAlive();
 }
 
-} // namespace GameCore::AI
+// Linux XP2 RVA 0x20fb0f0
+GameCore::LeaderTypes GlobalAi::GetLeaderType(const GameCore::Player::Instance * player) {
+    if (player->IsBarbarian()) {
+        if (s_barbarianLeader < 0) {
+            const GameCore::Definition::LeaderCollection & leaders = Definitions::GetLeaderDefinitions();
+            for (auto it = leaders.begin(); it != leaders.end(); ++it) {
+                if ((*it)->IsIsBarbarianLeader()) {
+                    s_barbarianLeader = (*it)->GetCollectionIndex();
+                    break;
+                }
+            }
+        }
+        return static_cast<GameCore::LeaderTypes>(s_barbarianLeader);
+    }
 
-#include "Civ6/Src/GameCore/Shared/Serialization_STL.h"
-#include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesArray.h"
-#include "CivTech/Libs/AutoVariable/ToString_CommonTypes.h"
-#include "Civ6/Src/GameCore/Shared/ToString_Helpers.h"
-
-namespace GameCore::AI {
-GlobalAi::~GlobalAi() = default;
+    const GameCore::Configuration::Player::Instance & kConfig =
+        Context::Globals::GetConfiguration()->GetPlayerConfiguration(
+            static_cast<unsigned int>(player->GetID()));
+    GameCore::LeaderTypes eLeaderType = kConfig.GetLeaderTypeID();
+    return Types::GetIndex(eLeaderType);
 }
 
-namespace GameCore::AI::Lists {
+// Linux XP2 RVA 0x20fb190
+GameCore::AgendaTypes GlobalAi::GetHistoricalAgenda(const GameCore::Player::Instance * pkPlayer) {
+    if (pkPlayer->IsBarbarian()) {
+        return GameCore::AgendaTypes::NO_AGENDUM;
+    }
 
-// Linux XP2 RVA 0x2100d40
-template Handler<int>::Handler();
-// Linux XP2 RVA 0x2100d90
-template Handler<bool>::Handler();
-// Linux XP2 RVA 0x2100de0
-template Handler<TriggeredTreeInfo>::Handler();
-// Linux XP2 RVA 0x2100f10
-template Handler<BoostSupport>::Handler();
-// Linux XP2 RVA 0x2101040
-template Handler<DiplomaticPreference>::Handler();
-// Linux XP2 RVA 0x2101090
-template Handler<CitySiteEvaluation>::Handler();
-// Linux XP2 RVA 0x21011c0
-template Handler<FixedPointT<8>>::Handler();
-// Linux XP2 RVA 0x2101220
-template Handler<::String::Basic>::Handler();
+    const auto * configuration = Context::Globals::GetConfiguration();
+    const GameCore::AgendaTypes eAgendaType = configuration->GetPlayerConfiguration(
+        static_cast<uint>(pkPlayer->GetID())).GetAgendaTypeID();
+    if (static_cast<uint>(eAgendaType) + 1u <= 1u) {
+        return GameCore::AgendaTypes::NO_AGENDUM;
+    }
 
-// Linux XP2 RVA 0x2103d10
-template void Handler<bool>::Uninitialize();
-// Linux XP2 RVA 0x2103d60
-template void Handler<int>::Uninitialize();
-// Linux XP2 RVA 0x2103db0
-template void Handler<TriggeredTreeInfo>::Uninitialize();
-// Linux XP2 RVA 0x2103e00
-template void Handler<BoostSupport>::Uninitialize();
-// Linux XP2 RVA 0x2103e50
-template void Handler<::String::Basic>::Uninitialize();
-// Linux XP2 RVA 0x2103ea0
-template void Handler<FixedPointT<8>>::Uninitialize();
-
-// Linux XP2 RVA 0x2113d00
-template int Handler<int>::GetRow(::Database::IDatabaseQuery1*);
-
-// Linux XP2 RVA 0x21124a0
-template int Handler<TriggeredTreeInfo>::GetIndexRow(::Database::IDatabaseQuery1*);
-// Linux XP2 RVA 0x21139f0
-template int Handler<BoostSupport>::GetIndexRow(::Database::IDatabaseQuery1*);
-
-// Linux XP2 RVA 0x1fcc350
-template void Handler<BoostSupport>::ExecuteLeaderQuery(LIST&, const char*, CivilizationTypes, HandicapTypes);
-// Linux XP2 RVA 0x1fe4280
-template void Handler<::String::Basic>::ExecuteLeaderQuery(LIST&, const char*, CivilizationTypes, HandicapTypes);
-// Linux XP2 RVA 0x203a940
-template void Handler<bool>::ExecuteLeaderQuery(LIST&, const char*, CivilizationTypes, HandicapTypes);
-// Linux XP2 RVA 0x203ac30
-template void Handler<int>::ExecuteLeaderQuery(LIST&, const char*, CivilizationTypes, HandicapTypes);
-// Linux XP2 RVA 0x206e330
-template void Handler<DiplomaticPreference>::ExecuteLeaderQuery(LIST&, const char*, CivilizationTypes, HandicapTypes);
-// Linux XP2 RVA 0x2126580
-template void Handler<CitySiteEvaluation>::ExecuteLeaderQuery(LIST&, const char*, CivilizationTypes, HandicapTypes);
-// Linux XP2 RVA 0x21274d0
-template void Handler<FixedPointT<8>>::ExecuteLeaderQuery(LIST&, const char*, CivilizationTypes, HandicapTypes);
-// Linux XP2 RVA 0x26e5c30
-template void Handler<TriggeredTreeInfo>::ExecuteLeaderQuery(LIST&, const char*, CivilizationTypes, HandicapTypes);
-
-// Linux XP2 RVA 0x1fcc660
-template void Handler<BoostSupport>::ExecuteAgendaQuery(LIST&, AgendaTypes, HandicapTypes);
-// Linux XP2 RVA 0x1fe4530
-template void Handler<::String::Basic>::ExecuteAgendaQuery(LIST&, AgendaTypes, HandicapTypes);
-// Linux XP2 RVA 0x203b170
-template void Handler<bool>::ExecuteAgendaQuery(LIST&, AgendaTypes, HandicapTypes);
-// Linux XP2 RVA 0x203b2e0
-template void Handler<int>::ExecuteAgendaQuery(LIST&, AgendaTypes, HandicapTypes);
-// Linux XP2 RVA 0x206ee80
-template void Handler<DiplomaticPreference>::ExecuteAgendaQuery(LIST&, AgendaTypes, HandicapTypes);
-// Linux XP2 RVA 0x2126830
-template void Handler<CitySiteEvaluation>::ExecuteAgendaQuery(LIST&, AgendaTypes, HandicapTypes);
-// Linux XP2 RVA 0x2127350
-template void Handler<FixedPointT<8>>::ExecuteAgendaQuery(LIST&, AgendaTypes, HandicapTypes);
-// Linux XP2 RVA 0x26e5fe0
-template void Handler<TriggeredTreeInfo>::ExecuteAgendaQuery(LIST&, AgendaTypes, HandicapTypes);
-
-// Linux XP2 RVA 0x21dd620
-template void Handler<FixedPointT<8>>::AddListDirectly(const char*, Player::Instance&, HandicapTypes, bool);
-// Linux XP2 RVA 0x21dd7b0
-template void Handler<CitySiteEvaluation>::AddListDirectly(const char*, Player::Instance&, HandicapTypes, bool);
-// Linux XP2 RVA 0x21dd940
-template void Handler<bool>::AddListDirectly(const char*, Player::Instance&, HandicapTypes, bool);
-// Linux XP2 RVA 0x21ddae0
-template void Handler<TriggeredTreeInfo>::AddListDirectly(const char*, Player::Instance&, HandicapTypes, bool);
-// Linux XP2 RVA 0x21ddc70
-template void Handler<int>::AddListDirectly(const char*, Player::Instance&, HandicapTypes, bool);
-
-// Linux XP2 RVA 0x21099e0  initialize list
-// Linux XP2 RVA 0x2109c50  read value
-// Linux XP2 RVA 0x2109ec0  modify value
-// Linux XP2 RVA 0x210a170  count
-// Linux XP2 RVA 0x210a420  index
-// Linux XP2 RVA 0x2101c40
-template void Handler<int>::Initialize(const char*, const char*, const int&&,
-    const Definition::SettlementPreferenceCollection&, LISTFUNC&&);
-
-// Linux XP2 RVA 0x210a8e0  initialize list
-// Linux XP2 RVA 0x210a9c0  read value
-// Linux XP2 RVA 0x210aaa0  modify value
-// Linux XP2 RVA 0x210abc0  count
-// Linux XP2 RVA 0x210ace0  index
-// Linux XP2 RVA 0x2101e10
-template void Handler<int>::Initialize(const char*, const char*, const int&&,
-    const Definition::AiBuildSpecializationCollection&, LISTFUNC&&);
-
-// Linux XP2 RVA 0x210af80  initialize list
-// Linux XP2 RVA 0x210b060  read value
-// Linux XP2 RVA 0x210b150  modify value
-// Linux XP2 RVA 0x210b270  count
-// Linux XP2 RVA 0x210b390  index
-// Linux XP2 RVA 0x2101fc0
-template void Handler<int>::Initialize(const char*, const char*, const int&&,
-    const Definition::AgendaCollection&, LISTFUNC&&);
-
-// Linux XP2 RVA 0x210b800  initialize list
-// Linux XP2 RVA 0x210ba80  read value
-// Linux XP2 RVA 0x210bd00  modify value
-// Linux XP2 RVA 0x210be20  count
-// Linux XP2 RVA 0x210bf20  index
-// Linux XP2 RVA 0x2102170
-template void Handler<bool>::Initialize(const char*, const char*, const bool&&,
-    const Definition::CivicCollection&, LISTFUNC&&);
-
-// Linux XP2 RVA 0x210c3a0  initialize list
-// Linux XP2 RVA 0x210c480  read value
-// Linux XP2 RVA 0x210c560  modify value
-// Linux XP2 RVA 0x210c660  count
-// Linux XP2 RVA 0x210c760  index
-// Linux XP2 RVA 0x2102340
-template void Handler<bool>::Initialize(const char*, const char*, const bool&&,
-    const Definition::PolicyCollection&, LISTFUNC&&);
-
-// Linux XP2 RVA 0x210c9f0  initialize list
-// Linux XP2 RVA 0x210cad0  read value
-// Linux XP2 RVA 0x210cbb0  modify value
-// Linux XP2 RVA 0x210ccb0  count
-// Linux XP2 RVA 0x210cdb0  index
-// Linux XP2 RVA 0x21024f0
-template void Handler<bool>::Initialize(const char*, const char*, const bool&&,
-    const Definition::TechnologyCollection&, LISTFUNC&&);
-
-// Linux XP2 RVA 0x210d0d0  initialize list
-// Linux XP2 RVA 0x210d1c0  read value
-// Linux XP2 RVA 0x210d2a0  modify value
-// Linux XP2 RVA 0x210d3c0  count
-// Linux XP2 RVA 0x210d4e0  index
-// Linux XP2 RVA 0x21026a0
-template void Handler<int>::Initialize(const char*, const char*, const int&&,
-    const Definition::SavingTypeCollection&, LISTFUNC&&);
-
-// Linux XP2 RVA 0x210d950  initialize list
-// Linux XP2 RVA 0x210dbf0  read value
-// Linux XP2 RVA 0x210de80  modify value
-// Linux XP2 RVA 0x210dfc0  count
-// Linux XP2 RVA 0x210e0e0  index
-// Linux XP2 RVA 0x2102850
-template void Handler<::String::Basic>::Initialize(const char*, const char*, const ::String::Basic&&,
-    const Definition::CityEventCollection&, LISTFUNC&&);
-
-// Linux XP2 RVA 0x210e8a0  initialize list
-// Linux XP2 RVA 0x210eb30  read value
-// Linux XP2 RVA 0x210edb0  modify value
-// Linux XP2 RVA 0x210ef20  count
-// Linux XP2 RVA 0x210f020  index
-// Linux XP2 RVA 0x2102a20
-template void Handler<FixedPointT<8>>::Initialize(const char*, const char*, const FixedPointT<8>&&,
-    const Definition::PseudoYieldCollection&, LISTFUNC&&);
-
-// Linux XP2 RVA 0x210f4c0  initialize list
-// Linux XP2 RVA 0x210f5d0  read value
-// Linux XP2 RVA 0x210f6c0  modify value
-// Linux XP2 RVA 0x210f820  count
-// Linux XP2 RVA 0x210f940  index
-// Linux XP2 RVA 0x2102bf0
-template void Handler<FixedPointT<8>>::Initialize(const char*, const char*, const FixedPointT<8>&&,
-    const Definition::AiScoutUseCollection&, LISTFUNC&&);
-
-// Linux XP2 RVA 0x210fc60  initialize list
-// Linux XP2 RVA 0x210fd60  read value
-// Linux XP2 RVA 0x210fe50  modify value
-// Linux XP2 RVA 0x210ffb0  count
-// Linux XP2 RVA 0x21100b0  index
-// Linux XP2 RVA 0x2102da0
-template void Handler<FixedPointT<8>>::Initialize(const char*, const char*, const FixedPointT<8>&&,
-    const Definition::YieldCollection&, LISTFUNC&&);
-
-// Linux XP2 RVA 0x2110350  initialize list
-// Linux XP2 RVA 0x2110450  read value
-// Linux XP2 RVA 0x2110550  modify value
-// Linux XP2 RVA 0x21106b0  count
-// Linux XP2 RVA 0x21107b0  index
-// Linux XP2 RVA 0x2102f50
-template void Handler<FixedPointT<8>>::Initialize(const char*, const char*, const FixedPointT<8>&&,
-    const Definition::UnitPromotionClassCollection&, LISTFUNC&&);
-
-// Linux XP2 RVA 0x2110a40  initialize list
-// Linux XP2 RVA 0x2110b40  read value
-// Linux XP2 RVA 0x2110c30  modify value
-// Linux XP2 RVA 0x2110d90  count
-// Linux XP2 RVA 0x2110e90  index
-// Linux XP2 RVA 0x2103100
-template void Handler<FixedPointT<8>>::Initialize(const char*, const char*, const char*, const FixedPointT<8>&&,
-    const Definition::YieldCollection&, LISTFUNC&&);
-
-// Linux XP2 RVA 0x2113f30  initialize list
-// Linux XP2 RVA 0x2114010  read value
-// Linux XP2 RVA 0x21140f0  modify value
-// Linux XP2 RVA 0x2114210  count
-// Linux XP2 RVA 0x2114330  index
-// Linux XP2 RVA 0x2103800
-template void Handler<int>::Initialize(const char*, const char*, const int&&,
-    const Definition::AiOperationTypeCollection&, LISTFUNC&&);
-
-// Linux XP2 RVA 0x2114620  initialize list
-// Linux XP2 RVA 0x2114700  read value
-// Linux XP2 RVA 0x21147e0  modify value
-// Linux XP2 RVA 0x2114900  count
-// Linux XP2 RVA 0x2114a00  index
-// Linux XP2 RVA 0x21039b0
-template void Handler<int>::Initialize(const char*, const char*, const int&&,
-    const Definition::UnitCollection&, LISTFUNC&&);
-
-// Linux XP2 RVA 0x2114c90  initialize list
-// Linux XP2 RVA 0x2114d70  read value
-// Linux XP2 RVA 0x2114e50  modify value
-// Linux XP2 RVA 0x2114f70  count
-// Linux XP2 RVA 0x2115090  index
-// Linux XP2 RVA 0x2103b60
-template void Handler<int>::Initialize(const char*, const char*, const int&&,
-    const Definition::StrategyCollection&, LISTFUNC&&);
-
-} // namespace GameCore::AI::Lists
-
-namespace Serialization {
-
-// Linux XP2 RVA 0x20f4140
-OStream& operator<<(OStream& stream, const GameCore::AI::MayhemTracker& value) {
-    const int version = 1;
-    stream << version;
-    stream << value.m_currentMayhem;
-    return stream;
+    const auto & agenda = Definitions::GetAgendaDefinitions().Find(static_cast<uint>(eAgendaType));
+    if (agenda) return static_cast<GameCore::AgendaTypes>(agenda->GetCollectionIndex());
+    return GameCore::AgendaTypes::NO_AGENDUM;
 }
 
-// Linux XP2 RVA 0x20f4180
-IStream& operator>>(IStream& stream, GameCore::AI::MayhemTracker& value) {
-    int version;
+// Linux XP2 RVA 0x20f42d0
+void GlobalAi::Read(Serialization::IStream & stream) {
+    InitializeAnalyzers();
+    uint version;
     stream >> version;
-    stream >> value.m_currentMayhem;
-    return stream;
+    stream >> m_numStartingCities;
+    stream >> m_mayhemTracker;
+    stream >> m_controlFactory;
+    if (version > 1) {
+        stream >> m_espionageManager;
+    }
+    stream >> m_religiousManager;
+    Serialization::ReadVersioned(stream, m_defaultAiDiscount, version, 3, FixedPoint{2});
+    Serialization::ReadVersioned(stream, m_valueHorizons, version, 3, m_valueHorizons);
+    m_processingAis = 0;
+
+    Serialization::ReadIndexHashArrayVersioned(
+        stream, &m_yieldAdvantage.edit().front(), Definitions::GetYieldDefinitions(),
+        version, 4, FixedPoint{0});
+    Serialization::ReadIndexHashArrayVersioned(
+        stream, &m_yieldError.edit().front(), Definitions::GetYieldDefinitions(),
+        version, 4, FixedPoint{0});
+
+    if (version < 4) {
+        ::Types::Vector<float, ::Types::LinearAlloc::Default<1, 0> > yieldInfo;
+        yieldInfo.assign(Definitions::GetYieldDefinitions().size(), 0.0f);
+        Serialization::ReadIndexHashArray(stream, &yieldInfo.front(), Definitions::GetYieldDefinitions());
+        for (uint i = 0; i < yieldInfo.size(); ++i) {
+            m_yieldAdvantage.edit()[i] = FixedPoint{yieldInfo[i]};
+        }
+        Serialization::ReadIndexHashArray(stream, &yieldInfo.front(), Definitions::GetYieldDefinitions());
+        for (uint i = 0; i < yieldInfo.size(); ++i) {
+            m_yieldError.edit()[i] = FixedPoint{yieldInfo[i]};
+        }
+    }
+    InitArchive();
 }
 
-// Linux XP2 RVA 0x20f41b0
-OStream& operator<<(OStream& stream, const GameCore::AI::GlobalAi& value) {
-    value.Write(stream);
-    return stream;
+// Linux XP2 RVA 0x20f41d0
+void GlobalAi::Write(Serialization::OStream & stream) const {
+    const uint version = 4;
+    stream << version;
+    stream << m_numStartingCities;
+    stream << m_mayhemTracker;
+    stream << m_controlFactory;
+    stream << m_espionageManager;
+    stream << m_religiousManager;
+    stream << m_defaultAiDiscount;
+    stream << m_valueHorizons;
+    Serialization::WriteIndexHashArray(stream, &m_yieldAdvantage.get().front(),
+                                       Definitions::GetYieldDefinitions());
+    Serialization::WriteIndexHashArray(stream, &m_yieldError.get().front(),
+                                       Definitions::GetYieldDefinitions());
 }
 
-// Linux XP2 RVA 0x20f42b0
-IStream& operator>>(IStream& stream, GameCore::AI::GlobalAi& value) {
-    value.Read(stream);
-    return stream;
-}
+// Linux XP2 RVA 0x20f9a40
+void GlobalAi::InitializeModifierAnalyzers() {
+    if (!Context::Globals::GetGame()) return;
 
-} // namespace Serialization
+    const auto& databaseUtility = Context::Globals::GetGame()->GetGameEffects()->GetDatabaseUtility();
+    const auto& alliances = Definitions::GetAllianceDefinitions();
+    for (int i = 0; i < 4; ++i)
+        m_allianceModifiers[i].reserve(alliances.GetCount());
+    const char* modQuery = GameEffects::DatabaseUtility::GetAllianceModifiersSql();
+    for (const auto& allianceDef : alliances) {
+        ::String::Basic level;
+        for (int i = 0; i < 4; ++i) {
+            level.Format("%d", i + 1);
+            auto modifiers = databaseUtility.GetModifierDefinitions(
+                modQuery, allianceDef->GetAllianceType(), level.c_str());
+            auto& modifierList = m_allianceModifiers[i].emplace_back();
+            modifierList.reserve(static_cast<unsigned int>(modifiers.size()));
+            for (const auto& mod : modifiers) {
+                auto& analyzer = modifierList.emplace_back();
+                m_gameEffectsAnalyzer.InitializeModifierAnalysis(mod, analyzer);
+            }
+        }
+    }
 
-namespace GameCore::AI {
+    const auto& buildings = Definitions::GetBuildingDefinitions();
+    m_buildingModifiers.reserve(buildings.GetCount());
+    modQuery = GameEffects::DatabaseUtility::GetBuildingModifiersSql();
+    for (const auto& buildingDef : buildings) {
+        auto modifiers = databaseUtility.GetModifierDefinitions(modQuery, buildingDef->GetBuildingType());
+        auto& modifierList = m_buildingModifiers.emplace_back();
+        modifierList.reserve(static_cast<unsigned int>(modifiers.size()));
+        for (const auto& mod : modifiers) {
+            auto& analyzer = modifierList.emplace_back();
+            m_gameEffectsAnalyzer.InitializeModifierAnalysis(mod, analyzer);
+        }
+    }
 
-// Linux XP2 RVA 0x20f4660
-AutoVariableString MayhemTracker::toString() const {
-    AutoVariableString text;
-    text.reserve(0x10);
-    text.sprintf("Mayhem: %d", m_currentMayhem);
-    return text;
-}
+    const auto& commemorations = Definitions::GetCommemorationTypeDefinitions();
+    m_commemorationModifiers.reserve(commemorations.GetCount());
+    modQuery = GameEffects::DatabaseUtility::GetCommemorationModifiersSql();
+    for (const auto& commemorationDef : commemorations) {
+        auto modifiers = databaseUtility.GetModifierDefinitions(modQuery, commemorationDef->GetCommemorationType());
+        auto& modifierList = m_commemorationModifiers.emplace_back();
+        modifierList.reserve(static_cast<unsigned int>(modifiers.size()));
+        for (const auto& mod : modifiers) {
+            auto& analyzer = modifierList.emplace_back();
+            m_gameEffectsAnalyzer.InitializeModifierAnalysis(mod, analyzer);
+        }
+    }
 
-// Linux XP2 RVA 0x20f46c0
-MayhemTracker::MayhemTracker()
-    : m_currentMayhem(0.0f) {}
+    const auto& congressResolutions = Definitions::GetResolutionDefinitions();
+    m_congressResolutionOptOneModifiers.reserve(congressResolutions.GetCount());
+    m_congressResolutionOptTwoModifiers.reserve(congressResolutions.GetCount());
+    modQuery = GameEffects::DatabaseUtility::GetCongressResolutionModifiersSql();
+    for (const auto& resolutionDef : congressResolutions) {
+        auto modifiers = databaseUtility.GetModifierDefinitions(
+            modQuery, resolutionDef->GetResolutionType(), "1");
+        auto& modifierOneList = m_congressResolutionOptOneModifiers.emplace_back();
+        modifierOneList.reserve(static_cast<unsigned int>(modifiers.size()));
+        for (const auto& mod : modifiers) {
+            auto& analyzer = modifierOneList.emplace_back();
+            m_gameEffectsAnalyzer.InitializeModifierAnalysis(mod, analyzer);
+        }
 
-// Linux XP2 RVA 0x20f46e0
-void MayhemTracker::Reset(GameCore::AI::GlobalAi &) {
-    m_currentMayhem = 0.0f;
-    Context::Globals::GetLogging()->SetLogFileName(
-        AI_MAYHEM_TRACKER, L"AI_MayhemTracker.csv", 0,
-        "Game Turn, Event, Attacker, Unit, Defender, Unit, Mayhem, Current Total");
-    auto* logging = Context::Globals::GetLogging();
-    logging->SetTypeEnabled(AI_MAYHEM_TRACKER, Context::Globals::GetLogging()->IsEnabled(0x10b39140u));
-}
+        modifiers = databaseUtility.GetModifierDefinitions(
+            modQuery, resolutionDef->GetResolutionType(), "2");
+        auto& modifierTwoList = m_congressResolutionOptTwoModifiers.emplace_back();
+        modifierTwoList.reserve(static_cast<unsigned int>(modifiers.size()));
+        for (const auto& mod : modifiers) {
+            auto& analyzer = modifierTwoList.emplace_back();
+            m_gameEffectsAnalyzer.InitializeModifierAnalysis(mod, analyzer);
+        }
+    }
 
-// Linux XP2 RVA 0x20f53c0
-void MayhemTracker::LogPeace(const Player::Instance* team1, const Player::Instance* team2) {
-    const float mayhem = Context::Globals::GetParameters()->MAYHEM_PEACE();
-    if (team1->IsBarbarian() || team2->IsBarbarian()) return;
-    m_currentMayhem += mayhem;
+    const auto& districts = Definitions::GetDistrictDefinitions();
+    m_districtModifiers.reserve(districts.GetCount());
+    modQuery = GameEffects::DatabaseUtility::GetDistrictModifiersSql();
+    for (const auto& districtDef : districts) {
+        auto modifiers = databaseUtility.GetModifierDefinitions(modQuery, districtDef->GetDistrictType());
+        auto& modifierList = m_districtModifiers.emplace_back();
+        modifierList.reserve(static_cast<unsigned int>(modifiers.size()));
+        for (const auto& mod : modifiers) {
+            auto& analyzer = modifierList.emplace_back();
+            m_gameEffectsAnalyzer.InitializeModifierAnalysis(mod, analyzer);
+        }
+    }
 
-    if (Interfaces::ILogFile1* log = Context::Globals::GetLogging()->GetLogFile(0x4be7ead8u))
-        log->Message("%d, %s, %d, %s, %d, %s, %2.1f, %3.1f", Context::Globals::GetGame()->GetCurrentGameTurn(),
-                     "Make peace", team1->GetID(), "", team2->GetID(), "", mayhem, m_currentMayhem);
+    const auto& governors = Definitions::GetGovernorDefinitions();
+    m_governorModifiers.reserve(governors.GetCount());
+    modQuery = GameEffects::DatabaseUtility::GetGovernorModifiersSql();
+    for (const auto& governorDef : governors) {
+        auto modifiers = databaseUtility.GetModifierDefinitions(modQuery, governorDef->GetGovernorType());
+        auto& modifierList = m_governorModifiers.emplace_back();
+        modifierList.reserve(static_cast<unsigned int>(modifiers.size()));
+        for (const auto& mod : modifiers) {
+            auto& analyzer = modifierList.emplace_back();
+            m_gameEffectsAnalyzer.InitializeModifierAnalysis(mod, analyzer);
+        }
+    }
+
+    const auto& govPromotions = Definitions::GetGovernorPromotionDefinitions();
+    m_governorPromotionModifiers.reserve(govPromotions.GetCount());
+    modQuery = GameEffects::DatabaseUtility::GetGovernorPromotionsModifiersSql();
+    for (const auto& promotionDef : govPromotions) {
+        auto modifiers = databaseUtility.GetModifierDefinitions(modQuery, promotionDef->GetGovernorPromotionType());
+        auto& modifierList = m_governorPromotionModifiers.emplace_back();
+        modifierList.reserve(static_cast<unsigned int>(modifiers.size()));
+        for (const auto& mod : modifiers) {
+            auto& analyzer = modifierList.emplace_back();
+            m_gameEffectsAnalyzer.InitializeModifierAnalysis(mod, analyzer);
+        }
+    }
+
+    const auto& improvements = Definitions::GetImprovementDefinitions();
+    m_improvementModifiers.reserve(improvements.GetCount());
+    modQuery = GameEffects::DatabaseUtility::GetImprovementModifiersSql();
+    for (const auto& improvementDef : improvements) {
+        auto modifiers = databaseUtility.GetModifierDefinitions(modQuery, improvementDef->GetImprovementType());
+        auto& modifierList = m_improvementModifiers.emplace_back();
+        modifierList.reserve(static_cast<unsigned int>(modifiers.size()));
+        for (const auto& mod : modifiers) {
+            auto& analyzer = modifierList.emplace_back();
+            m_gameEffectsAnalyzer.InitializeModifierAnalysis(mod, analyzer);
+        }
+    }
+
+    const auto& leaders = Definitions::GetLeaderDefinitions();
+    m_playerModifiers.reserve(leaders.GetCount());
+    modQuery = GameEffects::DatabaseUtility::GetPlayerTraitModifiersSql();
+    for (const auto& leaderDef : leaders) {
+        auto& modifierList = m_playerModifiers.emplace_back();
+        int numCivsForLeader = 0;
+        for (const auto& civilizationDef : leaderDef->GetCivilizationCollection()) {
+            if (numCivsForLeader++ != 0) break;
+            auto modifiers = databaseUtility.GetModifierDefinitions(
+                modQuery, leaderDef->GetLeaderType(), civilizationDef->GetCivilizationType());
+            modifierList.reserve(static_cast<unsigned int>(modifiers.size()));
+            for (const auto& mod : modifiers) {
+                auto& analyzer = modifierList.emplace_back();
+                m_gameEffectsAnalyzer.InitializeModifierAnalysis(mod, analyzer);
+            }
+        }
+    }
+
+    const auto& projects = Definitions::GetProjectDefinitions();
+    m_projectModifiers.reserve(projects.GetCount());
+    modQuery = GameEffects::DatabaseUtility::GetProjectModifiersSql();
+    for (const auto& projectDef : projects) {
+        auto modifiers = databaseUtility.GetModifierDefinitions(modQuery, projectDef->GetProjectType());
+        auto& modifierList = m_projectModifiers.emplace_back();
+        modifierList.reserve(static_cast<unsigned int>(modifiers.size()));
+        for (const auto& mod : modifiers) {
+            auto& analyzer = modifierList.emplace_back();
+            m_gameEffectsAnalyzer.InitializeModifierAnalysis(mod, analyzer);
+        }
+    }
+
+    const auto& policies = Definitions::GetPolicyDefinitions();
+    m_policyModifiers.reserve(policies.GetCount());
+    modQuery = GameEffects::DatabaseUtility::GetPolicyModifiersSql();
+    for (const auto& policyDef : policies) {
+        auto modifiers = databaseUtility.GetModifierDefinitions(modQuery, policyDef->GetPolicyType());
+        auto& modifierList = m_policyModifiers.emplace_back();
+        modifierList.reserve(static_cast<unsigned int>(modifiers.size()));
+        for (const auto& mod : modifiers) {
+            auto& analyzer = modifierList.emplace_back();
+            m_gameEffectsAnalyzer.InitializeModifierAnalysis(mod, analyzer);
+        }
+    }
+
+    const auto& units = Definitions::GetUnitDefinitions();
+    m_unitAbilityModifiers.reserve(units.GetCount());
+    modQuery = GameEffects::DatabaseUtility::GetUnitAbilityModifiersForUnitSql();
+    for (const auto& unitDef : units) {
+        auto modifiers = databaseUtility.GetModifierDefinitions(modQuery, unitDef->GetUnitType());
+        auto& modifierList = m_unitAbilityModifiers.emplace_back();
+        modifierList.reserve(static_cast<unsigned int>(modifiers.size()));
+        for (const auto& mod : modifiers) {
+            auto& analyzer = modifierList.emplace_back();
+            m_gameEffectsAnalyzer.InitializeModifierAnalysis(mod, analyzer);
+        }
+    }
 }
 
 // Linux XP2 RVA 0x20f8560
@@ -1729,23 +1939,30 @@ void GlobalAi::OnPlayerIntroduced(const GameCore::Player::Instance * pkPlayer, G
     m_religiousManager.OnPlayerIntroduced(pkPlayer->GetID());
 }
 
-// Linux XP2 RVA 0x20f99d0
-void GlobalAi::InitArchive() {
-    m_syncArchive.SetID(Player::ComponentID{static_cast<PlayerTypes>(-1), 0, Player::ComponentID::AI_GLOBALAI}.GetBits());
+// Linux XP2 RVA 0x20fb200
+const GameCore::AI::GlobalAi & GlobalAi::Get() {
+    const GameCore::Game::Instance & game = GameCore::Game::Instance::Get();
+    return game.GetGlobalAi();
 }
 
-} // namespace GameCore::AI
-
-// Linux XP2 RVA 0x20fafb0
-void GameCore::AI::GlobalAi::InitializePostLoad() {
+// Linux XP2 RVA 0x20fb210
+const GlobalAi & GlobalAi::Get(const GameCore::Game::IInstance * pkGame) {
+    return static_cast<const GameCore::Game::Instance *>(pkGame)->GetGlobalAi();
 }
 
-// Linux XP2 RVA 0x20fb0c0
-bool GameCore::AI::GlobalAi::AreJobsRunning() const {
-    return m_bJobsRunning;
+// Linux XP2 RVA 0x20fb240
+bool GlobalAi::IsInstanced() {
+    if (!GameCore::Game::Instance::IsInstanced()) {
+        return false;
+    }
+    const GameCore::Game::Instance & game = GameCore::Game::Instance::Get();
+    return game.HasGlobalAi();
 }
 
-namespace GameCore::AI {
+// Linux XP2 RVA 0x20fb260
+bool GlobalAi::IsInstanced(const GameCore::Game::IInstance * pkGame) {
+    return pkGame && static_cast<const GameCore::Game::Instance *>(pkGame)->HasGlobalAi();
+}
 
 MayhemTracker::~MayhemTracker() = default;
 

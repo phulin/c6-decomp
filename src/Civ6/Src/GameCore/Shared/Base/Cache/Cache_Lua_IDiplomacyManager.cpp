@@ -1,21 +1,52 @@
 #include "Civ6/Src/GameCore/Shared/ToString_Helpers.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Diplomacy_Types.h"
+
 #include "Civ6/Src/GameCore/Core/Lua/Lua_Utility.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement.h"
+
 #include "CivTech/Libs/String/Common/String_Buffer.h"
+
 #include "CivTech/Libs/String/Common/String_Base.h"
+
 #include "CivTech/Libs/String/Common/String_Encoding.h"
+
 #include "CivTech/Libs/Localization/include/Localization.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IDiplomacyManager.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Diplomacy_Manager.h"
+
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
+
 #include "CivTech/SDKSources/HavokScript/source/lua.h"
+
 #include "Civ6/Src/GameCore/Shared/Lua_StaticVirtualInstance.h"
 
+#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Session.h"
+
+#include "CivTech/Libs/DataVariant/Data_Variant.h"
+
+#include "CivTech/Libs/Lua/Lua_DataVariantSupport.h"
+
 namespace GameCore::Cache::Lua {
+
+// Linux XP2 RVA 0x2780890
+void IDiplomacyManager::Register(lua_State* L) {
+    if (!ms_pkInitializer) {
+        ms_pkInitializer.reset(new (Platform::GetMemBlockType(),
+            C6_GAME_FILE(R"(Shared\Base\Cache\Cache_Lua_IDiplomacyManager.cpp)", "Shared/Base/Cache/Cache_Lua_IDiplomacyManager.cpp"),
+            30, 51, 0) IDiplomacyManager());
+    }
+    RegisterMethods(L);
+}
 
 // Linux XP2 RVA 0x2780910
 void IDiplomacyManager::RegisterMembers(lua_State * L) {
@@ -36,80 +67,10 @@ void IDiplomacyManager::RegisterMembers(lua_State * L) {
     RegisterMethod(L, lIsSessionIDOpen, "IsSessionIDOpen");
 }
 
-// Linux XP2 RVA 0x2780890
-void IDiplomacyManager::Register(lua_State* L) {
-    if (!ms_pkInitializer) {
-        ms_pkInitializer.reset(new (Platform::GetMemBlockType(),
-            C6_GAME_FILE(R"(Shared\Base\Cache\Cache_Lua_IDiplomacyManager.cpp)", "Shared/Base/Cache/Cache_Lua_IDiplomacyManager.cpp"),
-            30, 51, 0) IDiplomacyManager());
-    }
-    RegisterMethods(L);
-}
-
-// Linux XP2 RVA 0x2780fd0
-int32 IDiplomacyManager::lCloseSession(lua_State * L) {
-    const bool closed = GameCore::Cache::Diplomacy::Manager::CloseSession(lua_tointeger(L, 1));
-    lua_pushboolean(L, closed);
-    return 1;
-}
-
 // Linux XP2 RVA 0x2780a60
 int32 IDiplomacyManager::lGetKeyName(lua_State * L) {
     lua_pushstring(L, GameCore::Cache::Diplomacy::Manager::GetKeyName(lua_tointeger(L, 1)));
     return 1;
-}
-
-// Linux XP2 RVA 0x2781380
-int32 IDiplomacyManager::lHasQueuedSession(lua_State * L) {
-    lua_pushboolean(L, GameCore::Cache::Diplomacy::Manager::HasQueuedSession(static_cast<GameCore::PlayerTypes>(lua_tointeger(L, 1))));
-    return 1;
-}
-
-// Linux XP2 RVA 0x2780e40
-int32 IDiplomacyManager::lAddCommand(lua_State * L) {
-    lua_pushboolean(L, GameCore::Cache::Diplomacy::Manager::AddCommand(lua_tointeger(L, 1), static_cast<GameCore::Diplomacy::Session::CommandTypes::Type>(lua_tointeger(L, 2)), static_cast<GameCore::PlayerTypes>((lua_gettop(L) >= 3 ? lua_tointeger(L, 3) : -1)), nullptr));
-    return 1;
-}
-
-// Linux XP2 RVA 0x2780eb0
-int32 IDiplomacyManager::lAddResponse(lua_State * L) {
-    HksInteger result;
-    const auto value = lua_tointeger(L, 1);
-    const auto value2 = lua_tointeger(L, 2);
-    if (lua_isnumber(L, 3) != 0) {
-        result = lua_tointeger(L, 3);
-    } else {
-        result = (lua_isstring(L, 3) != 0 ? GameCore::Utilities::MakeHash(lua_tostring(L, 3)) : 0);
-    }
-    lua_pushboolean(L, GameCore::Cache::Diplomacy::Manager::AddResponse(value, static_cast<GameCore::PlayerTypes>(value2), result, nullptr));
-    return 1;
-}
-
-// Linux XP2 RVA 0x2780f40
-int32 IDiplomacyManager::lAddStatement(lua_State * L) {
-    HksInteger result;
-    const auto value = lua_tointeger(L, 1);
-    const auto value2 = lua_tointeger(L, 2);
-    if (lua_isnumber(L, 3) != 0) {
-        result = lua_tointeger(L, 3);
-    } else {
-        result = (lua_isstring(L, 3) != 0 ? GameCore::Utilities::MakeHash(lua_tostring(L, 3)) : 0xffffffff);
-    }
-    lua_pushboolean(L, GameCore::Cache::Diplomacy::Manager::AddStatement(value, static_cast<GameCore::PlayerTypes>(value2), static_cast<GameCore::Diplomacy::Statement::Types::Type>(result), nullptr));
-    return 1;
-}
-
-// Linux XP2 RVA 0x2781220
-int32 IDiplomacyManager::lFindOpenSessionID(lua_State * L) {
-    if (lua_gettop(L) >= 2) {
-        const auto openSessionID = GameCore::Cache::Diplomacy::Manager::FindOpenSessionID(static_cast<GameCore::PlayerTypes>(lua_tointeger(L, 1)), static_cast<GameCore::PlayerTypes>(lua_tointeger(L, 2)));
-        if (openSessionID != static_cast<GameCore::Diplomacy::SessionID>(-1)) {
-            lua_pushinteger(L, static_cast<int>(openSessionID));
-            return 1;
-        }
-        return 0;
-    }
-    return 0;
 }
 
 // Linux XP2 RVA 0x2780ca0
@@ -143,18 +104,71 @@ int32 IDiplomacyManager::lRequestSession(lua_State * L) {
     return 1;
 }
 
+// Linux XP2 RVA 0x2780eb0
+int32 IDiplomacyManager::lAddResponse(lua_State * L) {
+    HksInteger result;
+    const auto value = lua_tointeger(L, 1);
+    const auto value2 = lua_tointeger(L, 2);
+    if (lua_isnumber(L, 3) != 0) {
+        result = lua_tointeger(L, 3);
+    } else {
+        result = (lua_isstring(L, 3) != 0 ? GameCore::Utilities::MakeHash(lua_tostring(L, 3)) : 0);
+    }
+    lua_pushboolean(L, GameCore::Cache::Diplomacy::Manager::AddResponse(value, static_cast<GameCore::PlayerTypes>(value2), result, nullptr));
+    return 1;
+}
+
+// Linux XP2 RVA 0x2780f40
+int32 IDiplomacyManager::lAddStatement(lua_State * L) {
+    HksInteger result;
+    const auto value = lua_tointeger(L, 1);
+    const auto value2 = lua_tointeger(L, 2);
+    if (lua_isnumber(L, 3) != 0) {
+        result = lua_tointeger(L, 3);
+    } else {
+        result = (lua_isstring(L, 3) != 0 ? GameCore::Utilities::MakeHash(lua_tostring(L, 3)) : 0xffffffff);
+    }
+    lua_pushboolean(L, GameCore::Cache::Diplomacy::Manager::AddStatement(value, static_cast<GameCore::PlayerTypes>(value2), static_cast<GameCore::Diplomacy::Statement::Types::Type>(result), nullptr));
+    return 1;
+}
+
+// Linux XP2 RVA 0x2780e40
+int32 IDiplomacyManager::lAddCommand(lua_State * L) {
+    lua_pushboolean(L, GameCore::Cache::Diplomacy::Manager::AddCommand(lua_tointeger(L, 1), static_cast<GameCore::Diplomacy::Session::CommandTypes::Type>(lua_tointeger(L, 2)), static_cast<GameCore::PlayerTypes>((lua_gettop(L) >= 3 ? lua_tointeger(L, 3) : -1)), nullptr));
+    return 1;
+}
+
+// Linux XP2 RVA 0x2780fd0
+int32 IDiplomacyManager::lCloseSession(lua_State * L) {
+    const bool closed = GameCore::Cache::Diplomacy::Manager::CloseSession(lua_tointeger(L, 1));
+    lua_pushboolean(L, closed);
+    return 1;
+}
+
+// Linux XP2 RVA 0x2781220
+int32 IDiplomacyManager::lFindOpenSessionID(lua_State * L) {
+    if (lua_gettop(L) >= 2) {
+        const auto openSessionID = GameCore::Cache::Diplomacy::Manager::FindOpenSessionID(static_cast<GameCore::PlayerTypes>(lua_tointeger(L, 1)), static_cast<GameCore::PlayerTypes>(lua_tointeger(L, 2)));
+        if (openSessionID != static_cast<GameCore::Diplomacy::SessionID>(-1)) {
+            lua_pushinteger(L, static_cast<int>(openSessionID));
+            return 1;
+        }
+        return 0;
+    }
+    return 0;
+}
+
+// Linux XP2 RVA 0x2781380
+int32 IDiplomacyManager::lHasQueuedSession(lua_State * L) {
+    lua_pushboolean(L, GameCore::Cache::Diplomacy::Manager::HasQueuedSession(static_cast<GameCore::PlayerTypes>(lua_tointeger(L, 1))));
+    return 1;
+}
+
 // Linux XP2 RVA 0x27813b0
 int32 IDiplomacyManager::lIsSessionIDOpen(lua_State * L) {
     lua_pushboolean(L, GameCore::Cache::Diplomacy::Manager::FindOpenSession(lua_tointeger(L, 1)) != nullptr);
     return 1;
 }
-
-} // namespace GameCore::Cache::Lua
-
-#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Session.h"
-#include "CivTech/Libs/DataVariant/Data_Variant.h"
-#include "CivTech/Libs/Lua/Lua_DataVariantSupport.h"
-namespace GameCore::Cache::Lua {
 
 int32 IDiplomacyManager::lFindTextKey(lua_State* L) {
     const auto* key = lua_tostring(L, 1);
@@ -214,6 +228,7 @@ static int DiplomacyAction(lua_State* L, bool test) {
 }
 
 int32 IDiplomacyManager::lSendAction(lua_State* L) { return DiplomacyAction(L, false); }
+
 int32 IDiplomacyManager::lTestAction(lua_State* L) { return DiplomacyAction(L, true); }
 
 } // namespace GameCore::Cache::Lua

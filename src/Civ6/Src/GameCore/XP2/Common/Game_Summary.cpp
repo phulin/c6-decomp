@@ -1,31 +1,608 @@
 #include "Civ6/Src/GameCore/XP2/Common/Game_Summary.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.h"
+
 #include "Civ6/Src/GameCore/Shared/GameAttribute.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Buildings.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_CulturalIdentity.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Religion.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Growth.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Game_EconomicManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Sight.h"
+
 #include "CivTech/Libs/Localization/include/Localization.h"
+
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTreeUtility.h"
+
 #include "Civ6/Src/GameCore/Shared/GameSummary_NewRepository.h"
+
 #include "Civ6/Src/GameCore/Shared/Optional.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+
 #include "Civ6/Src/GameCore/Shared/GameSummary_Repository.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Memory.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Allocators.h"
+
 #include "CivTech/Libs/Types/Types_Array.h"
+
 #include "CivTech/Libs/Types/Types_Vector.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+
 #include "Civ6/Src/GameCore/Shared/Serialization_Helpers.h"
+
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
+
 #include <deque>
 
 namespace Serialization {
 
 static const int CurrentVersion = 4;
+
+} // namespace Serialization
+
+#include "WIP/ASL.Shared/Public/Emu/MSVC/ASL.MSVCXhash2012.h"
+
+#include "WIP/ASL.Shared/Public/Emu/MSVC/Override/unordered_map"
+
+#include "WIP/ASL.Shared/Public/Emu/MSVC/Override/unordered_set"
+
+#include "CivTech/Libs/String/Common/String_Base.h"
+
+#include "CivTech/Libs/String/Common/String_Buffer.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Configuration_Game.h"
+
+#include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Combat_Results.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/District_Instance.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Game_Religion.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Governor_Instance.h"
+
+#include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
+
+#include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Region.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Core_Component.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Core_Component_Container.h"
+
+#include "CivTech/Libs/DataVariant/Data_Variant.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/DiplomaticActions.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/CivKnowledge.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTree.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTreeData.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/BoostSupport.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/CityBuild.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/CultureAi.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/GameEffects.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/Tactical.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/Control_Contract.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/Diplomatic.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/DiplomaticState.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/Espionage.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/GlobalAi.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/GrandStrategic.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/Homeland.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/Utilities_ListManagement.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/Military.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/Operation.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/UnitPlanning_Manager.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/SiteEvaluator.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/Research.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/Targets.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/Trade.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/AiTypes.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/BarbarianTribe_Instance.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/BarbarianTribe_Manager.h"
+
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Ability.h"
+
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Instance.h"
+
+#include "Civ6/Src/GameCore/Shared/Utilities.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/City_BuildQueue.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/City_Culture.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/City_Districts.h"
+
+#include "Civ6/Src/GameCore/Core/Common/City_IInstance.h"
+
+#include "Civ6/Src/GameCore/Shared/Base/CityOperations/City_Operations_Build.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/City_Placement.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/City_Power.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/City_Resources.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Configuration_Player.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/World_Congress.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/World_Congress_Resolutions.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Boost.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civic.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_DiplomaticAction.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GoodyHut.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_HeroClass.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resource.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement_ValidResource.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Yield.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Action.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Instance.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Item_Instance.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement.h"
+
+#include "Civ6/Src/GameCore/Interfaces/GameCore_GameComponentID.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Emergency_Manager.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Formation_Instance.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/FreeCities_Instance.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Game_Capabilities.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Game_Climate.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Game_Diplomacy.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Game_Eras.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Game_GossipManager.h"
+
+#include "Civ6/Src/GameCore/Shared/Base/Game_HeroesManager.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Game_History_Moment.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Game_RandomEvents.h"
+
+#include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Area.h"
+
+#include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_Feature_Manager.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Map_IInstance.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Map_IInstance.inl"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Plot_CityAttributes.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
+
+#include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_River_Manager.h"
+
+#include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_Sparse_Plot_Vector.h"
+
+#include "Civ6/Src/GameCore/Core/Common/MapGen/Map_StartRegion.h"
+
+#include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_Terrain_Manager.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Map_UnitContainer.h"
+
+#include "Civ6/Src/GameCore/Shared/Signals.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Messages/Messages_BaseMessage.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Pathfinder_Instance.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Pathfinder_NodeVector.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Cities.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Congress.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Culture.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Districts.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Influence.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Espionage.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Religion.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Resources.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Treasury.h"
+
+#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+
+#include "Civ6/Src/GameCore/Shared/Base/Quests_Manager.h"
+
+#include "Civ6/Src/GameCore/Shared/Random.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Notifications/Notification_Instance.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Notifications/Notification_Player.h"
+
+#include "Civ6/Src/GameCore/Shared/SharedParameters.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/GameCoreTypes_Conversion.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Archaeology.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Espionage.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Experience.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Unit_GreatPerson.h"
+
+#include "CivTech/Libs/AutoVariable/FAutoVariable.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Hero.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Unit_IInstance.h"
+
+#include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_BaseHandler.h"
+
+#include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Queue.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Religion.h"
+
+#include "Civ6/Src/GameCore/Shared/Utilities_Queue.h"
+
+#include "Civ6/Src/GameCore/Shared/WorldBuilder_Value_Manager.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Modifiers_DynamicModifier.h"
+
+#include "CivTech/Libs/Math/Common/Math_Hex.h"
+
+#include "CivTech/Libs/Platform/MultiPlatform/Platform_TBBJobManager.h"
+
+#include "CivTech/Libs/Types/Types_BaseMath.h"
+
+#include "CivTech/Libs/Types/Types_FastDelegate.h"
+
+#include "CivTech/Libs/AutoVariable/FAutoArchive.h"
+
+#include "CivTech/Libs/String/Common/String_PaletteAllocator.h"
+
+#include "CivTech/Libs/String/Common/String_Basic.h"
+
+#include "CivTech/Libs/Types/Types_BlockAllocator.h"
+
+#include "CivTech/Libs/Types/Types_HashTable.h"
+
+#include "CivTech/Libs/Types/Types_BitField.h"
+
+#include "CivTech/Libs/Types/Types_Pair.h"
+
+#include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/MapChanges.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/Blackboard.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/Religious.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/Culture_GreatWorks.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/Economic.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/EspionageManager.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/InfluenceMap.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/Moves.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/OperationEvaluator.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/ReligiousManager.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/UnitProduction.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/VictoryStrategy.h"
+
+#include "Civ6/Src/GameCore/Shared/Base/BarbarianClans_Manager.h"
+
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Visibility_Instance.h"
+
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Instance.h"
+
+#include "Civ6/Src/GameCore/Core/Cache/Cache_System_EventStream_IComponentManager.h"
+
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Archaeology.h"
+
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Experience.h"
+
+#include "Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Manager.h"
+
+#include "Civ6/Src/GameCore/Core/Common/City_CInstance.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/City_Citizens.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/City_Combat.h"
+
+#include "Civ6/Src/GameCore/Core/Common/CityCommands/City_Commands_BaseHandler.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/City_Gold.h"
+
+#include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_BaseHandler.h"
+
+#include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_Request.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Configuration_Map.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Government.h"
+
+#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+
+#include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+
+#include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
+#include "CivTech/Libs/Database/include/Database_Interfaces.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_ScoringLineItem.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_TurnPhase.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
+#include "Civ6/Src/GameCore/Interfaces/GameCore_Diplomacy_Types.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Session.h"
+
+#include "Civ6/Src/GameCore/Interfaces/GameCore_Events.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Game_Archaeology.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Autoplay_Manager.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Game_Culture.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Game_FalloutManager.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Gossip.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_NameManager.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Context_Instance.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Game_Gossip_Occurrence.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Game_NationalParks.h"
+
+#include "Civ6/Src/GameCore/Shared/XP1/Game_SecretSocietyManager.h"
+
+#include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Game_IInstance.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
+
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ILogging.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Improvement_Builder.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Improvement_Yields.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_EventManager.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Governors.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Governor.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GovernorPromotion.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GovernorPromotionCondition.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Era.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_SecretSociety.h"
+
+#include "Civ6/Src/GameCore/Shared/Reporting_Notification.h"
+
+#include "Civ6/Src/GameCore/Shared/Reporting_Event.h"
+
+#include "Civ6/Src/GameCore/Shared/Reporting_Value.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Game_Stats.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Game_Techs.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Game_VictoryManager.h"
+
+#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
+
+#include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.h"
+
+#include "Civ6/Src/GameCore/Interfaces/GameCore_IUtility.h"
+
+#include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.h"
+
+#include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Continent.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/MapGen/MapAnalysis.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Map_Utility.h"
+
+#include "Civ6/Src/GameCore/Interfaces/GameCore_Plot_Reflection.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Types.h"
+
+#include "Civ6/Src/GameCore/Core/Common/City_CManager.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_NamedRiver.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomEvent.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/Value_Manager.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/MapGen/Terrain_Builder.h"
+
+#include "Civ6/Src/GameCore/Shared/Utilities_WeightedVector.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/MapGen/Start_Positioner.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Pathfinder_Node.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Pathfinder_TwoLayer.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_DiplomacyBlackboard.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_GreatPeoplePoints.h"
+
+#include "Civ6/Src/GameCore/Shared/Base/Player_Heroes.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Improvements.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Player_Operations_Types.h"
+
+#include "Civ6/Src/GameCore/Interfaces/GameCore_Player_Reflection.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Stats.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Techs.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Trade.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Units.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_WMDs.h"
+
+#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerCulture_Reflection.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Trade_Graph.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Trade_Route.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Unit_CInstance.h"
+
+#include "Civ6/Src/GameCore/Core/Common/UnitCommands/Unit_Commands_BaseHandler.h"
+
+#include "Civ6/Src/GameCore/Core/Common/UnitCommands/Unit_Commands_Request.h"
+
+#include "Civ6/Src/GameCore/Shared/Base/Unit_Manager.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Placement.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Unit_RockBand.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Trade.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Modifier.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierDefinition.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Requirement.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_RequirementDefinition.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_RequirementSet.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_RequirementSetDefinition.h"
+
+#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
+
+#include "CivTech/Libs/Platform/Common/Platform_JobManager.h"
+
+#include "Civ6/Src/GameCore/Shared/GameSummary_DataProviders.h"
+
+#include "CivTech/Libs/FileSystem/Common/Path_Buffer.h"
+
+#include <chrono>
+
+#include <ctime>
+
+#include <map>
+
+#include <string>
+
+#include <tuple>
+
+using SummaryList = std::deque<GameCore::GameSummary::Object>;
+
+namespace Serialization {
 
 // Linux XP2 RVA 0x2a1f610
 OStream& operator<<(OStream& stream, const GameCore::GameSummary::Instance& value) {
@@ -47,274 +624,6 @@ IStream& operator>>(IStream& stream, GameCore::GameSummary::Instance& value) {
 
 } // namespace Serialization
 
-#include "WIP/ASL.Shared/Public/Emu/MSVC/ASL.MSVCXhash2012.h"
-#include "WIP/ASL.Shared/Public/Emu/MSVC/Override/unordered_map"
-#include "WIP/ASL.Shared/Public/Emu/MSVC/Override/unordered_set"
-#include "CivTech/Libs/String/Common/String_Base.h"
-#include "CivTech/Libs/String/Common/String_Buffer.h"
-#include "Civ6/Src/GameCore/XP2/Common/Configuration_Game.h"
-#include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
-#include "Civ6/Src/GameCore/XP2/Common/Combat_Results.h"
-#include "Civ6/Src/GameCore/XP2/Common/District_Instance.h"
-#include "Civ6/Src/GameCore/XP2/Common/Game_Religion.h"
-#include "Civ6/Src/GameCore/XP2/Common/Governor_Instance.h"
-#include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
-#include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Region.h"
-#include "Civ6/Src/GameCore/Core/Common/Core_Component.h"
-#include "Civ6/Src/GameCore/Core/Common/Core_Component_Container.h"
-#include "CivTech/Libs/DataVariant/Data_Variant.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/DiplomaticActions.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/CivKnowledge.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTree.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTreeData.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/BoostSupport.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/CityBuild.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/CultureAi.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/GameEffects.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/Tactical.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/Control_Contract.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/Diplomatic.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/DiplomaticState.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/Espionage.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/GlobalAi.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/GrandStrategic.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/Homeland.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/Utilities_ListManagement.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/Military.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/Operation.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/UnitPlanning_Manager.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/SiteEvaluator.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/Research.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/Targets.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/Trade.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/AiTypes.h"
-#include "Civ6/Src/GameCore/XP2/Common/BarbarianTribe_Instance.h"
-#include "Civ6/Src/GameCore/XP2/Common/BarbarianTribe_Manager.h"
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Ability.h"
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Instance.h"
-#include "Civ6/Src/GameCore/Shared/Utilities.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_BuildQueue.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_Culture.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_Districts.h"
-#include "Civ6/Src/GameCore/Core/Common/City_IInstance.h"
-#include "Civ6/Src/GameCore/Shared/Base/CityOperations/City_Operations_Build.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_Placement.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_Power.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_Resources.h"
-#include "Civ6/Src/GameCore/XP2/Common/Configuration_Player.h"
-#include "Civ6/Src/GameCore/XP2/Common/World_Congress.h"
-#include "Civ6/Src/GameCore/XP2/Common/World_Congress_Resolutions.h"
-#include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Boost.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civic.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_DiplomaticAction.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GoodyHut.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_HeroClass.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resource.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement_ValidResource.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Yield.h"
-#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Action.h"
-#include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Instance.h"
-#include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Item_Instance.h"
-#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_GameComponentID.h"
-#include "Civ6/Src/GameCore/XP2/Common/Emergency_Manager.h"
-#include "Civ6/Src/GameCore/XP2/Common/Formation_Instance.h"
-#include "Civ6/Src/GameCore/XP2/Common/FreeCities_Instance.h"
-#include "Civ6/Src/GameCore/Core/Common/Game_Capabilities.h"
-#include "Civ6/Src/GameCore/XP2/Common/Game_Climate.h"
-#include "Civ6/Src/GameCore/XP2/Common/Game_Diplomacy.h"
-#include "Civ6/Src/GameCore/XP2/Common/Game_Eras.h"
-#include "Civ6/Src/GameCore/XP2/Common/Game_GossipManager.h"
-#include "Civ6/Src/GameCore/Shared/Base/Game_HeroesManager.h"
-#include "Civ6/Src/GameCore/XP2/Common/Game_History_Moment.h"
-#include "Civ6/Src/GameCore/XP2/Common/Game_RandomEvents.h"
-#include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Area.h"
-#include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_Feature_Manager.h"
-#include "Civ6/Src/GameCore/Core/Common/Map_IInstance.h"
-#include "Civ6/Src/GameCore/Core/Common/Map_IInstance.inl"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.h"
-#include "Civ6/Src/GameCore/Core/Common/Plot_CityAttributes.h"
-#include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
-#include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_River_Manager.h"
-#include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_Sparse_Plot_Vector.h"
-#include "Civ6/Src/GameCore/Core/Common/MapGen/Map_StartRegion.h"
-#include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_Terrain_Manager.h"
-#include "Civ6/Src/GameCore/Core/Common/Map_UnitContainer.h"
-#include "Civ6/Src/GameCore/Shared/Signals.h"
-#include "Civ6/Src/GameCore/Core/Common/Messages/Messages_BaseMessage.h"
-#include "Civ6/Src/GameCore/Core/Common/Pathfinder_Instance.h"
-#include "Civ6/Src/GameCore/Core/Common/Pathfinder_NodeVector.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Cities.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Congress.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Culture.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Districts.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Influence.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Espionage.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Religion.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Resources.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Treasury.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
-#include "Civ6/Src/GameCore/Shared/Base/Quests_Manager.h"
-#include "Civ6/Src/GameCore/Shared/Random.h"
-#include "Civ6/Src/GameCore/Core/Common/Notifications/Notification_Instance.h"
-#include "Civ6/Src/GameCore/Core/Common/Notifications/Notification_Player.h"
-#include "Civ6/Src/GameCore/Shared/SharedParameters.h"
-#include "Civ6/Src/GameCore/XP2/Common/GameCoreTypes_Conversion.h"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Archaeology.h"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Espionage.h"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Experience.h"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_GreatPerson.h"
-#include "CivTech/Libs/AutoVariable/FAutoVariable.h"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Hero.h"
-#include "Civ6/Src/GameCore/Core/Common/Unit_IInstance.h"
-#include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_BaseHandler.h"
-#include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Queue.h"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Religion.h"
-#include "Civ6/Src/GameCore/Shared/Utilities_Queue.h"
-#include "Civ6/Src/GameCore/Shared/WorldBuilder_Value_Manager.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Modifiers_DynamicModifier.h"
-#include "CivTech/Libs/Math/Common/Math_Hex.h"
-#include "CivTech/Libs/Platform/MultiPlatform/Platform_TBBJobManager.h"
-#include "CivTech/Libs/Types/Types_BaseMath.h"
-#include "CivTech/Libs/Types/Types_FastDelegate.h"
-#include "CivTech/Libs/AutoVariable/FAutoArchive.h"
-#include "CivTech/Libs/String/Common/String_PaletteAllocator.h"
-#include "CivTech/Libs/String/Common/String_Basic.h"
-#include "CivTech/Libs/Types/Types_BlockAllocator.h"
-#include "CivTech/Libs/Types/Types_HashTable.h"
-#include "CivTech/Libs/Types/Types_BitField.h"
-#include "CivTech/Libs/Types/Types_Pair.h"
-#include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/MapChanges.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/Blackboard.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/Religious.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/Culture_GreatWorks.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/Economic.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/EspionageManager.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/InfluenceMap.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/Moves.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/OperationEvaluator.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/ReligiousManager.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/UnitProduction.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/VictoryStrategy.h"
-#include "Civ6/Src/GameCore/Shared/Base/BarbarianClans_Manager.h"
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Visibility_Instance.h"
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Instance.h"
-#include "Civ6/Src/GameCore/Core/Cache/Cache_System_EventStream_IComponentManager.h"
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Archaeology.h"
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Experience.h"
-#include "Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Manager.h"
-#include "Civ6/Src/GameCore/Core/Common/City_CInstance.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_Citizens.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_Combat.h"
-#include "Civ6/Src/GameCore/Core/Common/CityCommands/City_Commands_BaseHandler.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_Gold.h"
-#include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_BaseHandler.h"
-#include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_Request.h"
-#include "Civ6/Src/GameCore/XP2/Common/Configuration_Map.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Government.h"
-#include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
-#include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
-#include "CivTech/Libs/Platform/Common/Platform_Memory.h"
-#include "CivTech/Libs/Database/include/Database_Interfaces.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_ScoringLineItem.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_TurnPhase.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_Diplomacy_Types.h"
-#include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Session.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_Events.h"
-#include "Civ6/Src/GameCore/XP2/Common/Game_Archaeology.h"
-#include "Civ6/Src/GameCore/Core/Common/Autoplay_Manager.h"
-#include "Civ6/Src/GameCore/XP2/Common/Game_Culture.h"
-#include "Civ6/Src/GameCore/XP2/Common/Game_FalloutManager.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Gossip.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_NameManager.h"
-#include "Civ6/Src/GameCore/Core/Common/Context_Instance.h"
-#include "Civ6/Src/GameCore/XP2/Common/Game_Gossip_Occurrence.h"
-#include "Civ6/Src/GameCore/XP2/Common/Game_NationalParks.h"
-#include "Civ6/Src/GameCore/Shared/XP1/Game_SecretSocietyManager.h"
-#include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.h"
-#include "Civ6/Src/GameCore/Core/Common/Game_IInstance.h"
-#include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ILogging.h"
-#include "Civ6/Src/GameCore/XP2/Common/Improvement_Builder.h"
-#include "Civ6/Src/GameCore/XP2/Common/Improvement_Yields.h"
-#include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_EventManager.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Governors.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Governor.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GovernorPromotion.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GovernorPromotionCondition.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Era.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_SecretSociety.h"
-#include "Civ6/Src/GameCore/Shared/Reporting_Notification.h"
-#include "Civ6/Src/GameCore/Shared/Reporting_Event.h"
-#include "Civ6/Src/GameCore/Shared/Reporting_Value.h"
-#include "Civ6/Src/GameCore/XP2/Common/Game_Stats.h"
-#include "Civ6/Src/GameCore/XP2/Common/Game_Techs.h"
-#include "Civ6/Src/GameCore/XP2/Common/Game_VictoryManager.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_IUtility.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.h"
-#include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Continent.h"
-#include "Civ6/Src/GameCore/XP2/Common/MapGen/MapAnalysis.h"
-#include "Civ6/Src/GameCore/Core/Common/Map_Utility.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_Plot_Reflection.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Types.h"
-#include "Civ6/Src/GameCore/Core/Common/City_CManager.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_NamedRiver.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomEvent.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/Value_Manager.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.h"
-#include "Civ6/Src/GameCore/XP2/Common/MapGen/Terrain_Builder.h"
-#include "Civ6/Src/GameCore/Shared/Utilities_WeightedVector.h"
-#include "Civ6/Src/GameCore/XP2/Common/MapGen/Start_Positioner.h"
-#include "Civ6/Src/GameCore/Core/Common/Pathfinder_Node.h"
-#include "Civ6/Src/GameCore/Core/Common/Pathfinder_TwoLayer.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_DiplomacyBlackboard.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_GreatPeoplePoints.h"
-#include "Civ6/Src/GameCore/Shared/Base/Player_Heroes.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Improvements.h"
-#include "Civ6/Src/GameCore/Core/Common/Player_Operations_Types.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_Player_Reflection.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Stats.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Techs.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Trade.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Units.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_WMDs.h"
-#include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerCulture_Reflection.h"
-#include "Civ6/Src/GameCore/XP2/Common/Trade_Graph.h"
-#include "Civ6/Src/GameCore/XP2/Common/Trade_Route.h"
-#include "Civ6/Src/GameCore/Core/Common/Unit_CInstance.h"
-#include "Civ6/Src/GameCore/Core/Common/UnitCommands/Unit_Commands_BaseHandler.h"
-#include "Civ6/Src/GameCore/Core/Common/UnitCommands/Unit_Commands_Request.h"
-#include "Civ6/Src/GameCore/Shared/Base/Unit_Manager.h"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Placement.h"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_RockBand.h"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Trade.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Modifier.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierDefinition.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Requirement.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_RequirementDefinition.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_RequirementSet.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_RequirementSetDefinition.h"
-#include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
-#include "CivTech/Libs/Platform/Common/Platform_JobManager.h"
-
 // (conversion instantiation removed)
 
 namespace GameCore::GameSummary {
@@ -322,177 +631,6 @@ namespace GameCore::GameSummary {
 // Linux XP2 RVA 0x2a21ee0
 Instance::Instance(GameCore::Game::Instance * pkParent)
     : m_pkParent(pkParent), m_bTransferredData(false) {}
-
-} // namespace GameCore::GameSummary
-
-#include "Civ6/Src/GameCore/Shared/GameSummary_DataProviders.h"
-#include "CivTech/Libs/FileSystem/Common/Path_Buffer.h"
-
-#include <chrono>
-#include <ctime>
-#include <map>
-#include <string>
-#include <tuple>
-
-namespace GameCore::GameSummary {
-
-// Linux XP2 RVA 0x2a1f6b0
-void Instance::InternalUpdateDataSetReferences(bool bFullCreate) {
-    using CollectionType = Shared::GameSummaryRepository::CollectionType;
-    using DataSetMapType = std::map<std::uint64_t,
-        std::tuple<DataSetType *, std::string, std::string, std::string, bool,
-                   CollectionType>>;
-    std::MSVC2012::hash<std::string> hasher;
-
-    m_CultureDataSet = Shared::GameSummaryRepository::InvalidDataSet;
-    m_TotalGoldDataSet = Shared::GameSummaryRepository::InvalidDataSet;
-    m_TotalCitiesBuiltDataSet = Shared::GameSummaryRepository::InvalidDataSet;
-    m_TotalDistrictsBuiltDataSet = Shared::GameSummaryRepository::InvalidDataSet;
-    m_TotalWondersBuiltDataSet = Shared::GameSummaryRepository::InvalidDataSet;
-    m_TotalBuildingsBuiltDataSet = Shared::GameSummaryRepository::InvalidDataSet;
-    m_TotalCitiesCapturedDataSet = Shared::GameSummaryRepository::InvalidDataSet;
-    m_TotalCitiesLostDataSet = Shared::GameSummaryRepository::InvalidDataSet;
-    m_TotalCitiesDestroyedDataSet = Shared::GameSummaryRepository::InvalidDataSet;
-    m_TotalWarsDeclaredDataSet = Shared::GameSummaryRepository::InvalidDataSet;
-    m_TotalWarsAgainstPlayerDataSet = Shared::GameSummaryRepository::InvalidDataSet;
-    m_TotalWarsWonDataSet = Shared::GameSummaryRepository::InvalidDataSet;
-    m_TotalCombatsDataSet = Shared::GameSummaryRepository::InvalidDataSet;
-    m_TotalUnitsDestroyedDataSet = Shared::GameSummaryRepository::InvalidDataSet;
-    m_TotalPlayerUnitsDestroyedDataSet = Shared::GameSummaryRepository::InvalidDataSet;
-    m_TotalReligionsFoundedDataSet = Shared::GameSummaryRepository::InvalidDataSet;
-    m_TotalPantheonsFoundedDataSet = Shared::GameSummaryRepository::InvalidDataSet;
-    m_GreatPeopleEarnedDataSet = Shared::GameSummaryRepository::InvalidDataSet;
-    m_ScorePerTurnDataSet = Shared::GameSummaryRepository::InvalidDataSet;
-    m_SciencePerTurnDataSet = Shared::GameSummaryRepository::InvalidDataSet;
-    m_FaithPerTurnDataSet = Shared::GameSummaryRepository::InvalidDataSet;
-    m_EraScorePerTurnDataSet = Shared::GameSummaryRepository::InvalidDataSet;
-    m_TotalGovernorsDataSet = Shared::GameSummaryRepository::InvalidDataSet;
-    m_TotalGovernorTitlesDataSet = Shared::GameSummaryRepository::InvalidDataSet;
-
-    DataSetMapType memberMap = {
-        std::make_pair(hasher("REPLAYDATASET_CULTURE"),
-            std::make_tuple(&m_CultureDataSet, "REPLAYDATASET_CULTURE",
-                "LOC_HOF_GRAPH_PLAYER_CULTURE", "", true,
-                CollectionType::DATA_TOTAL)),
-        std::make_pair(hasher("REPLAYDATASET_TOTALGOLD"),
-            std::make_tuple(&m_TotalGoldDataSet, "REPLAYDATASET_TOTALGOLD",
-                "LOC_HOF_GRAPH_PLAYER_GOLD", "", true,
-                CollectionType::DATA_TOTAL)),
-        std::make_pair(hasher("REPLAYDATASET_TOTALCITIESBUILT"),
-            std::make_tuple(&m_TotalCitiesBuiltDataSet, "REPLAYDATASET_TOTALCITIESBUILT",
-                "LOC_HOF_GRAPH_PLAYER_CITIES_FOUNDED", "", true,
-                CollectionType::DATA_DELTA)),
-        std::make_pair(hasher("REPLAYDATASET_TOTALDISTRICTSBUILT"),
-            std::make_tuple(&m_TotalDistrictsBuiltDataSet, "REPLAYDATASET_TOTALDISTRICTSBUILT",
-                "LOC_HOF_GRAPH_PLAYER_DISTRICTS", "", true,
-                CollectionType::DATA_DELTA)),
-        std::make_pair(hasher("REPLAYDATASET_TOTALWONDERSBUILT"),
-            std::make_tuple(&m_TotalWondersBuiltDataSet, "REPLAYDATASET_TOTALWONDERSBUILT",
-                "LOC_HOF_GRAPH_PLAYER_WONDERS", "", true,
-                CollectionType::DATA_DELTA)),
-        std::make_pair(hasher("REPLAYDATASET_TOTALBUILDINGSBUILT"),
-            std::make_tuple(&m_TotalBuildingsBuiltDataSet, "REPLAYDATASET_TOTALBUILDINGSBUILT",
-                "LOC_HOF_GRAPH_PLAYER_BUILDINGS", "", true,
-                CollectionType::DATA_DELTA)),
-        std::make_pair(hasher("REPLAYDATASET_TOTALCITIESCAPTURED"),
-            std::make_tuple(&m_TotalCitiesCapturedDataSet, "REPLAYDATASET_TOTALCITIESCAPTURED",
-                "LOC_HOF_GRAPH_PLAYER_CITIES_CAPTURED", "", true,
-                CollectionType::DATA_DELTA)),
-        std::make_pair(hasher("REPLAYDATASET_TOTALCITIESLOST"),
-            std::make_tuple(&m_TotalCitiesLostDataSet, "REPLAYDATASET_TOTALCITIESLOST",
-                "LOC_HOF_GRAPH_PLAYER_CITIES_LOST", "", true,
-                CollectionType::DATA_DELTA)),
-        std::make_pair(hasher("REPLAYDATASET_TOTALCITIESDESTROYED"),
-            std::make_tuple(&m_TotalCitiesDestroyedDataSet, "REPLAYDATASET_TOTALCITIESDESTROYED",
-                "LOC_REPLAYDATASET_TOTALCITIESDESTROYED_NAME", "", true,
-                CollectionType::DATA_DELTA)),
-        std::make_pair(hasher("REPLAYDATASET_TOTALWARSDECLARED"),
-            std::make_tuple(&m_TotalWarsDeclaredDataSet, "REPLAYDATASET_TOTALWARSDECLARED",
-                "LOC_HOF_GRAPH_PLAYER_WARS_DECLARED", "", true,
-                CollectionType::DATA_DELTA)),
-        std::make_pair(hasher("REPLAYDATASET_TOTALWARSAGAINSTPLAYER"),
-            std::make_tuple(&m_TotalWarsAgainstPlayerDataSet, "REPLAYDATASET_TOTALWARSAGAINSTPLAYER",
-                "LOC_HOF_GRAPH_PLAYER_WARS_RECEIVED", "", true,
-                CollectionType::DATA_DELTA)),
-        std::make_pair(hasher("REPLAYDATASET_TOTALWARSWON"),
-            std::make_tuple(&m_TotalWarsWonDataSet, "REPLAYDATASET_TOTALWARSWON",
-                "LOC_REPLAYDATASET_TOTALWARSWON_NAME", "", false,
-                CollectionType::DATA_DELTA)),
-        std::make_pair(hasher("REPLAYDATASET_TOTALCOMBATS"),
-            std::make_tuple(&m_TotalCombatsDataSet, "REPLAYDATASET_TOTALCOMBATS",
-                "LOC_HOF_GRAPH_PLAYER_COMBATS", "", true,
-                CollectionType::DATA_DELTA)),
-        std::make_pair(hasher("REPLAYDATASET_TOTALUNITSDESTROYED"),
-            std::make_tuple(&m_TotalUnitsDestroyedDataSet, "REPLAYDATASET_TOTALUNITSDESTROYED",
-                "LOC_HOF_GRAPH_PLAYER_UNITS_KILLED", "", true,
-                CollectionType::DATA_DELTA)),
-        std::make_pair(hasher("REPLAYDATASET_TOTALPLAYERUNITSDESTROYED"),
-            std::make_tuple(&m_TotalPlayerUnitsDestroyedDataSet, "REPLAYDATASET_TOTALPLAYERUNITSDESTROYED",
-                "LOC_HOF_GRAPH_PLAYER_UNITS_LOST", "", true,
-                CollectionType::DATA_DELTA)),
-        std::make_pair(hasher("REPLAYDATASET_TOTALRELIGIONSFOUNDED"),
-            std::make_tuple(&m_TotalReligionsFoundedDataSet, "REPLAYDATASET_TOTALRELIGIONSFOUNDED",
-                "LOC_REPLAYDATASET_TOTALRELIGIONSFOUNDED_NAME", "", true,
-                CollectionType::DATA_DELTA)),
-        std::make_pair(hasher("REPLAYDATASET_TOTALPANTHEONSFOUNDED"),
-            std::make_tuple(&m_TotalPantheonsFoundedDataSet, "REPLAYDATASET_TOTALPANTHEONSFOUNDED",
-                "LOC_REPLAYDATASET_TOTALPANTHEONSFOUNDED_NAME", "", false,
-                CollectionType::DATA_DELTA)),
-        std::make_pair(hasher("REPLAYDATASET_GREATPEOPLEEARNED"),
-            std::make_tuple(&m_GreatPeopleEarnedDataSet, "REPLAYDATASET_GREATPEOPLEEARNED",
-                "LOC_HOF_GRAPH_PLAYER_GREAT_PEOPLE", "", true,
-                CollectionType::DATA_DELTA)),
-        std::make_pair(hasher("REPLAYDATASET_SCOREPERTURN"),
-            std::make_tuple(&m_ScorePerTurnDataSet, "REPLAYDATASET_SCOREPERTURN",
-                "LOC_HOF_GRAPH_PLAYER_SCORE", "", true,
-                CollectionType::DATA_TOTAL)),
-        std::make_pair(hasher("REPLAYDATASET_SCIENCEPERTURN"),
-            std::make_tuple(&m_SciencePerTurnDataSet, "REPLAYDATASET_SCIENCEPERTURN",
-                "LOC_HOF_GRAPH_PLAYER_SCIENCE", "", true,
-                CollectionType::DATA_TOTAL)),
-        std::make_pair(hasher("REPLAYDATASET_FAITHPERTURN"),
-            std::make_tuple(&m_FaithPerTurnDataSet, "REPLAYDATASET_FAITHPERTURN",
-                "LOC_HOF_GRAPH_PLAYER_FAITH", "", true,
-                CollectionType::DATA_TOTAL)),
-        std::make_pair(hasher("REPLAYDATASET_ERASCORE"),
-            std::make_tuple(&m_EraScorePerTurnDataSet, "REPLAYDATASET_ERASCORE",
-                "LOC_HOF_GRAPH_PLAYER_ERASCORE", "", true,
-                CollectionType::DATA_TOTAL)),
-        std::make_pair(hasher("REPLAYDATASET_GOVERNORS"),
-            std::make_tuple(&m_TotalGovernorsDataSet, "REPLAYDATASET_GOVERNORS",
-                "LOC_REPLAYDATASET_GOVERNORS_NAME", "", true,
-                CollectionType::DATA_DELTA)),
-        std::make_pair(hasher("REPLAYDATASET_GOVERNORTITLES"),
-            std::make_tuple(&m_TotalGovernorTitlesDataSet, "REPLAYDATASET_GOVERNORTITLES",
-                "LOC_REPLAYDATASET_GOVERNORTITLES_NAME", "", true,
-                CollectionType::DATA_DELTA))
-    };
-
-    if (!bFullCreate) {
-        uint dataSetLength = m_OldRepository.GetDataSetCount();
-        for (uint dataSetIdx = 0; dataSetIdx < dataSetLength; ++dataSetIdx) {
-            const char * dataSetName = m_OldRepository.GetDataSetName(dataSetIdx);
-            auto findMember = memberMap.find(hasher(std::string(dataSetName)));
-            if (findMember != memberMap.end()) {
-                auto& setDetails = findMember->second;
-                if (m_OldRepository.UpdateDataSetDisplayInfo(
-                        dataSetIdx, std::get<2>(setDetails),
-                        std::get<3>(setDetails), std::get<4>(setDetails),
-                        std::get<5>(setDetails)))
-                    *std::get<0>(setDetails) = dataSetIdx;
-            }
-        }
-    }
-
-    for (auto createSet : memberMap) {
-        auto& setDetails = createSet.second;
-        if (*std::get<0>(setDetails) == Shared::GameSummaryRepository::InvalidDataSet)
-            *std::get<0>(setDetails) = m_OldRepository.AddDataSet(
-                std::get<1>(setDetails), std::get<2>(setDetails),
-                std::get<3>(setDetails), std::get<4>(setDetails),
-                std::get<5>(setDetails));
-    }
-}
 
 // Linux XP2 RVA 0x2a21f40
 void Instance::Initialize() {
@@ -595,6 +733,66 @@ void Instance::InitializeExistingGame() {
     if (player.IsParticipant() && player.WasEverAlive()) bAlive = player.IsAlive();
     if (bAlive && m_pkParent->GetVictoryManager().GetWinningTeam() == TeamTypes::NO_TEAM) return;
     TransferDataToHallofFame();
+}
+
+// Linux XP2 RVA 0x2a23a70
+void Instance::Uninitialize() {
+    auto& types = Registry<IDataProvider>::GetTypes();
+    for (auto& type : types) type->Shutdown();
+    for (auto& handle : m_SignalHandles) handle.Unsubscribe();
+    m_OldRepository.ClearDataSets();
+}
+
+int Instance::GetPlayerObjectId(PlayerTypes player) {
+    const Player::ComponentID component(player, 0, Player::ComponentID::PLAYER);
+    const auto id = m_Repository.FindObjectId("Player", PlayerTypes(-1), nullptr, component, -1, nullptr);
+    if (id) return id;
+    return m_Repository.CreateObject("Player", PlayerTypes(-1), nullptr, component, -1, nullptr, nullptr);
+}
+
+int Instance::GetCityObjectId(const City::Instance& city) {
+    const auto component = city.GetComponentID();
+    const auto id = m_Repository.FindFirstObjectId("City", city.GetOwner(), component, nullptr);
+    if (id) return id;
+    GetPlayerObjectId(city.GetOwner());
+    return m_Repository.CreateObject("City", city.GetOwner(), city.GetName(), component,
+                                     city.GetPlot()->GetIndex(), nullptr, nullptr);
+}
+
+int Instance::GetReligionObjectId(ReligionTypes type) {
+    if (Context::Globals::GetGame()) {
+        const auto* religion = Game::Religion::Get().GetReligion(type);
+        if (religion) {
+            const auto& owner = religion->m_eFounder;
+            const Player::ComponentID component(owner, static_cast<uint>(type), Player::ComponentID::GAME_RELIGION);
+            const auto id = m_Repository.FindFirstObjectId("Religion", owner, component, nullptr);
+            if (id) return id;
+            GetPlayerObjectId(owner);
+            return m_Repository.CreateObject("Religion", owner, religion->GetName().c_str(), component, -1, nullptr, nullptr);
+        }
+    }
+    return 0;
+}
+
+} // namespace GameCore::GameSummary
+
+// Linux XP2 RVA 0x2a25ac0
+template std::deque<GameCore::GameSummary::Object>::deque(const SummaryList&);
+
+namespace GameCore::GameSummary {
+
+// Linux XP2 RVA 0x2a22890
+void Instance::Listen(GameCore::Message::Handle handle) {
+    m_SignalHandles.push_back(std::move(handle));
+}
+
+// Linux XP2 RVA 0x2a23da0
+void Instance::ResolveObjectName(const GameCore::GameSummary::Object & object, std::string & name) {
+    if (!object.Type.matches("City")) return;
+    const auto eOwner = object.OwnerPlayer;
+    const Player::ComponentID cityId = object.ComponentId;
+    const auto* pCity = Context::Globals::GetPlayer(eOwner).GetCities().Find(cityId.GetID());
+    if (pCity && pCity->GetName()) name = pCity->GetName();
 }
 
 // Linux XP2 RVA 0x2a22b70
@@ -768,13 +966,167 @@ void Instance::TransferDataToHallofFame() {
     pHallofFame->FinishedGameTransfer();
 }
 
-// Linux XP2 RVA 0x2a23da0
-void Instance::ResolveObjectName(const GameCore::GameSummary::Object & object, std::string & name) {
-    if (!object.Type.matches("City")) return;
-    const auto eOwner = object.OwnerPlayer;
-    const Player::ComponentID cityId = object.ComponentId;
-    const auto* pCity = Context::Globals::GetPlayer(eOwner).GetCities().Find(cityId.GetID());
-    if (pCity && pCity->GetName()) name = pCity->GetName();
+// Linux XP2 RVA 0x2a1f6b0
+void Instance::InternalUpdateDataSetReferences(bool bFullCreate) {
+    using CollectionType = Shared::GameSummaryRepository::CollectionType;
+    using DataSetMapType = std::map<std::uint64_t,
+        std::tuple<DataSetType *, std::string, std::string, std::string, bool,
+                   CollectionType>>;
+    std::MSVC2012::hash<std::string> hasher;
+
+    m_CultureDataSet = Shared::GameSummaryRepository::InvalidDataSet;
+    m_TotalGoldDataSet = Shared::GameSummaryRepository::InvalidDataSet;
+    m_TotalCitiesBuiltDataSet = Shared::GameSummaryRepository::InvalidDataSet;
+    m_TotalDistrictsBuiltDataSet = Shared::GameSummaryRepository::InvalidDataSet;
+    m_TotalWondersBuiltDataSet = Shared::GameSummaryRepository::InvalidDataSet;
+    m_TotalBuildingsBuiltDataSet = Shared::GameSummaryRepository::InvalidDataSet;
+    m_TotalCitiesCapturedDataSet = Shared::GameSummaryRepository::InvalidDataSet;
+    m_TotalCitiesLostDataSet = Shared::GameSummaryRepository::InvalidDataSet;
+    m_TotalCitiesDestroyedDataSet = Shared::GameSummaryRepository::InvalidDataSet;
+    m_TotalWarsDeclaredDataSet = Shared::GameSummaryRepository::InvalidDataSet;
+    m_TotalWarsAgainstPlayerDataSet = Shared::GameSummaryRepository::InvalidDataSet;
+    m_TotalWarsWonDataSet = Shared::GameSummaryRepository::InvalidDataSet;
+    m_TotalCombatsDataSet = Shared::GameSummaryRepository::InvalidDataSet;
+    m_TotalUnitsDestroyedDataSet = Shared::GameSummaryRepository::InvalidDataSet;
+    m_TotalPlayerUnitsDestroyedDataSet = Shared::GameSummaryRepository::InvalidDataSet;
+    m_TotalReligionsFoundedDataSet = Shared::GameSummaryRepository::InvalidDataSet;
+    m_TotalPantheonsFoundedDataSet = Shared::GameSummaryRepository::InvalidDataSet;
+    m_GreatPeopleEarnedDataSet = Shared::GameSummaryRepository::InvalidDataSet;
+    m_ScorePerTurnDataSet = Shared::GameSummaryRepository::InvalidDataSet;
+    m_SciencePerTurnDataSet = Shared::GameSummaryRepository::InvalidDataSet;
+    m_FaithPerTurnDataSet = Shared::GameSummaryRepository::InvalidDataSet;
+    m_EraScorePerTurnDataSet = Shared::GameSummaryRepository::InvalidDataSet;
+    m_TotalGovernorsDataSet = Shared::GameSummaryRepository::InvalidDataSet;
+    m_TotalGovernorTitlesDataSet = Shared::GameSummaryRepository::InvalidDataSet;
+
+    DataSetMapType memberMap = {
+        std::make_pair(hasher("REPLAYDATASET_CULTURE"),
+            std::make_tuple(&m_CultureDataSet, "REPLAYDATASET_CULTURE",
+                "LOC_HOF_GRAPH_PLAYER_CULTURE", "", true,
+                CollectionType::DATA_TOTAL)),
+        std::make_pair(hasher("REPLAYDATASET_TOTALGOLD"),
+            std::make_tuple(&m_TotalGoldDataSet, "REPLAYDATASET_TOTALGOLD",
+                "LOC_HOF_GRAPH_PLAYER_GOLD", "", true,
+                CollectionType::DATA_TOTAL)),
+        std::make_pair(hasher("REPLAYDATASET_TOTALCITIESBUILT"),
+            std::make_tuple(&m_TotalCitiesBuiltDataSet, "REPLAYDATASET_TOTALCITIESBUILT",
+                "LOC_HOF_GRAPH_PLAYER_CITIES_FOUNDED", "", true,
+                CollectionType::DATA_DELTA)),
+        std::make_pair(hasher("REPLAYDATASET_TOTALDISTRICTSBUILT"),
+            std::make_tuple(&m_TotalDistrictsBuiltDataSet, "REPLAYDATASET_TOTALDISTRICTSBUILT",
+                "LOC_HOF_GRAPH_PLAYER_DISTRICTS", "", true,
+                CollectionType::DATA_DELTA)),
+        std::make_pair(hasher("REPLAYDATASET_TOTALWONDERSBUILT"),
+            std::make_tuple(&m_TotalWondersBuiltDataSet, "REPLAYDATASET_TOTALWONDERSBUILT",
+                "LOC_HOF_GRAPH_PLAYER_WONDERS", "", true,
+                CollectionType::DATA_DELTA)),
+        std::make_pair(hasher("REPLAYDATASET_TOTALBUILDINGSBUILT"),
+            std::make_tuple(&m_TotalBuildingsBuiltDataSet, "REPLAYDATASET_TOTALBUILDINGSBUILT",
+                "LOC_HOF_GRAPH_PLAYER_BUILDINGS", "", true,
+                CollectionType::DATA_DELTA)),
+        std::make_pair(hasher("REPLAYDATASET_TOTALCITIESCAPTURED"),
+            std::make_tuple(&m_TotalCitiesCapturedDataSet, "REPLAYDATASET_TOTALCITIESCAPTURED",
+                "LOC_HOF_GRAPH_PLAYER_CITIES_CAPTURED", "", true,
+                CollectionType::DATA_DELTA)),
+        std::make_pair(hasher("REPLAYDATASET_TOTALCITIESLOST"),
+            std::make_tuple(&m_TotalCitiesLostDataSet, "REPLAYDATASET_TOTALCITIESLOST",
+                "LOC_HOF_GRAPH_PLAYER_CITIES_LOST", "", true,
+                CollectionType::DATA_DELTA)),
+        std::make_pair(hasher("REPLAYDATASET_TOTALCITIESDESTROYED"),
+            std::make_tuple(&m_TotalCitiesDestroyedDataSet, "REPLAYDATASET_TOTALCITIESDESTROYED",
+                "LOC_REPLAYDATASET_TOTALCITIESDESTROYED_NAME", "", true,
+                CollectionType::DATA_DELTA)),
+        std::make_pair(hasher("REPLAYDATASET_TOTALWARSDECLARED"),
+            std::make_tuple(&m_TotalWarsDeclaredDataSet, "REPLAYDATASET_TOTALWARSDECLARED",
+                "LOC_HOF_GRAPH_PLAYER_WARS_DECLARED", "", true,
+                CollectionType::DATA_DELTA)),
+        std::make_pair(hasher("REPLAYDATASET_TOTALWARSAGAINSTPLAYER"),
+            std::make_tuple(&m_TotalWarsAgainstPlayerDataSet, "REPLAYDATASET_TOTALWARSAGAINSTPLAYER",
+                "LOC_HOF_GRAPH_PLAYER_WARS_RECEIVED", "", true,
+                CollectionType::DATA_DELTA)),
+        std::make_pair(hasher("REPLAYDATASET_TOTALWARSWON"),
+            std::make_tuple(&m_TotalWarsWonDataSet, "REPLAYDATASET_TOTALWARSWON",
+                "LOC_REPLAYDATASET_TOTALWARSWON_NAME", "", false,
+                CollectionType::DATA_DELTA)),
+        std::make_pair(hasher("REPLAYDATASET_TOTALCOMBATS"),
+            std::make_tuple(&m_TotalCombatsDataSet, "REPLAYDATASET_TOTALCOMBATS",
+                "LOC_HOF_GRAPH_PLAYER_COMBATS", "", true,
+                CollectionType::DATA_DELTA)),
+        std::make_pair(hasher("REPLAYDATASET_TOTALUNITSDESTROYED"),
+            std::make_tuple(&m_TotalUnitsDestroyedDataSet, "REPLAYDATASET_TOTALUNITSDESTROYED",
+                "LOC_HOF_GRAPH_PLAYER_UNITS_KILLED", "", true,
+                CollectionType::DATA_DELTA)),
+        std::make_pair(hasher("REPLAYDATASET_TOTALPLAYERUNITSDESTROYED"),
+            std::make_tuple(&m_TotalPlayerUnitsDestroyedDataSet, "REPLAYDATASET_TOTALPLAYERUNITSDESTROYED",
+                "LOC_HOF_GRAPH_PLAYER_UNITS_LOST", "", true,
+                CollectionType::DATA_DELTA)),
+        std::make_pair(hasher("REPLAYDATASET_TOTALRELIGIONSFOUNDED"),
+            std::make_tuple(&m_TotalReligionsFoundedDataSet, "REPLAYDATASET_TOTALRELIGIONSFOUNDED",
+                "LOC_REPLAYDATASET_TOTALRELIGIONSFOUNDED_NAME", "", true,
+                CollectionType::DATA_DELTA)),
+        std::make_pair(hasher("REPLAYDATASET_TOTALPANTHEONSFOUNDED"),
+            std::make_tuple(&m_TotalPantheonsFoundedDataSet, "REPLAYDATASET_TOTALPANTHEONSFOUNDED",
+                "LOC_REPLAYDATASET_TOTALPANTHEONSFOUNDED_NAME", "", false,
+                CollectionType::DATA_DELTA)),
+        std::make_pair(hasher("REPLAYDATASET_GREATPEOPLEEARNED"),
+            std::make_tuple(&m_GreatPeopleEarnedDataSet, "REPLAYDATASET_GREATPEOPLEEARNED",
+                "LOC_HOF_GRAPH_PLAYER_GREAT_PEOPLE", "", true,
+                CollectionType::DATA_DELTA)),
+        std::make_pair(hasher("REPLAYDATASET_SCOREPERTURN"),
+            std::make_tuple(&m_ScorePerTurnDataSet, "REPLAYDATASET_SCOREPERTURN",
+                "LOC_HOF_GRAPH_PLAYER_SCORE", "", true,
+                CollectionType::DATA_TOTAL)),
+        std::make_pair(hasher("REPLAYDATASET_SCIENCEPERTURN"),
+            std::make_tuple(&m_SciencePerTurnDataSet, "REPLAYDATASET_SCIENCEPERTURN",
+                "LOC_HOF_GRAPH_PLAYER_SCIENCE", "", true,
+                CollectionType::DATA_TOTAL)),
+        std::make_pair(hasher("REPLAYDATASET_FAITHPERTURN"),
+            std::make_tuple(&m_FaithPerTurnDataSet, "REPLAYDATASET_FAITHPERTURN",
+                "LOC_HOF_GRAPH_PLAYER_FAITH", "", true,
+                CollectionType::DATA_TOTAL)),
+        std::make_pair(hasher("REPLAYDATASET_ERASCORE"),
+            std::make_tuple(&m_EraScorePerTurnDataSet, "REPLAYDATASET_ERASCORE",
+                "LOC_HOF_GRAPH_PLAYER_ERASCORE", "", true,
+                CollectionType::DATA_TOTAL)),
+        std::make_pair(hasher("REPLAYDATASET_GOVERNORS"),
+            std::make_tuple(&m_TotalGovernorsDataSet, "REPLAYDATASET_GOVERNORS",
+                "LOC_REPLAYDATASET_GOVERNORS_NAME", "", true,
+                CollectionType::DATA_DELTA)),
+        std::make_pair(hasher("REPLAYDATASET_GOVERNORTITLES"),
+            std::make_tuple(&m_TotalGovernorTitlesDataSet, "REPLAYDATASET_GOVERNORTITLES",
+                "LOC_REPLAYDATASET_GOVERNORTITLES_NAME", "", true,
+                CollectionType::DATA_DELTA))
+    };
+
+    if (!bFullCreate) {
+        uint dataSetLength = m_OldRepository.GetDataSetCount();
+        for (uint dataSetIdx = 0; dataSetIdx < dataSetLength; ++dataSetIdx) {
+            const char * dataSetName = m_OldRepository.GetDataSetName(dataSetIdx);
+            auto findMember = memberMap.find(hasher(std::string(dataSetName)));
+            if (findMember != memberMap.end()) {
+                auto& setDetails = findMember->second;
+                if (m_OldRepository.UpdateDataSetDisplayInfo(
+                        dataSetIdx, std::get<2>(setDetails),
+                        std::get<3>(setDetails), std::get<4>(setDetails),
+                        std::get<5>(setDetails)))
+                    *std::get<0>(setDetails) = dataSetIdx;
+            }
+        }
+    }
+
+    for (auto createSet : memberMap) {
+        auto& setDetails = createSet.second;
+        if (*std::get<0>(setDetails) == Shared::GameSummaryRepository::InvalidDataSet)
+            *std::get<0>(setDetails) = m_OldRepository.AddDataSet(
+                std::get<1>(setDetails), std::get<2>(setDetails),
+                std::get<3>(setDetails), std::get<4>(setDetails),
+                std::get<5>(setDetails));
+    }
+}
+
+// Linux XP2 RVA 0x2a23e70
+GameCore::FixedPoint Instance::SumTurnDataForPlayer(GameCore::PlayerTypes player, uint turn, GameCore::GameSummary::DataSetType dataSet) const {
+    return m_OldRepository.SumTurnDataForPlayer(dataSet, unsigned(player), turn);
 }
 
 // Linux XP2 RVA 0x2a23e90
@@ -804,6 +1156,13 @@ void Instance::GatherPerTurnPlayerStatistics(uint turn, const GameCore::Player::
     m_OldRepository.SetDataSetValue(m_EraScorePerTurnDataSet, uint(ePlayer), turn, iEraScore);
 }
 
+// Linux XP2 RVA 0x2a240e0
+void Instance::OnCityBuilt(GameCore::City::Instance * city) {
+    const uint turn = m_pkParent->GetCurrentGameTurn();
+    if (m_pkParent && city && turn == city->GetTurnCityFounded())
+        m_OldRepository.AddValueToDataSet(m_TotalCitiesBuiltDataSet, uint(city->GetOwner()), turn, 1);
+}
+
 // Linux XP2 RVA 0x2a24160
 void Instance::OnBuildingConstructed(GameCore::City::Instance * city, GameCore::BuildingTypes constructedBuilding, int plotIndex, bool originalConstruction) {
     if (!m_pkParent || !city || !originalConstruction) return;
@@ -825,6 +1184,18 @@ void Instance::OnCityConquered(GameCore::PlayerTypes previousOwner, const GameCo
     const uint turn = m_pkParent->GetCurrentGameTurn();
     m_OldRepository.AddValueToDataSet(m_TotalCitiesCapturedDataSet, uint(city->GetOwner()), turn, 1);
     m_OldRepository.AddValueToDataSet(m_TotalCitiesLostDataSet, uint(previousOwner), turn, 1);
+}
+
+// Linux XP2 RVA 0x2a24360
+void Instance::OnCityLiberated(GameCore::PlayerTypes liberator, const GameCore::City::Instance * city) {
+    if (m_pkParent && city)
+        m_OldRepository.AddValueToDataSet(m_TotalCitiesLostDataSet, uint(city->GetOwner()), m_pkParent->GetCurrentGameTurn(), -1);
+}
+
+// Linux XP2 RVA 0x2a243d0
+void Instance::OnCityRazed(GameCore::PlayerTypes previousOwner, const GameCore::City::Instance * city) {
+    if (m_pkParent && city)
+        m_OldRepository.AddValueToDataSet(m_TotalCitiesDestroyedDataSet, uint(previousOwner), m_pkParent->GetCurrentGameTurn(), 1);
 }
 
 // Linux XP2 RVA 0x2a24440
@@ -859,98 +1230,6 @@ void Instance::OnCombatOccurred(const GameCore::Combat::Results & combatResult) 
     }
 }
 
-// The new name goes into a copy of the list, so it is lost.
-// Linux XP2 RVA 0x2a24850
-void Instance::OnCityNameChanged(const GameCore::City::Instance & city) {
-    auto objects = m_Repository.GetObjects();
-    for (auto& object : objects) {
-        if (object.Type.matches("City") && object.ComponentId == city.GetComponentID())
-            object.Name = m_Repository.PoolString(city.GetName());
-    }
-}
-
-// Linux XP2 RVA 0x2a23a70
-void Instance::Uninitialize() {
-    auto& types = Registry<IDataProvider>::GetTypes();
-    for (auto& type : types) type->Shutdown();
-    for (auto& handle : m_SignalHandles) handle.Unsubscribe();
-    m_OldRepository.ClearDataSets();
-}
-
-// Linux XP2 RVA 0x2a23e70
-GameCore::FixedPoint Instance::SumTurnDataForPlayer(GameCore::PlayerTypes player, uint turn, GameCore::GameSummary::DataSetType dataSet) const {
-    return m_OldRepository.SumTurnDataForPlayer(dataSet, unsigned(player), turn);
-}
-
-} // namespace GameCore::GameSummary
-
-
-namespace GameCore::GameSummary {
-
-int Instance::GetPlayerObjectId(PlayerTypes player) {
-    const Player::ComponentID component(player, 0, Player::ComponentID::PLAYER);
-    const auto id = m_Repository.FindObjectId("Player", PlayerTypes(-1), nullptr, component, -1, nullptr);
-    if (id) return id;
-    return m_Repository.CreateObject("Player", PlayerTypes(-1), nullptr, component, -1, nullptr, nullptr);
-}
-
-int Instance::GetCityObjectId(const City::Instance& city) {
-    const auto component = city.GetComponentID();
-    const auto id = m_Repository.FindFirstObjectId("City", city.GetOwner(), component, nullptr);
-    if (id) return id;
-    GetPlayerObjectId(city.GetOwner());
-    return m_Repository.CreateObject("City", city.GetOwner(), city.GetName(), component,
-                                     city.GetPlot()->GetIndex(), nullptr, nullptr);
-}
-
-int Instance::GetReligionObjectId(ReligionTypes type) {
-    if (Context::Globals::GetGame()) {
-        const auto* religion = Game::Religion::Get().GetReligion(type);
-        if (religion) {
-            const auto& owner = religion->m_eFounder;
-            const Player::ComponentID component(owner, static_cast<uint>(type), Player::ComponentID::GAME_RELIGION);
-            const auto id = m_Repository.FindFirstObjectId("Religion", owner, component, nullptr);
-            if (id) return id;
-            GetPlayerObjectId(owner);
-            return m_Repository.CreateObject("Religion", owner, religion->GetName().c_str(), component, -1, nullptr, nullptr);
-        }
-    }
-    return 0;
-}
-
-} // namespace GameCore::GameSummary
-
-using SummaryList = std::deque<GameCore::GameSummary::Object>;
-
-// Linux XP2 RVA 0x2a25ac0
-template std::deque<GameCore::GameSummary::Object>::deque(const SummaryList&);
-
-namespace GameCore::GameSummary {
-
-// Linux XP2 RVA 0x2a22890
-void Instance::Listen(GameCore::Message::Handle handle) {
-    m_SignalHandles.push_back(std::move(handle));
-}
-
-// Linux XP2 RVA 0x2a240e0
-void Instance::OnCityBuilt(GameCore::City::Instance * city) {
-    const uint turn = m_pkParent->GetCurrentGameTurn();
-    if (m_pkParent && city && turn == city->GetTurnCityFounded())
-        m_OldRepository.AddValueToDataSet(m_TotalCitiesBuiltDataSet, uint(city->GetOwner()), turn, 1);
-}
-
-// Linux XP2 RVA 0x2a24360
-void Instance::OnCityLiberated(GameCore::PlayerTypes liberator, const GameCore::City::Instance * city) {
-    if (m_pkParent && city)
-        m_OldRepository.AddValueToDataSet(m_TotalCitiesLostDataSet, uint(city->GetOwner()), m_pkParent->GetCurrentGameTurn(), -1);
-}
-
-// Linux XP2 RVA 0x2a243d0
-void Instance::OnCityRazed(GameCore::PlayerTypes previousOwner, const GameCore::City::Instance * city) {
-    if (m_pkParent && city)
-        m_OldRepository.AddValueToDataSet(m_TotalCitiesDestroyedDataSet, uint(previousOwner), m_pkParent->GetCurrentGameTurn(), 1);
-}
-
 // Linux XP2 RVA 0x2a24720
 void Instance::OnReligionFounded(GameCore::PlayerTypes player, GameCore::ReligionTypes religionType) {
     if (m_pkParent)
@@ -967,6 +1246,16 @@ void Instance::OnPantheonFounded(GameCore::PlayerTypes player, GameCore::BeliefT
 void Instance::OnGreatPersonCreated(GameCore::Unit::Instance * greatPerson, GameCore::GreatPersonIndividualTypes individualType) {
     if (m_pkParent && greatPerson)
         m_OldRepository.AddValueToDataSet(m_GreatPeopleEarnedDataSet, uint(greatPerson->GetOwner()), m_pkParent->GetCurrentGameTurn(), 1);
+}
+
+// The new name goes into a copy of the list, so it is lost.
+// Linux XP2 RVA 0x2a24850
+void Instance::OnCityNameChanged(const GameCore::City::Instance & city) {
+    auto objects = m_Repository.GetObjects();
+    for (auto& object : objects) {
+        if (object.Type.matches("City") && object.ComponentId == city.GetComponentID())
+            object.Name = m_Repository.PoolString(city.GetName());
+    }
 }
 
 // Linux XP2 RVA 0x2a24950

@@ -1,125 +1,257 @@
 #include <EASTL/vector.h>
+
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Route_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Unit_Movement_PlotList.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.h"
+
 #include "CivTech/Libs/Types/Types_Vector.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Unit_IInstance.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Unit_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Configuration_Game.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civic.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Era.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Technology.h"
+
 #include <limits>
+
 #include "Civ6/Src/GameCore/Shared/Utilities.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Units.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Formations.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchive.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Formation_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Game_IInstance.h"
+
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
 #include "Civ6/Src/GameCore/Shared/GameAttribute.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Control_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Governor_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Region.h"
+
 #include "CivTech/Libs/Localization/include/Localization.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Trade_Graph.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Core_Component.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Core_Component_Container.h"
+
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Configuration_Player.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Era_XP2.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/District_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Formation_Movement.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_Utility.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.inl"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Manager.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_SparseAttributeTable.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_UnitContainer.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals.h"
+
 #include "Civ6/Src/GameCore/Shared/Optional.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ParentPtr.h"
+
 #include "Civ6/Src/GameCore/Shared/Random.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Archaeology.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Espionage.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Experience.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_GreatPerson.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariable.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Hero.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Religion.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities_Queue.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Memory.h"
+
 #include "CivTech/Libs/FileSystem/Common/Path_Buffer.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Atomics.h"
+
 #include "Civ6/Src/GameCore/Interfaces/RecycledIDContainer.h"
+
 #include "CivTech/Libs/Types/Types_BaseMath.h"
+
 #include "CivTech/Libs/Types/Types_FastDelegate.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.h"
+
 #include "CivTech/Libs/String/Common/String_Basic.h"
+
 #include "CivTech/Libs/String/Common/String_PaletteAllocator.h"
+
 #include "CivTech/Libs/String/Common/String_Palette.h"
+
 #include "CivTech/Libs/Types/Types_BlockAllocator.h"
+
 #include "CivTech/Libs/Types/Types_HashTable.h"
+
 #include "CivTech/Libs/Types/Types_List.h"
+
 #include "CivTech/Libs/Types/Types_Pair.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Configuration_Map.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+
 #include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+
 #include "CivTech/Libs/Database/include/Database_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/Start_Positioner.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/MapAnalysis.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Pathfinder_Node.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Notifications/Notification_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Rules_Combat.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Rules_Units_Shared.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Rules_Economic.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitReplace.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Unit_CInstance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Queue.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Placement.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_RockBand.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Trade.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_CombatProposals.h"
+
+#include "Civ6/Src/GameCore/Core/Common/City_CManager.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
+
+#include "Civ6/Src/GameCore/Shared/Base/ObjectPairingManager.h"
+
+#include "Civ6/Src/GameCore/Shared/Reporting_Event.h"
+
+#include "Civ6/Src/GameCore/Shared/Reporting_Notification.h"
+
+#include "Civ6/Src/GameCore/Shared/Reporting_Value.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Rules_Movement.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Rules_Units.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/GameCoreTypes_Conversion.h"
+
+#include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Manager.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
+
+#include <algorithm>
+
+#include <vector>
 
 namespace GameCore::Unit {
 
-// Linux XP2 RVA 0x26aee60
-void Manager::Initialize(Game::IInstance* pkParent) {
-    m_pkParent = pkParent;
+// Linux XP2 RVA 0x26aec20
+void MovementNode::Copy(const Pathfinder::ResultNode& kSrc) {
+    Pathfinder::ResultNode::operator=(kSrc);
 }
 
-// Linux XP2 RVA 0x26aeff0
-bool Manager::Kill(Instance* pkUnit, bool bDelayDeletion, PlayerTypes eKillingPlayer) {
-    return DestroyUnit(pkUnit, bDelayDeletion);
-}
+uint Manager::ms_uiComponentIndex = ~0u;
 
-// Linux XP2 RVA 0x26af880
-void Manager::ChangeMovesRemaining(Instance* pkUnit, int iMovesDelta) {
-    pkUnit->ChangeMovesRemaining(FixedPoint(iMovesDelta));
-}
+// Linux XP2 RVA 0x3c016f8
+uint Manager::ms_uiComponentID;
 
-// Linux XP2 RVA 0x26af8b0
-void Manager::FinishMoves(Instance* pkUnit) {
-    pkUnit->FinishMoves();
+// Linux XP2 RVA 0x26aec30
+const MovementNode* MovementNodeArray::GetTurnDest(int iTurn) const {
+    for (uint i = size(); i-- > 0;) {
+        const MovementNode& kNode = at(i);
+        if (i == 0) {
+            if (kNode.m_iData2 == iTurn)
+                return &kNode;
+            return nullptr;
+        } else {
+            if (kNode.m_iData2 == iTurn && at(i - 1).m_iData2 > iTurn)
+                return &kNode;
+        }
+    }
+    return nullptr;
 }
 
 // Linux XP2 RVA 0x26aece0
@@ -145,31 +277,25 @@ Manager* Manager::CreateComponent() {
         91, 51, 0) Manager();
 }
 
+// Linux XP2 RVA 0x26aee60
+void Manager::Initialize(Game::IInstance* pkParent) {
+    m_pkParent = pkParent;
+}
+
+} // namespace GameCore::Unit
+
+// Linux XP2 RVA 0x26aee70
+void GameCore::Unit::Manager::Uninitialize() {
+}
+
+namespace GameCore::Unit {
+
 // Linux XP2 RVA 0x26aee80
 void Manager::Reset() {
     auto* parent = m_pkParent;
     Uninitialize();
     Initialize(parent);
 }
-
-} // namespace GameCore::Unit
-
-#include "Civ6/Src/GameCore/Core/Common/City_CManager.h"
-#include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
-#include "Civ6/Src/GameCore/Shared/Base/ObjectPairingManager.h"
-#include "Civ6/Src/GameCore/Shared/Reporting_Event.h"
-#include "Civ6/Src/GameCore/Shared/Reporting_Notification.h"
-#include "Civ6/Src/GameCore/Shared/Reporting_Value.h"
-#include "Civ6/Src/GameCore/XP2/Common/Rules_Movement.h"
-#include "Civ6/Src/GameCore/XP2/Common/Rules_Units.h"
-#include "Civ6/Src/GameCore/XP2/Common/GameCoreTypes_Conversion.h"
-#include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Manager.h"
-#include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
-
-#include <algorithm>
-#include <vector>
-
-namespace GameCore::Unit {
 
 // Linux XP2 RVA 0x26aeeb0
 Instance* Manager::InitUnit(Player::Instance* player, const char* unitType, PlotCoord location) {
@@ -198,6 +324,11 @@ Instance* Manager::InitUnit(Player::Instance* player, PlotCoord location,
         Placement::Set(unit, location, 1, 0);
     }
     return unit;
+}
+
+// Linux XP2 RVA 0x26aeff0
+bool Manager::Kill(Instance* pkUnit, bool bDelayDeletion, PlayerTypes eKillingPlayer) {
+    return DestroyUnit(pkUnit, bDelayDeletion);
 }
 
 // Linux XP2 RVA 0x26af000
@@ -348,6 +479,16 @@ void Manager::RestoreAttacksRemaining(Instance* unit) {
     unit->SetAttacksRemaining(unit->GetMaxNumAttacks());
 }
 
+// Linux XP2 RVA 0x26af880
+void Manager::ChangeMovesRemaining(Instance* pkUnit, int iMovesDelta) {
+    pkUnit->ChangeMovesRemaining(FixedPoint(iMovesDelta));
+}
+
+// Linux XP2 RVA 0x26af8b0
+void Manager::FinishMoves(Instance* pkUnit) {
+    pkUnit->FinishMoves();
+}
+
 // Linux XP2 RVA 0x26af8c0
 bool Manager::AreTheSameType(UnitTypes firstType, UnitTypes secondType) const {
     const auto& definitions = Definitions::GetUnitDefinitions();
@@ -386,6 +527,34 @@ bool Manager::AreSameFormationClass(Definition::UnitReference first,
     return first->GetFormationClassHash() == second->GetFormationClassHash();
 }
 
+// Linux XP2 RVA 0x26afa70
+const EraTypes Manager::GetEra(Definition::UnitReference pUnitInfo) const {
+    auto result = EraTypes::NO_ERA;
+    if (!pUnitInfo) return result;
+    if (Context::Globals::GetContext()) {
+        // XP2 uses chronology for the fallback and collection indices for prerequisites.
+        const auto* era = Definitions::GetEraDefinitions().Find(
+            static_cast<uint>(Context::Globals::GetContext()->GetConfiguration().GetStartEra()));
+        result = static_cast<EraTypes>(era->GetChronologyIndex());
+    }
+    int chronology = std::numeric_limits<int>::min();
+    if (const auto* tech = pUnitInfo->GetPrereqTechReference()) {
+        const auto* era = tech->GetEraReference();
+        if (era && era->GetChronologyIndex() > chronology) {
+            chronology = era->GetChronologyIndex();
+            result = static_cast<EraTypes>(era->GetCollectionIndex());
+        }
+    }
+    if (const auto* civic = pUnitInfo->GetPrereqCivicReference()) {
+        const auto* era = civic->GetEraReference();
+        if (era && era->GetChronologyIndex() > chronology) {
+            chronology = era->GetChronologyIndex();
+            result = static_cast<EraTypes>(era->GetCollectionIndex());
+        }
+    }
+    return result;
+}
+
 // Linux XP2 RVA 0x26afb70
 void Manager::SetHiddenVisibility(Instance* unit, bool hidden) {
     if (!unit) return;
@@ -418,6 +587,54 @@ void Manager::SetHiddenVisibility(Instance* unit, bool hidden) {
     } else {
         unit->SetHiddenVisibility(hidden);
     }
+}
+
+// Linux XP2 RVA 0x26afd90
+FAutoArchive* Manager::CreateUnit(FAutoArchiveHeader& archiveHeader, ::Serialization::IStream& archiveData) {
+    const Player::ComponentID id(archiveHeader.GetID());
+    auto* unit = Context::Globals::EditPlayer(id.GetPlayer()).EditUnits().CreateAt(id.GetID());
+    if (unit) {
+        unit->GetAutoArchive().load(archiveData);
+        unit->PostAutoArchiveCreate();
+        unit->RestoreVisualState();
+        return &unit->GetAutoArchive();
+    }
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x26afe20
+bool Manager::DestroyUnit(FAutoArchiveHeader& destroyArchive) {
+    const Player::ComponentID id(destroyArchive.GetID());
+    auto* unit = Edit().EditUnit(id);
+    if (unit) {
+        Edit().Kill(unit, false, PlayerTypes::NO_PLAYER);
+        return true;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x26afe80
+FAutoArchive* Manager::CreateFormation(FAutoArchiveHeader& archiveHeader, ::Serialization::IStream& archiveData) {
+    const Player::ComponentID id(archiveHeader.GetID());
+    auto* formation = Context::Globals::EditPlayer(id.GetPlayer()).EditFormations().CreateAt(id.GetID());
+    if (formation) {
+        formation->GetAutoArchive().load(archiveData);
+        formation->PostAutoArchiveCreate();
+        return &formation->GetAutoArchive();
+    }
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x26aff10
+bool Manager::DestroyFormation(FAutoArchiveHeader& destroyArchive) {
+    const Player::ComponentID id(destroyArchive.GetID());
+    auto& formations = Context::Globals::EditPlayer(id.GetPlayer()).EditFormations();
+    auto* formation = formations.Find(id.GetID());
+    if (formation) {
+        formations.Destroy(formation);
+        return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x26aff80
@@ -612,116 +829,6 @@ bool Manager::PlaceUnit(Instance* unit, const PlotCoord& location) {
     unit->FinishMoves();
     return placed;
 }
-
-// Linux XP2 RVA 0x26afd90
-FAutoArchive* Manager::CreateUnit(FAutoArchiveHeader& archiveHeader, ::Serialization::IStream& archiveData) {
-    const Player::ComponentID id(archiveHeader.GetID());
-    auto* unit = Context::Globals::EditPlayer(id.GetPlayer()).EditUnits().CreateAt(id.GetID());
-    if (unit) {
-        unit->GetAutoArchive().load(archiveData);
-        unit->PostAutoArchiveCreate();
-        unit->RestoreVisualState();
-        return &unit->GetAutoArchive();
-    }
-    return nullptr;
-}
-
-// Linux XP2 RVA 0x26afe20
-bool Manager::DestroyUnit(FAutoArchiveHeader& destroyArchive) {
-    const Player::ComponentID id(destroyArchive.GetID());
-    auto* unit = Edit().EditUnit(id);
-    if (unit) {
-        Edit().Kill(unit, false, PlayerTypes::NO_PLAYER);
-        return true;
-    }
-    return false;
-}
-
-// Linux XP2 RVA 0x26afe80
-FAutoArchive* Manager::CreateFormation(FAutoArchiveHeader& archiveHeader, ::Serialization::IStream& archiveData) {
-    const Player::ComponentID id(archiveHeader.GetID());
-    auto* formation = Context::Globals::EditPlayer(id.GetPlayer()).EditFormations().CreateAt(id.GetID());
-    if (formation) {
-        formation->GetAutoArchive().load(archiveData);
-        formation->PostAutoArchiveCreate();
-        return &formation->GetAutoArchive();
-    }
-    return nullptr;
-}
-
-// Linux XP2 RVA 0x26aff10
-bool Manager::DestroyFormation(FAutoArchiveHeader& destroyArchive) {
-    const Player::ComponentID id(destroyArchive.GetID());
-    auto& formations = Context::Globals::EditPlayer(id.GetPlayer()).EditFormations();
-    auto* formation = formations.Find(id.GetID());
-    if (formation) {
-        formations.Destroy(formation);
-        return true;
-    }
-    return false;
-}
-
-// Linux XP2 RVA 0x26afa70
-const EraTypes Manager::GetEra(Definition::UnitReference pUnitInfo) const {
-    auto result = EraTypes::NO_ERA;
-    if (!pUnitInfo) return result;
-    if (Context::Globals::GetContext()) {
-        // XP2 uses chronology for the fallback and collection indices for prerequisites.
-        const auto* era = Definitions::GetEraDefinitions().Find(
-            static_cast<uint>(Context::Globals::GetContext()->GetConfiguration().GetStartEra()));
-        result = static_cast<EraTypes>(era->GetChronologyIndex());
-    }
-    int chronology = std::numeric_limits<int>::min();
-    if (const auto* tech = pUnitInfo->GetPrereqTechReference()) {
-        const auto* era = tech->GetEraReference();
-        if (era && era->GetChronologyIndex() > chronology) {
-            chronology = era->GetChronologyIndex();
-            result = static_cast<EraTypes>(era->GetCollectionIndex());
-        }
-    }
-    if (const auto* civic = pUnitInfo->GetPrereqCivicReference()) {
-        const auto* era = civic->GetEraReference();
-        if (era && era->GetChronologyIndex() > chronology) {
-            chronology = era->GetChronologyIndex();
-            result = static_cast<EraTypes>(era->GetCollectionIndex());
-        }
-    }
-    return result;
-}
-
-uint Manager::ms_uiComponentIndex = ~0u;
-
-// Linux XP2 RVA 0x3c016f8
-uint Manager::ms_uiComponentID;
-
-// Linux XP2 RVA 0x26aec30
-const MovementNode* MovementNodeArray::GetTurnDest(int iTurn) const {
-    for (uint i = size(); i-- > 0;) {
-        const MovementNode& kNode = at(i);
-        if (i == 0) {
-            if (kNode.m_iData2 == iTurn)
-                return &kNode;
-            return nullptr;
-        } else {
-            if (kNode.m_iData2 == iTurn && at(i - 1).m_iData2 > iTurn)
-                return &kNode;
-        }
-    }
-    return nullptr;
-}
-
-// Linux XP2 RVA 0x26aec20
-void MovementNode::Copy(const Pathfinder::ResultNode& kSrc) {
-    Pathfinder::ResultNode::operator=(kSrc);
-}
-
-} // namespace GameCore::Unit
-
-// Linux XP2 RVA 0x26aee70
-void GameCore::Unit::Manager::Uninitialize() {
-}
-
-namespace GameCore::Unit {
 
 Manager::Manager() = default;
 

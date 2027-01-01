@@ -1,53 +1,103 @@
 #include "CivTech/Libs/AutoVariable/FAutoVariable.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Unit_CManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/UnitPlanning_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
+
 #include "Civ6/Src/GameCore/Shared/Serialization_Helpers.h"
+
 #include "Civ6/Src/GameCore/Shared/GameAttribute.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Governor_Instance.h"
+
 #include "CivTech/Libs/Localization/include/Localization.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Core_Component.h"
+
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
+
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTreeUtility.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ParentPtr.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Archaeology.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Espionage.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Experience.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_GreatPerson.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Hero.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Unit_IInstance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Religion.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities_Queue.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Memory.h"
+
 #include "Civ6/Src/GameCore/Interfaces/RecycledIDContainer.h"
+
 #include "CivTech/Libs/Types/Types_BaseMath.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchive.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.h"
+
 #include "CivTech/Libs/String/Common/String_Base.h"
+
 #include "CivTech/Libs/String/Common/String_Basic.h"
+
 #include "CivTech/Libs/String/Common/String_Buffer.h"
+
 #include "CivTech/Libs/String/Common/String_PaletteAllocator.h"
+
 #include "CivTech/Libs/Types/Types_HashTable.h"
+
 #include "CivTech/Libs/Types/Types_Array.h"
+
 #include "CivTech/Libs/Types/Types_Vector.h"
+
 #include "CivTech/Libs/Types/Types_Pair.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Unit_CInstance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Queue.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_RockBand.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Trade.h"
+
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Diplomacy.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Types.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Sight.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/GlobalAi.h"
 
 #include <cstdint>
@@ -62,6 +112,7 @@ using PlannerInUseVector = ::Types::Vector<long, ::Types::LinearAlloc::Default<1
 } // namespace GameCore::AI::Planning
 
 #include "CivTech/Libs/Platform/MultiPlatform/Platform_TBBJobManager.h"
+
 #include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.h"
 
 namespace GameCore::AI::Planning {
@@ -78,93 +129,207 @@ public:
     virtual void Execute(const uint32 nThreadID);
 };
 
-// Linux XP2 RVA 0x21b9ce0
-inline void UnitPlanningJob::Intialize(InstanceArray * planners, PlannerInUseVector * availablePlanners) {
-    m_planners = planners;
-    m_availablePlanners = availablePlanners;
-}
-
 } // namespace GameCore::AI::Planning
 
 #include "Civ6/Src/GameCore/XP2/Common/AI/Targets.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Districts.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_TargetType.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Formation_Movement.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ILogging.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Route_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/Terrain_Builder.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_UnitContainer.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Player_Processor.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Signals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Units.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Rules_Movement.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Rules_Player_Shared.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_Fortify.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Placement.h"
+
 #include <algorithm>
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_AiScoutUse.h"
+
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Region.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Core_Component_Container.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BoostSupport.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/CivKnowledge.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Utilities_ListManagement.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/AiTypes.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_BuildQueue.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Buildings.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Culture.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Growth.h"
+
 #include "Civ6/Src/GameCore/Core/Common/City_IInstance.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/CityOperations/City_Operations_Build.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Power.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Religion.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Resources.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.inl"
+
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_SparseAttributeTable.h"
+
 #include "Civ6/Src/GameCore/Shared/Random.h"
+
 #include "Civ6/Src/GameCore/Shared/SharedParameters.h"
+
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_BaseHandler.h"
+
 #include "WIP/ASL.Shared/Public/Emu/MSVC/ASL.MSVCXhash2012.h"
+
 #include "WIP/ASL.Shared/Public/Emu/MSVC/Override/unordered_map"
+
 #include "WIP/ASL.Shared/Public/Emu/MSVC/Override/unordered_set"
+
 #include "CivTech/Libs/Types/Types_FastDelegate.h"
+
 #include "CivTech/Libs/Types/Types_BlockAllocator.h"
+
 #include "CivTech/Libs/Types/Types_BitField.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/SiteEvaluator.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/EspionageManager.h"
 
-namespace GameCore::AI::Planning {
-inline UnitPlanningJob::UnitPlanningJob() : m_planners(nullptr), m_availablePlanners(nullptr) {}
-}
-
 #include "Civ6/Src/GameCore/XP2/Common/AI/ReligiousManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/UnitProduction.h"
+
 #include "Civ6/Src/GameCore/Core/Common/City_CInstance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Citizens.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Combat.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_CulturalIdentity.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Gold.h"
+
 #include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_BaseHandler.h"
+
 #include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_Request.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+
 #include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
 #include "CivTech/Libs/Database/include/Database_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_JobManager.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Atomics.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_DiplomacyBlackboard.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Combat_Results.h"
+
+#include "Civ6/Src/GameCore/Core/Common/City_CManager.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Combat_Manager.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/District_Instance.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/MapGen/Start_Positioner.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/MapGen/MapAnalysis.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Map_Utility.h"
+
+#include <algorithm>
+
+#include <utility>
+
+namespace GameCore::AI {
+
+extern AiTargetType TARGET_CIVILIAN;
+
+extern AiTargetType TARGET_ENEMY_COMBAT_DISTRICT;
+
+extern AiTargetType TARGET_HIGH_PRIORITY_UNIT;
+
+extern AiTargetType TARGET_LOW_PRIORITY_UNIT;
+
+extern AiTargetType TARGET_RELIGIOUS_UNIT;
+
+extern AiTargetType TARGET_TRADER;
+
+} // namespace GameCore::AI
+
+#include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesContainers.h"
+
+#include "Civ6/Src/GameCore/Shared/Serialization_STL.h"
+
+#include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesArray.h"
+
+#include "CivTech/Libs/AutoVariable/ToString_CommonTypes.h"
+
+#include "Civ6/Src/GameCore/Shared/ToString_Helpers.h"
+
+namespace GameCore::AI::Planning {
+
+inline UnitPlanningJob::UnitPlanningJob() : m_planners(nullptr), m_availablePlanners(nullptr) {}
+
+} // namespace GameCore::AI::Planning
 
 namespace Serialization {
 
@@ -221,7 +386,11 @@ IStream& operator>>(IStream& stream, GameCore::AI::Planning::Manager& value) {
 
 } // namespace Serialization
 
-#include "Civ6/Src/GameCore/XP2/Common/Player_DiplomacyBlackboard.h"
+// Linux XP2 RVA 0x21b77d0
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::AI::Planning::Instance & readFrom) {
+    saveTo += readFrom.toString();
+    return saveTo;
+}
 
 namespace GameCore::AI::Planning {
 
@@ -252,33 +421,27 @@ void PlotsOnly::AddReachablePosition(const GameCore::PlotCoord& location, const 
     if (!exists) m_plots.push_back(location);
 }
 
+// Linux XP2 RVA 0x21b7a30
+void Instance::Initialize(GameCore::Unit::Instance * unit, const GameCore::AI::Targets & targets, int numTurns) {
+    m_unit = unit;
+    m_combatRange = unit->GetRange();
+    m_hasKill = false;
+    m_turnsToSearch = numTurns;
+    const int radius = m_unit->GetMaxMoves() * numTurns;
+    m_availablePlots.reserve(1 + 3 * radius * (radius + 1));
+    SetupTargets(targets);
+}
+
+// Linux XP2 RVA 0x21b7c20
+void Instance::Reinitialize(const GameCore::AI::Targets & targets, int) {
+    // XP2 retains the original search horizon and allocation.
+    m_availablePlots.clear();
+    SetupTargets(targets);
+}
+
 PlotsOnly::PlotsOnly() = default;
-}
 
-namespace GameCore::AI::Planning {
 PlotsOnly::~PlotsOnly() = default;
-}
-
-#include "Civ6/Src/GameCore/XP2/Common/Combat_Results.h"
-#include "Civ6/Src/GameCore/Core/Common/City_CManager.h"
-#include "Civ6/Src/GameCore/XP2/Common/Combat_Manager.h"
-#include "Civ6/Src/GameCore/XP2/Common/District_Instance.h"
-#include "Civ6/Src/GameCore/XP2/Common/MapGen/Start_Positioner.h"
-#include "Civ6/Src/GameCore/XP2/Common/MapGen/MapAnalysis.h"
-#include "Civ6/Src/GameCore/Core/Common/Map_Utility.h"
-#include <algorithm>
-#include <utility>
-
-namespace GameCore::AI {
-extern AiTargetType TARGET_CIVILIAN;
-extern AiTargetType TARGET_ENEMY_COMBAT_DISTRICT;
-extern AiTargetType TARGET_HIGH_PRIORITY_UNIT;
-extern AiTargetType TARGET_LOW_PRIORITY_UNIT;
-extern AiTargetType TARGET_RELIGIOUS_UNIT;
-extern AiTargetType TARGET_TRADER;
-} // namespace GameCore::AI
-
-namespace GameCore::AI::Planning {
 
 // Linux XP2 RVA 0x21b7a90
 void Instance::SetupTargets(const GameCore::AI::Targets & targets) {
@@ -323,6 +486,14 @@ void Instance::UpdateCachedValues() {
     m_bUnitCanAttackAfterMoving = m_unit->GetCanAttackAfterMoving();
     m_bUnitIsCombat = m_unit->IsCombat();
     m_bHasReligiousStrength = m_unit->GetReligion().GetReligiousStrength() > 0;
+}
+
+// Linux XP2 RVA 0x21b7cc0
+void Instance::Execute() {
+    if (!m_unit || m_unit->IsDelayedDeath() || m_unit->GetDomain() == static_cast<GameCore::DomainTypes>(1)) return;
+    UpdateCachedValues();
+    if (m_unit->GetFormation())
+        GameCore::Formation::Movement::BreadthFirstSearch(m_unit->GetFormation(), *this, true, m_turnsToSearch, 0x115);
 }
 
 // Linux XP2 RVA 0x21b7d20
@@ -553,19 +724,21 @@ void Instance::AddReachablePosition(const GameCore::PlotCoord & location, const 
     (void)mapWidth;
 }
 
-} // namespace GameCore::AI::Planning
-
-// Linux XP2 RVA 0x21b77d0
-AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::AI::Planning::Instance & readFrom) {
-    saveTo += readFrom.toString();
-    return saveTo;
+// Linux XP2 RVA 0x21b88f0
+bool Instance::IsUnit(GameCore::IDType id) const {
+    return m_unit->GetID() == id;
 }
 
+} // namespace GameCore::AI::Planning
+
 // XP2 sees these before their callers, which then need no unwind path.
+
 namespace Types {
+
 // (conversion instantiation removed)
 template void Vector<GameCore::AI::Planning::Instance::MoveInformation, LinearAlloc::Default<1, 0>>::Destroy(
     GameCore::AI::Planning::Instance::MoveInformation*, unsigned);
+
 } // namespace Types
 
 namespace GameCore::AI::Planning {
@@ -635,21 +808,23 @@ const GameCore::AI::Planning::Instance::TargetInformation * Instance::TargetInfo
     return nullptr;
 }
 
-} // namespace GameCore::AI::Planning
-
-// Linux XP2 RVA 0x21b8d60
-void GameCore::AI::Planning::Manager::Uninitialize() {
-    if (!m_Initialized) return;
-    m_Initialized = false;
-    m_syncArchive.SetID(UINT32_MAX);
-    if (m_player) {
-        m_player->GetSignals().OnTurnActivate.Unsubscribe(m_turnActivatedSignal);
-        m_player->GetSignals().OnDoTurnDeactivate.Unsubscribe(m_turnDeactivatedSignal);
-    }
-    m_unitPlanners.edit().clear();
+// Linux XP2 RVA 0x21b7820
+AutoVariableString Instance::toString() const {
+    AutoVariableString text;
+    text.reserve(0x200);
+    text.sprintf("Unit %i:%i, %i plots, %i targets",
+        m_unit->GetType(), m_unit->GetID(), m_availablePlots.size(), m_availableTargets.size());
+    return text;
 }
 
-namespace GameCore::AI::Planning {
+// Linux XP2 RVA 0x21b8b80
+Manager::Manager()
+    : m_syncArchive(*this, AutoVariableString("AI::Planning::Manager"),
+                    AutoVariable::GetSyncManager()),
+      m_Initialized(false),
+      m_player(nullptr),
+      m_priority("m_priority", m_syncArchive, static_cast<Control::ControlPriority>(3), false),
+      m_unitPlanners("m_unitPlanners", m_syncArchive) {}
 
 // Linux XP2 RVA 0x21b8d20
 bool Manager::Initialize(GameCore::Player::Instance * player) {
@@ -662,53 +837,14 @@ bool Manager::Initialize(GameCore::Player::Instance * player) {
     return true;
 }
 
-// Linux XP2 RVA 0x21b8b80
-Manager::Manager()
-    : m_syncArchive(*this, AutoVariableString("AI::Planning::Manager"),
-                    AutoVariable::GetSyncManager()),
-      m_Initialized(false),
-      m_player(nullptr),
-      m_priority("m_priority", m_syncArchive, static_cast<Control::ControlPriority>(3), false),
-      m_unitPlanners("m_unitPlanners", m_syncArchive) {}
+} // namespace GameCore::AI::Planning
 
-// Linux XP2 RVA 0x21b7600
-void Manager::InitializeSignals() {
-    m_turnActivatedSignal = m_player->GetSignals().OnTurnActivate.Subscribe(
-        Message::Slot(this, &Manager::DoTurnActivate));
-    m_turnDeactivatedSignal = m_player->GetSignals().OnDoTurnDeactivate.Subscribe(
-        Message::Slot(this, &Manager::DoTurnDeactivate));
+// Linux XP2 RVA 0x21b8d50
+bool GameCore::AI::Planning::Manager::IsInitialized() const {
+    return m_Initialized;
 }
 
-// Linux XP2 RVA 0x21b9040
-void Manager::LogPlanningOutput() const {
-    Interfaces::ILogFile1* log = Context::Globals::GetLogging()->GetLogFile(0x5a8a30ceu);
-    if (!log || !log->IsEnabled()) return;
-    Context::Globals::GetMap();
-    const int gameTurn = Context::Globals::GetGame()->GetCurrentGameTurn();
-    for (const Instance& planner : m_unitPlanners.get()) {
-        const Unit::Instance* unit = planner.GetUnit();
-        if (unit) {
-            ::String::Basic plots;
-            ::String::Basic text;
-            for (const auto& plan : planner) {
-                text.Format(", %d:%d(%d/%d)", plan.ReachablePosition.x, plan.ReachablePosition.y, plan.NumTurns, plan.MovesRemaining.AsInt());
-                plots.Append(text.c_str());
-            }
-            ::String::Basic line;
-            line.Format("%d, %d, %s, %d", gameTurn, m_player->GetID(), unit->GetDefinition()->GetUnitType(),
-                        planner.size());
-            line.Append(plots);
-            log->Message(line.c_str());
-        }
-    }
-}
-
-// Linux XP2 RVA 0x21b94b0
-void Manager::OnWarDeclared() {
-    const auto& targets = m_player->GetTargets();
-    for (auto& planner : m_unitPlanners.edit()) planner.Reinitialize(targets, 2);
-    RunPlanningJobs();
-}
+namespace GameCore::AI::Planning {
 
 // Linux XP2 RVA 0x21b7720
 void Manager::InitArchive() {
@@ -726,30 +862,37 @@ void Manager::InitArchive() {
                             Context::Globals::GetLogging()->IsEnabled(0x10b39140u));
 }
 
-// Linux XP2 RVA 0x21b9280
-void Manager::DoTurnActivate(GameCore::AI::Control::ControlPriority priority, bool) {
-    if (!(m_priority == priority) || !m_player) return;
+} // namespace GameCore::AI::Planning
 
-    {
-        const Instance empty;
-        m_unitPlanners.edit().push_back_copy(empty, m_player->GetUnits().GetList().Size());
+// Linux XP2 RVA 0x21b8d60
+void GameCore::AI::Planning::Manager::Uninitialize() {
+    if (!m_Initialized) return;
+    m_Initialized = false;
+    m_syncArchive.SetID(UINT32_MAX);
+    if (m_player) {
+        m_player->GetSignals().OnTurnActivate.Unsubscribe(m_turnActivatedSignal);
+        m_player->GetSignals().OnDoTurnDeactivate.Unsubscribe(m_turnDeactivatedSignal);
     }
-
-    auto planner = m_unitPlanners.edit().begin();
-    auto& units = m_player->EditUnits();
-    for (auto unit = units.Begin(); unit != units.End(); ++planner, ++unit) {
-        unit->SetAiPlanner(planner);
-        planner->Initialize(&*unit, m_player->GetTargets(), 2);
-    }
-    RunPlanningJobs();
+    m_unitPlanners.edit().clear();
 }
 
-// Linux XP2 RVA 0x21b9400
-void Manager::DoTurnDeactivate(GameCore::AI::Control::ControlPriority) {
-    m_unitPlanners.edit().clear();
-    auto& units = m_player->EditUnits();
-    for (auto unit = units.Begin(); unit != units.End(); ++unit)
-        unit->SetAiPlanner(nullptr);
+namespace GameCore::AI::Planning {
+
+// Linux XP2 RVA 0x21b9ce0
+inline void UnitPlanningJob::Intialize(InstanceArray * planners, PlannerInUseVector * availablePlanners) {
+    m_planners = planners;
+    m_availablePlanners = availablePlanners;
+}
+
+Manager::~Manager() = default;
+
+// Linux XP2 RVA 0x21bc710
+inline void UnitPlanningJob::Execute(const uint32) {
+    const uint uiPlannerCount = m_availablePlanners->size();
+    for (uint uiIndex = 0; uiIndex < uiPlannerCount; ++uiIndex) {
+        if (_InterlockedCompareExchange(reinterpret_cast<volatile LONG *>(&m_availablePlanners->at(uiIndex)), 1, 0) == 0)
+            m_planners->at(uiIndex).Execute();
+    }
 }
 
 // Linux XP2 RVA 0x21b8de0
@@ -784,77 +927,70 @@ void Manager::RunPlanningJobs() {
     LogPlanningOutput();
 }
 
-} // namespace GameCore::AI::Planning
-
-#include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesContainers.h"
-#include "Civ6/Src/GameCore/Shared/Serialization_STL.h"
-#include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesArray.h"
-#include "CivTech/Libs/AutoVariable/ToString_CommonTypes.h"
-#include "Civ6/Src/GameCore/Shared/ToString_Helpers.h"
-
-namespace GameCore::AI::Planning {
-Manager::~Manager() = default;
-}
-
-namespace GameCore::AI::Planning {
-
-// Linux XP2 RVA 0x21bc710
-inline void UnitPlanningJob::Execute(const uint32) {
-    const uint uiPlannerCount = m_availablePlanners->size();
-    for (uint uiIndex = 0; uiIndex < uiPlannerCount; ++uiIndex) {
-        if (_InterlockedCompareExchange(reinterpret_cast<volatile LONG *>(&m_availablePlanners->at(uiIndex)), 1, 0) == 0)
-            m_planners->at(uiIndex).Execute();
+// Linux XP2 RVA 0x21b9040
+void Manager::LogPlanningOutput() const {
+    Interfaces::ILogFile1* log = Context::Globals::GetLogging()->GetLogFile(0x5a8a30ceu);
+    if (!log || !log->IsEnabled()) return;
+    Context::Globals::GetMap();
+    const int gameTurn = Context::Globals::GetGame()->GetCurrentGameTurn();
+    for (const Instance& planner : m_unitPlanners.get()) {
+        const Unit::Instance* unit = planner.GetUnit();
+        if (unit) {
+            ::String::Basic plots;
+            ::String::Basic text;
+            for (const auto& plan : planner) {
+                text.Format(", %d:%d(%d/%d)", plan.ReachablePosition.x, plan.ReachablePosition.y, plan.NumTurns, plan.MovesRemaining.AsInt());
+                plots.Append(text.c_str());
+            }
+            ::String::Basic line;
+            line.Format("%d, %d, %s, %d", gameTurn, m_player->GetID(), unit->GetDefinition()->GetUnitType(),
+                        planner.size());
+            line.Append(plots);
+            log->Message(line.c_str());
+        }
     }
 }
 
-// Linux XP2 RVA 0x21b7820
-AutoVariableString Instance::toString() const {
-    AutoVariableString text;
-    text.reserve(0x200);
-    text.sprintf("Unit %i:%i, %i plots, %i targets",
-        m_unit->GetType(), m_unit->GetID(), m_availablePlots.size(), m_availableTargets.size());
-    return text;
+// Linux XP2 RVA 0x21b9280
+void Manager::DoTurnActivate(GameCore::AI::Control::ControlPriority priority, bool) {
+    if (!(m_priority == priority) || !m_player) return;
+
+    {
+        const Instance empty;
+        m_unitPlanners.edit().push_back_copy(empty, m_player->GetUnits().GetList().Size());
+    }
+
+    auto planner = m_unitPlanners.edit().begin();
+    auto& units = m_player->EditUnits();
+    for (auto unit = units.Begin(); unit != units.End(); ++planner, ++unit) {
+        unit->SetAiPlanner(planner);
+        planner->Initialize(&*unit, m_player->GetTargets(), 2);
+    }
+    RunPlanningJobs();
 }
 
-// Linux XP2 RVA 0x21b7a30
-void Instance::Initialize(GameCore::Unit::Instance * unit, const GameCore::AI::Targets & targets, int numTurns) {
-    m_unit = unit;
-    m_combatRange = unit->GetRange();
-    m_hasKill = false;
-    m_turnsToSearch = numTurns;
-    const int radius = m_unit->GetMaxMoves() * numTurns;
-    m_availablePlots.reserve(1 + 3 * radius * (radius + 1));
-    SetupTargets(targets);
+// Linux XP2 RVA 0x21b9400
+void Manager::DoTurnDeactivate(GameCore::AI::Control::ControlPriority) {
+    m_unitPlanners.edit().clear();
+    auto& units = m_player->EditUnits();
+    for (auto unit = units.Begin(); unit != units.End(); ++unit)
+        unit->SetAiPlanner(nullptr);
 }
 
-// Linux XP2 RVA 0x21b7c20
-void Instance::Reinitialize(const GameCore::AI::Targets & targets, int) {
-    // XP2 retains the original search horizon and allocation.
-    m_availablePlots.clear();
-    SetupTargets(targets);
+// Linux XP2 RVA 0x21b94b0
+void Manager::OnWarDeclared() {
+    const auto& targets = m_player->GetTargets();
+    for (auto& planner : m_unitPlanners.edit()) planner.Reinitialize(targets, 2);
+    RunPlanningJobs();
 }
 
-// Linux XP2 RVA 0x21b7cc0
-void Instance::Execute() {
-    if (!m_unit || m_unit->IsDelayedDeath() || m_unit->GetDomain() == static_cast<GameCore::DomainTypes>(1)) return;
-    UpdateCachedValues();
-    if (m_unit->GetFormation())
-        GameCore::Formation::Movement::BreadthFirstSearch(m_unit->GetFormation(), *this, true, m_turnsToSearch, 0x115);
+// Linux XP2 RVA 0x21b7600
+void Manager::InitializeSignals() {
+    m_turnActivatedSignal = m_player->GetSignals().OnTurnActivate.Subscribe(
+        Message::Slot(this, &Manager::DoTurnActivate));
+    m_turnDeactivatedSignal = m_player->GetSignals().OnDoTurnDeactivate.Subscribe(
+        Message::Slot(this, &Manager::DoTurnDeactivate));
 }
-
-// Linux XP2 RVA 0x21b88f0
-bool Instance::IsUnit(GameCore::IDType id) const {
-    return m_unit->GetID() == id;
-}
-
-} // namespace GameCore::AI::Planning
-
-// Linux XP2 RVA 0x21b8d50
-bool GameCore::AI::Planning::Manager::IsInitialized() const {
-    return m_Initialized;
-}
-
-namespace GameCore::AI::Planning {
 
 Instance::~Instance() {
     m_availablePlots.clear();

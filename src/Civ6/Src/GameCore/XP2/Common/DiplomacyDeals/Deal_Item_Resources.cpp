@@ -1,112 +1,209 @@
 #include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Item_Resources.h"
+
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_DealItem.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resource.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resource_Consumption.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+
 #include "Civ6/Src/GameCore/Shared/Reporting_Event.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Resources.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameCoreTypes_Conversion.h"
+
 #include "EASTL/algorithm.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Value_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Item_Agreements.h"
+
 #include "CivTech/SDKSources/HavokScript/source/lua.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Messages/Messages_DiplomacyDeal.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_MakeTradeRoute.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_String.h"
+
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
+
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
+
 #include "Civ6/Src/GameCore/Shared/GameAttribute.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Targets.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTreeData.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTree.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/Blackboard.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Religious.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/CityBuild.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/CultureAi.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Homeland.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Military.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/OperationEvaluator.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/SiteEvaluator.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Research.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Diplomatic.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Buildings.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_CulturalIdentity.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Religion.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Growth.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/World_Congress.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Emergency_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Formation_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Game_Capabilities.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Climate.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Diplomacy.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Archaeology.h"
+
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Continent.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_UnitContainer.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/Terrain_Builder.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Player_Operations_Types.h"
+
 #include "Civ6/Src/GameCore/Shared/Reflection_BaseInstance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Sight.h"
+
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Value_Manager.h"
+
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Mod_Manager.h"
+
 #include "CivTech/Libs/Localization/include/Localization.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Core_Component_Container.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariable.h"
+
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement_ValidResource.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Item_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Messages/Messages_BaseMessage.h"
+
 #include "Civ6/Src/GameCore/Shared/Optional.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ParentPtr.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+
 #include "Civ6/Src/GameCore/Shared/Random.h"
+
 #include "Civ6/Src/GameCore/Shared/SharedParameters.h"
+
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_BaseHandler.h"
+
 #include "CivTech/Libs/Types/Types_BaseMath.h"
+
 #include "CivTech/Libs/Types/Types_FastDelegate.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchive.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.h"
+
 #include "CivTech/Libs/String/Common/String_PaletteAllocator.h"
+
 #include "CivTech/Libs/String/Common/String_Basic.h"
+
 #include "CivTech/Libs/Types/Types_Vector.h"
+
 #include "CivTech/Libs/Types/Types_Pair.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+
 #include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+
 #include "CivTech/Libs/Database/include/Database_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities.h"
 
 namespace Serialization {
+
 IStream & operator>>(IStream &, GameCore::ResourceTypes &);
-}
+
+} // namespace Serialization
 
 namespace Data {
+
 Serialization::IStream & operator>>(Serialization::IStream &, TypedVariantMap &);
+
 Serialization::OStream & operator<<(Serialization::OStream &, const TypedVariantMap &);
-}
+
+} // namespace Data
 
 namespace GameCore::Diplomacy::Deal::Item {
 
 const int CurrentVersion = 2;
+
 const int CurrentParameterVersion = 1;
 
-// Linux XP2 RVA 0x2c72be0
-void Resources::SetResource(ResourceTypes eResource) {
-    SetValueType(ValueType(static_cast<int>(eResource)));
-}
+// Linux XP2 RVA 0x2c72b90
+Resources::Resources()
+    : m_iAmount(0) { SetResource(ResourceTypes::NO_RESOURCE); }
+
+// Linux XP2 RVA 0x2c72d90
+void Resources::DoTurn(uint dealId) { if (IsExpired()) Revoke(); }
 
 // Linux XP2 RVA 0x2c72db0
 void Resources::Enact(uint dealId) {
@@ -133,6 +230,36 @@ void Resources::Enact(uint dealId) {
         static_cast<int>(0u - static_cast<uint>(m_iAmount)));
     to.EditResources().ChangeResourceAmount(
         GetResource(), ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, m_iAmount);
+}
+
+// Linux XP2 RVA 0x2c72f50
+const char* Resources::ItemDescription(char* pszBuffer, size_t uiBufferSize) const {
+    if (reinterpret_cast<std::uintptr_t>(pszBuffer) > 0) {
+        *pszBuffer = '\0';
+        const auto resource = GetResource();
+        const auto* definition = Definitions::GetResourceDefinitions().Find(static_cast<uint>(resource));
+        if (definition) {
+            Platform::strcpy_s(pszBuffer, uiBufferSize, definition->GetResourceType());
+        } else if (resource == ResourceTypes::NO_RESOURCE) {
+            Platform::strcpy_s(pszBuffer, uiBufferSize, "No Resource");
+        } else {
+            Platform::snprintf(pszBuffer, uiBufferSize, "Invalid Resource (%d)", static_cast<int>(resource));
+        }
+    }
+    return pszBuffer;
+}
+
+// Linux XP2 RVA 0x2c72c80
+void Resources::Revoke() {
+    if (!Game::GetInstance().IsInitialized() || m_iEnactTurn < 0) return;
+    if (GetDuration() > 0 && Player::Manager::GetInstance().IsValid(m_eFromPlayer) &&
+        Player::Manager::GetInstance().IsValid(m_eToPlayer) && GetResource() != ResourceTypes::NO_RESOURCE) {
+        auto& from = Player::Manager::GetInstance().GetPlayer(m_eFromPlayer);
+        auto& to = Player::Manager::GetInstance().GetPlayer(m_eToPlayer);
+        from.EditResources().EndExportResource(GetResource(), m_iAmount);
+        to.EditResources().EndImportResource(GetResource(), m_iAmount);
+    }
+    m_iEnactTurn = -1;
 }
 
 // Linux XP2 RVA 0x2c72fd0
@@ -167,29 +294,13 @@ GameCore::Diplomacy::Deal::ValidationResult Resources::IsValid(
     return eResult;
 }
 
-// Linux XP2 RVA 0x2c73110
-int Resources::GetRemainingResourceAmount(GameCore::PlayerTypes eFromPlayer,
-                                          GameCore::ResourceTypes eResource,
-                                          const GameCore::Diplomacy::Deal::Instance * pkForDeal) {
-    if (!Player::Manager::GetInstance().IsValid(eFromPlayer)) return 0;
-
-    auto & player = Player::Manager::GetInstance().GetPlayer(eFromPlayer);
-    int amount = player.GetResources().GetResourceAmount(
-        eResource, ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, true);
-    const int cap = player.GetResources().GetResourceStockpileCap(eResource);
-    if (cap > 0 && amount > cap) amount = cap;
-
-    if (pkForDeal) {
-        const auto & items = pkForDeal->GetItems();
-        for (const auto & item : items) {
-            if (item->GetType() != 0xc03f9783u) continue;
-            if (item->GetFromPlayer() != eFromPlayer) continue;
-            const auto & resourceItem = static_cast<const Resources &>(*item);
-            if (resourceItem.GetResource() != eResource) continue;
-            amount -= item->GetAmount();
-        }
+// Linux XP2 RVA 0x2c73220
+Instance& Resources::operator=(const Instance& rhs) {
+    if (this != &rhs && GetType() == rhs.GetType()) {
+        Instance::operator=(rhs);
+        m_iAmount = static_cast<const Resources&>(rhs).m_iAmount;
     }
-    return amount;
+    return *this;
 }
 
 // Linux XP2 RVA 0x2c73270
@@ -229,6 +340,11 @@ void Resources::WriteParameters(Serialization::OStream & kSaveTo) {
                           static_cast<int>(GameCore::Types::GetHash(static_cast<ResourceTypes>(value))));
     kSaveTo << CurrentParameterVersion;
     kSaveTo << parameters;
+}
+
+// Linux XP2 RVA 0x2c72be0
+void Resources::SetResource(ResourceTypes eResource) {
+    SetValueType(ValueType(static_cast<int>(eResource)));
 }
 
 // Linux XP2 RVA 0x2c73410
@@ -273,6 +389,31 @@ void Resources::CreatePossible(const GameCore::Diplomacy::Deal::Instance * pkFor
     }
 }
 
+// Linux XP2 RVA 0x2c73110
+int Resources::GetRemainingResourceAmount(GameCore::PlayerTypes eFromPlayer,
+                                          GameCore::ResourceTypes eResource,
+                                          const GameCore::Diplomacy::Deal::Instance * pkForDeal) {
+    if (!Player::Manager::GetInstance().IsValid(eFromPlayer)) return 0;
+
+    auto & player = Player::Manager::GetInstance().GetPlayer(eFromPlayer);
+    int amount = player.GetResources().GetResourceAmount(
+        eResource, ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, true);
+    const int cap = player.GetResources().GetResourceStockpileCap(eResource);
+    if (cap > 0 && amount > cap) amount = cap;
+
+    if (pkForDeal) {
+        const auto & items = pkForDeal->GetItems();
+        for (const auto & item : items) {
+            if (item->GetType() != 0xc03f9783u) continue;
+            if (item->GetFromPlayer() != eFromPlayer) continue;
+            const auto & resourceItem = static_cast<const Resources &>(*item);
+            if (resourceItem.GetResource() != eResource) continue;
+            amount -= item->GetAmount();
+        }
+    }
+    return amount;
+}
+
 // Linux XP2 RVA 0x2c73650
 bool Resources::CanTrade(GameCore::ResourceTypes eResource) {
     const int index = static_cast<int>(GameCore::Types::GetIndex(eResource));
@@ -282,6 +423,11 @@ bool Resources::CanTrade(GameCore::ResourceTypes eResource) {
         return resourceClass == 0xa9f06a65u || resourceClass == 0xc163880au;
     }
     return false;
+}
+
+// Linux XP2 RVA 0x2c73690
+uint Resources::TranslateValueType(uint, uint eValueType) {
+    return static_cast<uint>(GameCore::Types::GetIndex(static_cast<ResourceTypes>(eValueType)));
 }
 
 // Linux XP2 RVA 0x2c736a0
@@ -300,11 +446,6 @@ void Resources::SetPossibleTableItems(lua_State * L, GameCore::PlayerTypes aiPla
     lua_setfield(L, -2, "ForTypeName");
 }
 
-// Linux XP2 RVA 0x2c73690
-uint Resources::TranslateValueType(uint, uint eValueType) {
-    return static_cast<uint>(GameCore::Types::GetIndex(static_cast<ResourceTypes>(eValueType)));
-}
-
 // Linux XP2 RVA 0x2c73730
 void Resources::SetValueType(const Instance::ValueType & kValue) {
     const uint translated = TranslateValueType(
@@ -312,52 +453,8 @@ void Resources::SetValueType(const Instance::ValueType & kValue) {
     m_kParameters.SetVariant(0x234988cfu, static_cast<int>(translated));
 }
 
-// Linux XP2 RVA 0x2c72c80
-void Resources::Revoke() {
-    if (!Game::GetInstance().IsInitialized() || m_iEnactTurn < 0) return;
-    if (GetDuration() > 0 && Player::Manager::GetInstance().IsValid(m_eFromPlayer) &&
-        Player::Manager::GetInstance().IsValid(m_eToPlayer) && GetResource() != ResourceTypes::NO_RESOURCE) {
-        auto& from = Player::Manager::GetInstance().GetPlayer(m_eFromPlayer);
-        auto& to = Player::Manager::GetInstance().GetPlayer(m_eToPlayer);
-        from.EditResources().EndExportResource(GetResource(), m_iAmount);
-        to.EditResources().EndImportResource(GetResource(), m_iAmount);
-    }
-    m_iEnactTurn = -1;
-}
-
-// Linux XP2 RVA 0x2c738e0
-int Resources::GetMaxAmount() const {
-    int available = GetRemainingResourceAmount(m_eFromPlayer, GetResource(), GetDeal());
-    if (GetDeal()) available += static_cast<uint>(GetAmount());
-
-    const auto resource = GetResource();
-    if (resource == ResourceTypes::NO_RESOURCE) return available;
-    const auto* definition = Definitions::GetResourceDefinitions().At(static_cast<uint>(resource));
-    if (!definition) return available;
-    const auto* consumption = Definitions::GetResource_ConsumptionDefinitions().Find(definition->GetTypeHash());
-    if (!consumption || !consumption->IsAccumulate()) return available;
-
-    const auto& receiver = Context::Globals::GetPlayer(m_eToPlayer).GetResources();
-    const int owned = receiver.GetResourceAmount(GetResource(), ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, true);
-    return eastl::min(available, receiver.GetResourceStockpileCap(GetResource()) - owned);
-}
-
-// Linux XP2 RVA 0x2c72f50
-const char* Resources::ItemDescription(char* pszBuffer, size_t uiBufferSize) const {
-    if (reinterpret_cast<std::uintptr_t>(pszBuffer) > 0) {
-        *pszBuffer = '\0';
-        const auto resource = GetResource();
-        const auto* definition = Definitions::GetResourceDefinitions().Find(static_cast<uint>(resource));
-        if (definition) {
-            Platform::strcpy_s(pszBuffer, uiBufferSize, definition->GetResourceType());
-        } else if (resource == ResourceTypes::NO_RESOURCE) {
-            Platform::strcpy_s(pszBuffer, uiBufferSize, "No Resource");
-        } else {
-            Platform::snprintf(pszBuffer, uiBufferSize, "Invalid Resource (%d)", static_cast<int>(resource));
-        }
-    }
-    return pszBuffer;
-}
+// Linux XP2 RVA 0x2c73770
+Types Resources::GetValueCategory() const { return Types::RESOURCES; }
 
 // Linux XP2 RVA 0x2c73780
 const char* Resources::GetValueTypeID(char* pszBuffer, size_t uiBufferSize) {
@@ -381,21 +478,6 @@ const char* Resources::GetValueTypeNameID(char* pszBuffer, size_t uiBufferSize) 
     return pszBuffer;
 }
 
-// Linux XP2 RVA 0x3c00534
-uint Resources::ms_uiTypeHash = 0xc03f9783;
-
-// Linux XP2 RVA 0x2c738c0
-int Resources::GetAmount() const { return m_iAmount; }
-
-// Linux XP2 RVA 0x2c738d0
-void Resources::SetAmount(int iAmount) { m_iAmount = iAmount; }
-
-// Linux XP2 RVA 0x2c73770
-Types Resources::GetValueCategory() const { return Types::RESOURCES; }
-
-// Linux XP2 RVA 0x2c72d90
-void Resources::DoTurn(uint dealId) { if (IsExpired()) Revoke(); }
-
 // Linux XP2 RVA 0x2c73800
 bool Resources::IsEquivalent(const Instance& kItem) const {
     if (Instance::IsEquivalent(kItem) && GetResource() == static_cast<const Resources&>(kItem).GetResource() &&
@@ -412,22 +494,31 @@ bool Resources::IsMutuallyExclusiveWith(const Instance& kItem) const {
     return false;
 }
 
-// Linux XP2 RVA 0x2c73220
-Instance& Resources::operator=(const Instance& rhs) {
-    if (this != &rhs && GetType() == rhs.GetType()) {
-        Instance::operator=(rhs);
-        m_iAmount = static_cast<const Resources&>(rhs).m_iAmount;
-    }
-    return *this;
+// Linux XP2 RVA 0x3c00534
+uint Resources::ms_uiTypeHash = 0xc03f9783;
+
+// Linux XP2 RVA 0x2c738c0
+int Resources::GetAmount() const { return m_iAmount; }
+
+// Linux XP2 RVA 0x2c738d0
+void Resources::SetAmount(int iAmount) { m_iAmount = iAmount; }
+
+// Linux XP2 RVA 0x2c738e0
+int Resources::GetMaxAmount() const {
+    int available = GetRemainingResourceAmount(m_eFromPlayer, GetResource(), GetDeal());
+    if (GetDeal()) available += static_cast<uint>(GetAmount());
+
+    const auto resource = GetResource();
+    if (resource == ResourceTypes::NO_RESOURCE) return available;
+    const auto* definition = Definitions::GetResourceDefinitions().At(static_cast<uint>(resource));
+    if (!definition) return available;
+    const auto* consumption = Definitions::GetResource_ConsumptionDefinitions().Find(definition->GetTypeHash());
+    if (!consumption || !consumption->IsAccumulate()) return available;
+
+    const auto& receiver = Context::Globals::GetPlayer(m_eToPlayer).GetResources();
+    const int owned = receiver.GetResourceAmount(GetResource(), ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, true);
+    return eastl::min(available, receiver.GetResourceStockpileCap(GetResource()) - owned);
 }
-
-// Linux XP2 RVA 0x2c72b90
-Resources::Resources()
-    : m_iAmount(0) { SetResource(ResourceTypes::NO_RESOURCE); }
-
-} // namespace GameCore::Diplomacy::Deal::Item
-
-namespace GameCore::Diplomacy::Deal::Item {
 
 Resources::~Resources() {
     Revoke();

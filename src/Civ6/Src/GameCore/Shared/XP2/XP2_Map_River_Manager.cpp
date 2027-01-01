@@ -1,135 +1,278 @@
 #include <EASTL/fixed_vector.h>
+
 #include <EASTL/vector.h>
+
 #include "CivTech/Libs/AutoVariable/FAutoVariable.h"
+
 #include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_River_Manager.h"
+
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
+
 #include "Civ6/Src/GameCore/Shared/Serialization_Helpers.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Game_EconomicManager.h"
+
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTreeUtility.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Memory.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Allocators.h"
+
 #include "Civ6/Src/GameCore/Interfaces/RecycledIDContainer.h"
+
 #include "CivTech/Libs/String/Common/String_Base.h"
+
 #include "CivTech/Libs/String/Common/String_Basic.h"
+
 #include "CivTech/Libs/String/Common/String_Buffer.h"
+
 #include "CivTech/Libs/Types/Types_Array.h"
+
 #include "CivTech/Libs/Types/Types_Vector.h"
+
 #include "CivTech/Libs/Types/Types_Pair.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/Start_Positioner.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/MapAnalysis.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Configuration_Game.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomEvent.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_RandomEvents.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.h"
+
 #include "Civ6/Src/GameCore/Shared/Reporting_Event.h"
+
 #include "Civ6/Src/GameCore/Shared/Reporting_Value.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+
 #include "Civ6/Src/GameCore/Shared/GameAttribute.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/MapChanges.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/GameEffects.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Buildings.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_CulturalIdentity.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Religion.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Growth.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Game_Capabilities.h"
+
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Region.h"
+
 #include "Civ6/Src/GameCore/Shared/Reflection_BaseInstance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Sight.h"
+
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Value_Manager.h"
+
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Mod_Manager.h"
+
 #include "CivTech/Libs/Localization/include/Localization.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Core_Component.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Core_Component_Container.h"
+
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Configuration_Player.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_Utility.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.inl"
+
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_UnitContainer.h"
+
 #include "Civ6/Src/GameCore/Shared/Optional.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+
 #include "Civ6/Src/GameCore/Shared/Random.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities_WeightedVector.h"
+
 #include "CivTech/Libs/Types/Types_BaseMath.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchive.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.h"
+
 #include "CivTech/Libs/String/Common/String_PaletteAllocator.h"
+
 #include "CivTech/Libs/Types/Types_BlockAllocator.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Configuration_Map.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+
 #include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
 
 static constexpr const char* kSourceFile = C6_GAME_FILE(R"(Shared\XP2\XP2_Map_River_Manager.cpp)", "Shared/XP2/XP2_Map_River_Manager.cpp");
 
 #include "CivTech/Libs/Database/include/Database_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Climate.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Types.h"
+
 #include "Civ6/Src/GameCore/Core/Common/City_CManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_NamedRiver.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/District_Instance.h"
+
 #include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_Sparse_Plot_Vector.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Value_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Plot_CityAttributes.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/Terrain_Builder.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Discussion.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Project.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_PseudoYield.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resolution.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitOperation.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Control_Instance.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Plot_Reflection.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building_XP2.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District_XP2.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civilization.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_NamedRiverCivilization.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Feature_Floodplain.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Feature.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomEvent_Damage.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomEvent_Yield.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Yield.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ILogging.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Notifications/Notification_Instance.h"
+
 #include "Civ6/Src/GameCore/Shared/Reporting_Notification.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameCoreTypes_Conversion.h"
+
 #include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_Feature_Manager.h"
+
 #include "CivTech/Libs/Types/Types_FastDelegate.h"
+
 #include "Civ6/Src/GameCore/XP2/Target/Target_Map_Instance.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_GameComponentID.h"
+
 #include "CivTech/Libs/FileSystem/Common/Path_Buffer.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Atomics.h"
+
 #include "CivTech/Libs/String/Common/String_Palette.h"
+
 #include "CivTech/Libs/Types/Types_List.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.h"
+
 #include <algorithm>
 
 namespace Serialization {
 
 static const int RiverFlood_CurrentVersion = 5;
+
+} // namespace Serialization
+
+#include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesContainers.h"
+
+#include "Civ6/Src/GameCore/Shared/Serialization_STL.h"
+
+#include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesArray.h"
+
+#include "CivTech/Libs/AutoVariable/ToString_CommonTypes.h"
+
+#include "Civ6/Src/GameCore/Shared/ToString_Helpers.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Objects_City.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Objects_Governor.h"
+
+#include <utility>
+
+namespace Serialization {
 
 // Linux XP2 RVA 0x2de3dd0
 OStream& operator<<(OStream& stream, const GameCore::Map::River::Flood& value) {
@@ -156,7 +299,68 @@ IStream& operator>>(IStream& stream, GameCore::Map::River::Flood& value) {
 
 namespace GameCore::Map::River {
 
+uint Manager::ms_uiComponentIndex = ~0u;
+
+} // namespace GameCore::Map::River
+
+namespace Serialization {
+
+// Linux XP2 RVA 0x2de3ec0
+::Serialization::OStream & operator<<(::Serialization::OStream & out, const GameCore::Map::River::Instance & row) {
+    row.Write(out);
+    return out;
+}
+
+// Linux XP2 RVA 0x2de3f80
+::Serialization::IStream & operator>>(::Serialization::IStream & in, GameCore::Map::River::Instance & row) {
+    row.Read(in);
+    return in;
+}
+
+} // namespace Serialization
+
+namespace GameCore::Map::River {
+
 const int RiverInstance_CurrentVersion = 4;
+
+// Linux XP2 RVA 0x2de3ee0
+void Instance::Write(Serialization::OStream& out) const {
+    out << RiverInstance_CurrentVersion;
+    out << m_eRiver;
+    out << m_iRiverID;
+    out << m_aPlotIndices;
+    out << m_aFloodplainIndices;
+    out << m_uiDiscoveringCivHash;
+    out << m_szCustomName;
+    out << m_aFloods;
+    out << m_aRiverEdgeList;
+    out << m_floodPeriodsBySeverity;
+    out << m_floodChanceBySeverity;
+}
+
+// Linux XP2 RVA 0x2de3fa0
+void Instance::Read(Serialization::IStream& in) {
+    int version;
+    in >> version;
+    in >> m_eRiver;
+    in >> m_iRiverID;
+    in >> m_aPlotIndices;
+    in >> m_aFloodplainIndices;
+    in >> m_uiDiscoveringCivHash;
+    in >> m_szCustomName;
+    in >> m_aFloods;
+    if (version >= 4) in >> m_aRiverEdgeList;
+    Serialization::ReadVersioned(in, m_floodPeriodsBySeverity, version, 2, m_floodPeriodsBySeverity);
+    Serialization::ReadVersioned(in, m_floodChanceBySeverity, version, 2, m_floodChanceBySeverity);
+}
+
+// Linux XP2 RVA 0x2de4080
+int Instance::GetFloods(RandomEventSeverityTypes eSeverity) const {
+    int count = 0;
+    for (const auto& event : m_aFloods)
+        if (static_cast<int>(eSeverity) < 0 || event.m_eSeverity == eSeverity) ++count;
+    return count;
+}
 
 // Linux XP2 RVA 0x2de40d0
 void Instance::StoreRiverFloodingData() {
@@ -180,17 +384,58 @@ void Instance::StoreRiverFloodingData() {
     }
 }
 
-// Linux XP2 RVA 0x2de4080
-int Instance::GetFloods(RandomEventSeverityTypes eSeverity) const {
-    int count = 0;
-    for (const auto& event : m_aFloods)
-        if (static_cast<int>(eSeverity) < 0 || event.m_eSeverity == eSeverity) ++count;
-    return count;
+// Linux XP2 RVA 0x2de4290
+void Instance::SetFlooded(const Flood& kFlood) {
+    m_aFloods.push_back(kFlood);
+    if (Context::Globals::IsGenerating()) return;
+
+    const auto& map = Map::GetInstance();
+    for (const int plot : m_aFloodplainIndices) {
+        Reporting::Event::Send(Reporting::Event::Type(0xfc5eac6eu, 0x1c8fa8d7u),
+            Reporting::Value(0x8c468e3cu, map.GetPlotXY(plot)),
+            Reporting::Value(0x15808e44u, true),
+            Reporting::Value(0xf36f4928u, static_cast<int>(Context::Globals::GetMap()->GetPlayerVisibility()
+                .GetVisibility(Context::Globals::GetLocalObserver()).GetRevealedState(plot))),
+            Reporting::Value(0x892b274au, kFlood.m_bMitigated ? 1 : 0));
+    }
 }
 
-// Linux XP2 RVA 0x2de4800
-int Instance::GetRiverEdgeIndex(int iPlotIndex, DirectionTypes eDirection) const {
-    return GetRiverEdgeIndex(iPlotIndex, Map::Get().GetAdjacentPlotIndex(iPlotIndex, eDirection));
+// Linux XP2 RVA 0x2de4450
+bool Instance::IsFlooded(FloodInfo * pkFloodInfo) const {
+    if (m_aFloods.empty()) return false;
+    const int turn = Game::GetInstance().GetCurrentGameTurn();
+    const auto& event = m_aFloods.back();
+    const int end = event.m_iTurn + event.m_iDuration;
+    if (end <= turn) return false;
+    if (pkFloodInfo) *pkFloodInfo = event;
+    return true;
+}
+
+// Linux XP2 RVA 0x2de44b0
+void Instance::DoTurn(int iCurrentTurn) {
+    if (m_aFloods.empty()) return;
+    const auto& flood = m_aFloods.back();
+    if (flood.m_iTurn + flood.m_iDuration != iCurrentTurn) return;
+
+    const auto& map = Map::GetInstance();
+    for (const int plot : m_aFloodplainIndices) {
+        Reporting::Event::Send(Reporting::Event::Type(0xfc5eac6eu, 0x1c8fa8d7u),
+            Reporting::Value(0x8c468e3cu, map.GetPlotXY(plot)),
+            Reporting::Value(0x15808e44u, false),
+            Reporting::Value(0xf36f4928u, static_cast<int>(Context::Globals::GetMap()
+                ->GetPlayerVisibility().GetVisibility(Context::Globals::GetLocalObserver())
+                .GetRevealedState(plot))));
+    }
+}
+
+// Linux XP2 RVA 0x2de4640
+bool Instance::IsPlotInFloodplain(int iPlotIndex) const {
+    return eastl::find(m_aFloodplainIndices.begin(), m_aFloodplainIndices.end(), iPlotIndex) != m_aFloodplainIndices.end();
+}
+
+// Linux XP2 RVA 0x2de4690
+bool Instance::IsPlotInRiver(int iPlotIndex) const {
+    return Manager::Get().IsPlotInRiverID(GetID(), iPlotIndex);
 }
 
 // Linux XP2 RVA 0x2de4760
@@ -203,6 +448,11 @@ bool Instance::IsEdgeInRiver(int iPlotIndex1, int iPlotIndex2) const {
     return false;
 }
 
+// Linux XP2 RVA 0x2de4800
+int Instance::GetRiverEdgeIndex(int iPlotIndex, DirectionTypes eDirection) const {
+    return GetRiverEdgeIndex(iPlotIndex, Map::Get().GetAdjacentPlotIndex(iPlotIndex, eDirection));
+}
+
 // Linux XP2 RVA 0x2de4830
 int Instance::GetRiverEdgeIndex(int iPlotIndex1, int iPlotIndex2) const {
     if (!IsPlotInRiver(iPlotIndex1) || !IsPlotInRiver(iPlotIndex2)) return -1;
@@ -213,6 +463,15 @@ int Instance::GetRiverEdgeIndex(int iPlotIndex1, int iPlotIndex2) const {
         ++index;
     }
     return -1;
+}
+
+// Linux XP2 RVA 0x2de48d0
+int Instance::ValidatePlotInRiver(int iPlotIndex) const {
+    auto it = m_aPlotIndices.begin();
+    const auto end = m_aPlotIndices.end();
+    for (; it != end; ++it)
+        if (*it == iPlotIndex) return 1;
+    return 0;
 }
 
 // Linux XP2 RVA 0x2de4960
@@ -246,6 +505,22 @@ bool Instance::RemoveEdge(int iPlotIndex1, int iPlotIndex2) {
     return false;
 }
 
+// Linux XP2 RVA 0x2de4b40
+bool Instance::AddPlot(int iPlotIndex) {
+    auto it = eastl::find(m_aPlotIndices.begin(), m_aPlotIndices.end(), iPlotIndex);
+    if (it != m_aPlotIndices.end()) return false;
+    m_aPlotIndices.push_back(iPlotIndex);
+    return true;
+}
+
+// Linux XP2 RVA 0x2de4ba0
+bool Instance::RemovePlot(int iPlotIndex) {
+    auto it = eastl::find(m_aPlotIndices.begin(), m_aPlotIndices.end(), iPlotIndex);
+    if (it == m_aPlotIndices.end()) return false;
+    m_aPlotIndices.erase(it);
+    return true;
+}
+
 // Linux XP2 RVA 0x2de4a10
 void Instance::RebuildPlotList() {
     m_aPlotIndices.clear();
@@ -253,42 +528,6 @@ void Instance::RebuildPlotList() {
         AddPlot(edge.x);
         AddPlot(edge.y);
     }
-}
-
-// Linux XP2 RVA 0x2de3ee0
-void Instance::Write(Serialization::OStream& out) const {
-    out << RiverInstance_CurrentVersion;
-    out << m_eRiver;
-    out << m_iRiverID;
-    out << m_aPlotIndices;
-    out << m_aFloodplainIndices;
-    out << m_uiDiscoveringCivHash;
-    out << m_szCustomName;
-    out << m_aFloods;
-    out << m_aRiverEdgeList;
-    out << m_floodPeriodsBySeverity;
-    out << m_floodChanceBySeverity;
-}
-
-// Linux XP2 RVA 0x2de3fa0
-void Instance::Read(Serialization::IStream& in) {
-    int version;
-    in >> version;
-    in >> m_eRiver;
-    in >> m_iRiverID;
-    in >> m_aPlotIndices;
-    in >> m_aFloodplainIndices;
-    in >> m_uiDiscoveringCivHash;
-    in >> m_szCustomName;
-    in >> m_aFloods;
-    if (version >= 4) in >> m_aRiverEdgeList;
-    Serialization::ReadVersioned(in, m_floodPeriodsBySeverity, version, 2, m_floodPeriodsBySeverity);
-    Serialization::ReadVersioned(in, m_floodChanceBySeverity, version, 2, m_floodChanceBySeverity);
-}
-
-// Linux XP2 RVA 0x2de4690
-bool Instance::IsPlotInRiver(int iPlotIndex) const {
-    return Manager::Get().IsPlotInRiverID(GetID(), iPlotIndex);
 }
 
 // Linux XP2 RVA 0x2de4c00
@@ -303,6 +542,24 @@ RiverDataModel::~RiverDataModel() {
     ClearRivers();
 }
 
+// Linux XP2 RVA 0x2de4df0
+void RiverDataModel::Initialize() {
+    m_NextRiverID = 1;
+    ClearRivers();
+    m_aRiverPlots.edit().Clear();
+    m_aRiverFloodPlains.edit().Clear();
+}
+
+// Linux XP2 RVA 0x2de4d70
+void RiverDataModel::ClearRivers() {
+    auto river = m_aRivers.begin();
+    while (river != m_aRivers.end()) {
+        delete *river;
+        ++river;
+    }
+    m_aRivers.clear();
+}
+
 } // namespace GameCore::Map::River
 
 namespace GameCore::Map {
@@ -312,14 +569,107 @@ uint River::RiverDataModel::GetNumRivers() const {
     return m_aRivers.size();
 }
 
-// Linux XP2 RVA 0x2de5c40
-bool River::RiverDataModel::CanBeFlooded(int iPlotIndex) const {
-    return River::RiverDataModel::GetRiverForFloodplain(iPlotIndex) != static_cast<NamedRiverTypes>(-1);
-}
-
 } // namespace GameCore::Map
 
 namespace GameCore::Map::River {
+
+// Linux XP2 RVA 0x2de4e60
+NamedRiverTypes RiverDataModel::GetRiverTypeAtIndex(uint uiIndex) const {
+    return uiIndex < m_aRivers.size() ? m_aRivers[uiIndex]->GetType() : static_cast<NamedRiverTypes>(-1);
+}
+
+// Linux XP2 RVA 0x2de4ea0
+RiverID RiverDataModel::GetRiverIDAtIndex(uint uiIndex) const {
+    return uiIndex < m_aRivers.size() ? m_aRivers[uiIndex]->GetID() : -1;
+}
+
+// Linux XP2 RVA 0x2de4ee0
+int RiverDataModel::GetRiverIndexByID(RiverID kID) const {
+    for (uint i = 0; i < m_aRivers.size(); ++i)
+        if (m_aRivers[i]->GetID() == kID) return i;
+    return -1;
+}
+
+// Linux XP2 RVA 0x2de4f50
+const Instance * RiverDataModel::GetRiver(NamedRiverTypes eRiver) const {
+    auto river = m_aRivers.begin();
+    while (river != m_aRivers.end()) {
+        if ((*river)->GetType() == eRiver) return *river;
+        ++river;
+    }
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x2de4fc0
+const Instance * RiverDataModel::GetRiverByIndex(uint uiIndex) const {
+    return uiIndex < m_aRivers.size() ? m_aRivers[uiIndex] : nullptr;
+}
+
+// Linux XP2 RVA 0x2de4ff0
+Instance * RiverDataModel::EditRiverByIndex(uint uiIndex) {
+    return uiIndex < m_aRivers.size() ? m_aRivers[uiIndex] : nullptr;
+}
+
+// Linux XP2 RVA 0x2de5020
+const Instance * RiverDataModel::GetRiverByID(RiverID riverID) const {
+    for (auto* river : m_aRivers)
+        if (river->GetID() == riverID) return river;
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x2de5080
+Instance * RiverDataModel::EditRiverByID(RiverID riverID) {
+    for (auto* river : m_aRivers)
+        if (river->GetID() == riverID) return river;
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x2de50e0
+NamedRiverTypesVector RiverDataModel::GetRiverTypes(int iPlotIndex) const {
+    NamedRiverTypesVector types;
+    if (iPlotIndex >= 0 && iPlotIndex < static_cast<int>(m_aRiverPlots.get().Size())) {
+        for (const RiverID & riverId : m_aRiverPlots.get()[iPlotIndex]) {
+            const Instance * pkRiver = GetRiverByID(riverId);
+            if (pkRiver) types.push_back(pkRiver->GetType());
+        }
+    }
+    return types;
+}
+
+// Linux XP2 RVA 0x2de51a0
+const RiverIDVector & RiverDataModel::GetRiverIDs(int iPlotIndex) const {
+    if (iPlotIndex >= 0 && iPlotIndex < static_cast<int>(m_aRiverPlots.get().Size()))
+        return m_aRiverPlots.get()[iPlotIndex];
+    static const RiverIDVector aEmptyVec;
+    return aEmptyVec;
+}
+
+// Linux XP2 RVA 0x2de5240
+RiverID RiverDataModel::GetRiverIDAtEdge(int iPlotIndex, DirectionTypes eEdgeDirection) const {
+    for (auto id : RiverDataModel::GetRiverIDs(iPlotIndex)) {
+        auto* river = GetRiverByID(id);
+        if (river && river->IsEdgeInRiver(iPlotIndex, eEdgeDirection)) return id;
+    }
+    return -1;
+}
+
+// Linux XP2 RVA 0x2de52d0
+const Instance * RiverDataModel::GetRiverAtEdge(int iPlotIndex, DirectionTypes eEdgeDirection) const {
+    for (auto id : RiverDataModel::GetRiverIDs(iPlotIndex)) {
+        auto* river = GetRiverByID(id);
+        if (river && river->IsEdgeInRiver(iPlotIndex, eEdgeDirection)) return river;
+    }
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x2de5360
+Instance * RiverDataModel::EditRiverAtEdge(int iPlotIndex, DirectionTypes eEdgeDirection) {
+    for (auto id : RiverDataModel::GetRiverIDs(iPlotIndex)) {
+        auto* river = EditRiverByID(id);
+        if (river && river->IsEdgeInRiver(iPlotIndex, eEdgeDirection)) return river;
+    }
+    return nullptr;
+}
 
 // Linux XP2 RVA 0x2de53f0
 Localization::String RiverDataModel::GetRiverNameString(int iPlotIndex) const {
@@ -381,6 +731,23 @@ Localization::String RiverDataModel::GetRiverName(NamedRiverTypes eRiver) const 
     return szReturnValue;
 }
 
+// Linux XP2 RVA 0x2de5830
+PlotIndexPairVectorPtr RiverDataModel::GetRiverEdges(NamedRiverTypes eRiver) const {
+    for (auto* river : m_aRivers)
+        if (river->GetType() == eRiver && river->GetEdges().size()) return &river->GetEdges();
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x2de58b0
+PlotIndexPairVectorPtr RiverDataModel::GetRiverEdgesAtIndex(uint uiIndex) const {
+    return uiIndex < m_aRivers.size() ? &m_aRivers[uiIndex]->GetEdges() : nullptr;
+}
+
+// Linux XP2 RVA 0x2de58f0
+PlotIndexVectorPtr RiverDataModel::GetRiverPlotsAtIndex(uint uiIndex) const {
+    return uiIndex < m_aRivers.size() ? &m_aRivers[uiIndex]->GetPlots() : nullptr;
+}
+
 // Linux XP2 RVA 0x2de5930
 GameCore::PlotCoord RiverDataModel::GetFloodplainLocation(NamedRiverTypes eRiver) const {
     GameCore::PlotCoord result;
@@ -391,6 +758,74 @@ GameCore::PlotCoord RiverDataModel::GetFloodplainLocation(NamedRiverTypes eRiver
         }
     }
     return result;
+}
+
+// Linux XP2 RVA 0x2de59f0
+PlotIndexVectorPtr RiverDataModel::GetFloodplainPlots(NamedRiverTypes eRiver) const {
+    for (auto* river : m_aRivers)
+        if (river->GetType() == eRiver && river->GetFloodplains().size()) return &river->GetFloodplains();
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x2de5a70
+PlotIndexVectorPtr RiverDataModel::GetFloodplainPlotsAtIndex(uint uiIndex) const {
+    return uiIndex < m_aRivers.size() ? &m_aRivers[uiIndex]->GetFloodplains() : nullptr;
+}
+
+// Linux XP2 RVA 0x2de5ab0
+int RiverDataModel::GetNumFloodableRivers() const {
+    uint count = 0;
+    for (auto* river : m_aRivers) if (river->IsFloodable()) ++count;
+    return static_cast<int>(count);
+}
+
+// Linux XP2 RVA 0x2de5b00
+int RiverDataModel::GetNumFloods() const {
+    uint count = 0;
+    for (auto* river : m_aRivers) count += river->GetNumFloods();
+    return static_cast<int>(count);
+}
+
+// Linux XP2 RVA 0x2de56e0
+NamedRiverTypes RiverDataModel::GetRiverForFloodplain(int iPlotIndex) const {
+    const auto* river = GetRiverInstanceForFloodplain(iPlotIndex);
+    if (river) return river->GetType();
+    return static_cast<NamedRiverTypes>(-1);
+}
+
+// Linux XP2 RVA 0x2de5b50
+const Instance * RiverDataModel::GetRiverInstanceForFloodplain(int iPlotIndex) const {
+    for (auto* river : m_aRivers)
+        if (river->IsPlotInFloodplain(iPlotIndex)) return river;
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x2de5bb0
+int RiverDataModel::GetRiverEdgesAtPlot(int iPlotIndex) const {
+    int count = 0;
+    if (auto* river = GetRiverInstanceForFloodplain(iPlotIndex))
+        for (auto edge : river->GetEdges())
+            if (edge.x == iPlotIndex || edge.y == iPlotIndex) ++count;
+    return count;
+}
+
+} // namespace GameCore::Map::River
+
+namespace GameCore::Map {
+
+// Linux XP2 RVA 0x2de5c40
+bool River::RiverDataModel::CanBeFlooded(int iPlotIndex) const {
+    return River::RiverDataModel::GetRiverForFloodplain(iPlotIndex) != static_cast<NamedRiverTypes>(-1);
+}
+
+} // namespace GameCore::Map
+
+namespace GameCore::Map::River {
+
+// Linux XP2 RVA 0x2de5c50
+bool RiverDataModel::IsFlooded(int iPlotIndex, FloodInfo * pkFloodInfo) const {
+    const auto* river = GetRiverInstanceForFloodplain(iPlotIndex);
+    return river && river->IsFlooded(pkFloodInfo);
 }
 
 // Linux XP2 RVA 0x2de5c70
@@ -466,6 +901,14 @@ bool RiverDataModel::AvoidsRandomEvent(int iPlotIndex, RandomEventTypes eEvent) 
     return false;
 }
 
+// Linux XP2 RVA 0x2de5f90
+bool RiverDataModel::IsPlotFloodable(int plotIndex) const {
+    if (plotIndex >= 0 && plotIndex < static_cast<int>(m_aRiverPlots.get().Size())) {
+        if (m_aRiverFloodPlains.get()[plotIndex].size()) return true;
+    }
+    return false;
+}
+
 // Linux XP2 RVA 0x2de5fe0
 FixedPoint RiverDataModel::GetFloodPeriod(int iPlotIndex, int iMinSeverity) const {
     FixedPoint inversePeriod(0);
@@ -485,220 +928,16 @@ FixedPoint RiverDataModel::GetFloodPeriod(int iPlotIndex, int iMinSeverity) cons
     return inversePeriod > FixedPoint(0) ? FixedPoint(100) / inversePeriod : FixedPoint(-1);
 }
 
-// Linux XP2 RVA 0x2de4e60
-NamedRiverTypes RiverDataModel::GetRiverTypeAtIndex(uint uiIndex) const {
-    return uiIndex < m_aRivers.size() ? m_aRivers[uiIndex]->GetType() : static_cast<NamedRiverTypes>(-1);
-}
-
-// Linux XP2 RVA 0x2de4ea0
-RiverID RiverDataModel::GetRiverIDAtIndex(uint uiIndex) const {
-    return uiIndex < m_aRivers.size() ? m_aRivers[uiIndex]->GetID() : -1;
-}
-
-// Linux XP2 RVA 0x2de4fc0
-const Instance * RiverDataModel::GetRiverByIndex(uint uiIndex) const {
-    return uiIndex < m_aRivers.size() ? m_aRivers[uiIndex] : nullptr;
-}
-
-// Linux XP2 RVA 0x2de58b0
-PlotIndexPairVectorPtr RiverDataModel::GetRiverEdgesAtIndex(uint uiIndex) const {
-    return uiIndex < m_aRivers.size() ? &m_aRivers[uiIndex]->GetEdges() : nullptr;
-}
-
-// Linux XP2 RVA 0x2de58f0
-PlotIndexVectorPtr RiverDataModel::GetRiverPlotsAtIndex(uint uiIndex) const {
-    return uiIndex < m_aRivers.size() ? &m_aRivers[uiIndex]->GetPlots() : nullptr;
-}
-
-// Linux XP2 RVA 0x2de5a70
-PlotIndexVectorPtr RiverDataModel::GetFloodplainPlotsAtIndex(uint uiIndex) const {
-    return uiIndex < m_aRivers.size() ? &m_aRivers[uiIndex]->GetFloodplains() : nullptr;
-}
-
-// Linux XP2 RVA 0x2de4ee0
-int RiverDataModel::GetRiverIndexByID(RiverID kID) const {
-    for (uint i = 0; i < m_aRivers.size(); ++i)
-        if (m_aRivers[i]->GetID() == kID) return i;
-    return -1;
-}
-
-// Linux XP2 RVA 0x2de4f50
-const Instance * RiverDataModel::GetRiver(NamedRiverTypes eRiver) const {
-    auto river = m_aRivers.begin();
-    while (river != m_aRivers.end()) {
-        if ((*river)->GetType() == eRiver) return *river;
-        ++river;
-    }
-    return nullptr;
-}
-
-// Linux XP2 RVA 0x2de5080
-Instance * RiverDataModel::EditRiverByID(RiverID riverID) {
+// Linux XP2 RVA 0x2de6190
+bool RiverDataModel::IsRiverInGame(NamedRiverTypes eRiver) const {
     for (auto* river : m_aRivers)
-        if (river->GetID() == riverID) return river;
-    return nullptr;
-}
-
-// Linux XP2 RVA 0x2de5b50
-const Instance * RiverDataModel::GetRiverInstanceForFloodplain(int iPlotIndex) const {
-    for (auto* river : m_aRivers)
-        if (river->IsPlotInFloodplain(iPlotIndex)) return river;
-    return nullptr;
-}
-
-// Linux XP2 RVA 0x2de5830
-PlotIndexPairVectorPtr RiverDataModel::GetRiverEdges(NamedRiverTypes eRiver) const {
-    for (auto* river : m_aRivers)
-        if (river->GetType() == eRiver && river->GetEdges().size()) return &river->GetEdges();
-    return nullptr;
-}
-
-// Linux XP2 RVA 0x2de59f0
-PlotIndexVectorPtr RiverDataModel::GetFloodplainPlots(NamedRiverTypes eRiver) const {
-    for (auto* river : m_aRivers)
-        if (river->GetType() == eRiver && river->GetFloodplains().size()) return &river->GetFloodplains();
-    return nullptr;
-}
-
-// Linux XP2 RVA 0x2de50e0
-NamedRiverTypesVector RiverDataModel::GetRiverTypes(int iPlotIndex) const {
-    NamedRiverTypesVector types;
-    if (iPlotIndex >= 0 && iPlotIndex < static_cast<int>(m_aRiverPlots.get().Size())) {
-        for (const RiverID & riverId : m_aRiverPlots.get()[iPlotIndex]) {
-            const Instance * pkRiver = GetRiverByID(riverId);
-            if (pkRiver) types.push_back(pkRiver->GetType());
-        }
-    }
-    return types;
-}
-
-// Linux XP2 RVA 0x2de51a0
-const RiverIDVector & RiverDataModel::GetRiverIDs(int iPlotIndex) const {
-    if (iPlotIndex >= 0 && iPlotIndex < static_cast<int>(m_aRiverPlots.get().Size()))
-        return m_aRiverPlots.get()[iPlotIndex];
-    static const RiverIDVector aEmptyVec;
-    return aEmptyVec;
-}
-
-// Linux XP2 RVA 0x2de5f90
-bool RiverDataModel::IsPlotFloodable(int plotIndex) const {
-    if (plotIndex >= 0 && plotIndex < static_cast<int>(m_aRiverPlots.get().Size())) {
-        if (m_aRiverFloodPlains.get()[plotIndex].size()) return true;
-    }
+        if (river->GetType() == eRiver) return true;
     return false;
-}
-
-// Linux XP2 RVA 0x2de5240
-RiverID RiverDataModel::GetRiverIDAtEdge(int iPlotIndex, DirectionTypes eEdgeDirection) const {
-    for (auto id : RiverDataModel::GetRiverIDs(iPlotIndex)) {
-        auto* river = GetRiverByID(id);
-        if (river && river->IsEdgeInRiver(iPlotIndex, eEdgeDirection)) return id;
-    }
-    return -1;
-}
-
-// Linux XP2 RVA 0x2de52d0
-const Instance * RiverDataModel::GetRiverAtEdge(int iPlotIndex, DirectionTypes eEdgeDirection) const {
-    for (auto id : RiverDataModel::GetRiverIDs(iPlotIndex)) {
-        auto* river = GetRiverByID(id);
-        if (river && river->IsEdgeInRiver(iPlotIndex, eEdgeDirection)) return river;
-    }
-    return nullptr;
-}
-
-// Linux XP2 RVA 0x2de5360
-Instance * RiverDataModel::EditRiverAtEdge(int iPlotIndex, DirectionTypes eEdgeDirection) {
-    for (auto id : RiverDataModel::GetRiverIDs(iPlotIndex)) {
-        auto* river = EditRiverByID(id);
-        if (river && river->IsEdgeInRiver(iPlotIndex, eEdgeDirection)) return river;
-    }
-    return nullptr;
-}
-
-// Linux XP2 RVA 0x2de5ab0
-int RiverDataModel::GetNumFloodableRivers() const {
-    uint count = 0;
-    for (auto* river : m_aRivers) if (river->IsFloodable()) ++count;
-    return static_cast<int>(count);
-}
-
-// Linux XP2 RVA 0x2de5b00
-int RiverDataModel::GetNumFloods() const {
-    uint count = 0;
-    for (auto* river : m_aRivers) count += river->GetNumFloods();
-    return static_cast<int>(count);
-}
-
-// Linux XP2 RVA 0x2de56e0
-NamedRiverTypes RiverDataModel::GetRiverForFloodplain(int iPlotIndex) const {
-    const auto* river = GetRiverInstanceForFloodplain(iPlotIndex);
-    if (river) return river->GetType();
-    return static_cast<NamedRiverTypes>(-1);
-}
-
-// Linux XP2 RVA 0x2de5c50
-bool RiverDataModel::IsFlooded(int iPlotIndex, FloodInfo * pkFloodInfo) const {
-    const auto* river = GetRiverInstanceForFloodplain(iPlotIndex);
-    return river && river->IsFlooded(pkFloodInfo);
-}
-
-// Linux XP2 RVA 0x2de5bb0
-int RiverDataModel::GetRiverEdgesAtPlot(int iPlotIndex) const {
-    int count = 0;
-    if (auto* river = GetRiverInstanceForFloodplain(iPlotIndex))
-        for (auto edge : river->GetEdges())
-            if (edge.x == iPlotIndex || edge.y == iPlotIndex) ++count;
-    return count;
-}
-
-// Linux XP2 RVA 0x2de4df0
-void RiverDataModel::Initialize() {
-    m_NextRiverID = 1;
-    ClearRivers();
-    m_aRiverPlots.edit().Clear();
-    m_aRiverFloodPlains.edit().Clear();
-}
-
-} // namespace GameCore::Map::River
-
-#include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesContainers.h"
-#include "Civ6/Src/GameCore/Shared/Serialization_STL.h"
-#include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesArray.h"
-#include "CivTech/Libs/AutoVariable/ToString_CommonTypes.h"
-#include "Civ6/Src/GameCore/Shared/ToString_Helpers.h"
-
-namespace GameCore::Map::River {
-
-// Linux XP2 RVA 0x2de6300
-GameCore::Map::River::Manager * Manager::CreateComponent(GameCore::Map::IInstance * owner) {
-    return new (Platform::GetMemBlockType(),
-        kSourceFile,
-        1059, 51, 0) Manager(owner);
 }
 
 } // namespace GameCore::Map::River
 
 namespace GameCore::Map {
-
-// Linux XP2 RVA 0x2de6420
-void River::Manager::Initialize(GameCore::Map::IInstance * pkParent) {
-    m_pkParent = pkParent;
-}
-
-// Linux XP2 RVA 0x2de6440
-void River::Manager::Reset() {
-    m_kValues.Initialize();
-}
-
-// Linux XP2 RVA 0x2de67b0
-void River::Manager::DoTurn() {
-    UpdateFloods();
-}
-
-// Linux XP2 RVA 0x2de9790
-void River::Manager::OnPostWorldBuilderMapLoad() {
-    RestoreFloodplains();
-}
 
 // Linux XP2 RVA 0x2de46c0
 const GameCore::Map::River::Manager & River::Manager::Get() {
@@ -710,120 +949,21 @@ GameCore::Map::River::Manager & River::Manager::Edit() {
     return *static_cast<River::Manager*>(Map::EditInstance().EditComponentByIndex(ms_uiComponentIndex));
 }
 
-// Linux XP2 RVA 0x2de7190
-void River::Manager::RemoveRiverEdge(int iPlotIndex, GameCore::DirectionTypes eDirection, int iRiverID) {
-    RemoveRiverEdge(iPlotIndex, Map::Get().GetAdjacentPlotIndex(iPlotIndex, eDirection), iRiverID);
-}
-
 } // namespace GameCore::Map
 
 namespace GameCore::Map::River {
-
-const int RiverManager_CurrentVersion = 4;
-
-// Linux XP2 RVA 0x2de6830
-void Manager::InitializeModel() {
-    auto& kModel = EditRiverModel();
-    if (kModel.m_aRiverPlots.get().IsEmpty()) {
-        RiverIDVector emptyVec;
-        const int numPlots = Context::Globals::GetMap()->GetPlotCount();
-        kModel.m_aRiverPlots.edit().Initialize(numPlots, emptyVec);
-        kModel.m_aRiverFloodPlains.edit().Initialize(numPlots, emptyVec);
-    }
-}
-
-// Linux XP2 RVA 0x2de68c0
-Instance * Manager::AppendRiver() {
-    InitializeModel();
-    auto & kModel = EditRiverModel();
-    const RiverID iRiverID = kModel.m_NextRiverID.get();
-    kModel.m_NextRiverID++;
-    return AddRiver(iRiverID);
-}
-
-// Linux XP2 RVA 0x2de6bf0
-void Manager::AddRiverEdge(int iPlotIndexA, int iPlotIndexB, int iRiverID) {
-    if (auto* river = EditRiverByID(iRiverID))
-        InsertRiverEdge(iPlotIndexA, iPlotIndexB, iRiverID, river->m_aRiverEdgeList.size());
-}
-
-// Linux XP2 RVA 0x2de6dd0
-void Manager::AddRiverEdge(int iPlotIndex, DirectionTypes eDirection, int iRiverID) {
-    if (auto* river = EditRiverByID(iRiverID))
-        InsertRiverEdge(iPlotIndex, eDirection, iRiverID, river->m_aRiverEdgeList.size());
-}
-
-// Linux XP2 RVA 0x2de6e70
-void Manager::AddRiverEdge(PlotCoord kCoordA, PlotCoord kCoordB, int iRiverID) {
-    const int b = GetParent().GetPlotIndex(kCoordB);
-    AddRiverEdge(GetParent().GetPlotIndex(kCoordA), b, iRiverID);
-}
-
-// Linux XP2 RVA 0x2de67c0
-void Manager::UpdateFloods() {
-    const int turn = GetParent().GetGame()->GetCurrentGameTurn();
-    for (auto* river : EditRiverModel().m_aRivers) river->DoTurn(turn);
-}
-
-// Linux XP2 RVA 0x2de71d0
-void Manager::DiscoverRiver(int iPlotIndex, CivilizationTypes eDiscoveringCiv) {
-    for (const auto& entry : GetRiverModel().m_aRiverPlots.get()[iPlotIndex]) {
-        auto* river = EditRiverByID(entry);
-        if (!river) continue;
-        if (river->GetDiscoveringCiv() != static_cast<CivilizationTypes>(0) && river->GetType() != static_cast<NamedRiverTypes>(-1)) continue;
-        river->m_uiDiscoveringCivHash = static_cast<uint>(eDiscoveringCiv);
-        river->m_eRiver = ChooseRiverName(eDiscoveringCiv);
-    }
-}
-
-// Linux XP2 RVA 0x2de6c50
-void Manager::InsertRiverEdge(int a, int b, int riverID, int index) {
-    auto* river = EditRiverByID(riverID);
-    if (!river || !river->InsertEdge(a, b, index)) return;
-    const int size = EditRiverModel().m_aRiverPlots.get().Size();
-    if (a >= 0 && a < size) {
-        const auto& ids = EditRiverModel().m_aRiverPlots.get()[a];
-        if (std::find(ids.begin(), ids.end(), riverID) == ids.end())
-            EditRiverModel().m_aRiverPlots.edit()[a].push_back(riverID);
-    }
-    if (b >= 0 && b < size) {
-        const auto& ids = EditRiverModel().m_aRiverPlots.get()[b];
-        if (std::find(ids.begin(), ids.end(), riverID) == ids.end())
-            EditRiverModel().m_aRiverPlots.edit()[b].push_back(riverID);
-    }
-}
-
-// Linux XP2 RVA 0x2de6fa0
-void Manager::RemoveRiverEdge(int a, int b, int riverID) {
-    auto* river = EditRiverModel().EditRiverByID(riverID);
-    if (!river || !river->RemoveEdge(a, b)) return;
-    if (!river->ValidatePlotInRiver(a) && EditRiverModel().m_aRiverPlots.get().IsAllocated(a)) {
-        auto& ids = EditRiverModel().m_aRiverPlots.edit()[a];
-        auto it = std::find(ids.begin(), ids.end(), riverID);
-        if (it != ids.end()) ids.erase(it);
-    }
-    if (!river->ValidatePlotInRiver(b) && EditRiverModel().m_aRiverPlots.get().IsAllocated(b)) {
-        auto& ids = EditRiverModel().m_aRiverPlots.edit()[b];
-        auto it = std::find(ids.begin(), ids.end(), riverID);
-        if (it != ids.end()) ids.erase(it);
-    }
-}
-
-// Linux XP2 RVA 0x2de66e0
-bool Manager::Write(Serialization::OStream& out) const {
-    out << GameCore::Map::River::RiverManager_CurrentVersion;
-    out << GetRiverModel().m_NextRiverID;
-    out << static_cast<unsigned>(GetRiverModel().m_aRivers.size());
-    for (const auto* river : GetRiverModel().m_aRivers) out << *river;
-    out << GetRiverModel().m_aRiverPlots;
-    out << GetRiverModel().m_aRiverFloodPlains;
-    return true;
-}
 
 // Linux XP2 RVA 0x2de6290
 void Manager::RegisterComponent(const char * pszComponentID,
                                 GameCore::Map::CreateComponentFunc kFunc) {
     ms_uiComponentIndex = GameCore::Map::EditInstance().RegisterComponent(pszComponentID, kFunc);
+}
+
+// Linux XP2 RVA 0x2de6300
+GameCore::Map::River::Manager * Manager::CreateComponent(GameCore::Map::IInstance * owner) {
+    return new (Platform::GetMemBlockType(),
+        kSourceFile,
+        1059, 51, 0) Manager(owner);
 }
 
 // Linux XP2 RVA 0x2de6380
@@ -833,98 +973,31 @@ Manager::Manager(GameCore::Map::IInstance * pkParent)
                     AutoVariable::GetSyncManager()),
       m_kValues(m_syncArchive) {}
 
-// Linux XP2 RVA 0x2de91a0
-GameCore::DistrictTypes Manager::GetFloodPreventionDistrict() const {
-    const auto & districts = GameCore::Definitions::GetDistrictDefinitions();
-    const auto & districtsXP2 = GameCore::Definitions::GetDistrict_XP2Definitions();
-    for (auto * const & kXP2District : districtsXP2) {
-        if (!kXP2District->IsPreventsFloods()) continue;
-        const auto * pkDistrictInfo = districts.Find(kXP2District->GetDistrictTypeHash());
-        if (pkDistrictInfo) return static_cast<GameCore::DistrictTypes>(pkDistrictInfo->GetCollectionIndex());
-    }
-    return static_cast<GameCore::DistrictTypes>(-1);
+} // namespace GameCore::Map::River
+
+namespace GameCore::Map {
+
+// Linux XP2 RVA 0x2de6420
+void River::Manager::Initialize(GameCore::Map::IInstance * pkParent) {
+    m_pkParent = pkParent;
 }
 
-// Linux XP2 RVA 0x2de9220
-GameCore::BuildingTypes Manager::GetFloodPreventionBuilding() const {
-    const auto & buildings = GameCore::Definitions::GetBuildingDefinitions();
-    const auto & buildingsXP2 = GameCore::Definitions::GetBuilding_XP2Definitions();
-    for (auto * const & kXP2Building : buildingsXP2) {
-        if (!kXP2Building->IsPreventsFloods()) continue;
-        const auto * pkBuildingInfo = buildings.Find(kXP2Building->GetBuildingTypeHash());
-        if (pkBuildingInfo) return static_cast<GameCore::BuildingTypes>(pkBuildingInfo->GetCollectionIndex());
-    }
-    return static_cast<GameCore::BuildingTypes>(-1);
+} // namespace GameCore::Map
+
+// Linux XP2 RVA 0x2de6430
+void GameCore::Map::River::Manager::Uninitialize() {
 }
 
-// Linux XP2 RVA 0x2de92a0
-void Manager::MarkFlooded(GameCore::NamedRiverTypes eRiver, int iSeverity, int iTurn,
-                          bool bMitigated) {
-    auto & aRivers = EditRiverModel().m_aRivers;
-    for (auto * pkRiver : aRivers) {
-        if (pkRiver->m_eRiver != eRiver) continue;
-        GameCore::Map::River::Flood kFlood;
-        kFlood.m_eSeverity = static_cast<GameCore::RandomEventSeverityTypes>(iSeverity);
-        kFlood.m_iTurn = iTurn;
-        kFlood.m_iDuration = 1;
-        kFlood.m_bMitigated = bMitigated;
-        pkRiver->SetFlooded(kFlood);
-    }
+namespace GameCore::Map {
+
+// Linux XP2 RVA 0x2de6440
+void River::Manager::Reset() {
+    m_kValues.Initialize();
 }
 
-// Linux XP2 RVA 0x2de95e0
-void Manager::DamageAllStructures(GameCore::NamedRiverTypes eRiver) {
-    auto & kRandEvts = GameCore::Game::RandomEvents::Edit();
-    const auto * pkRiver = GetRiver(eRiver);
-#ifdef _MSC_VER
-    if (!pkRiver) return;
-#endif
-    for (int iPlotIndex : pkRiver->m_aFloodplainIndices) {
-        GameCore::Map::Plot::Instance * pkPlot = GameCore::Context::Globals::EditMap()->EditPlot(iPlotIndex);
-        if (pkPlot->GetDistrictType() != GameCore::DistrictTypes(-1)) {
-            kRandEvts.PillageDistrict(iPlotIndex);
-        }
-        if (pkPlot->GetImprovementType() != GameCore::ImprovementTypes(-1)) {
-            kRandEvts.PillageImprovement(iPlotIndex);
-        }
-    }
-}
+} // namespace GameCore::Map
 
-// Linux XP2 RVA 0x2de9690
-bool Manager::IsFloodplainRevealed(GameCore::NamedRiverTypes eRiver,
-                                   GameCore::PlayerTypes ePlayer) const {
-    bool bReturnValue = false;
-    const GameCore::Player::Instance & kPlayer = GameCore::Context::Globals::GetPlayer(ePlayer);
-    const GameCore::Map::River::Instance * pkRiver = GetRiver(eRiver);
-    if (pkRiver) {
-        for (int iPlotIndex : pkRiver->m_aFloodplainIndices) {
-            if (kPlayer.GetVisibility().IsRevealed(static_cast<uint>(iPlotIndex))) {
-                bReturnValue = true;
-                break;
-            }
-        }
-    }
-    return bReturnValue;
-}
-
-// Linux XP2 RVA 0x2de7a40
-void Manager::RestoreFloodplains() {
-    GameCore::Map::River::RiverDataModel & kRiverModel = EditRiverModel();
-    auto & aRivers = kRiverModel.m_aRivers;
-    for (auto * pkRiver : aRivers) {
-        if (FindFloodplain(*pkRiver, pkRiver->m_aFloodplainIndices)) {
-            if (pkRiver->m_aFloodplainIndices.size() > 32)
-                pkRiver->m_aFloodplainIndices.resize(32);
-            for (int iPlotIndex : pkRiver->m_aFloodplainIndices) {
-                if (iPlotIndex < 0 || iPlotIndex >= static_cast<int>(
-                        EditRiverModel().m_aRiverFloodPlains.get().Size()))
-                    continue;
-                kRiverModel.m_aRiverFloodPlains.edit()[iPlotIndex].push_back(pkRiver->GetID());
-            }
-        }
-        pkRiver->StoreRiverFloodingData();
-    }
-}
+namespace GameCore::Map::River {
 
 // Linux XP2 RVA 0x2de6450
 bool Manager::Read(Serialization::IStream & loadFrom, uint uiBlockSize) {
@@ -960,6 +1033,58 @@ bool Manager::Read(Serialization::IStream & loadFrom, uint uiBlockSize) {
     }
     (void)uiBlockSize;
     return bSuccess;
+}
+
+const int RiverManager_CurrentVersion = 4;
+
+// Linux XP2 RVA 0x2de66e0
+bool Manager::Write(Serialization::OStream& out) const {
+    out << GameCore::Map::River::RiverManager_CurrentVersion;
+    out << GetRiverModel().m_NextRiverID;
+    out << static_cast<unsigned>(GetRiverModel().m_aRivers.size());
+    for (const auto* river : GetRiverModel().m_aRivers) out << *river;
+    out << GetRiverModel().m_aRiverPlots;
+    out << GetRiverModel().m_aRiverFloodPlains;
+    return true;
+}
+
+} // namespace GameCore::Map::River
+
+namespace GameCore::Map {
+
+// Linux XP2 RVA 0x2de67b0
+void River::Manager::DoTurn() {
+    UpdateFloods();
+}
+
+} // namespace GameCore::Map
+
+namespace GameCore::Map::River {
+
+// Linux XP2 RVA 0x2de67c0
+void Manager::UpdateFloods() {
+    const int turn = GetParent().GetGame()->GetCurrentGameTurn();
+    for (auto* river : EditRiverModel().m_aRivers) river->DoTurn(turn);
+}
+
+// Linux XP2 RVA 0x2de6830
+void Manager::InitializeModel() {
+    auto& kModel = EditRiverModel();
+    if (kModel.m_aRiverPlots.get().IsEmpty()) {
+        RiverIDVector emptyVec;
+        const int numPlots = Context::Globals::GetMap()->GetPlotCount();
+        kModel.m_aRiverPlots.edit().Initialize(numPlots, emptyVec);
+        kModel.m_aRiverFloodPlains.edit().Initialize(numPlots, emptyVec);
+    }
+}
+
+// Linux XP2 RVA 0x2de68c0
+Instance * Manager::AppendRiver() {
+    InitializeModel();
+    auto & kModel = EditRiverModel();
+    const RiverID iRiverID = kModel.m_NextRiverID.get();
+    kModel.m_NextRiverID++;
+    return AddRiver(iRiverID);
 }
 
 // Linux XP2 RVA 0x2de6920
@@ -1006,68 +1131,79 @@ bool Manager::RemoveRiver(int iRiverID) {
     return false;
 }
 
-// Linux XP2 RVA 0x2de7260
-GameCore::NamedRiverTypes Manager::ChooseRiverName(GameCore::CivilizationTypes eDiscoveringCiv) {
-    GameCore::NamedRiverTypes eReturnValue;
-    GameCore::Utilities::WeightedVector<GameCore::NamedRiverTypes, 1> aRiverCandidates;
-    const GameCore::Definition::NamedRiverCollection & kRivers =
-        GameCore::Definitions::GetNamedRiverDefinitions();
-    const GameCore::Definition::NamedRiverCivilizationCollection & kRiverCivs =
-        GameCore::Definitions::GetNamedRiverCivilizationDefinitions();
-    for (auto * const & kRecord : kRiverCivs) {
-        const GameCore::Definition::Civilization * civDefinition =
-            GameCore::Definitions::GetCivilizationDefinitions().Find(kRecord->GetCivilizationType());
-        if (civDefinition && civDefinition->GetCivilizationTypeHash() ==
-                                 static_cast<uint>(eDiscoveringCiv)) {
-            if (kRecord->GetNamedRiverReference()) {
-                const GameCore::NamedRiverTypes eCandidate =
-                    static_cast<GameCore::NamedRiverTypes>(
-                        kRecord->GetNamedRiverReference()->GetCollectionIndex());
-                if (!IsRiverInGame(eCandidate)) aRiverCandidates.push_back(eCandidate, 1);
-            }
-        }
+// Linux XP2 RVA 0x2de6bf0
+void Manager::AddRiverEdge(int iPlotIndexA, int iPlotIndexB, int iRiverID) {
+    if (auto* river = EditRiverByID(iRiverID))
+        InsertRiverEdge(iPlotIndexA, iPlotIndexB, iRiverID, river->m_aRiverEdgeList.size());
+}
+
+// Linux XP2 RVA 0x2de6dd0
+void Manager::AddRiverEdge(int iPlotIndex, DirectionTypes eDirection, int iRiverID) {
+    if (auto* river = EditRiverByID(iRiverID))
+        InsertRiverEdge(iPlotIndex, eDirection, iRiverID, river->m_aRiverEdgeList.size());
+}
+
+// Linux XP2 RVA 0x2de6e70
+void Manager::AddRiverEdge(PlotCoord kCoordA, PlotCoord kCoordB, int iRiverID) {
+    const int b = GetParent().GetPlotIndex(kCoordB);
+    AddRiverEdge(GetParent().GetPlotIndex(kCoordA), b, iRiverID);
+}
+
+// Linux XP2 RVA 0x2de6c50
+void Manager::InsertRiverEdge(int a, int b, int riverID, int index) {
+    auto* river = EditRiverByID(riverID);
+    if (!river || !river->InsertEdge(a, b, index)) return;
+    const int size = EditRiverModel().m_aRiverPlots.get().Size();
+    if (a >= 0 && a < size) {
+        const auto& ids = EditRiverModel().m_aRiverPlots.get()[a];
+        if (std::find(ids.begin(), ids.end(), riverID) == ids.end())
+            EditRiverModel().m_aRiverPlots.edit()[a].push_back(riverID);
     }
-    if (aRiverCandidates.size() == 0) {
-        GameCore::Player::Manager & playerManager =
-            GameCore::Context::Globals::GetGame()->GetPlayerManager();
-        const eastl::fixed_vector<GameCore::Player::Instance *, 64, true,
-                                  eastl::allocator> & wasEverAliveCivilizations =
-            playerManager.GetWasEverAliveMajors();
-        for (auto * const & kRecord : kRivers) {
-            const GameCore::NamedRiverTypes eCandidate =
-                static_cast<GameCore::NamedRiverTypes>(kRecord->GetCollectionIndex());
-            if (!IsRiverInGame(eCandidate)) {
-                const GameCore::Definition::DefinitionReferenceCollection<
-                    GameCore::Definition::Civilization> & kCivs = kRecord->GetRiverCivilizations();
-                bool bUsable = true;
-                for (const auto * kCiv : kCivs) {
-                    const GameCore::Definition::Civilization * civDefinition =
-                        GameCore::Definitions::GetCivilizationDefinitions().Find(
-                            kCiv->GetCivilizationType());
-                    if (civDefinition && civDefinition->GetCivilizationTypeHash() !=
-                                             static_cast<uint>(eDiscoveringCiv)) {
-                        for (GameCore::Player::Instance * const & aliveCiv : wasEverAliveCivilizations) {
-                            if (static_cast<uint>(aliveCiv->GetCivilizationType()) ==
-                                civDefinition->GetCivilizationTypeHash()) {
-                                bUsable = false;
-                                break;
-                            }
-                        }
-                    }
-                    if (!bUsable) break;
-                }
-                if (bUsable) aRiverCandidates.push_back(eCandidate, 1);
-            }
-        }
+    if (b >= 0 && b < size) {
+        const auto& ids = EditRiverModel().m_aRiverPlots.get()[b];
+        if (std::find(ids.begin(), ids.end(), riverID) == ids.end())
+            EditRiverModel().m_aRiverPlots.edit()[b].push_back(riverID);
     }
-    if (aRiverCandidates.size() > 0) {
-        GameCore::Random::RandomNumberDelegate fcn = fastdelegate::MakeDelegate(
-            GameCore::Context::Globals::GetGame(), &GameCore::Game::Instance::GetRandNum);
-        eReturnValue = aRiverCandidates.ChooseAtRandom(&fcn, "Random River");
-    } else {
-        eReturnValue = static_cast<GameCore::NamedRiverTypes>(-1);
+}
+
+// Linux XP2 RVA 0x2de6fa0
+void Manager::RemoveRiverEdge(int a, int b, int riverID) {
+    auto* river = EditRiverModel().EditRiverByID(riverID);
+    if (!river || !river->RemoveEdge(a, b)) return;
+    if (!river->ValidatePlotInRiver(a) && EditRiverModel().m_aRiverPlots.get().IsAllocated(a)) {
+        auto& ids = EditRiverModel().m_aRiverPlots.edit()[a];
+        auto it = std::find(ids.begin(), ids.end(), riverID);
+        if (it != ids.end()) ids.erase(it);
     }
-    return eReturnValue;
+    if (!river->ValidatePlotInRiver(b) && EditRiverModel().m_aRiverPlots.get().IsAllocated(b)) {
+        auto& ids = EditRiverModel().m_aRiverPlots.edit()[b];
+        auto it = std::find(ids.begin(), ids.end(), riverID);
+        if (it != ids.end()) ids.erase(it);
+    }
+}
+
+} // namespace GameCore::Map::River
+
+namespace GameCore::Map {
+
+// Linux XP2 RVA 0x2de7190
+void River::Manager::RemoveRiverEdge(int iPlotIndex, GameCore::DirectionTypes eDirection, int iRiverID) {
+    RemoveRiverEdge(iPlotIndex, Map::Get().GetAdjacentPlotIndex(iPlotIndex, eDirection), iRiverID);
+}
+
+} // namespace GameCore::Map
+
+namespace GameCore::Map::River {
+
+// Linux XP2 RVA 0x2de71d0
+void Manager::DiscoverRiver(int iPlotIndex, CivilizationTypes eDiscoveringCiv) {
+    for (const auto& entry : GetRiverModel().m_aRiverPlots.get()[iPlotIndex]) {
+        auto* river = EditRiverByID(entry);
+        if (!river) continue;
+        if (river->GetDiscoveringCiv() != static_cast<CivilizationTypes>(0) && river->GetType() != static_cast<NamedRiverTypes>(-1)) continue;
+        river->m_uiDiscoveringCivHash = static_cast<uint>(eDiscoveringCiv);
+        river->m_eRiver = ChooseRiverName(eDiscoveringCiv);
+    }
 }
 
 // Linux XP2 RVA 0x2de7540
@@ -1096,89 +1232,23 @@ void Manager::GenerateFloodplains(bool bRiversStartInland, int iMinSize, int iMa
     }
 }
 
-// Linux XP2 RVA 0x2de7750
-GameCore::Map::River::PlotIndexVector Manager::GenerateOneFloodplain(
-    const GameCore::Map::River::Instance & river, bool bRiversStartInland,
-    int iMinSize, int iMaxSize) {
-    GameCore::Map::River::PlotIndexVector aReturnPlotIndices;
-    GameCore::Map::River::PlotIndexVector aIndicesStartingAtMouth;
-    if (bRiversStartInland) {
-        for (auto itr = river.m_aPlotIndices.rbegin(); itr != river.m_aPlotIndices.rend(); ++itr)
-            aIndicesStartingAtMouth.push_back(*itr);
-    } else {
-        for (const int & iPlotIndex : river.m_aPlotIndices)
-            aIndicesStartingAtMouth.push_back(iPlotIndex);
-    }
-
-    bool bHaveValidFloodplain = false;
-    GameCore::Map::River::PlotIndexVector aCurrentFloodplainHexes;
-    for (int iPotentialFloodplain : aIndicesStartingAtMouth) {
-        GameCore::FeatureTypes eFeature = GetValidFloodplain(iPotentialFloodplain);
-        if (eFeature != static_cast<GameCore::FeatureTypes>(-1)) {
-            aCurrentFloodplainHexes.push_back(iPotentialFloodplain);
-            if (static_cast<int>(aCurrentFloodplainHexes.size()) >= iMaxSize) {
-                bHaveValidFloodplain = true;
-                break;
-            }
-        } else {
-            if (static_cast<int>(aCurrentFloodplainHexes.size()) >= iMinSize) {
-                bHaveValidFloodplain = true;
-                break;
-            }
-            aCurrentFloodplainHexes.clear();
-        }
-    }
-    if (bHaveValidFloodplain || static_cast<int>(aCurrentFloodplainHexes.size()) >= iMinSize) {
-        for (int & iPlotIndex : aCurrentFloodplainHexes)
-            aReturnPlotIndices.push_back(iPlotIndex);
-    }
-    return aReturnPlotIndices;
-}
-
-// Linux XP2 RVA 0x2de7960
-GameCore::FeatureTypes Manager::GetValidFloodplain(int iPlotIndex) const {
-    const GameCore::Map::Instance & kMap = GameCore::Map::GetInstance();
-    const GameCore::Map::Terrain::Builder & kTerrainBuilder = kMap.GetTerrainBuilder();
-    const GameCore::Definition::FeatureCollection & kFeatureDefs =
-        GameCore::Definitions::GetFeatureDefinitions();
-    for (GameCore::Definition::Feature * const & kFeature : kFeatureDefs) {
-        const GameCore::FeatureTypes eFeature =
-            static_cast<GameCore::FeatureTypes>(kFeature->GetCollectionIndex());
-        const auto * pkFloodplainInfo =
-            GameCore::Definitions::GetFeature_FloodplainDefinitions().Find(
-                kFeature->GetFeatureTypeHash());
-        if (!pkFloodplainInfo) continue;
-        const GameCore::Map::Plot::Instance * pkPlot = kMap.GetPlot(iPlotIndex);
-        if (pkPlot && (pkPlot->GetFeatureType() == eFeature ||
-                       kTerrainBuilder.CanHaveFeature(pkPlot, eFeature)))
-            return eFeature;
-    }
-    return static_cast<GameCore::FeatureTypes>(-1);
-}
-
-// Linux XP2 RVA 0x2de7b70
-bool Manager::FindFloodplain(const GameCore::Map::River::Instance & river,
-                             GameCore::Map::River::PlotIndexVector & aReturnPlotIndices) {
-    aReturnPlotIndices.clear();
-    int iBreakCount = 0;
-    GameCore::Map::River::PlotIndexVector::const_reverse_iterator itr =
-        river.m_aPlotIndices.rbegin();
-    while (itr != river.m_aPlotIndices.rend()) {
-        const int iPlotIndex = *itr;
-        GameCore::FeatureTypes eFeature = HasFloodplainFeature(iPlotIndex);
-        if (eFeature != static_cast<GameCore::FeatureTypes>(-1)) {
-            aReturnPlotIndices.push_back(*itr);
-            iBreakCount = 0;
-        } else {
-            ++iBreakCount;
-            if (iBreakCount >= 2) {
-                if (aReturnPlotIndices.size() >= 3) break;
-                aReturnPlotIndices.clear();
+// Linux XP2 RVA 0x2de7a40
+void Manager::RestoreFloodplains() {
+    GameCore::Map::River::RiverDataModel & kRiverModel = EditRiverModel();
+    auto & aRivers = kRiverModel.m_aRivers;
+    for (auto * pkRiver : aRivers) {
+        if (FindFloodplain(*pkRiver, pkRiver->m_aFloodplainIndices)) {
+            if (pkRiver->m_aFloodplainIndices.size() > 32)
+                pkRiver->m_aFloodplainIndices.resize(32);
+            for (int iPlotIndex : pkRiver->m_aFloodplainIndices) {
+                if (iPlotIndex < 0 || iPlotIndex >= static_cast<int>(
+                        EditRiverModel().m_aRiverFloodPlains.get().Size()))
+                    continue;
+                kRiverModel.m_aRiverFloodPlains.edit()[iPlotIndex].push_back(pkRiver->GetID());
             }
         }
-        ++itr;
+        pkRiver->StoreRiverFloodingData();
     }
-    return !aReturnPlotIndices.empty();
 }
 
 // Linux XP2 RVA 0x2de7c60
@@ -1374,41 +1444,21 @@ void Manager::SpreadYields(GameCore::NamedRiverTypes eRiver,
     }
 }
 
-// Linux XP2 RVA 0x2de9340
-void Manager::AvoidsRandomEventNotification(int iPlotIndex,
-                                            GameCore::RandomEventTypes eEvent) {
-    const auto & pRandomEvents = GameCore::Definitions::GetRandomEventDefinitions();
-    const auto * pEvent = pRandomEvents.Find(static_cast<unsigned>(eEvent));
-    if (!pEvent) return;
-    int gameTurn = GameCore::Context::Globals::GetGame()->GetCurrentGameTurn();
-    const GameCore::Map::Plot::Instance * pkPlot =
-        GameCore::Context::Globals::GetMap()->GetPlot(iPlotIndex);
-    if (pkPlot) {
-        GameCore::PlotCoord kLocation = pkPlot->GetLocation();
-        for (GameCore::Player::Instance * const & kPlayer :
-             GameCore::Player::Manager::GetInstance().GetAliveMajors()) {
-            if (kPlayer->GetID() != pkPlot->GetOwner()) continue;
-            if (kPlayer->GetAvoidedRandomEvents(eEvent) != true) continue;
-            Localization::String szMessage;
-            Localization::String szSummary;
-            szMessage = static_cast<const Localization::String &>(
-                Localization::Lookup("LOC_NOTIFICATION_EVENT_AVOIDED_MESSAGE"));
-            szSummary = static_cast<const Localization::String &>(
-                Localization::Lookup("LOC_NOTIFICATION_EVENT_AVOIDED_SUMMARY"));
-            szSummary << pEvent->GetName();
-            const auto & kGameConfig =
-                GameCore::Context::Globals::GetContext()->GetConfiguration();
-            szSummary << kGameConfig.GetPlayerConfiguration(static_cast<uint>(kPlayer->GetID()))
-                             .GetCivilizationShortDescription();
-            for (GameCore::Player::Instance * const & pkPlayer :
-                 GameCore::Player::Manager::GetInstance().GetAliveMajors()) {
-                if (pkPlayer->GetVisibility().IsRevealed(kLocation))
-                    GameCore::Reporting::Notification::Send(
-                        pkPlayer->GetID(), 0x2dbbe750u,
-                        kLocation, szMessage, szSummary);
-            }
+// Linux XP2 RVA 0x2de95e0
+void Manager::DamageAllStructures(GameCore::NamedRiverTypes eRiver) {
+    auto & kRandEvts = GameCore::Game::RandomEvents::Edit();
+    const auto * pkRiver = GetRiver(eRiver);
+#ifdef _MSC_VER
+    if (!pkRiver) return;
+#endif
+    for (int iPlotIndex : pkRiver->m_aFloodplainIndices) {
+        GameCore::Map::Plot::Instance * pkPlot = GameCore::Context::Globals::EditMap()->EditPlot(iPlotIndex);
+        if (pkPlot->GetDistrictType() != GameCore::DistrictTypes(-1)) {
+            kRandEvts.PillageDistrict(iPlotIndex);
         }
-        (void)gameTurn;
+        if (pkPlot->GetImprovementType() != GameCore::ImprovementTypes(-1)) {
+            kRandEvts.PillageImprovement(iPlotIndex);
+        }
     }
 }
 
@@ -1538,80 +1588,6 @@ void Manager::SendNotification(GameCore::NamedRiverTypes eRiver,
     }
 }
 
-uint Manager::ms_uiComponentIndex = ~0u;
-
-} // namespace GameCore::Map::River
-
-#include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Objects_City.h"
-#include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_Objects_Governor.h"
-
-namespace Serialization {
-
-// Linux XP2 RVA 0x2de3ec0
-::Serialization::OStream & operator<<(::Serialization::OStream & out, const GameCore::Map::River::Instance & row) {
-    row.Write(out);
-    return out;
-}
-
-// Linux XP2 RVA 0x2de3f80
-::Serialization::IStream & operator>>(::Serialization::IStream & in, GameCore::Map::River::Instance & row) {
-    row.Read(in);
-    return in;
-}
-
-} // namespace Serialization
-
-namespace GameCore::Map::River {
-
-// Linux XP2 RVA 0x2de4290
-void Instance::SetFlooded(const Flood& kFlood) {
-    m_aFloods.push_back(kFlood);
-    if (Context::Globals::IsGenerating()) return;
-
-    const auto& map = Map::GetInstance();
-    for (const int plot : m_aFloodplainIndices) {
-        Reporting::Event::Send(Reporting::Event::Type(0xfc5eac6eu, 0x1c8fa8d7u),
-            Reporting::Value(0x8c468e3cu, map.GetPlotXY(plot)),
-            Reporting::Value(0x15808e44u, true),
-            Reporting::Value(0xf36f4928u, static_cast<int>(Context::Globals::GetMap()->GetPlayerVisibility()
-                .GetVisibility(Context::Globals::GetLocalObserver()).GetRevealedState(plot))),
-            Reporting::Value(0x892b274au, kFlood.m_bMitigated ? 1 : 0));
-    }
-}
-
-// Linux XP2 RVA 0x2de4450
-bool Instance::IsFlooded(FloodInfo * pkFloodInfo) const {
-    if (m_aFloods.empty()) return false;
-    const int turn = Game::GetInstance().GetCurrentGameTurn();
-    const auto& event = m_aFloods.back();
-    const int end = event.m_iTurn + event.m_iDuration;
-    if (end <= turn) return false;
-    if (pkFloodInfo) *pkFloodInfo = event;
-    return true;
-}
-
-// Linux XP2 RVA 0x2de44b0
-void Instance::DoTurn(int iCurrentTurn) {
-    if (m_aFloods.empty()) return;
-    const auto& flood = m_aFloods.back();
-    if (flood.m_iTurn + flood.m_iDuration != iCurrentTurn) return;
-
-    const auto& map = Map::GetInstance();
-    for (const int plot : m_aFloodplainIndices) {
-        Reporting::Event::Send(Reporting::Event::Type(0xfc5eac6eu, 0x1c8fa8d7u),
-            Reporting::Value(0x8c468e3cu, map.GetPlotXY(plot)),
-            Reporting::Value(0x15808e44u, false),
-            Reporting::Value(0xf36f4928u, static_cast<int>(Context::Globals::GetMap()
-                ->GetPlayerVisibility().GetVisibility(Context::Globals::GetLocalObserver())
-                .GetRevealedState(plot))));
-    }
-}
-
-// Linux XP2 RVA 0x2de4640
-bool Instance::IsPlotInFloodplain(int iPlotIndex) const {
-    return eastl::find(m_aFloodplainIndices.begin(), m_aFloodplainIndices.end(), iPlotIndex) != m_aFloodplainIndices.end();
-}
-
 // Linux XP2 RVA 0x2de46e0
 bool Manager::IsPlotInRiverID(RiverID riverID, int iPlotIndex) const {
     for (auto id : GetRiverIDs(iPlotIndex))
@@ -1619,67 +1595,154 @@ bool Manager::IsPlotInRiverID(RiverID riverID, int iPlotIndex) const {
     return false;
 }
 
-// Linux XP2 RVA 0x2de48d0
-int Instance::ValidatePlotInRiver(int iPlotIndex) const {
-    auto it = m_aPlotIndices.begin();
-    const auto end = m_aPlotIndices.end();
-    for (; it != end; ++it)
-        if (*it == iPlotIndex) return 1;
-    return 0;
-}
-
-// Linux XP2 RVA 0x2de4b40
-bool Instance::AddPlot(int iPlotIndex) {
-    auto it = eastl::find(m_aPlotIndices.begin(), m_aPlotIndices.end(), iPlotIndex);
-    if (it != m_aPlotIndices.end()) return false;
-    m_aPlotIndices.push_back(iPlotIndex);
-    return true;
-}
-
-// Linux XP2 RVA 0x2de4ba0
-bool Instance::RemovePlot(int iPlotIndex) {
-    auto it = eastl::find(m_aPlotIndices.begin(), m_aPlotIndices.end(), iPlotIndex);
-    if (it == m_aPlotIndices.end()) return false;
-    m_aPlotIndices.erase(it);
-    return true;
-}
-
-// Linux XP2 RVA 0x2de4d70
-void RiverDataModel::ClearRivers() {
-    auto river = m_aRivers.begin();
-    while (river != m_aRivers.end()) {
-        delete *river;
-        ++river;
+// Linux XP2 RVA 0x2de7750
+GameCore::Map::River::PlotIndexVector Manager::GenerateOneFloodplain(
+    const GameCore::Map::River::Instance & river, bool bRiversStartInland,
+    int iMinSize, int iMaxSize) {
+    GameCore::Map::River::PlotIndexVector aReturnPlotIndices;
+    GameCore::Map::River::PlotIndexVector aIndicesStartingAtMouth;
+    if (bRiversStartInland) {
+        for (auto itr = river.m_aPlotIndices.rbegin(); itr != river.m_aPlotIndices.rend(); ++itr)
+            aIndicesStartingAtMouth.push_back(*itr);
+    } else {
+        for (const int & iPlotIndex : river.m_aPlotIndices)
+            aIndicesStartingAtMouth.push_back(iPlotIndex);
     }
-    m_aRivers.clear();
+
+    bool bHaveValidFloodplain = false;
+    GameCore::Map::River::PlotIndexVector aCurrentFloodplainHexes;
+    for (int iPotentialFloodplain : aIndicesStartingAtMouth) {
+        GameCore::FeatureTypes eFeature = GetValidFloodplain(iPotentialFloodplain);
+        if (eFeature != static_cast<GameCore::FeatureTypes>(-1)) {
+            aCurrentFloodplainHexes.push_back(iPotentialFloodplain);
+            if (static_cast<int>(aCurrentFloodplainHexes.size()) >= iMaxSize) {
+                bHaveValidFloodplain = true;
+                break;
+            }
+        } else {
+            if (static_cast<int>(aCurrentFloodplainHexes.size()) >= iMinSize) {
+                bHaveValidFloodplain = true;
+                break;
+            }
+            aCurrentFloodplainHexes.clear();
+        }
+    }
+    if (bHaveValidFloodplain || static_cast<int>(aCurrentFloodplainHexes.size()) >= iMinSize) {
+        for (int & iPlotIndex : aCurrentFloodplainHexes)
+            aReturnPlotIndices.push_back(iPlotIndex);
+    }
+    return aReturnPlotIndices;
 }
 
-// Linux XP2 RVA 0x2de4ff0
-Instance * RiverDataModel::EditRiverByIndex(uint uiIndex) {
-    return uiIndex < m_aRivers.size() ? m_aRivers[uiIndex] : nullptr;
+// Linux XP2 RVA 0x2de7b70
+bool Manager::FindFloodplain(const GameCore::Map::River::Instance & river,
+                             GameCore::Map::River::PlotIndexVector & aReturnPlotIndices) {
+    aReturnPlotIndices.clear();
+    int iBreakCount = 0;
+    GameCore::Map::River::PlotIndexVector::const_reverse_iterator itr =
+        river.m_aPlotIndices.rbegin();
+    while (itr != river.m_aPlotIndices.rend()) {
+        const int iPlotIndex = *itr;
+        GameCore::FeatureTypes eFeature = HasFloodplainFeature(iPlotIndex);
+        if (eFeature != static_cast<GameCore::FeatureTypes>(-1)) {
+            aReturnPlotIndices.push_back(*itr);
+            iBreakCount = 0;
+        } else {
+            ++iBreakCount;
+            if (iBreakCount >= 2) {
+                if (aReturnPlotIndices.size() >= 3) break;
+                aReturnPlotIndices.clear();
+            }
+        }
+        ++itr;
+    }
+    return !aReturnPlotIndices.empty();
 }
 
-// Linux XP2 RVA 0x2de5020
-const Instance * RiverDataModel::GetRiverByID(RiverID riverID) const {
-    for (auto* river : m_aRivers)
-        if (river->GetID() == riverID) return river;
-    return nullptr;
+// Linux XP2 RVA 0x2de7260
+GameCore::NamedRiverTypes Manager::ChooseRiverName(GameCore::CivilizationTypes eDiscoveringCiv) {
+    GameCore::NamedRiverTypes eReturnValue;
+    GameCore::Utilities::WeightedVector<GameCore::NamedRiverTypes, 1> aRiverCandidates;
+    const GameCore::Definition::NamedRiverCollection & kRivers =
+        GameCore::Definitions::GetNamedRiverDefinitions();
+    const GameCore::Definition::NamedRiverCivilizationCollection & kRiverCivs =
+        GameCore::Definitions::GetNamedRiverCivilizationDefinitions();
+    for (auto * const & kRecord : kRiverCivs) {
+        const GameCore::Definition::Civilization * civDefinition =
+            GameCore::Definitions::GetCivilizationDefinitions().Find(kRecord->GetCivilizationType());
+        if (civDefinition && civDefinition->GetCivilizationTypeHash() ==
+                                 static_cast<uint>(eDiscoveringCiv)) {
+            if (kRecord->GetNamedRiverReference()) {
+                const GameCore::NamedRiverTypes eCandidate =
+                    static_cast<GameCore::NamedRiverTypes>(
+                        kRecord->GetNamedRiverReference()->GetCollectionIndex());
+                if (!IsRiverInGame(eCandidate)) aRiverCandidates.push_back(eCandidate, 1);
+            }
+        }
+    }
+    if (aRiverCandidates.size() == 0) {
+        GameCore::Player::Manager & playerManager =
+            GameCore::Context::Globals::GetGame()->GetPlayerManager();
+        const eastl::fixed_vector<GameCore::Player::Instance *, 64, true,
+                                  eastl::allocator> & wasEverAliveCivilizations =
+            playerManager.GetWasEverAliveMajors();
+        for (auto * const & kRecord : kRivers) {
+            const GameCore::NamedRiverTypes eCandidate =
+                static_cast<GameCore::NamedRiverTypes>(kRecord->GetCollectionIndex());
+            if (!IsRiverInGame(eCandidate)) {
+                const GameCore::Definition::DefinitionReferenceCollection<
+                    GameCore::Definition::Civilization> & kCivs = kRecord->GetRiverCivilizations();
+                bool bUsable = true;
+                for (const auto * kCiv : kCivs) {
+                    const GameCore::Definition::Civilization * civDefinition =
+                        GameCore::Definitions::GetCivilizationDefinitions().Find(
+                            kCiv->GetCivilizationType());
+                    if (civDefinition && civDefinition->GetCivilizationTypeHash() !=
+                                             static_cast<uint>(eDiscoveringCiv)) {
+                        for (GameCore::Player::Instance * const & aliveCiv : wasEverAliveCivilizations) {
+                            if (static_cast<uint>(aliveCiv->GetCivilizationType()) ==
+                                civDefinition->GetCivilizationTypeHash()) {
+                                bUsable = false;
+                                break;
+                            }
+                        }
+                    }
+                    if (!bUsable) break;
+                }
+                if (bUsable) aRiverCandidates.push_back(eCandidate, 1);
+            }
+        }
+    }
+    if (aRiverCandidates.size() > 0) {
+        GameCore::Random::RandomNumberDelegate fcn = fastdelegate::MakeDelegate(
+            GameCore::Context::Globals::GetGame(), &GameCore::Game::Instance::GetRandNum);
+        eReturnValue = aRiverCandidates.ChooseAtRandom(&fcn, "Random River");
+    } else {
+        eReturnValue = static_cast<GameCore::NamedRiverTypes>(-1);
+    }
+    return eReturnValue;
 }
 
-// Linux XP2 RVA 0x2de6190
-bool RiverDataModel::IsRiverInGame(NamedRiverTypes eRiver) const {
-    for (auto* river : m_aRivers)
-        if (river->GetType() == eRiver) return true;
-    return false;
+// Linux XP2 RVA 0x2de7960
+GameCore::FeatureTypes Manager::GetValidFloodplain(int iPlotIndex) const {
+    const GameCore::Map::Instance & kMap = GameCore::Map::GetInstance();
+    const GameCore::Map::Terrain::Builder & kTerrainBuilder = kMap.GetTerrainBuilder();
+    const GameCore::Definition::FeatureCollection & kFeatureDefs =
+        GameCore::Definitions::GetFeatureDefinitions();
+    for (GameCore::Definition::Feature * const & kFeature : kFeatureDefs) {
+        const GameCore::FeatureTypes eFeature =
+            static_cast<GameCore::FeatureTypes>(kFeature->GetCollectionIndex());
+        const auto * pkFloodplainInfo =
+            GameCore::Definitions::GetFeature_FloodplainDefinitions().Find(
+                kFeature->GetFeatureTypeHash());
+        if (!pkFloodplainInfo) continue;
+        const GameCore::Map::Plot::Instance * pkPlot = kMap.GetPlot(iPlotIndex);
+        if (pkPlot && (pkPlot->GetFeatureType() == eFeature ||
+                       kTerrainBuilder.CanHaveFeature(pkPlot, eFeature)))
+            return eFeature;
+    }
+    return static_cast<GameCore::FeatureTypes>(-1);
 }
-
-} // namespace GameCore::Map::River
-
-// Linux XP2 RVA 0x2de6430
-void GameCore::Map::River::Manager::Uninitialize() {
-}
-
-namespace GameCore::Map::River {
 
 // Linux XP2 RVA 0x2de9720
 GameCore::FeatureTypes Manager::HasFloodplainFeature(int iPlotIndex) const {
@@ -1697,6 +1760,21 @@ GameCore::FeatureTypes Manager::HasFloodplainFeature(int iPlotIndex) const {
     return static_cast<GameCore::FeatureTypes>(-1);
 }
 
+// Linux XP2 RVA 0x2de92a0
+void Manager::MarkFlooded(GameCore::NamedRiverTypes eRiver, int iSeverity, int iTurn,
+                          bool bMitigated) {
+    auto & aRivers = EditRiverModel().m_aRivers;
+    for (auto * pkRiver : aRivers) {
+        if (pkRiver->m_eRiver != eRiver) continue;
+        GameCore::Map::River::Flood kFlood;
+        kFlood.m_eSeverity = static_cast<GameCore::RandomEventSeverityTypes>(iSeverity);
+        kFlood.m_iTurn = iTurn;
+        kFlood.m_iDuration = 1;
+        kFlood.m_bMitigated = bMitigated;
+        pkRiver->SetFlooded(kFlood);
+    }
+}
+
 } // namespace GameCore::Map::River
 
 namespace GameCore::Map {
@@ -1704,6 +1782,98 @@ namespace GameCore::Map {
 // Linux XP2 RVA 0x2de9780
 int River::Manager::GetDefaultFloodDuration(GameCore::RandomEventSeverityTypes eSeverity) {
     return 1;
+}
+
+} // namespace GameCore::Map
+
+namespace GameCore::Map::River {
+
+// Linux XP2 RVA 0x2de91a0
+GameCore::DistrictTypes Manager::GetFloodPreventionDistrict() const {
+    const auto & districts = GameCore::Definitions::GetDistrictDefinitions();
+    const auto & districtsXP2 = GameCore::Definitions::GetDistrict_XP2Definitions();
+    for (auto * const & kXP2District : districtsXP2) {
+        if (!kXP2District->IsPreventsFloods()) continue;
+        const auto * pkDistrictInfo = districts.Find(kXP2District->GetDistrictTypeHash());
+        if (pkDistrictInfo) return static_cast<GameCore::DistrictTypes>(pkDistrictInfo->GetCollectionIndex());
+    }
+    return static_cast<GameCore::DistrictTypes>(-1);
+}
+
+// Linux XP2 RVA 0x2de9220
+GameCore::BuildingTypes Manager::GetFloodPreventionBuilding() const {
+    const auto & buildings = GameCore::Definitions::GetBuildingDefinitions();
+    const auto & buildingsXP2 = GameCore::Definitions::GetBuilding_XP2Definitions();
+    for (auto * const & kXP2Building : buildingsXP2) {
+        if (!kXP2Building->IsPreventsFloods()) continue;
+        const auto * pkBuildingInfo = buildings.Find(kXP2Building->GetBuildingTypeHash());
+        if (pkBuildingInfo) return static_cast<GameCore::BuildingTypes>(pkBuildingInfo->GetCollectionIndex());
+    }
+    return static_cast<GameCore::BuildingTypes>(-1);
+}
+
+// Linux XP2 RVA 0x2de9690
+bool Manager::IsFloodplainRevealed(GameCore::NamedRiverTypes eRiver,
+                                   GameCore::PlayerTypes ePlayer) const {
+    bool bReturnValue = false;
+    const GameCore::Player::Instance & kPlayer = GameCore::Context::Globals::GetPlayer(ePlayer);
+    const GameCore::Map::River::Instance * pkRiver = GetRiver(eRiver);
+    if (pkRiver) {
+        for (int iPlotIndex : pkRiver->m_aFloodplainIndices) {
+            if (kPlayer.GetVisibility().IsRevealed(static_cast<uint>(iPlotIndex))) {
+                bReturnValue = true;
+                break;
+            }
+        }
+    }
+    return bReturnValue;
+}
+
+// Linux XP2 RVA 0x2de9340
+void Manager::AvoidsRandomEventNotification(int iPlotIndex,
+                                            GameCore::RandomEventTypes eEvent) {
+    const auto & pRandomEvents = GameCore::Definitions::GetRandomEventDefinitions();
+    const auto * pEvent = pRandomEvents.Find(static_cast<unsigned>(eEvent));
+    if (!pEvent) return;
+    int gameTurn = GameCore::Context::Globals::GetGame()->GetCurrentGameTurn();
+    const GameCore::Map::Plot::Instance * pkPlot =
+        GameCore::Context::Globals::GetMap()->GetPlot(iPlotIndex);
+    if (pkPlot) {
+        GameCore::PlotCoord kLocation = pkPlot->GetLocation();
+        for (GameCore::Player::Instance * const & kPlayer :
+             GameCore::Player::Manager::GetInstance().GetAliveMajors()) {
+            if (kPlayer->GetID() != pkPlot->GetOwner()) continue;
+            if (kPlayer->GetAvoidedRandomEvents(eEvent) != true) continue;
+            Localization::String szMessage;
+            Localization::String szSummary;
+            szMessage = static_cast<const Localization::String &>(
+                Localization::Lookup("LOC_NOTIFICATION_EVENT_AVOIDED_MESSAGE"));
+            szSummary = static_cast<const Localization::String &>(
+                Localization::Lookup("LOC_NOTIFICATION_EVENT_AVOIDED_SUMMARY"));
+            szSummary << pEvent->GetName();
+            const auto & kGameConfig =
+                GameCore::Context::Globals::GetContext()->GetConfiguration();
+            szSummary << kGameConfig.GetPlayerConfiguration(static_cast<uint>(kPlayer->GetID()))
+                             .GetCivilizationShortDescription();
+            for (GameCore::Player::Instance * const & pkPlayer :
+                 GameCore::Player::Manager::GetInstance().GetAliveMajors()) {
+                if (pkPlayer->GetVisibility().IsRevealed(kLocation))
+                    GameCore::Reporting::Notification::Send(
+                        pkPlayer->GetID(), 0x2dbbe750u,
+                        kLocation, szMessage, szSummary);
+            }
+        }
+        (void)gameTurn;
+    }
+}
+
+} // namespace GameCore::Map::River
+
+namespace GameCore::Map {
+
+// Linux XP2 RVA 0x2de9790
+void River::Manager::OnPostWorldBuilderMapLoad() {
+    RestoreFloodplains();
 }
 
 const GameCore::Map::River::Manager & River::Manager::Get(const GameCore::Map::IInstance * pkParent) {
@@ -1746,10 +1916,6 @@ void Manager::AddRiverEdge(PlotCoord kCoord, DirectionTypes eDirection, int iRiv
     AddRiverEdge(kCoord, GetParent().GetAdjacentPlotLocation(kCoord, eDirection), iRiverID);
 }
 
-} // namespace GameCore::Map::River
-
-namespace GameCore::Map::River {
-
 bool Instance::IsEdgeInRiver(int iPlotIndex, DirectionTypes eDirection) const {
     return IsEdgeInRiver(iPlotIndex, Map::Get().GetAdjacentPlotIndex(iPlotIndex, eDirection));
 }
@@ -1766,16 +1932,18 @@ bool Instance::RemoveEdge(int iPlotIndex, DirectionTypes eDirection) {
 
 // Linux XP2 RVA 0x1fcdc00
 template FixedPointT<8>& FixedPointT<8>::operator=(const FixedPointT<8>&);
+
 // Linux XP2 RVA 0x1fceb60
 template FixedPointT<8>::FixedPointT();
+
 // Linux XP2 RVA 0x1fcc8b0
 template FixedPointT<8>::FixedPointT(int);
+
 // Linux XP2 RVA 0x1fcc8c0
 template FixedPointT<8>::FixedPointT(const FixedPointT&);
 
-#include <utility>
-
 // Linux XP2 RVA 0x241ecf0
 template Localization::String& operator<<(Localization::String&, Localization::String);
+
 // Linux XP2 RVA 0x2421a70
 template Localization::String& operator<<(Localization::String&, int);

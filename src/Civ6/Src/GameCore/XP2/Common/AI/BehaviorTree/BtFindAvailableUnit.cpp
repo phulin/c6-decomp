@@ -1,10 +1,19 @@
 #include "CivTech/Libs/Types/Types_Vector.h"
 
+namespace GameCore {
 
-namespace GameCore { struct PlotCoord; }
-namespace GameCore::Unit { class Instance; }
+ struct PlotCoord;
+
+} // namespace GameCore
+
+namespace GameCore::Unit {
+
+ class Instance;
+
+} // namespace GameCore::Unit
 
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTreeUtility.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Control_Manager.h"
 
 namespace GameCore::AI::BehaviorTree {
@@ -20,139 +29,254 @@ public:
     virtual bool ChooseUnitsFrom(::Types::Vector<GameCore::Unit::Instance *, ::Types::LinearAlloc::Default<1, 0> > & availableUnits);
 };
 
-// Linux XP2 RVA 0x26d7280
-inline FindUnitsEvaluator::FindUnitsEvaluator(
-    const UnitPriorityList & list, const GameCore::PlotCoord & location,
-    bool getUpgradeable)
-    : m_list(list),
-      m_location(location),
-      m_getUpgradeable(getUpgradeable) {}
-
 } // namespace GameCore::AI::BehaviorTree
 
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Upgrade_Manager.h"
+
 #include "Civ6/Src/GameCore/Shared/GameAttribute.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Governor_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Region.h"
+
 #include "CivTech/Libs/Localization/include/Localization.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Core_Component.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Core_Component_Container.h"
+
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariable.h"
+
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.inl"
+
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_UnitContainer.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ParentPtr.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Archaeology.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Espionage.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Experience.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_GreatPerson.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Hero.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Unit_IInstance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Religion.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities_Queue.h"
+
 #include "CivTech/Libs/Types/Types_BaseMath.h"
+
 #include "CivTech/Libs/Types/Types_FastDelegate.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchive.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.h"
+
 #include "CivTech/Libs/String/Common/String_Basic.h"
+
 #include "CivTech/Libs/String/Common/String_PaletteAllocator.h"
+
 #include "CivTech/Libs/Types/Types_BlockAllocator.h"
+
 #include "CivTech/Libs/Types/Types_HashTable.h"
+
 #include "CivTech/Libs/Types/Types_Pair.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Unit_CInstance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Queue.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_RockBand.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Trade.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BtFindAvailableUnit.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTree.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/NodeDataStructs.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTreeData.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Operation.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Units.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/CivKnowledge.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/GameEffects.h"
+
 #include "Civ6/Src/GameCore/Interfaces/RecycledIDContainer.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/Blackboard.h"
+
 #include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesContainers.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+
 #include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
 #include "CivTech/Libs/Database/include/Database_Interfaces.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Placement.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_NodeDefinition.h"
+
 #include "CivTech/Libs/AutoVariable/ToString_CommonTypes.h"
+
 #include "Civ6/Src/GameCore/Shared/ToString_Helpers.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Diplomacy.h"
+
 #include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_Sparse_Plot_Vector.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/SiteEvaluator.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BtAddGoalTech.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BtChooseCityForBuilding.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BtNotDecorator.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BtRunBehaviorTree.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BuildFromCity.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/ChooseImprovement.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/ClearPlots.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/OperationSupport.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Control_Contract.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Contracts.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Technology.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civic.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/ArchaeologistNodes.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BarbarianManagement.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BtBuildImprovement.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/OperationCityAttack.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/ChooseDistrict.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/NuclearNodes.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BtMoveUnit.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/NavalSupport.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/OperationAttack.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/SpyNodes.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/BarbarianTribe_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Difficulty.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Feature.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatPersonClass.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitAiInfo.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/GatherBuildings.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ILogging.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/Manager.h"
+
 #include "Civ6/Src/GameCore/Shared/Lua_Args_Handle.h"
+
 #include "Civ6/Src/GameCore/Core/Lua/Lua_Utility.h"
+
 #include "Civ6/Src/GameCore/Core/Lua/Lua_DynamicPropertiesHelpers.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/BarbarianTribe_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Eras.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.h"
+
 #include "Civ6/Src/GameCore/Shared/Random.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/BarbarianClans_Manager.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_DiplomacyBlackboard.h"
+
 #include "CivTech/Libs/Platform/MultiPlatform/Platform_TBBJobManager.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_JobManager.h"
 
-namespace GameCore::Player { class Instance; }
+namespace GameCore::Player {
+
+ class Instance;
+
+} // namespace GameCore::Player
 
 #include "Civ6/Src/GameCore/Interfaces/GameCore_IDType.h"
+
 #include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.h"
 
 namespace GameCore::AI::BehaviorTree {
@@ -181,52 +305,140 @@ public:
     GameCore::DistrictTypes GetNeededDistrict() const;
 };
 
-// Linux XP2 RVA 0x26d74c0
-inline GameCore::IDType NearestCityJob::GetUnit() const { return m_unitId; }
-
-// Linux XP2 RVA 0x26d7500
-inline GameCore::DistrictTypes NearestCityJob::GetNeededDistrict() const { return m_neededDistrict; }
-
-// Linux XP2 RVA 0x26d7510
-inline bool NearestCityJob::GetNeedsGreatWorkBuilding() const {
-    return m_needsGreatWorkBuilding;
-}
-
 } // namespace GameCore::AI::BehaviorTree
 
 #include "Civ6/Src/GameCore/Interfaces/GameCore_IDList.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/GlobalAi.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/CityBuild.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Cities.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatPersonIndividual.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatWork.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BoostSupport.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Utilities_ListManagement.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Trade.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/AiTypes.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_BuildQueue.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Buildings.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Culture.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Districts.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Growth.h"
+
 #include "Civ6/Src/GameCore/Core/Common/City_IInstance.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/CityOperations/City_Operations_Build.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Power.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Religion.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Resources.h"
+
 #include "Civ6/Src/GameCore/Shared/SharedParameters.h"
+
 #include "WIP/ASL.Shared/Public/Emu/MSVC/ASL.MSVCXhash2012.h"
+
 #include "WIP/ASL.Shared/Public/Emu/MSVC/Override/unordered_map"
+
 #include "WIP/ASL.Shared/Public/Emu/MSVC/Override/unordered_set"
+
 #include "CivTech/Libs/Types/Types_BitField.h"
 
 #include "Civ6/Src/GameCore/XP2/Common/District_Instance.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/EspionageManager.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/ReligiousManager.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/UnitProduction.h"
+
+#include "Civ6/Src/GameCore/Core/Common/City_CInstance.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/City_Citizens.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/City_Combat.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/City_CulturalIdentity.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/City_Gold.h"
+
+#include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_BaseHandler.h"
+
+#include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_Request.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/City_Placement.h"
+
+#include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_LaunchInquisition.h"
+
+#include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Manager.h"
+
+#include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_BaseHandler.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/AI/InfluenceMap.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resource.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Resource_Manager.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Districts.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Requirement_Results.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement_ValidResource.h"
+
+#include "Civ6/Src/GameCore/Shared/Base/UnitCommands/Unit_Commands_ActivateGreatPerson.h"
+
+#include "Civ6/Src/GameCore/Core/Common/UnitCommands/Unit_Commands_Manager.h"
+
+#include "Civ6/Src/GameCore/Core/Common/UnitCommands/Unit_Commands_Request.h"
+
+#include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_FoundReligion.h"
+
+#include "Civ6/Src/GameCore/Core/Common/UnitCommands/Unit_Commands_BaseHandler.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Religion.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Game_FalloutManager.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/MapGen/Start_Positioner.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/MapGen/MapAnalysis.h"
+
+#include "Civ6/Src/GameCore/Core/Common/Map_Utility.h"
+
+#include <functional>
+
 namespace GameCore::AI::BehaviorTree {
+
+// Linux XP2 RVA 0x26d7280
+inline FindUnitsEvaluator::FindUnitsEvaluator(
+    const UnitPriorityList & list, const GameCore::PlotCoord & location,
+    bool getUpgradeable)
+    : m_list(list),
+      m_location(location),
+      m_getUpgradeable(getUpgradeable) {}
+
 inline GameCore::PlotCoord NearestCityJob::GetPlot() const { return m_bestLocation; }
-}
-namespace GameCore::AI::BehaviorTree {
+
 inline void NearestCityJob::Initialize(
     const GameCore::Player::Instance & owner, GameCore::IDType unitId,
     GameCore::DistrictTypes goal) {
@@ -234,35 +446,10 @@ inline void NearestCityJob::Initialize(
     m_unitId = unitId;
     m_goalDistrict = goal;
 }
-}
-namespace GameCore::AI::BehaviorTree {
+
 inline NearestCityJob::NearestCityJob()
     : m_bestLocation(), m_needsGreatWorkBuilding(false),
       m_neededDistrict(GameCore::DistrictTypes(-1)) {}
-}
-
-#include "Civ6/Src/GameCore/XP2/Common/AI/EspionageManager.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/ReligiousManager.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/UnitProduction.h"
-#include "Civ6/Src/GameCore/Core/Common/City_CInstance.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_Citizens.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_Combat.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_CulturalIdentity.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_Gold.h"
-#include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_BaseHandler.h"
-#include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_Request.h"
-#include "Civ6/Src/GameCore/XP2/Common/City_Placement.h"
-#include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_LaunchInquisition.h"
-#include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Manager.h"
-#include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_BaseHandler.h"
-#include "Civ6/Src/GameCore/XP2/Common/AI/InfluenceMap.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resource.h"
-#include "Civ6/Src/GameCore/XP2/Common/Resource_Manager.h"
-#include "Civ6/Src/GameCore/XP2/Common/Player_Districts.h"
-#include "Civ6/Src/GameCore/XP2/Common/Requirement_Results.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement_ValidResource.h"
-
-namespace GameCore::AI::BehaviorTree {
 
 // Linux XP2 RVA 0x26d5220
 bool FindUnitsEvaluator::ChooseUnitsFrom(
@@ -469,246 +656,6 @@ const char* FindAvailableUnitNode::Log(const NodeData& data, ACTION_STATE result
     return output.c_str();
 }
 
-// Linux XP2 RVA 0x26d61e0
-const char* FindTargetsNode::Log(const NodeData&, ACTION_STATE, const BehaviorTree&, ::String::Basic&) {
-    return "";
-}
-
-// Linux XP2 RVA 0x26d6340
-const char* HasValidTargetNode::Log(const NodeData&, ACTION_STATE, const BehaviorTree&, ::String::Basic&) {
-    return "";
-}
-
-// Linux XP2 RVA 0x26d6550
-const char* IsAtWarNode::Log(const NodeData& data, ACTION_STATE, const BehaviorTree&, ::String::Basic& output) {
-    output.Format("%d wars (min)", data.IsAtWar.CurrentWars);
-    return output.c_str();
-}
-
-// Linux XP2 RVA 0x26d6760
-const char* IsNearFalloutNode::Log(const NodeData&, ACTION_STATE, const BehaviorTree&, ::String::Basic& output) {
-    return output.c_str();
-}
-
-// Linux XP2 RVA 0x26d68d0
-const char* LuaScriptNode::Log(const NodeData&, ACTION_STATE, const BehaviorTree&, ::String::Basic& output) {
-    return output.c_str();
-}
-
-// Linux XP2 RVA 0x26d6900
-const char* HasInquisitionNode::Log(const NodeData&, ACTION_STATE result, const BehaviorTree&, ::String::Basic& output) {
-    output = result == ACTION_STATE::BT_SUCCESS ? "Has Inquisition" : "No Inquisition";
-    return output.c_str();
-}
-
-// Linux XP2 RVA 0x26d6c50
-const char* LaunchInquisitionNode::Log(const NodeData&, ACTION_STATE result, const BehaviorTree&, ::String::Basic&) {
-    return result == ACTION_STATE::BT_SUCCESS ? "Launching Inquisition" : "Cannot launch inquisition";
-}
-
-// Linux XP2 RVA 0x26d6de0
-const char* HasGreatPersonNode::Log(const NodeData& data, ACTION_STATE result, const BehaviorTree&, ::String::Basic& output) {
-    const auto& myData = data.HasGreatPerson;
-    output.Format("%s: %s", result == ACTION_STATE::BT_SUCCESS ? "Has" : "Does not have",
-                  myData.GreatPersonClass != GreatPersonClassTypes::NO_GREAT_PERSON_CLASS
-                      ? Definitions::GetGreatPersonClassDefinitions().At(uint(myData.GreatPersonClass))->GetGreatPersonClassType()
-                      : "any great people");
-    return output.c_str();
-}
-
-// Linux XP2 RVA 0x26d7030
-const char* UseGreatPersonNode::Log(const NodeData& data, ACTION_STATE, const BehaviorTree&, ::String::Basic&) {
-    if (data.UseGreatPerson.GreatPersonClass != GreatPersonClassTypes::NO_GREAT_PERSON_CLASS) return "Used great person";
-    return "No great person used";
-}
-
-// Linux XP2 RVA 0x26d6770
-ACTION_STATE LuaScriptNode::Update(NodeData& data, ACTION_STATE, bool, const Player::Instance&, BehaviorTree&) {
-    const LuaScriptData& script = data.LuaScript;
-    const ::String::Basic* functionName = script.FunctionName.Get();
-    if (!functionName) return ACTION_STATE::BT_ERROR;
-    PlotCoord location;
-    static Data::TypedVariantManager ms_kVariantManager;
-    Data::TypedVariantMap results(&ms_kVariantManager);
-    Lua::Args::Handle args;
-    Interfaces::IScriptSystem1* scriptSystem = Context::Globals::GetScriptSystem();
-    if (Lua::Utility::CallProcessor(scriptSystem, functionName->c_str(), args.get(), results)) {
-        const Data::TypedVariant* result = results.FindVariant(0x7301dd9eu);
-        if (result && static_cast<int>(*result) > 0) return ACTION_STATE::BT_SUCCESS;
-        return ACTION_STATE::BT_FAILURE;
-    }
-    return ACTION_STATE::BT_FAILURE;
-}
-
-// Linux XP2 RVA 0x26d5c80
-ACTION_STATE FindTargetsNode::Update(NodeData& data, ACTION_STATE, bool,
-                                     const GameCore::Player::Instance& owner,
-                                     BehaviorTree& currentTree) {
-    FindTargetsData& myData = data.FindTargets;
-    auto* neededDistricts = myData.District.Get();
-    if (neededDistricts) neededDistricts->clear();
-    auto* neededBuildings = myData.Buildings.Get();
-    if (neededBuildings) neededBuildings->clear();
-    if (myData.ContractValue.Get()) *myData.ContractValue.Get() = 100;
-
-    bool needsGreatWorkBuilding = false;
-    if (myData.NearestOwnedCity.Get() && *myData.NearestOwnedCity.Get()) {
-        using JobList = ::Types::Vector<NearestCityJob, ::Types::LinearAlloc::Default<1, 0>>;
-        GameCore::IdList ownedUnits;
-        owner.GetAiControlManager().GetMyUnits(currentTree.GetControlId(), ownedUnits);
-        GameCore::AI::GlobalAi& globalAi = GameCore::Context::Globals::GetGame()->GetGlobalAi();
-        JobList nearestCities;
-        nearestCities.reserve(ownedUnits.size());
-        for (unsigned int unitId : ownedUnits) {
-            NearestCityJob& job = nearestCities.emplace_back();
-            job.Initialize(owner, unitId, static_cast<GameCore::DistrictTypes>(-1));
-            globalAi.SubmitJob(job, "Nearest City Search");
-        }
-        globalAi.RunJobs();
-        globalAi.WaitForJobs();
-
-        bool setGoal = false;
-        GameCore::BuildingTypes neededBuilding = static_cast<GameCore::BuildingTypes>(-1);
-        FixedPointT<8> bestBuildingValue(0);
-        for (NearestCityJob job : nearestCities) {
-            GameCore::Unit::Instance* unit = owner.GetUnits().Find(job.GetUnit());
-            if (unit) {
-                if (job.GetPlot().IsValid()) {
-                    unit->SetAiGoal(job.GetPlot());
-                    setGoal = true;
-                    continue;
-                }
-
-                if (job.GetNeededDistrict() != static_cast<GameCore::DistrictTypes>(-1)) {
-                    unit->SetProcessedTurn(true);
-                    if (neededDistricts) {
-                        neededDistricts->push_back(BehaviorTreePriority<GameCore::DistrictTypes>(
-                            job.GetNeededDistrict(), -1, BEHAVIOR_TREE_PRIORITY::BTP_NO_PRIORITY));
-                    }
-                    continue;
-                }
-
-                if (!job.GetNeedsGreatWorkBuilding()) continue;
-                unit->SetProcessedTurn(true);
-                needsGreatWorkBuilding = true;
-                if (!neededBuildings) continue;
-
-                const GameCore::Definition::GreatPersonIndividual* const& gpIndividual =
-                    unit->GetGreatPerson().GetIndividualDefinition();
-                for (const GameCore::Definition::GreatWork* const& greatWork :
-                     gpIndividual->GetGreatWorkCollection()) {
-                    if (!greatWork) continue;
-                    for (const GameCore::Definition::Building* const& candidate :
-                         greatWork->GetBuildingCollection()) {
-                        if (!candidate) continue;
-                        const GameCore::BuildingTypes buildingType =
-                            static_cast<GameCore::BuildingTypes>(candidate->GetCollectionIndex());
-                        for (const GameCore::City::Instance& cityInstance : owner.GetCities()) {
-                            const GameCore::AI::CityBuild& cityAi = cityInstance.GetCityBuildAI();
-                            FixedPointT<8> buildingValue = cityAi.PresentValueOf(
-                                buildingType, cityAi.GetBestLocationFor(buildingType, nullptr, nullptr));
-                            if (buildingValue > bestBuildingValue) {
-                                bestBuildingValue = buildingValue;
-                                neededBuilding = buildingType;
-                            }
-                        }
-                    }
-                }
-            }
-        }
-
-        if (needsGreatWorkBuilding && neededBuildings &&
-            neededBuilding != static_cast<GameCore::BuildingTypes>(-1)) {
-            neededBuildings->push_back(BehaviorTreePriority<GameCore::BuildingTypes>(
-                neededBuilding, -1, BEHAVIOR_TREE_PRIORITY::BTP_NO_PRIORITY));
-        }
-
-        return setGoal ? ACTION_STATE::BT_SUCCESS : ACTION_STATE::BT_FAILURE;
-    }
-    return ACTION_STATE::BT_FAILURE;
-}
-
-// Linux XP2 RVA 0x26d6930
-ACTION_STATE LaunchInquisitionNode::Update(NodeData & data, const Player::Instance & owner, BehaviorTree & currentTree) {
-    LaunchInquisitionData & myData = data.LaunchInquisition;
-    IdList myUnits;
-    if (myData.Units.Get()) {
-        myUnits.reserve(myData.Units.Get()->size());
-        for (const auto & unit : *myData.Units.Get()) myUnits.push_back(unit.Item);
-    } else {
-        owner.GetAiControlManager().GetMyUnits(currentTree.GetControlId(), myUnits);
-    }
-
-    for (const unsigned int & unitId : myUnits) {
-        const Unit::Instance * unit = owner.GetUnits().Find(unitId);
-        if (unit && !unit->IsDelayedDeath() && unit->GetDefinition()->IsLaunchInquisition())
-            return unit->CanMove() ? ACTION_STATE::BT_SUCCESS : ACTION_STATE::BT_RUNNING;
-    }
-    return ACTION_STATE::BT_FAILURE;
-}
-
-// Linux XP2 RVA 0x26d6ab0
-void LaunchInquisitionNode::Execute(NodeData & data, BehaviorTree & currentTree, Manager &, Player::Instance & player) {
-    if (player.IsHuman()) return;
-
-    LaunchInquisitionData & myData = data.LaunchInquisition;
-    IdList myUnits;
-    if (myData.Units.Get()) {
-        myUnits.reserve(myData.Units.Get()->size());
-        for (const auto & unit : *myData.Units.Get()) myUnits.push_back(unit.Item);
-    } else {
-        player.GetAiControlManager().GetMyUnits(currentTree.GetControlId(), myUnits);
-    }
-
-    for (const unsigned int & unitId : myUnits) {
-        Unit::Instance * unit = player.GetUnits().Find(unitId);
-        if (unit && !unit->IsDelayedDeath() && unit->CanMove()) {
-            Unit::Operations::Request request;
-            request.eOperation = Unit::Operations::LaunchInquisition::GetOperationType();
-            Unit::Operations::Manager::Edit().Add(unit, request, Unit::Operations::USE_REQUEST);
-            break;
-        }
-    }
-}
-
-} // namespace GameCore::AI::BehaviorTree
-
-#include "Civ6/Src/GameCore/Shared/Base/UnitCommands/Unit_Commands_ActivateGreatPerson.h"
-#include "Civ6/Src/GameCore/Core/Common/UnitCommands/Unit_Commands_Manager.h"
-#include "Civ6/Src/GameCore/Core/Common/UnitCommands/Unit_Commands_Request.h"
-#include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_FoundReligion.h"
-#include "Civ6/Src/GameCore/Core/Common/UnitCommands/Unit_Commands_BaseHandler.h"
-
-namespace GameCore::AI::BehaviorTree {
-
-// Linux XP2 RVA 0x26d6e50
-ACTION_STATE UseGreatPersonNode::Update(NodeData & data, const Player::Instance &, BehaviorTree &) {
-    data.UseGreatPerson.GreatPersonClass = GreatPersonClassTypes(-1);
-    return ACTION_STATE::BT_SUCCESS;
-}
-
-// Linux XP2 RVA 0x26d6e60
-void UseGreatPersonNode::Execute(NodeData & data, BehaviorTree & currentTree, Manager &, Player::Instance & player) {
-    if (player.IsHuman()) return;
-
-    IdList myUnits;
-    player.GetAiControlManager().GetMyUnits(currentTree.GetControlId(), myUnits);
-    for (unsigned int unitId : myUnits) {
-        Unit::Instance * const & unit = player.GetUnits().Find(unitId);
-        if (unit && !unit->IsDelayedDeath() && unit->IsGreatPerson()) {
-            data.UseGreatPerson.GreatPersonClass = unit->GetGreatPerson().GetClass();
-
-            Unit::Commands::Request request = Unit::Commands::ActivateGreatPerson::MakeRequest();
-            Unit::Operations::Request religionRequest = Unit::Operations::FoundReligion::MakeRequest();
-            if (Unit::Commands::Manager::Edit().CanStart(unit, request, false, nullptr)) {
-                Unit::Commands::Manager::Edit().Start(unit, request);
-            } else if (Unit::Operations::Manager::Get().CanStart(unit, religionRequest, nullptr, false, nullptr)) {
-                Unit::Operations::Manager::Edit().Add(unit, religionRequest, Unit::Operations::USE_REQUEST);
-            }
-        }
-    }
-}
-
 // Linux XP2 RVA 0x26d7700
 inline void NearestCityJob::Execute(const uint32) {
     const GameCore::Map::Instance * const map = GameCore::Context::Globals::GetMap();
@@ -817,40 +764,108 @@ inline void NearestCityJob::Execute(const uint32) {
     }
 }
 
-// Linux XP2 RVA 0x26d6c70
-ACTION_STATE HasGreatPersonNode::Update(NodeData & data, ACTION_STATE, bool, const Player::Instance & owner,
-                                        BehaviorTree & currentTree) {
-    HasGreatPersonData & myData = data.HasGreatPerson;
-    if (myData.GreatPersonClass == GreatPersonClassTypes(0)) {
-        myData.GreatPersonClass = myData.GreatPerson.Get() && !myData.GreatPerson.Get()->IsEmpty()
-            ? GreatPersonClassTypes(Definitions::GetGreatPersonClassDefinitions().Find(
-                  Utilities::MakeHash(myData.GreatPerson.Get()->c_str()))->GetCollectionIndex())
-            : GreatPersonClassTypes(-1);
-    }
+// Linux XP2 RVA 0x26d74c0
+inline GameCore::IDType NearestCityJob::GetUnit() const { return m_unitId; }
 
-    IdList myUnits;
-    owner.GetAiControlManager().GetMyUnits(currentTree.GetControlId(), myUnits);
-    for (unsigned int unitId : myUnits) {
-        const Unit::Instance * const & unit = owner.GetUnits().Find(unitId);
-        if (unit && !unit->IsDelayedDeath()) {
-            if (unit->GetGreatPerson().GetClass() == myData.GreatPersonClass ||
-                (myData.GreatPersonClass == GreatPersonClassTypes(-1) &&
-                 unit->GetGreatPerson().GetClass() != GreatPersonClassTypes(-1)))
-                return ACTION_STATE::BT_SUCCESS;
+// Linux XP2 RVA 0x26d7510
+inline bool NearestCityJob::GetNeedsGreatWorkBuilding() const {
+    return m_needsGreatWorkBuilding;
+}
+
+// Linux XP2 RVA 0x26d7500
+inline GameCore::DistrictTypes NearestCityJob::GetNeededDistrict() const { return m_neededDistrict; }
+
+// Linux XP2 RVA 0x26d5c80
+ACTION_STATE FindTargetsNode::Update(NodeData& data, ACTION_STATE, bool,
+                                     const GameCore::Player::Instance& owner,
+                                     BehaviorTree& currentTree) {
+    FindTargetsData& myData = data.FindTargets;
+    auto* neededDistricts = myData.District.Get();
+    if (neededDistricts) neededDistricts->clear();
+    auto* neededBuildings = myData.Buildings.Get();
+    if (neededBuildings) neededBuildings->clear();
+    if (myData.ContractValue.Get()) *myData.ContractValue.Get() = 100;
+
+    bool needsGreatWorkBuilding = false;
+    if (myData.NearestOwnedCity.Get() && *myData.NearestOwnedCity.Get()) {
+        using JobList = ::Types::Vector<NearestCityJob, ::Types::LinearAlloc::Default<1, 0>>;
+        GameCore::IdList ownedUnits;
+        owner.GetAiControlManager().GetMyUnits(currentTree.GetControlId(), ownedUnits);
+        GameCore::AI::GlobalAi& globalAi = GameCore::Context::Globals::GetGame()->GetGlobalAi();
+        JobList nearestCities;
+        nearestCities.reserve(ownedUnits.size());
+        for (unsigned int unitId : ownedUnits) {
+            NearestCityJob& job = nearestCities.emplace_back();
+            job.Initialize(owner, unitId, static_cast<GameCore::DistrictTypes>(-1));
+            globalAi.SubmitJob(job, "Nearest City Search");
         }
+        globalAi.RunJobs();
+        globalAi.WaitForJobs();
+
+        bool setGoal = false;
+        GameCore::BuildingTypes neededBuilding = static_cast<GameCore::BuildingTypes>(-1);
+        FixedPointT<8> bestBuildingValue(0);
+        for (NearestCityJob job : nearestCities) {
+            GameCore::Unit::Instance* unit = owner.GetUnits().Find(job.GetUnit());
+            if (unit) {
+                if (job.GetPlot().IsValid()) {
+                    unit->SetAiGoal(job.GetPlot());
+                    setGoal = true;
+                    continue;
+                }
+
+                if (job.GetNeededDistrict() != static_cast<GameCore::DistrictTypes>(-1)) {
+                    unit->SetProcessedTurn(true);
+                    if (neededDistricts) {
+                        neededDistricts->push_back(BehaviorTreePriority<GameCore::DistrictTypes>(
+                            job.GetNeededDistrict(), -1, BEHAVIOR_TREE_PRIORITY::BTP_NO_PRIORITY));
+                    }
+                    continue;
+                }
+
+                if (!job.GetNeedsGreatWorkBuilding()) continue;
+                unit->SetProcessedTurn(true);
+                needsGreatWorkBuilding = true;
+                if (!neededBuildings) continue;
+
+                const GameCore::Definition::GreatPersonIndividual* const& gpIndividual =
+                    unit->GetGreatPerson().GetIndividualDefinition();
+                for (const GameCore::Definition::GreatWork* const& greatWork :
+                     gpIndividual->GetGreatWorkCollection()) {
+                    if (!greatWork) continue;
+                    for (const GameCore::Definition::Building* const& candidate :
+                         greatWork->GetBuildingCollection()) {
+                        if (!candidate) continue;
+                        const GameCore::BuildingTypes buildingType =
+                            static_cast<GameCore::BuildingTypes>(candidate->GetCollectionIndex());
+                        for (const GameCore::City::Instance& cityInstance : owner.GetCities()) {
+                            const GameCore::AI::CityBuild& cityAi = cityInstance.GetCityBuildAI();
+                            FixedPointT<8> buildingValue = cityAi.PresentValueOf(
+                                buildingType, cityAi.GetBestLocationFor(buildingType, nullptr, nullptr));
+                            if (buildingValue > bestBuildingValue) {
+                                bestBuildingValue = buildingValue;
+                                neededBuilding = buildingType;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        if (needsGreatWorkBuilding && neededBuildings &&
+            neededBuilding != static_cast<GameCore::BuildingTypes>(-1)) {
+            neededBuildings->push_back(BehaviorTreePriority<GameCore::BuildingTypes>(
+                neededBuilding, -1, BEHAVIOR_TREE_PRIORITY::BTP_NO_PRIORITY));
+        }
+
+        return setGoal ? ACTION_STATE::BT_SUCCESS : ACTION_STATE::BT_FAILURE;
     }
     return ACTION_STATE::BT_FAILURE;
 }
 
-} // namespace GameCore::AI::BehaviorTree
-
-#include "Civ6/Src/GameCore/XP2/Common/Player_Religion.h"
-
-namespace GameCore::AI::BehaviorTree {
-
-// Linux XP2 RVA 0x26d68e0
-ACTION_STATE HasInquisitionNode::Update(NodeData &, ACTION_STATE, bool, const Player::Instance & owner, BehaviorTree &) {
-    return owner.GetReligion().HasLaunchedInquisition() ? ACTION_STATE::BT_SUCCESS : ACTION_STATE::BT_FAILURE;
+// Linux XP2 RVA 0x26d61e0
+const char* FindTargetsNode::Log(const NodeData&, ACTION_STATE, const BehaviorTree&, ::String::Basic&) {
+    return "";
 }
 
 // Linux XP2 RVA 0x26d61f0
@@ -867,11 +882,10 @@ ACTION_STATE HasValidTargetNode::Update(NodeData &, ACTION_STATE, bool, const Pl
     return ACTION_STATE::BT_SUCCESS;
 }
 
-} // namespace GameCore::AI::BehaviorTree
-
-#include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
-
-namespace GameCore::AI::BehaviorTree {
+// Linux XP2 RVA 0x26d6340
+const char* HasValidTargetNode::Log(const NodeData&, ACTION_STATE, const BehaviorTree&, ::String::Basic&) {
+    return "";
+}
 
 // Linux XP2 RVA 0x26d6350
 ACTION_STATE IsAtWarNode::Update(NodeData & data, ACTION_STATE, bool,
@@ -910,16 +924,11 @@ ACTION_STATE IsAtWarNode::Update(NodeData & data, ACTION_STATE, bool,
     return ACTION_STATE::BT_FAILURE;
 }
 
-} // namespace GameCore::AI::BehaviorTree
-
-#include "Civ6/Src/GameCore/XP2/Common/Game_FalloutManager.h"
-#include "Civ6/Src/GameCore/XP2/Common/MapGen/Start_Positioner.h"
-#include "Civ6/Src/GameCore/XP2/Common/MapGen/MapAnalysis.h"
-#include "Civ6/Src/GameCore/Core/Common/Map_Utility.h"
-
-#include <functional>
-
-namespace GameCore::AI::BehaviorTree {
+// Linux XP2 RVA 0x26d6550
+const char* IsAtWarNode::Log(const NodeData& data, ACTION_STATE, const BehaviorTree&, ::String::Basic& output) {
+    output.Format("%d wars (min)", data.IsAtWar.CurrentWars);
+    return output.c_str();
+}
 
 // Linux XP2 RVA 0x26d6580
 ACTION_STATE IsNearFalloutNode::Update(NodeData & data, ACTION_STATE, bool, const Player::Instance & owner,
@@ -948,6 +957,162 @@ ACTION_STATE IsNearFalloutNode::Update(NodeData & data, ACTION_STATE, bool, cons
         }
     }
     return isNearFallout ? ACTION_STATE::BT_SUCCESS : ACTION_STATE::BT_FAILURE;
+}
+
+// Linux XP2 RVA 0x26d6760
+const char* IsNearFalloutNode::Log(const NodeData&, ACTION_STATE, const BehaviorTree&, ::String::Basic& output) {
+    return output.c_str();
+}
+
+// Linux XP2 RVA 0x26d6770
+ACTION_STATE LuaScriptNode::Update(NodeData& data, ACTION_STATE, bool, const Player::Instance&, BehaviorTree&) {
+    const LuaScriptData& script = data.LuaScript;
+    const ::String::Basic* functionName = script.FunctionName.Get();
+    if (!functionName) return ACTION_STATE::BT_ERROR;
+    PlotCoord location;
+    static Data::TypedVariantManager ms_kVariantManager;
+    Data::TypedVariantMap results(&ms_kVariantManager);
+    Lua::Args::Handle args;
+    Interfaces::IScriptSystem1* scriptSystem = Context::Globals::GetScriptSystem();
+    if (Lua::Utility::CallProcessor(scriptSystem, functionName->c_str(), args.get(), results)) {
+        const Data::TypedVariant* result = results.FindVariant(0x7301dd9eu);
+        if (result && static_cast<int>(*result) > 0) return ACTION_STATE::BT_SUCCESS;
+        return ACTION_STATE::BT_FAILURE;
+    }
+    return ACTION_STATE::BT_FAILURE;
+}
+
+// Linux XP2 RVA 0x26d68d0
+const char* LuaScriptNode::Log(const NodeData&, ACTION_STATE, const BehaviorTree&, ::String::Basic& output) {
+    return output.c_str();
+}
+
+// Linux XP2 RVA 0x26d68e0
+ACTION_STATE HasInquisitionNode::Update(NodeData &, ACTION_STATE, bool, const Player::Instance & owner, BehaviorTree &) {
+    return owner.GetReligion().HasLaunchedInquisition() ? ACTION_STATE::BT_SUCCESS : ACTION_STATE::BT_FAILURE;
+}
+
+// Linux XP2 RVA 0x26d6900
+const char* HasInquisitionNode::Log(const NodeData&, ACTION_STATE result, const BehaviorTree&, ::String::Basic& output) {
+    output = result == ACTION_STATE::BT_SUCCESS ? "Has Inquisition" : "No Inquisition";
+    return output.c_str();
+}
+
+// Linux XP2 RVA 0x26d6930
+ACTION_STATE LaunchInquisitionNode::Update(NodeData & data, const Player::Instance & owner, BehaviorTree & currentTree) {
+    LaunchInquisitionData & myData = data.LaunchInquisition;
+    IdList myUnits;
+    if (myData.Units.Get()) {
+        myUnits.reserve(myData.Units.Get()->size());
+        for (const auto & unit : *myData.Units.Get()) myUnits.push_back(unit.Item);
+    } else {
+        owner.GetAiControlManager().GetMyUnits(currentTree.GetControlId(), myUnits);
+    }
+
+    for (const unsigned int & unitId : myUnits) {
+        const Unit::Instance * unit = owner.GetUnits().Find(unitId);
+        if (unit && !unit->IsDelayedDeath() && unit->GetDefinition()->IsLaunchInquisition())
+            return unit->CanMove() ? ACTION_STATE::BT_SUCCESS : ACTION_STATE::BT_RUNNING;
+    }
+    return ACTION_STATE::BT_FAILURE;
+}
+
+// Linux XP2 RVA 0x26d6ab0
+void LaunchInquisitionNode::Execute(NodeData & data, BehaviorTree & currentTree, Manager &, Player::Instance & player) {
+    if (player.IsHuman()) return;
+
+    LaunchInquisitionData & myData = data.LaunchInquisition;
+    IdList myUnits;
+    if (myData.Units.Get()) {
+        myUnits.reserve(myData.Units.Get()->size());
+        for (const auto & unit : *myData.Units.Get()) myUnits.push_back(unit.Item);
+    } else {
+        player.GetAiControlManager().GetMyUnits(currentTree.GetControlId(), myUnits);
+    }
+
+    for (const unsigned int & unitId : myUnits) {
+        Unit::Instance * unit = player.GetUnits().Find(unitId);
+        if (unit && !unit->IsDelayedDeath() && unit->CanMove()) {
+            Unit::Operations::Request request;
+            request.eOperation = Unit::Operations::LaunchInquisition::GetOperationType();
+            Unit::Operations::Manager::Edit().Add(unit, request, Unit::Operations::USE_REQUEST);
+            break;
+        }
+    }
+}
+
+// Linux XP2 RVA 0x26d6c50
+const char* LaunchInquisitionNode::Log(const NodeData&, ACTION_STATE result, const BehaviorTree&, ::String::Basic&) {
+    return result == ACTION_STATE::BT_SUCCESS ? "Launching Inquisition" : "Cannot launch inquisition";
+}
+
+// Linux XP2 RVA 0x26d6c70
+ACTION_STATE HasGreatPersonNode::Update(NodeData & data, ACTION_STATE, bool, const Player::Instance & owner,
+                                        BehaviorTree & currentTree) {
+    HasGreatPersonData & myData = data.HasGreatPerson;
+    if (myData.GreatPersonClass == GreatPersonClassTypes(0)) {
+        myData.GreatPersonClass = myData.GreatPerson.Get() && !myData.GreatPerson.Get()->IsEmpty()
+            ? GreatPersonClassTypes(Definitions::GetGreatPersonClassDefinitions().Find(
+                  Utilities::MakeHash(myData.GreatPerson.Get()->c_str()))->GetCollectionIndex())
+            : GreatPersonClassTypes(-1);
+    }
+
+    IdList myUnits;
+    owner.GetAiControlManager().GetMyUnits(currentTree.GetControlId(), myUnits);
+    for (unsigned int unitId : myUnits) {
+        const Unit::Instance * const & unit = owner.GetUnits().Find(unitId);
+        if (unit && !unit->IsDelayedDeath()) {
+            if (unit->GetGreatPerson().GetClass() == myData.GreatPersonClass ||
+                (myData.GreatPersonClass == GreatPersonClassTypes(-1) &&
+                 unit->GetGreatPerson().GetClass() != GreatPersonClassTypes(-1)))
+                return ACTION_STATE::BT_SUCCESS;
+        }
+    }
+    return ACTION_STATE::BT_FAILURE;
+}
+
+// Linux XP2 RVA 0x26d6de0
+const char* HasGreatPersonNode::Log(const NodeData& data, ACTION_STATE result, const BehaviorTree&, ::String::Basic& output) {
+    const auto& myData = data.HasGreatPerson;
+    output.Format("%s: %s", result == ACTION_STATE::BT_SUCCESS ? "Has" : "Does not have",
+                  myData.GreatPersonClass != GreatPersonClassTypes::NO_GREAT_PERSON_CLASS
+                      ? Definitions::GetGreatPersonClassDefinitions().At(uint(myData.GreatPersonClass))->GetGreatPersonClassType()
+                      : "any great people");
+    return output.c_str();
+}
+
+// Linux XP2 RVA 0x26d6e50
+ACTION_STATE UseGreatPersonNode::Update(NodeData & data, const Player::Instance &, BehaviorTree &) {
+    data.UseGreatPerson.GreatPersonClass = GreatPersonClassTypes(-1);
+    return ACTION_STATE::BT_SUCCESS;
+}
+
+// Linux XP2 RVA 0x26d6e60
+void UseGreatPersonNode::Execute(NodeData & data, BehaviorTree & currentTree, Manager &, Player::Instance & player) {
+    if (player.IsHuman()) return;
+
+    IdList myUnits;
+    player.GetAiControlManager().GetMyUnits(currentTree.GetControlId(), myUnits);
+    for (unsigned int unitId : myUnits) {
+        Unit::Instance * const & unit = player.GetUnits().Find(unitId);
+        if (unit && !unit->IsDelayedDeath() && unit->IsGreatPerson()) {
+            data.UseGreatPerson.GreatPersonClass = unit->GetGreatPerson().GetClass();
+
+            Unit::Commands::Request request = Unit::Commands::ActivateGreatPerson::MakeRequest();
+            Unit::Operations::Request religionRequest = Unit::Operations::FoundReligion::MakeRequest();
+            if (Unit::Commands::Manager::Edit().CanStart(unit, request, false, nullptr)) {
+                Unit::Commands::Manager::Edit().Start(unit, request);
+            } else if (Unit::Operations::Manager::Get().CanStart(unit, religionRequest, nullptr, false, nullptr)) {
+                Unit::Operations::Manager::Edit().Add(unit, religionRequest, Unit::Operations::USE_REQUEST);
+            }
+        }
+    }
+}
+
+// Linux XP2 RVA 0x26d7030
+const char* UseGreatPersonNode::Log(const NodeData& data, ACTION_STATE, const BehaviorTree&, ::String::Basic&) {
+    if (data.UseGreatPerson.GreatPersonClass != GreatPersonClassTypes::NO_GREAT_PERSON_CLASS) return "Used great person";
+    return "No great person used";
 }
 
 } // namespace GameCore::AI::BehaviorTree

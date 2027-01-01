@@ -1,4 +1,8 @@
-namespace GameCore::Unit { class Instance; }
+namespace GameCore::Unit {
+
+ class Instance;
+
+} // namespace GameCore::Unit
 
 #include "CivTech/Libs/Types/Types_Vector.h"
 
@@ -9,30 +13,57 @@ using TempUnitArray = ::Types::Vector<GameCore::Unit::Instance *, ::Types::Linea
 } // namespace GameCore::Lua
 
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Containers.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Units.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_UnitContainer.h"
+
 #include "CivTech/Libs/Types/Types_GUID.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Placement.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Lua/Lua_IUnit.h"
+
 #include "Civ6/Src/GameCore/Shared/Lua_ScopedInstance.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+
 #include "Civ6/Src/GameCore/Core/Lua/Lua_Utility.h"
+
 #include "Civ6/Src/GameCore/Core/Lua/Lua_DynamicPropertiesHelpers.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Lua/Lua_IUnits.h"
+
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
+
 #include "Civ6/Src/GameCore/Shared/Lua_MethodWrapper.h"
+
 #include "Civ6/Src/GameCore/Shared/Lua_StaticInstance.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Allocators.h"
+
 #include "CivTech/Libs/Types/Types_Array.h"
+
 #include "CivTech/Libs/Types/Types_BlockAllocator.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.h"
 
 namespace GameCore::Lua {
+
+// Linux XP2 RVA 0x2ce6850
+Map::UnitContainer* IUnits::GetInstance(lua_State*, int) {
+    return const_cast<Map::UnitContainer*>(&Context::Globals::GetMap()->GetUnits());
+}
 
 // Linux XP2 RVA 0x2ce6870
 void IUnits::RegisterMembers(lua_State * L) {
@@ -45,6 +76,17 @@ void IUnits::RegisterMembers(lua_State * L) {
     RegisterMethod(L, lGetUnitsInPlotLayerID, "GetUnitsInPlotLayerID");
 }
 
+// Linux XP2 RVA 0x2ce7070
+static void Push(lua_State* L, Unit::InstanceArray& units) {
+    lua_createtable(L, units.size(), 0);
+    int index = 1;
+    for (auto it = units.begin(); it != units.end(); ++it) {
+        IUnit::Push(L, *it);
+        lua_rawseti(L, -2, index);
+        ++index;
+    }
+}
+
 // Linux XP2 RVA 0x2ce6910
 int32 IUnits::lAreUnitsInPlot(lua_State* L) {
     PlotCoord location;
@@ -53,21 +95,6 @@ int32 IUnits::lAreUnitsInPlot(lua_State* L) {
     else
         lua_pushboolean(L, 0);
     return 1;
-}
-
-// Linux XP2 RVA 0x2ce6a60
-int32 IUnits::lGetUnitCountInPlot(lua_State* L) {
-    PlotCoord location;
-    if (Utility::GetPlotLocation(L, &location, 1, 0, nullptr))
-        lua_pushinteger(L, Context::Globals::GetMap()->GetUnits().GetUnitCount(location));
-    else
-        lua_pushinteger(L, 0);
-    return 1;
-}
-
-// Linux XP2 RVA 0x2ce6850
-Map::UnitContainer* IUnits::GetInstance(lua_State*, int) {
-    return const_cast<Map::UnitContainer*>(&Context::Globals::GetMap()->GetUnits());
 }
 
 // Linux XP2 RVA 0x2ce6980
@@ -88,6 +115,16 @@ int32 IUnits::lAreUnitsInPlotLayerID(lua_State* L) {
     } else {
         lua_pushboolean(L, 0);
     }
+    return 1;
+}
+
+// Linux XP2 RVA 0x2ce6a60
+int32 IUnits::lGetUnitCountInPlot(lua_State* L) {
+    PlotCoord location;
+    if (Utility::GetPlotLocation(L, &location, 1, 0, nullptr))
+        lua_pushinteger(L, Context::Globals::GetMap()->GetUnits().GetUnitCount(location));
+    else
+        lua_pushinteger(L, 0);
     return 1;
 }
 
@@ -153,17 +190,6 @@ int32 IUnits::lGetUnitsInPlot(lua_State* L) {
         ++index;
     }
     return 1;
-}
-
-// Linux XP2 RVA 0x2ce7070
-static void Push(lua_State* L, Unit::InstanceArray& units) {
-    lua_createtable(L, units.size(), 0);
-    int index = 1;
-    for (auto it = units.begin(); it != units.end(); ++it) {
-        IUnit::Push(L, *it);
-        lua_rawseti(L, -2, index);
-        ++index;
-    }
 }
 
 // Linux XP2 RVA 0x2ce6e40

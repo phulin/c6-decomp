@@ -1,16 +1,31 @@
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTreeUtility.h"
+
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/OperationSupport.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/NodeDataStructs.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTreeData.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTree.h"
 
 #include <iterator>
 
-namespace GameCore::AI::Operation { class Operation; }
-namespace GameCore::Unit { class Instance; }
+namespace GameCore::AI::Operation {
+
+ class Operation;
+
+} // namespace GameCore::AI::Operation
+
+namespace GameCore::Unit {
+
+ class Instance;
+
+} // namespace GameCore::Unit
 
 #include "Civ6/Src/GameCore/XP2/Common/AI/Control_Manager.h"
+
 #include "CivTech/Libs/Types/Types_Vector.h"
 
 namespace GameCore::AI::BehaviorTree {
@@ -29,147 +44,278 @@ public:
 } // namespace GameCore::AI::BehaviorTree
 
 #include "Civ6/Src/GameCore/XP2/Common/AI/Control_Contract.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Control_Factory.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Contracts.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/GlobalAi.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Military.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Operation.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/UnitProduction.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ILogging.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Messages/Messages_PlayerOperations.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Influence.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Operations_Manager.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Player_Operations_Types.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerOperations.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Units.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_IDList.h"
+
 #include "Civ6/Src/GameCore/Interfaces/RecycledIDContainer.h"
+
 #include "Civ6/Src/GameCore/Shared/GameAttribute.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Governor_Instance.h"
+
 #include "CivTech/Libs/Localization/include/Localization.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Trade_Graph.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Core_Component_Container.h"
+
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BoostSupport.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/CivKnowledge.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/GameEffects.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Utilities_ListManagement.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/AiTypes.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Messages/Messages_BaseMessage.h"
+
 #include "Civ6/Src/GameCore/Shared/Optional.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ParentPtr.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+
 #include "Civ6/Src/GameCore/Shared/Random.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Archaeology.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Espionage.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Experience.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_GreatPerson.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariable.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Hero.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Unit_IInstance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Religion.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities_Queue.h"
+
 #include "WIP/ASL.Shared/Public/Emu/MSVC/ASL.MSVCXhash2012.h"
+
 #include "WIP/ASL.Shared/Public/Emu/MSVC/Override/unordered_map"
+
 #include "WIP/ASL.Shared/Public/Emu/MSVC/Override/unordered_set"
+
 #include "CivTech/Libs/Platform/MultiPlatform/Platform_TBBJobManager.h"
+
 #include "CivTech/Libs/Types/Types_BaseMath.h"
+
 #include "CivTech/Libs/Types/Types_FastDelegate.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchive.h"
+
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
+
 #include "CivTech/Libs/String/Common/String_PaletteAllocator.h"
+
 #include "CivTech/Libs/String/Common/String_Basic.h"
+
 #include "CivTech/Libs/Types/Types_HashTable.h"
+
 #include "CivTech/Libs/Types/Types_BitField.h"
+
 #include "CivTech/Libs/Types/Types_Array.h"
+
 #include "CivTech/Libs/Types/Types_Pair.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
 
 namespace GameCore::AI::BehaviorTree {
+
 inline OpRecruitEvaluator::OpRecruitEvaluator(GameCore::AI::Operation::Operation & op, bool ongoing, int range)
     : m_operation(op), m_ongoingRecruitment(ongoing), m_range(range) {}
-}
-namespace GameCore::AI::BehaviorTree {
+
 inline bool OpRecruitEvaluator::ChooseUnitsFrom(
     ::Types::Vector<GameCore::Unit::Instance *, ::Types::LinearAlloc::Default<1, 0> > & availableUnits) {
     return m_operation.ChooseForRecruiting(availableUnits, m_ongoingRecruitment, m_range);
 }
-}
+
+} // namespace GameCore::AI::BehaviorTree
 
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/Blackboard.h"
+
 #include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesContainers.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/SiteEvaluator.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/EspionageManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/ReligiousManager.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+
 #include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
 #include "CivTech/Libs/Database/include/Database_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Unit_CInstance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Queue.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Placement.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_RockBand.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Trade.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_JobManager.h"
+
 #include "WIP/ASL.Shared/Public/Emu/MSVC/Override/algorithm"
+
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Region.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/GrandStrategic.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/UnitPlanning_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitAiType.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Formation_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Formation_Movement.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_Utility.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Area.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_UnitContainer.h"
+
 #include "Civ6/Src/GameCore/Core/Common/UnitCommands/Unit_Commands_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/UnitCommands/Unit_Commands_Paradrop.h"
+
 #include "Civ6/Src/GameCore/Core/Common/UnitCommands/Unit_Commands_Request.h"
+
 #include "Civ6/Src/GameCore/Core/Common/UnitCommands/Unit_Commands_BaseHandler.h"
+
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Manager.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_MoveTo.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities.h"
+
 #include "CivTech/Libs/Math/Common/Math_Hex.h"
+
 #include <algorithm>
+
 #include <climits>
+
 #include "Civ6/Src/GameCore/Core/Common/Core_Component.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.inl"
+
 #include "Civ6/Src/GameCore/Shared/SharedParameters.h"
+
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_BaseHandler.h"
+
 #include "CivTech/Libs/Types/Types_BlockAllocator.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/VictoryStrategy.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/Start_Positioner.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/MapAnalysis.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Rules_Units.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/UnitCommands/Unit_Commands_FormArmy.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/UnitCommands/Unit_Commands_FormCorps.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Rules_Units_Shared.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Rules_Economic.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civic.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Era.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Technology.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitReplace.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_DiplomacyBlackboard.h"
 
-namespace GameCore::Unit { class Instance; }
+namespace GameCore::Unit {
+
+ class Instance;
+
+} // namespace GameCore::Unit
 
 #include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.h"
 
@@ -191,11 +337,33 @@ public:
 #include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_HarvestResource.h"
 
 namespace GameCore::AI::BehaviorTree {
+
 inline NavalEscortEvaluator::NavalEscortEvaluator(uint numNeeded, const GameCore::PlotCoord & center, int range)
     : m_escortsNeeded(numNeeded), m_opCenter(center), m_range(range) {}
-}
+
+} // namespace GameCore::AI::BehaviorTree
 
 #include "Civ6/Src/GameCore/Shared/Base/UnitCommands/Unit_Commands_ExecuteScript.h"
+
+#include "Civ6/Src/GameCore/Shared/Base/UnitCommands/Unit_Commands_Formation.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Unit_Containers.h"
+
+namespace GameCore::AI {
+
+extern DiplomaticActions INDEX_DIPLOACTION_DECLARE_SURPRISE_WAR;
+
+extern DiplomaticActions INDEX_DIPLOACTION_DENOUNCE;
+
+} // namespace GameCore::AI
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_NodeDefinition.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.h"
+
+#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitAiInfo.h"
 
 namespace GameCore::AI::BehaviorTree {
 
@@ -294,6 +462,17 @@ ACTION_STATE RecruitUnitsNode::Update(
         return ACTION_STATE::BT_FAILURE;
     }
     return ACTION_STATE::BT_RUNNING;
+}
+
+// Linux XP2 RVA 0x26f9b10
+const char* RecruitUnitsNode::Log(const NodeData& data, ACTION_STATE result, const BehaviorTree&, ::String::Basic& output) {
+    const auto& myData = data.RecruitUnits;
+    output.Format("Recruited: %d; Recruiting: %s Total: %d. Ready: %s", myData.CurNumUnits - myData.LastNumUnits,
+                  myData.UnitToMake != UnitTypes::NO_UNIT
+                      ? Definitions::GetUnitAiInfoDefinitions().At(uint(myData.UnitToMake))->GetUnitType()
+                      : "NONE",
+                  myData.CurNumUnits, result == ACTION_STATE::BT_SUCCESS ? "YES" : "NO");
+    return output.c_str();
 }
 
 // Linux XP2 RVA 0x26f9ba0
@@ -671,6 +850,33 @@ ACTION_STATE OperationMoveNode::Update(NodeData & data, const Player::Instance &
     return !nonverifyingLeader && myData.GoodPosition ? ACTION_STATE::BT_SUCCESS : ACTION_STATE::BT_RUNNING;
 }
 
+// Linux XP2 RVA 0x26fb920
+const char* OperationMoveNode::Log(const NodeData& data, ACTION_STATE result, const BehaviorTree& currentTree, ::String::Basic& output) {
+    const auto& myData = data.OperationMove;
+    const auto position = static_cast<Operation::OPERATION_POINTS>(myData.MovePosition.Get() ? *myData.MovePosition.Get() : 0);
+    const auto* operation = currentTree.GetOperation();
+    if (!operation) return "No operation";
+    if (result == ACTION_STATE::BT_READY || result == ACTION_STATE::BT_DEFERRED) return "Inactive";
+    if (myData.GoodPosition)
+        output = "Finished moving to ";
+    else
+        output = "Moving to ";
+    ::String::Basic text;
+    for (const auto& team : *operation) {
+        const auto& location = team.GetOpPosition(position);
+        switch (position) {
+            case Operation::OP_RALLY_POSITION: text.Format("rally position %d: %d", location.x, location.y); break;
+            case Operation::OP_TARGET_POSITION: text.Format("target position %d: %d", location.x, location.y); break;
+            case Operation::OP_RETREAT_POSITION: text.Format("retreat position %d: %d", location.x, location.y); break;
+            case Operation::OP_NONWAR_TARGET_POSITION:
+                text.Format("no-war target position %d: %d", location.x, location.y);
+                break;
+        }
+        output += text;
+    }
+    return output.c_str();
+}
+
 // Linux XP2 RVA 0x26fbae0
 void OperationMoveNode::Execute(NodeData & data, BehaviorTree & currentTree, Manager &, Player::Instance & player) {
     OperationMoveData & myData = data.OperationMove;
@@ -850,6 +1056,11 @@ ACTION_STATE OperationMakeFormation::Update(NodeData &, const Player::Instance &
     return ACTION_STATE::BT_SUCCESS;
 }
 
+// Linux XP2 RVA 0x26fc9c0
+const char* OperationMakeFormation::Log(const NodeData&, ACTION_STATE, const BehaviorTree&, ::String::Basic& output) {
+    return output.c_str();
+}
+
 // Linux XP2 RVA 0x26fc9d0
 void OperationMakeFormation::Execute(NodeData &, BehaviorTree & currentTree, Manager &, Player::Instance & player) {
     const Map::Instance * map = Context::Globals::GetMap();
@@ -919,12 +1130,35 @@ void OperationMakeFormation::Execute(NodeData &, BehaviorTree & currentTree, Man
     }
 }
 
-} // namespace GameCore::AI::BehaviorTree
+// Linux XP2 RVA 0x2702f30
+inline bool NavalEscortEvaluator::ChooseUnitsFrom(
+    ::Types::Vector<GameCore::Unit::Instance *,
+                    ::Types::LinearAlloc::Default<1, 0> > & availableUnits) {
+    const GameCore::Map::Instance *const map =
+        GameCore::Context::Globals::GetMap();
+    ::Types::Vector<GameCore::Unit::Instance *,
+                    ::Types::LinearAlloc::Default<1, 0> > desiredUnits;
+    desiredUnits.reserve(availableUnits.size());
 
-#include "Civ6/Src/GameCore/Shared/Base/UnitCommands/Unit_Commands_Formation.h"
-#include "Civ6/Src/GameCore/XP2/Common/Unit_Containers.h"
+    int furthestRange = 0;
+    for (GameCore::Unit::Instance *const unit : availableUnits) {
+        if (unit->GetDomain() == GameCore::DomainTypes::DOMAIN_SEA &&
+            unit->GetFormation()->GetUnitCount() == 1 &&
+            unit->GetFormationClass() == GameCore::FormationClassTypes::FORMATION_CLASS_NAVAL) {
+            int range = map->GetPlotDistance(unit->GetLocation(), m_opCenter);
+            if ((m_range < 0 || range < m_range) &&
+                (desiredUnits.size() < m_escortsNeeded || range < furthestRange)) {
+                desiredUnits.push_back(unit);
+                furthestRange = std::max(range, furthestRange);
+            }
+        }
+    }
 
-namespace GameCore::AI::BehaviorTree {
+    // XP2 queries the selected count before copying, even though the result is unused.
+    (void)desiredUnits.size();
+    availableUnits = desiredUnits;
+    return availableUnits.size() != 0;
+}
 
 // Linux XP2 RVA 0x26fcfa0
 ACTION_STATE OperationNavalEscort::Update(NodeData & data, const Player::Instance & owner, BehaviorTree & currentTree) {
@@ -970,6 +1204,13 @@ ACTION_STATE OperationNavalEscort::Update(NodeData & data, const Player::Instanc
         myData.EscortsRecruited = myUnits.size() - unitsBefore;
     }
     return ACTION_STATE::BT_SUCCESS;
+}
+
+// Linux XP2 RVA 0x26fd340
+const char* OperationNavalEscort::Log(const NodeData& data, ACTION_STATE, const BehaviorTree&, ::String::Basic& output) {
+    output.Format("%d unescorted formations, %d escorts recruited", data.OperationNavalEscort.EscortsNeeded,
+                  data.OperationNavalEscort.EscortsRecruited);
+    return output.c_str();
 }
 
 // Linux XP2 RVA 0x26fd370
@@ -1175,9 +1416,49 @@ GameCore::AI::BehaviorTree::ACTION_STATE OperationChangeTarget::Update(
     return ACTION_STATE::BT_SUCCESS;
 }
 
+// Linux XP2 RVA 0x26fe1a0
+const char* OperationChangeTarget::Log(const NodeData& data, ACTION_STATE result, const BehaviorTree&, ::String::Basic& output) {
+    if (data.OperationChangeTarget.Fighting)
+        output = "Fighting - swap ignored";
+    else if (data.OperationChangeTarget.SwapTarget)
+        output = "Swapping Target";
+    else if (result == ACTION_STATE::BT_FAILURE)
+        output = "Too weak or invalid target";
+    else
+        output = "OK";
+    return output.c_str();
+}
+
 // Linux XP2 RVA 0x26fe1f0
 void OperationChangeTarget::Execute(GameCore::AI::BehaviorTree::NodeData &, GameCore::AI::BehaviorTree::BehaviorTree & currentTree, GameCore::AI::BehaviorTree::Manager &, GameCore::Player::Instance &) {
     currentTree.GetOperation();
+}
+
+// Linux XP2 RVA 0x26fe200
+ACTION_STATE UseScriptedCommand::Update(NodeData &, const Player::Instance &, BehaviorTree &) {
+    return ACTION_STATE::BT_SUCCESS;
+}
+
+// Linux XP2 RVA 0x26fe210
+const char* UseScriptedCommand::Log(const NodeData&, ACTION_STATE, const BehaviorTree&, ::String::Basic& output) {
+    return output.c_str();
+}
+
+// Linux XP2 RVA 0x26fe220
+void UseScriptedCommand::Execute(NodeData &, BehaviorTree & currentTree, Manager &, Player::Instance & player) {
+    for (const auto & command : player.GetGrandStrategicAI().GetScriptedUnitCommands()) {
+        IdList myUnits;
+        player.GetAiControlManager().GetMyUnits(currentTree.GetControlId(), myUnits);
+        Unit::Commands::Request request;
+        for (unsigned int unitId : myUnits) {
+            Unit::Instance * unit = player.GetUnits().Find(unitId);
+            if (!unit || unit->IsDelayedDeath()) continue;
+            Unit::Commands::ExecuteScript::MakeRequests(player.GetID(), unit->GetID(), &request);
+            Unit::Commands::ExecuteScript::EditParameters(request.pkParameters)->sFunctionName = command.first.c_str();
+            if (Unit::Commands::Manager::Edit().CanStart(unit, request, false, nullptr))
+                Unit::Commands::Manager::Edit().Start(unit, request);
+        }
+    }
 }
 
 // Linux XP2 RVA 0x26fe440
@@ -1187,19 +1468,16 @@ GameCore::AI::BehaviorTree::ACTION_STATE OperationIsReadyNode::Update(GameCore::
     return operation->IsReady() ? ACTION_STATE::BT_SUCCESS : ACTION_STATE::BT_FAILURE;
 }
 
+// Linux XP2 RVA 0x26fe470
+const char* OperationIsReadyNode::Log(const NodeData&, ACTION_STATE result, const BehaviorTree&, ::String::Basic& output) {
+    output.Format("Ready: %s", result == ACTION_STATE::BT_SUCCESS ? "YES" : "NO");
+    return output.c_str();
+}
+
 // Linux XP2 RVA 0x26fe4b0
 void OperationIsReadyNode::Execute(GameCore::AI::BehaviorTree::NodeData &, GameCore::AI::BehaviorTree::BehaviorTree & currentTree, GameCore::AI::BehaviorTree::Manager &, GameCore::Player::Instance &) {
     currentTree.GetOperation();
 }
-
-} // namespace GameCore::AI::BehaviorTree
-
-namespace GameCore::AI {
-extern DiplomaticActions INDEX_DIPLOACTION_DECLARE_SURPRISE_WAR;
-extern DiplomaticActions INDEX_DIPLOACTION_DENOUNCE;
-}
-
-namespace GameCore::AI::BehaviorTree {
 
 // Linux XP2 RVA 0x26fe4c0
 ACTION_STATE OperationDiplomacy::Update(NodeData & data, const Player::Instance & owner, BehaviorTree & currentTree) {
@@ -1227,6 +1505,22 @@ ACTION_STATE OperationDiplomacy::Update(NodeData & data, const Player::Instance 
     if (myData.DesiresWarDeclaration.Get() && *myData.DesiresWarDeclaration.Get())
         return owner.IsAtWarWith(enemy) ? ACTION_STATE::BT_SUCCESS : ACTION_STATE::BT_RUNNING;
     return ACTION_STATE::BT_SUCCESS;
+}
+
+// Linux XP2 RVA 0x26fe650
+const char* OperationDiplomacy::Log(const NodeData&, ACTION_STATE result, const BehaviorTree& currentTree, ::String::Basic& output) {
+    const auto* operation = currentTree.GetOperation();
+    if (result == ACTION_STATE::BT_ERROR || !operation) return "";
+    const PlayerTypes enemy = operation->GetEnemyPlayer();
+    const auto* owner = operation->GetOwner();
+    if (enemy == PlayerTypes::NO_PLAYER) {
+        output = "No enemy player noted";
+    } else {
+        output.Format("Enemy %d: %s denounced %s at war", enemy,
+                      owner->GetDiplomacy().HasDenounced(enemy) || owner->GetDiplomacy().HasBeenDenouncedBy(enemy) ? "Has" : "Not",
+                      owner->GetDiplomacy().IsAtWarWith(enemy) ? "Is" : "Not");
+    }
+    return output.c_str();
 }
 
 // Linux XP2 RVA 0x26fe750
@@ -1259,157 +1553,6 @@ void OperationDiplomacy::Execute(NodeData & data, BehaviorTree & currentTree, Ma
         currentTree.ManageContract(contract);
         if (myData.Contract.Get()) *myData.Contract.Get() = contract.As<Control::DiplomaticActionContract>()->GetId();
     }
-}
-
-// Linux XP2 RVA 0x2702f30
-inline bool NavalEscortEvaluator::ChooseUnitsFrom(
-    ::Types::Vector<GameCore::Unit::Instance *,
-                    ::Types::LinearAlloc::Default<1, 0> > & availableUnits) {
-    const GameCore::Map::Instance *const map =
-        GameCore::Context::Globals::GetMap();
-    ::Types::Vector<GameCore::Unit::Instance *,
-                    ::Types::LinearAlloc::Default<1, 0> > desiredUnits;
-    desiredUnits.reserve(availableUnits.size());
-
-    int furthestRange = 0;
-    for (GameCore::Unit::Instance *const unit : availableUnits) {
-        if (unit->GetDomain() == GameCore::DomainTypes::DOMAIN_SEA &&
-            unit->GetFormation()->GetUnitCount() == 1 &&
-            unit->GetFormationClass() == GameCore::FormationClassTypes::FORMATION_CLASS_NAVAL) {
-            int range = map->GetPlotDistance(unit->GetLocation(), m_opCenter);
-            if ((m_range < 0 || range < m_range) &&
-                (desiredUnits.size() < m_escortsNeeded || range < furthestRange)) {
-                desiredUnits.push_back(unit);
-                furthestRange = std::max(range, furthestRange);
-            }
-        }
-    }
-
-    // XP2 queries the selected count before copying, even though the result is unused.
-    (void)desiredUnits.size();
-    availableUnits = desiredUnits;
-    return availableUnits.size() != 0;
-}
-
-// Linux XP2 RVA 0x26fe220
-void UseScriptedCommand::Execute(NodeData &, BehaviorTree & currentTree, Manager &, Player::Instance & player) {
-    for (const auto & command : player.GetGrandStrategicAI().GetScriptedUnitCommands()) {
-        IdList myUnits;
-        player.GetAiControlManager().GetMyUnits(currentTree.GetControlId(), myUnits);
-        Unit::Commands::Request request;
-        for (unsigned int unitId : myUnits) {
-            Unit::Instance * unit = player.GetUnits().Find(unitId);
-            if (!unit || unit->IsDelayedDeath()) continue;
-            Unit::Commands::ExecuteScript::MakeRequests(player.GetID(), unit->GetID(), &request);
-            Unit::Commands::ExecuteScript::EditParameters(request.pkParameters)->sFunctionName = command.first.c_str();
-            if (Unit::Commands::Manager::Edit().CanStart(unit, request, false, nullptr))
-                Unit::Commands::Manager::Edit().Start(unit, request);
-        }
-    }
-}
-
-} // namespace GameCore::AI::BehaviorTree
-
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_NodeDefinition.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.h"
-#include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitAiInfo.h"
-
-namespace GameCore::AI::BehaviorTree {
-
-// Linux XP2 RVA 0x26f9b10
-const char* RecruitUnitsNode::Log(const NodeData& data, ACTION_STATE result, const BehaviorTree&, ::String::Basic& output) {
-    const auto& myData = data.RecruitUnits;
-    output.Format("Recruited: %d; Recruiting: %s Total: %d. Ready: %s", myData.CurNumUnits - myData.LastNumUnits,
-                  myData.UnitToMake != UnitTypes::NO_UNIT
-                      ? Definitions::GetUnitAiInfoDefinitions().At(uint(myData.UnitToMake))->GetUnitType()
-                      : "NONE",
-                  myData.CurNumUnits, result == ACTION_STATE::BT_SUCCESS ? "YES" : "NO");
-    return output.c_str();
-}
-
-// Linux XP2 RVA 0x26fb920
-const char* OperationMoveNode::Log(const NodeData& data, ACTION_STATE result, const BehaviorTree& currentTree, ::String::Basic& output) {
-    const auto& myData = data.OperationMove;
-    const auto position = static_cast<Operation::OPERATION_POINTS>(myData.MovePosition.Get() ? *myData.MovePosition.Get() : 0);
-    const auto* operation = currentTree.GetOperation();
-    if (!operation) return "No operation";
-    if (result == ACTION_STATE::BT_READY || result == ACTION_STATE::BT_DEFERRED) return "Inactive";
-    if (myData.GoodPosition)
-        output = "Finished moving to ";
-    else
-        output = "Moving to ";
-    ::String::Basic text;
-    for (const auto& team : *operation) {
-        const auto& location = team.GetOpPosition(position);
-        switch (position) {
-            case Operation::OP_RALLY_POSITION: text.Format("rally position %d: %d", location.x, location.y); break;
-            case Operation::OP_TARGET_POSITION: text.Format("target position %d: %d", location.x, location.y); break;
-            case Operation::OP_RETREAT_POSITION: text.Format("retreat position %d: %d", location.x, location.y); break;
-            case Operation::OP_NONWAR_TARGET_POSITION:
-                text.Format("no-war target position %d: %d", location.x, location.y);
-                break;
-        }
-        output += text;
-    }
-    return output.c_str();
-}
-
-// Linux XP2 RVA 0x26fc9c0
-const char* OperationMakeFormation::Log(const NodeData&, ACTION_STATE, const BehaviorTree&, ::String::Basic& output) {
-    return output.c_str();
-}
-
-// Linux XP2 RVA 0x26fd340
-const char* OperationNavalEscort::Log(const NodeData& data, ACTION_STATE, const BehaviorTree&, ::String::Basic& output) {
-    output.Format("%d unescorted formations, %d escorts recruited", data.OperationNavalEscort.EscortsNeeded,
-                  data.OperationNavalEscort.EscortsRecruited);
-    return output.c_str();
-}
-
-// Linux XP2 RVA 0x26fe1a0
-const char* OperationChangeTarget::Log(const NodeData& data, ACTION_STATE result, const BehaviorTree&, ::String::Basic& output) {
-    if (data.OperationChangeTarget.Fighting)
-        output = "Fighting - swap ignored";
-    else if (data.OperationChangeTarget.SwapTarget)
-        output = "Swapping Target";
-    else if (result == ACTION_STATE::BT_FAILURE)
-        output = "Too weak or invalid target";
-    else
-        output = "OK";
-    return output.c_str();
-}
-
-// Linux XP2 RVA 0x26fe210
-const char* UseScriptedCommand::Log(const NodeData&, ACTION_STATE, const BehaviorTree&, ::String::Basic& output) {
-    return output.c_str();
-}
-
-// Linux XP2 RVA 0x26fe470
-const char* OperationIsReadyNode::Log(const NodeData&, ACTION_STATE result, const BehaviorTree&, ::String::Basic& output) {
-    output.Format("Ready: %s", result == ACTION_STATE::BT_SUCCESS ? "YES" : "NO");
-    return output.c_str();
-}
-
-// Linux XP2 RVA 0x26fe650
-const char* OperationDiplomacy::Log(const NodeData&, ACTION_STATE result, const BehaviorTree& currentTree, ::String::Basic& output) {
-    const auto* operation = currentTree.GetOperation();
-    if (result == ACTION_STATE::BT_ERROR || !operation) return "";
-    const PlayerTypes enemy = operation->GetEnemyPlayer();
-    const auto* owner = operation->GetOwner();
-    if (enemy == PlayerTypes::NO_PLAYER) {
-        output = "No enemy player noted";
-    } else {
-        output.Format("Enemy %d: %s denounced %s at war", enemy,
-                      owner->GetDiplomacy().HasDenounced(enemy) || owner->GetDiplomacy().HasBeenDenouncedBy(enemy) ? "Has" : "Not",
-                      owner->GetDiplomacy().IsAtWarWith(enemy) ? "Is" : "Not");
-    }
-    return output.c_str();
-}
-
-// Linux XP2 RVA 0x26fe200
-ACTION_STATE UseScriptedCommand::Update(NodeData &, const Player::Instance &, BehaviorTree &) {
-    return ACTION_STATE::BT_SUCCESS;
 }
 
 } // namespace GameCore::AI::BehaviorTree

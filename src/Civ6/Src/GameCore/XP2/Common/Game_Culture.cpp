@@ -1,334 +1,676 @@
 #include <EASTL/vector.h>
+
 #include "CivTech/Libs/AutoVariable/FAutoVariable.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Culture.h"
+
 #include "Civ6/Src/GameCore/Shared/Serialization_Helpers.h"
+
 #include "Civ6/Src/GameCore/Shared/GameAttribute.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/MapChanges.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/GameEffects.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/SiteEvaluator.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Buildings.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_CulturalIdentity.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Religion.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Growth.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Game_EconomicManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_History_Moment.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Pathfinder_Node.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Culture.h"
+
 #include "CivTech/Libs/Localization/include/Localization.h"
+
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTreeUtility.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Memory.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Allocators.h"
+
 #include "Civ6/Src/GameCore/Interfaces/RecycledIDContainer.h"
+
 #include "CivTech/Libs/String/Common/String_Base.h"
+
 #include "CivTech/Libs/String/Common/String_Basic.h"
+
 #include "CivTech/Libs/String/Common/String_Buffer.h"
+
 #include "CivTech/Libs/Types/Types_Array.h"
+
 #include "CivTech/Libs/Types/Types_Vector.h"
+
 #include "CivTech/Libs/Types/Types_Pair.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Governor_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Core_Component.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchive.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatWork.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civic.h"
+
 #include <EASTL/algorithm.h>
+
 #include <EASTL/sort.h>
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities_WeightedVector.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_CivicPrereq.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_CivicRandomCost.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civic_XP2.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Era.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatPersonIndividual.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatWork_MODE.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GreatWork_ValidSubType.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Governor.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Converter.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameCoreTypes_Conversion.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Eras.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals.h"
+
 #include "Civ6/Src/GameCore/Shared/Random.h"
+
 #include "CivTech/Libs/Types/Types_FastDelegate.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Archaeology.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Game_HeroesManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Rules_Era.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Rules_Era_Shared.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Rules_Economic.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Value_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Boost_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Plot_CityAttributes.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Cities.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Governors.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Game_Component.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Diplomacy.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Game_IInstance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Religion.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Improvement_Builder.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_EventManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Influence.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Religion.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Stats.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Trade.h"
+
 #include "Civ6/Src/GameCore/Shared/Reporting_Event.h"
+
 #include "Civ6/Src/GameCore/Shared/Reporting_Notification.h"
+
 #include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Experience.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Archaeology.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_AiScoutUse.h"
+
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Region.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Core_Component_Container.h"
+
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/DiplomaticActions.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/CivKnowledge.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTree.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/BehaviorTreeData.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BoostSupport.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/CityBuild.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/CultureAi.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Tactical.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Control_Contract.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Diplomatic.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/DiplomaticState.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Espionage.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/GlobalAi.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/GrandStrategic.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Homeland.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Utilities_ListManagement.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Military.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Operation.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/UnitPlanning_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Research.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Targets.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Trade.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/AiTypes.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/BarbarianTribe_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/BarbarianTribe_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Ability.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Instance.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_BuildQueue.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Culture.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Districts.h"
+
 #include "Civ6/Src/GameCore/Core/Common/City_IInstance.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/CityOperations/City_Operations_Build.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Placement.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Power.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Resources.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Configuration_Player.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/World_Congress.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/World_Congress_Resolutions.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Boost.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_DiplomaticAction.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Era_XP2.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GoodyHut.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_HeroClass.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resource.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement_ValidResource.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Yield.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Action.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Item_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/District_Instance.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_GameComponentID.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Emergency_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Formation_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/FreeCities_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Game_Capabilities.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Climate.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_GossipManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_RandomEvents.h"
+
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Area.h"
+
 #include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_Feature_Manager.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.inl"
+
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
+
 #include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_River_Manager.h"
+
 #include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_Sparse_Plot_Vector.h"
+
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_StartRegion.h"
+
 #include "Civ6/Src/GameCore/Shared/XP2/XP2_Map_Terrain_Manager.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_UnitContainer.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Messages/Messages_BaseMessage.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Pathfinder_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Pathfinder_NodeVector.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Congress.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Districts.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Espionage.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Resources.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Treasury.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Quests_Manager.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Notifications/Notification_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Notifications/Notification_Player.h"
+
 #include "Civ6/Src/GameCore/Shared/SharedParameters.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Espionage.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_GreatPerson.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Hero.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Unit_IInstance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_BaseHandler.h"
+
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Queue.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Religion.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities_Queue.h"
+
 #include "Civ6/Src/GameCore/Shared/WorldBuilder_Value_Manager.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Modifiers_DynamicModifier.h"
+
 #include "CivTech/Libs/Math/Common/Math_Hex.h"
+
 #include "WIP/ASL.Shared/Public/Emu/MSVC/ASL.MSVCXhash2012.h"
+
 #include "WIP/ASL.Shared/Public/Emu/MSVC/Override/unordered_map"
+
 #include "WIP/ASL.Shared/Public/Emu/MSVC/Override/unordered_set"
+
 #include "CivTech/Libs/Platform/MultiPlatform/Platform_TBBJobManager.h"
+
 #include "CivTech/Libs/Types/Types_BaseMath.h"
+
 #include "CivTech/Libs/String/Common/String_PaletteAllocator.h"
+
 #include "CivTech/Libs/Types/Types_BlockAllocator.h"
+
 #include "CivTech/Libs/Types/Types_HashTable.h"
+
 #include "CivTech/Libs/Types/Types_BitField.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/Blackboard.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Religious.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Culture_GreatWorks.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Economic.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/EspionageManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/InfluenceMap.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Moves.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/OperationEvaluator.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/ReligiousManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/UnitProduction.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/VictoryStrategy.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/BarbarianClans_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Combat_Results.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ILogging.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_BoostName.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_District.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Government.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GovernmentTier.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Policy.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Technology.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Techs.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Techs.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Units.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Rules_Units.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Rules_Districts.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Trade_Manager.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_RequirementSet.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameEffects/GameEffects_ExternalTypes.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Utilities.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_RequirementSystem.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Configuration_Game.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GameSpeed.h"
+
 #include "CivTech/Libs/Telemetry/src/Telemetry.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Visibility_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Cache/Cache_System_EventStream_IComponentManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Archaeology.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Experience.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Manager.h"
+
 #include "Civ6/Src/GameCore/Core/Common/City_CInstance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Citizens.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Combat.h"
+
 #include "Civ6/Src/GameCore/Core/Common/CityCommands/City_Commands_BaseHandler.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Gold.h"
+
 #include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_BaseHandler.h"
+
 #include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_Request.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+
 #include "CivTech/Libs/Database/include/Database_Interfaces.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_ScoringLineItem.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_TurnPhase.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Diplomacy_Types.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Session.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_FalloutManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Gossip.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_NameManager.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Gossip_Occurrence.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_NationalParks.h"
+
 #include "Civ6/Src/GameCore/Shared/XP1/Game_SecretSocietyManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Improvement_Yields.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GovernorPromotion.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_GovernorPromotionCondition.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_SecretSociety.h"
+
 #include "Civ6/Src/GameCore/Shared/Reporting_Value.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Stats.h"
+
 #include "Civ6/Src/GameCore/Shared/GameSummary_NewRepository.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.h"
+
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Continent.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/MapAnalysis.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_Utility.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Plot_Reflection.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Types.h"
+
 #include "Civ6/Src/GameCore/Core/Common/City_CManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_NamedRiver.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomEvent.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/Terrain_Builder.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/Start_Positioner.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Pathfinder_TwoLayer.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_DiplomacyBlackboard.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomAgendaForCivic.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Visibility.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Initializer.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_GreatPeoplePoints.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Signals.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Player_Heroes.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Improvements.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Player_Operations_Types.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Player_Reflection.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_WMDs.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerCulture_Reflection.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Trade_Graph.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Trade_Route.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Unit_CInstance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/UnitCommands/Unit_Commands_BaseHandler.h"
+
 #include "Civ6/Src/GameCore/Core/Common/UnitCommands/Unit_Commands_Request.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Unit_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Placement.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_RockBand.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Sight.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Trade.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ArgumentProcessing.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Modifier.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierDefinition.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_ModifierObject.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Requirement.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_RequirementDefinition.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_Factories.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Interfaces_RequirementSetDefinition.h"
+
 #include "Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_TypeInfo.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_JobManager.h"
+
 #include "CivTech/Libs/AutoVariable/ToString_CommonTypes.h"
+
 #include "Civ6/Src/GameCore/Shared/ToString_Helpers.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement_Tourism.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_StartingCivic.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_GreatPeople.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/Resource_Builder.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Player_Processor.h"
 
 namespace Serialization {
 
 static const int CurrentVersion = 6;
+
+} // namespace Serialization
+
+namespace GameCore {
+
+ extern GreatWorkObjectTypes GREATWORKOBJECT_RELIC;
+
+} // namespace GameCore
+
+#include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesContainers.h"
+
+#include "Civ6/Src/GameCore/Shared/Serialization_STL.h"
+
+#include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesArray.h"
+
+namespace Serialization {
 
 // Linux XP2 RVA 0x2976e00
 OStream& operator<<(OStream& stream, const GameCore::Game::CivicNode& value) {
@@ -408,9 +750,23 @@ IStream& operator>>(IStream& stream, GameCore::Game::Culture& value) {
 
 } // namespace Serialization
 
-namespace GameCore { extern GreatWorkObjectTypes GREATWORKOBJECT_RELIC; }
-
 namespace GameCore::Game {
+
+// Linux XP2 RVA 0x29772c0
+const GameCore::Game::Culture & Culture::Get() {
+    return *static_cast<const Culture*>(Game::GetInstance().GetComponentByIndex(ms_uiComponentIndex));
+}
+
+// Linux XP2 RVA 0x29772e0
+GameCore::Game::Culture & Culture::Edit() {
+    return *static_cast<Culture*>(Game::GetInstance().EditComponentByIndex(ms_uiComponentIndex));
+}
+
+// Linux XP2 RVA 0x2977300
+void Culture::RegisterComponent(const char * pszComponentID, GameCore::Game::CreateComponentFunc kFunc) {
+    ms_uiComponentIndex = Game::GetInstance().RegisterComponent(pszComponentID, kFunc);
+    ms_uiComponentID = Utilities::MakeHash(pszComponentID);
+}
 
 CivicNode::CivicNode() : m_eType(CivicTypes::NO_CIVIC), m_bActive(true), m_xCost(-1) {}
 
@@ -433,6 +789,7 @@ GreatWork::GreatWork(GameCore::GreatWorkTypes eType,
 }
 
 uint Culture::ms_uiComponentIndex = ~0u;
+
 uint Culture::ms_uiComponentID = 0;
 
 // Linux XP2 RVA 0x2977380
@@ -440,6 +797,33 @@ Culture * Culture::CreateComponent() {
     return new (Platform::GetMemBlockType(),
         C6_GAME_FILE(R"(XP2\Common\Game_Culture.cpp)", "XP2/Common/Game_Culture.cpp"),
         164, 51, 0) Culture();
+}
+
+// Linux XP2 RVA 0x2977450
+void CivicNode::AddPrereq(GameCore::CivicTypes ePrereq) {
+    const auto found = eastl::find_if(m_vPrereqs.begin(), m_vPrereqs.end(),
+        [ePrereq](GameCore::CivicTypes value) { return value == ePrereq; });
+    if (!found || found == m_vPrereqs.end()) m_vPrereqs.push_back(ePrereq);
+}
+
+// Linux XP2 RVA 0x2977500
+AutoVariableString CivicNode::toString() const {
+    AutoVariableString text;
+    text.reserve(0x200);
+    text.sprintf("m_eType = %i, m_bActive = %i, m_xCost = %d",
+        m_eType, m_bActive, m_xCost.AsFloat());
+    text += ", m_vPrereqs = ";
+    AutoVariable::toStringVec(text, m_vPrereqs);
+    return text;
+}
+
+// Linux XP2 RVA 0x2977600
+AutoVariableString GreatWork::toString() const {
+    AutoVariableString text;
+    text.reserve(0x200);
+    text.sprintf("m_eType = %i, m_ePlayer = %i, m_iTurnCreated = %i, m_szGreatPersonName = %s",
+        m_eType, m_ePlayer, m_iTurnCreated, m_szGreatPersonName.c_str());
+    return text;
 }
 
 // Linux XP2 RVA 0x2977680
@@ -454,166 +838,96 @@ Culture::Culture()
         GameCore::PlayerTypes(-1), 0, GameCore::Player::ComponentID::GAME_CULTURE).GetBits());
 }
 
-// Linux XP2 RVA 0x2977ab0
-void Culture::BuildCivics() {
+} // namespace GameCore::Game
+
+namespace GameCore {
+
+GreatWorkSlotTypes GREATWORKSLOT_ART;
+
+GreatWorkSlotTypes GREATWORKSLOT_ARTIFACT;
+
+GreatWorkSlotTypes GREATWORKSLOT_CATHEDRAL;
+
+GreatWorkSlotTypes GREATWORKSLOT_MUSIC;
+
+GreatWorkSlotTypes GREATWORKSLOT_PALACE;
+
+GreatWorkSlotTypes GREATWORKSLOT_RELIC;
+
+GreatWorkSlotTypes GREATWORKSLOT_WRITING;
+
+GreatWorkSlotTypes GREATWORKSLOT_HERO;
+
+GreatWorkSlotTypes GREATWORKSLOT_PRODUCT;
+
+GreatWorkObjectTypes GREATWORKOBJECT_SCULPTURE;
+
+GreatWorkObjectTypes GREATWORKOBJECT_PORTRAIT;
+
+GreatWorkObjectTypes GREATWORKOBJECT_LANDSCAPE;
+
+GreatWorkObjectTypes GREATWORKOBJECT_RELIGIOUS;
+
+GreatWorkObjectTypes GREATWORKOBJECT_ARTIFACT;
+
+GreatWorkObjectTypes GREATWORKOBJECT_WRITING;
+
+GreatWorkObjectTypes GREATWORKOBJECT_MUSIC;
+
+GreatWorkObjectTypes GREATWORKOBJECT_RELIC;
+
+GreatWorkObjectTypes GREATWORKOBJECT_HERO;
+
+GreatWorkObjectTypes GREATWORKOBJECT_PRODUCT;
+
+} // namespace GameCore
+
+namespace GameCore::Game {
+
+// Linux XP2 RVA 0x29778d0
+void Culture::Initialize(Game::IInstance* parent) {
+    m_pkParent = parent;
+    m_kGreatWorks.edit().clear();
+    GREATWORKSLOT_ART = Types::GetIndex(GreatWorkSlotTypes::HASH_GREATWORKSLOT_ART);
+    GREATWORKSLOT_ARTIFACT = Types::GetIndex(GreatWorkSlotTypes::HASH_GREATWORKSLOT_ARTIFACT);
+    GREATWORKSLOT_CATHEDRAL = Types::GetIndex(GreatWorkSlotTypes::HASH_GREATWORKSLOT_CATHEDRAL);
+    GREATWORKSLOT_MUSIC = Types::GetIndex(GreatWorkSlotTypes::HASH_GREATWORKSLOT_MUSIC);
+    GREATWORKSLOT_PALACE = Types::GetIndex(GreatWorkSlotTypes::HASH_GREATWORKSLOT_PALACE);
+    GREATWORKSLOT_RELIC = Types::GetIndex(GreatWorkSlotTypes::HASH_GREATWORKSLOT_RELIC);
+    GREATWORKSLOT_WRITING = Types::GetIndex(GreatWorkSlotTypes::HASH_GREATWORKSLOT_WRITING);
+    GREATWORKSLOT_HERO = Types::GetIndex(GreatWorkSlotTypes::HASH_GREATWORKSLOT_HERO);
+    GREATWORKSLOT_PRODUCT = Types::GetIndex(GreatWorkSlotTypes::HASH_GREATWORKSLOT_PRODUCT);
+    GREATWORKOBJECT_SCULPTURE = Types::GetIndex(GreatWorkObjectTypes::HASH_GREATWORKOBJECT_SCULPTURE);
+    GREATWORKOBJECT_PORTRAIT = Types::GetIndex(GreatWorkObjectTypes::HASH_GREATWORKOBJECT_PORTRAIT);
+    GREATWORKOBJECT_LANDSCAPE = Types::GetIndex(GreatWorkObjectTypes::HASH_GREATWORKOBJECT_LANDSCAPE);
+    GREATWORKOBJECT_RELIGIOUS = Types::GetIndex(GreatWorkObjectTypes::HASH_GREATWORKOBJECT_RELIGIOUS);
+    GREATWORKOBJECT_ARTIFACT = Types::GetIndex(GreatWorkObjectTypes::HASH_GREATWORKOBJECT_ARTIFACT);
+    GREATWORKOBJECT_WRITING = Types::GetIndex(GreatWorkObjectTypes::HASH_GREATWORKOBJECT_WRITING);
+    GREATWORKOBJECT_MUSIC = Types::GetIndex(GreatWorkObjectTypes::HASH_GREATWORKOBJECT_MUSIC);
+    GREATWORKOBJECT_RELIC = Types::GetIndex(GreatWorkObjectTypes::HASH_GREATWORKOBJECT_RELIC);
+    GREATWORKOBJECT_HERO = Types::GetIndex(GreatWorkObjectTypes::HASH_GREATWORKOBJECT_HERO);
+    GREATWORKOBJECT_PRODUCT = Types::GetIndex(GreatWorkObjectTypes::HASH_GREATWORKOBJECT_PRODUCT);
+}
+
+// Linux XP2 RVA 0x2977a60
+void Culture::Uninitialize() {
+    m_kGreatWorks.edit().clear();
     ClearCivics();
-    if (!Context::Globals::EditGame()) return;
-
-    const uint uiMaxNodesPerCostColumn = 5;
-    eastl::vector<eastl::pair<FixedPoint,
-        eastl::vector<CivicTypes, eastl::allocator>>, eastl::allocator> vCostColumns;
-    for (auto * const pkCivicInfo : Definitions::GetCivicDefinitions()) {
-        if (!pkCivicInfo) continue;
-
-        CivicTypes eType = static_cast<CivicTypes>(pkCivicInfo->GetCollectionIndex());
-        bool bActive = true;
-        FixedPoint xCost(pkCivicInfo->GetCost());
-        Utilities::WeightedVector<FixedPoint, 1> vRandomCosts;
-        for (auto * const pkCivicRandomCostInfo : Definitions::GetCivicRandomCostDefinitions()) {
-            if (!pkCivicRandomCostInfo || !pkCivicRandomCostInfo->GetCivicReference()) continue;
-            if (pkCivicInfo->GetCivicTypeHash() ==
-                pkCivicRandomCostInfo->GetCivicReference()->GetCivicTypeHash()) {
-                FixedPoint xRandomCost(pkCivicRandomCostInfo->GetCost());
-                auto * const pkRandomCostColumn = eastl::find_if(vCostColumns.begin(), vCostColumns.end(),
-                    // Linux XP2 RVA 0x29796b0
-                    [xRandomCost](const eastl::pair<FixedPoint,
-                        eastl::vector<CivicTypes, eastl::allocator>> & kCostColumn) {
-                        return xRandomCost == kCostColumn.first;
-                    });
-                if (pkRandomCostColumn && pkRandomCostColumn != vCostColumns.end() &&
-                    pkRandomCostColumn->second.size() > uiMaxNodesPerCostColumn) continue;
-                vRandomCosts.push_back(xRandomCost, 1);
-            }
-        }
-
-        if (vRandomCosts.size() != 0) {
-            Random::RandomNumberDelegate fcn = fastdelegate::MakeDelegate(
-                Context::Globals::EditGame(), &Game::Instance::GetRandNum);
-            xCost = vRandomCosts.ChooseAtRandom(&fcn, "Choosing a random cost for a civic to have");
-        }
-
-        CivicNode kCivicNode(eType, bActive, xCost);
-        m_vCivicNodes.edit().push_back(kCivicNode);
-        m_vActiveCivics.edit().push_back(eType);
-
-        auto * const pkCostColumn = eastl::find_if(vCostColumns.begin(), vCostColumns.end(),
-            // Linux XP2 RVA 0x2979700
-            [xCost](const eastl::pair<FixedPoint,
-                eastl::vector<CivicTypes, eastl::allocator>> & kCostColumn) {
-                return xCost == kCostColumn.first;
-            });
-        if (pkCostColumn && pkCostColumn != vCostColumns.end()) {
-            pkCostColumn->second.push_back(eType);
-        } else {
-            eastl::vector<CivicTypes, eastl::allocator> vCivics;
-            vCivics.push_back(eType);
-            vCostColumns.push_back(eastl::make_pair(FixedPoint(xCost),
-                eastl::vector<CivicTypes, eastl::allocator>(vCivics)));
-        }
-    }
-
-    eastl::sort(vCostColumns.begin(), vCostColumns.end(),
-        // Linux XP2 RVA 0x2979750
-        [](const eastl::pair<FixedPoint, eastl::vector<CivicTypes, eastl::allocator>> & kLeft,
-           const eastl::pair<FixedPoint, eastl::vector<CivicTypes, eastl::allocator>> & kRight) {
-            return kLeft.first < kRight.first;
-        });
-
-    for (int iColumnIndex = 0; iColumnIndex < static_cast<int>(vCostColumns.size()); ++iColumnIndex) {
-        Utilities::WeightedVector<CivicTypes, 1> vPreviousColumnCivics;
-        for (int iPreviousColumnIndex = iColumnIndex - 1;
-             iPreviousColumnIndex >= 0 && vPreviousColumnCivics.size() == 0; --iPreviousColumnIndex) {
-            for (CivicTypes ePreviousColumnCivic :
-                    vCostColumns[static_cast<uint>(iPreviousColumnIndex)].second) {
-                vPreviousColumnCivics.push_back(ePreviousColumnCivic, 100);
-            }
-        }
-
-        for (const CivicTypes eType : vCostColumns[static_cast<uint>(iColumnIndex)].second) {
-            CivicNode * pkCivicNode = EditCivicNode(eType);
-            if (!pkCivicNode) continue;
-            const Definition::Civic * pkCivicInfo = Definitions::GetCivicDefinitions().Find(
-                static_cast<unsigned>(eType));
-            if (!pkCivicInfo) continue;
-            const Definition::Civic_XP2 * pkCivicInfoXP2 = Definitions::GetCivic_XP2Definitions().Find(
-                pkCivicInfo->GetCivicTypeHash());
-            if (pkCivicInfoXP2 && pkCivicInfoXP2->IsRandomPrereqs()) {
-                if (vPreviousColumnCivics.size() == 0 ||
-                    vCostColumns[static_cast<uint>(iColumnIndex)].second.size() == 0) continue;
-
-                FixedPoint xEqualShareNumPrereqs(
-                    static_cast<float>(vPreviousColumnCivics.size()) /
-                    vCostColumns[static_cast<uint>(iColumnIndex)].second.size());
-                if (xEqualShareNumPrereqs > FixedPoint(0)) {
-                    int iNumPrereqs = Context::Globals::EditGame()->GetRandNum(xEqualShareNumPrereqs.Ceil(),
-                        "Choosing how many prerequisites for a civic to have");
-                    iNumPrereqs = vPreviousColumnCivics.size() > iNumPrereqs
-                        ? iNumPrereqs + 1 : vPreviousColumnCivics.size();
-                    Random::RandomNumberDelegate fcn = fastdelegate::MakeDelegate(
-                        Context::Globals::EditGame(), &Game::Instance::GetRandNum);
-                    for (int iPrereq = 0; iPrereq < iNumPrereqs; ++iPrereq) {
-                        CivicTypes ePrereq = vPreviousColumnCivics.ChooseByWeight(
-                            &fcn, "Choosing a random prerequisite for a civic to have");
-                        pkCivicNode->AddPrereq(ePrereq);
-                        for (int i = 0; i < vPreviousColumnCivics.size(); ++i) {
-                            if (vPreviousColumnCivics.GetElement(static_cast<unsigned>(i)) == ePrereq) {
-                                vPreviousColumnCivics.SetWeight(static_cast<unsigned>(i), 1);
-                                break;
-                            }
-                        }
-                    }
-                }
-            } else {
-                for (const Definition::CivicPrereq * const pkPrereqCivicPair : pkCivicInfo->GetPrereqCivicCollection()) {
-                    if (!pkPrereqCivicPair) continue;
-                    const Definition::Civic * pkPrereqCivicInfo =
-                        pkPrereqCivicPair->GetPrereqCivicReference();
-                    if (!pkPrereqCivicInfo) continue;
-                    CivicTypes ePrereqCivicType = static_cast<CivicTypes>(pkPrereqCivicInfo->GetCollectionIndex());
-                    pkCivicNode->AddPrereq(ePrereqCivicType);
-                }
-            }
-        }
-    }
 }
 
-// Linux XP2 RVA 0x2978330
-const CivicNode * Culture::GetCivicNode(CivicTypes eCivic) const {
-    if (eCivic != static_cast<CivicTypes>(-1)) {
-        if (static_cast<int>(eCivic) >= 0) {
-            if (static_cast<int>(eCivic) < static_cast<int>(m_vCivicNodes.get().size())) {
-                const CivicNode * const pkCivicNode = &m_vCivicNodes.get().at(static_cast<uint>(eCivic));
-                if (pkCivicNode && pkCivicNode->GetType() == eCivic) return pkCivicNode;
-            }
-        }
-        const auto * pkNode = eastl::find_if(m_vCivicNodes.get().begin(), m_vCivicNodes.get().end(),
-            // Linux XP2 RVA 0x2979560
-            [eCivic](const CivicNode & node) {
-                return node.GetType() == eCivic;
-            });
-        if (pkNode && pkNode != m_vCivicNodes.get().end()) return pkNode;
-        return nullptr;
-    }
-    return nullptr;
+// Linux XP2 RVA 0x2977a90
+void Culture::Reset() {
+    ClearCivics();
 }
 
-// Linux XP2 RVA 0x29795b0
-CivicNode * Culture::EditCivicNode(CivicTypes eCivic) {
-    if (eCivic != static_cast<CivicTypes>(-1)) {
-        if (static_cast<int>(eCivic) >= 0) {
-            if (static_cast<int>(eCivic) < static_cast<int>(m_vCivicNodes.edit().size())) {
-                CivicNode * pkNode = &m_vCivicNodes.edit().at(static_cast<uint>(eCivic));
-                if (pkNode->GetType() == eCivic) return pkNode;
-            }
-        }
-        CivicNode * pkNode = eastl::find_if(m_vCivicNodes.edit().begin(), m_vCivicNodes.edit().end(),
-            // Linux XP2 RVA 0x2979660
-            [eCivic](const CivicNode & node) {
-                return node.GetType() == eCivic;
-            });
-        return pkNode && pkNode != m_vCivicNodes.edit().end() ? pkNode : nullptr;
-    }
-    return nullptr;
+// Linux XP2 RVA 0x2977aa0
+void Culture::InitializeNewGame() {
+    BuildCivics();
+}
+
+// Linux XP2 RVA 0x29782e0
+void Culture::InitializePostLoad() {
+    if (m_vActiveCivics.get().empty() || m_vCivicNodes.get().empty()) BuildCivics();
 }
 
 // Linux XP2 RVA 0x2978310
@@ -679,14 +993,6 @@ bool Culture::CanAddGreatWork(GreatPersonIndividualTypes eGreatPerson) const {
     return false;
 }
 
-// Linux XP2 RVA 0x2978660
-bool Culture::HasGreatWorkBeenCreated(GreatWorkTypes eWork) const {
-    for (const GreatWork & kWork : m_kGreatWorks.get()) {
-        if (kWork.m_eType == eWork) return true;
-    }
-    return false;
-}
-
 // Linux XP2 RVA 0x29786b0
 bool Culture::CanAddGreatWorkToTile(PlayerTypes eOwningPlayer,
                                     GreatPersonIndividualTypes eGreatPerson, PlotCoord kCoord) const {
@@ -705,6 +1011,14 @@ bool Culture::CanAddGreatWorkToTile(PlayerTypes eOwningPlayer,
         }
     }
     return true;
+}
+
+// Linux XP2 RVA 0x2978660
+bool Culture::HasGreatWorkBeenCreated(GreatWorkTypes eWork) const {
+    for (const GreatWork & kWork : m_kGreatWorks.get()) {
+        if (kWork.m_eType == eWork) return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x2978860
@@ -918,82 +1232,172 @@ void Culture::SetGreatWorkPlayer(int iIndex, PlayerTypes ePlayer) {
     m_kGreatWorks.edit()[static_cast<uint>(iIndex)].m_ePlayer = ePlayer;
 }
 
-// Linux XP2 RVA 0x2977a90
-void Culture::Reset() {
+// Linux XP2 RVA 0x2978330
+const CivicNode * Culture::GetCivicNode(CivicTypes eCivic) const {
+    if (eCivic != static_cast<CivicTypes>(-1)) {
+        if (static_cast<int>(eCivic) >= 0) {
+            if (static_cast<int>(eCivic) < static_cast<int>(m_vCivicNodes.get().size())) {
+                const CivicNode * const pkCivicNode = &m_vCivicNodes.get().at(static_cast<uint>(eCivic));
+                if (pkCivicNode && pkCivicNode->GetType() == eCivic) return pkCivicNode;
+            }
+        }
+        const auto * pkNode = eastl::find_if(m_vCivicNodes.get().begin(), m_vCivicNodes.get().end(),
+            // Linux XP2 RVA 0x2979560
+            [eCivic](const CivicNode & node) {
+                return node.GetType() == eCivic;
+            });
+        if (pkNode && pkNode != m_vCivicNodes.get().end()) return pkNode;
+        return nullptr;
+    }
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x29795b0
+CivicNode * Culture::EditCivicNode(CivicTypes eCivic) {
+    if (eCivic != static_cast<CivicTypes>(-1)) {
+        if (static_cast<int>(eCivic) >= 0) {
+            if (static_cast<int>(eCivic) < static_cast<int>(m_vCivicNodes.edit().size())) {
+                CivicNode * pkNode = &m_vCivicNodes.edit().at(static_cast<uint>(eCivic));
+                if (pkNode->GetType() == eCivic) return pkNode;
+            }
+        }
+        CivicNode * pkNode = eastl::find_if(m_vCivicNodes.edit().begin(), m_vCivicNodes.edit().end(),
+            // Linux XP2 RVA 0x2979660
+            [eCivic](const CivicNode & node) {
+                return node.GetType() == eCivic;
+            });
+        return pkNode && pkNode != m_vCivicNodes.edit().end() ? pkNode : nullptr;
+    }
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x2977ab0
+void Culture::BuildCivics() {
     ClearCivics();
+    if (!Context::Globals::EditGame()) return;
+
+    const uint uiMaxNodesPerCostColumn = 5;
+    eastl::vector<eastl::pair<FixedPoint,
+        eastl::vector<CivicTypes, eastl::allocator>>, eastl::allocator> vCostColumns;
+    for (auto * const pkCivicInfo : Definitions::GetCivicDefinitions()) {
+        if (!pkCivicInfo) continue;
+
+        CivicTypes eType = static_cast<CivicTypes>(pkCivicInfo->GetCollectionIndex());
+        bool bActive = true;
+        FixedPoint xCost(pkCivicInfo->GetCost());
+        Utilities::WeightedVector<FixedPoint, 1> vRandomCosts;
+        for (auto * const pkCivicRandomCostInfo : Definitions::GetCivicRandomCostDefinitions()) {
+            if (!pkCivicRandomCostInfo || !pkCivicRandomCostInfo->GetCivicReference()) continue;
+            if (pkCivicInfo->GetCivicTypeHash() ==
+                pkCivicRandomCostInfo->GetCivicReference()->GetCivicTypeHash()) {
+                FixedPoint xRandomCost(pkCivicRandomCostInfo->GetCost());
+                auto * const pkRandomCostColumn = eastl::find_if(vCostColumns.begin(), vCostColumns.end(),
+                    // Linux XP2 RVA 0x29796b0
+                    [xRandomCost](const eastl::pair<FixedPoint,
+                        eastl::vector<CivicTypes, eastl::allocator>> & kCostColumn) {
+                        return xRandomCost == kCostColumn.first;
+                    });
+                if (pkRandomCostColumn && pkRandomCostColumn != vCostColumns.end() &&
+                    pkRandomCostColumn->second.size() > uiMaxNodesPerCostColumn) continue;
+                vRandomCosts.push_back(xRandomCost, 1);
+            }
+        }
+
+        if (vRandomCosts.size() != 0) {
+            Random::RandomNumberDelegate fcn = fastdelegate::MakeDelegate(
+                Context::Globals::EditGame(), &Game::Instance::GetRandNum);
+            xCost = vRandomCosts.ChooseAtRandom(&fcn, "Choosing a random cost for a civic to have");
+        }
+
+        CivicNode kCivicNode(eType, bActive, xCost);
+        m_vCivicNodes.edit().push_back(kCivicNode);
+        m_vActiveCivics.edit().push_back(eType);
+
+        auto * const pkCostColumn = eastl::find_if(vCostColumns.begin(), vCostColumns.end(),
+            // Linux XP2 RVA 0x2979700
+            [xCost](const eastl::pair<FixedPoint,
+                eastl::vector<CivicTypes, eastl::allocator>> & kCostColumn) {
+                return xCost == kCostColumn.first;
+            });
+        if (pkCostColumn && pkCostColumn != vCostColumns.end()) {
+            pkCostColumn->second.push_back(eType);
+        } else {
+            eastl::vector<CivicTypes, eastl::allocator> vCivics;
+            vCivics.push_back(eType);
+            vCostColumns.push_back(eastl::make_pair(FixedPoint(xCost),
+                eastl::vector<CivicTypes, eastl::allocator>(vCivics)));
+        }
+    }
+
+    eastl::sort(vCostColumns.begin(), vCostColumns.end(),
+        // Linux XP2 RVA 0x2979750
+        [](const eastl::pair<FixedPoint, eastl::vector<CivicTypes, eastl::allocator>> & kLeft,
+           const eastl::pair<FixedPoint, eastl::vector<CivicTypes, eastl::allocator>> & kRight) {
+            return kLeft.first < kRight.first;
+        });
+
+    for (int iColumnIndex = 0; iColumnIndex < static_cast<int>(vCostColumns.size()); ++iColumnIndex) {
+        Utilities::WeightedVector<CivicTypes, 1> vPreviousColumnCivics;
+        for (int iPreviousColumnIndex = iColumnIndex - 1;
+             iPreviousColumnIndex >= 0 && vPreviousColumnCivics.size() == 0; --iPreviousColumnIndex) {
+            for (CivicTypes ePreviousColumnCivic :
+                    vCostColumns[static_cast<uint>(iPreviousColumnIndex)].second) {
+                vPreviousColumnCivics.push_back(ePreviousColumnCivic, 100);
+            }
+        }
+
+        for (const CivicTypes eType : vCostColumns[static_cast<uint>(iColumnIndex)].second) {
+            CivicNode * pkCivicNode = EditCivicNode(eType);
+            if (!pkCivicNode) continue;
+            const Definition::Civic * pkCivicInfo = Definitions::GetCivicDefinitions().Find(
+                static_cast<unsigned>(eType));
+            if (!pkCivicInfo) continue;
+            const Definition::Civic_XP2 * pkCivicInfoXP2 = Definitions::GetCivic_XP2Definitions().Find(
+                pkCivicInfo->GetCivicTypeHash());
+            if (pkCivicInfoXP2 && pkCivicInfoXP2->IsRandomPrereqs()) {
+                if (vPreviousColumnCivics.size() == 0 ||
+                    vCostColumns[static_cast<uint>(iColumnIndex)].second.size() == 0) continue;
+
+                FixedPoint xEqualShareNumPrereqs(
+                    static_cast<float>(vPreviousColumnCivics.size()) /
+                    vCostColumns[static_cast<uint>(iColumnIndex)].second.size());
+                if (xEqualShareNumPrereqs > FixedPoint(0)) {
+                    int iNumPrereqs = Context::Globals::EditGame()->GetRandNum(xEqualShareNumPrereqs.Ceil(),
+                        "Choosing how many prerequisites for a civic to have");
+                    iNumPrereqs = vPreviousColumnCivics.size() > iNumPrereqs
+                        ? iNumPrereqs + 1 : vPreviousColumnCivics.size();
+                    Random::RandomNumberDelegate fcn = fastdelegate::MakeDelegate(
+                        Context::Globals::EditGame(), &Game::Instance::GetRandNum);
+                    for (int iPrereq = 0; iPrereq < iNumPrereqs; ++iPrereq) {
+                        CivicTypes ePrereq = vPreviousColumnCivics.ChooseByWeight(
+                            &fcn, "Choosing a random prerequisite for a civic to have");
+                        pkCivicNode->AddPrereq(ePrereq);
+                        for (int i = 0; i < vPreviousColumnCivics.size(); ++i) {
+                            if (vPreviousColumnCivics.GetElement(static_cast<unsigned>(i)) == ePrereq) {
+                                vPreviousColumnCivics.SetWeight(static_cast<unsigned>(i), 1);
+                                break;
+                            }
+                        }
+                    }
+                }
+            } else {
+                for (const Definition::CivicPrereq * const pkPrereqCivicPair : pkCivicInfo->GetPrereqCivicCollection()) {
+                    if (!pkPrereqCivicPair) continue;
+                    const Definition::Civic * pkPrereqCivicInfo =
+                        pkPrereqCivicPair->GetPrereqCivicReference();
+                    if (!pkPrereqCivicInfo) continue;
+                    CivicTypes ePrereqCivicType = static_cast<CivicTypes>(pkPrereqCivicInfo->GetCollectionIndex());
+                    pkCivicNode->AddPrereq(ePrereqCivicType);
+                }
+            }
+        }
+    }
 }
 
-// Linux XP2 RVA 0x29772c0
-const GameCore::Game::Culture & Culture::Get() {
-    return *static_cast<const Culture*>(Game::GetInstance().GetComponentByIndex(ms_uiComponentIndex));
-}
-
-// Linux XP2 RVA 0x29772e0
-GameCore::Game::Culture & Culture::Edit() {
-    return *static_cast<Culture*>(Game::GetInstance().EditComponentByIndex(ms_uiComponentIndex));
-}
-
-// Linux XP2 RVA 0x2977300
-void Culture::RegisterComponent(const char * pszComponentID, GameCore::Game::CreateComponentFunc kFunc) {
-    ms_uiComponentIndex = Game::GetInstance().RegisterComponent(pszComponentID, kFunc);
-    ms_uiComponentID = Utilities::MakeHash(pszComponentID);
-}
-
-// Linux XP2 RVA 0x2977a60
-void Culture::Uninitialize() {
-    m_kGreatWorks.edit().clear();
-    ClearCivics();
-}
-
-} // namespace GameCore::Game
-
-namespace GameCore {
-GreatWorkSlotTypes GREATWORKSLOT_ART;
-GreatWorkSlotTypes GREATWORKSLOT_ARTIFACT;
-GreatWorkSlotTypes GREATWORKSLOT_CATHEDRAL;
-GreatWorkSlotTypes GREATWORKSLOT_MUSIC;
-GreatWorkSlotTypes GREATWORKSLOT_PALACE;
-GreatWorkSlotTypes GREATWORKSLOT_RELIC;
-GreatWorkSlotTypes GREATWORKSLOT_WRITING;
-GreatWorkSlotTypes GREATWORKSLOT_HERO;
-GreatWorkSlotTypes GREATWORKSLOT_PRODUCT;
-GreatWorkObjectTypes GREATWORKOBJECT_SCULPTURE;
-GreatWorkObjectTypes GREATWORKOBJECT_PORTRAIT;
-GreatWorkObjectTypes GREATWORKOBJECT_LANDSCAPE;
-GreatWorkObjectTypes GREATWORKOBJECT_RELIGIOUS;
-GreatWorkObjectTypes GREATWORKOBJECT_ARTIFACT;
-GreatWorkObjectTypes GREATWORKOBJECT_WRITING;
-GreatWorkObjectTypes GREATWORKOBJECT_MUSIC;
-GreatWorkObjectTypes GREATWORKOBJECT_RELIC;
-GreatWorkObjectTypes GREATWORKOBJECT_HERO;
-GreatWorkObjectTypes GREATWORKOBJECT_PRODUCT;
-} // namespace GameCore
-
-namespace GameCore::Game {
-
-// Linux XP2 RVA 0x29778d0
-void Culture::Initialize(Game::IInstance* parent) {
-    m_pkParent = parent;
-    m_kGreatWorks.edit().clear();
-    GREATWORKSLOT_ART = Types::GetIndex(GreatWorkSlotTypes::HASH_GREATWORKSLOT_ART);
-    GREATWORKSLOT_ARTIFACT = Types::GetIndex(GreatWorkSlotTypes::HASH_GREATWORKSLOT_ARTIFACT);
-    GREATWORKSLOT_CATHEDRAL = Types::GetIndex(GreatWorkSlotTypes::HASH_GREATWORKSLOT_CATHEDRAL);
-    GREATWORKSLOT_MUSIC = Types::GetIndex(GreatWorkSlotTypes::HASH_GREATWORKSLOT_MUSIC);
-    GREATWORKSLOT_PALACE = Types::GetIndex(GreatWorkSlotTypes::HASH_GREATWORKSLOT_PALACE);
-    GREATWORKSLOT_RELIC = Types::GetIndex(GreatWorkSlotTypes::HASH_GREATWORKSLOT_RELIC);
-    GREATWORKSLOT_WRITING = Types::GetIndex(GreatWorkSlotTypes::HASH_GREATWORKSLOT_WRITING);
-    GREATWORKSLOT_HERO = Types::GetIndex(GreatWorkSlotTypes::HASH_GREATWORKSLOT_HERO);
-    GREATWORKSLOT_PRODUCT = Types::GetIndex(GreatWorkSlotTypes::HASH_GREATWORKSLOT_PRODUCT);
-    GREATWORKOBJECT_SCULPTURE = Types::GetIndex(GreatWorkObjectTypes::HASH_GREATWORKOBJECT_SCULPTURE);
-    GREATWORKOBJECT_PORTRAIT = Types::GetIndex(GreatWorkObjectTypes::HASH_GREATWORKOBJECT_PORTRAIT);
-    GREATWORKOBJECT_LANDSCAPE = Types::GetIndex(GreatWorkObjectTypes::HASH_GREATWORKOBJECT_LANDSCAPE);
-    GREATWORKOBJECT_RELIGIOUS = Types::GetIndex(GreatWorkObjectTypes::HASH_GREATWORKOBJECT_RELIGIOUS);
-    GREATWORKOBJECT_ARTIFACT = Types::GetIndex(GreatWorkObjectTypes::HASH_GREATWORKOBJECT_ARTIFACT);
-    GREATWORKOBJECT_WRITING = Types::GetIndex(GreatWorkObjectTypes::HASH_GREATWORKOBJECT_WRITING);
-    GREATWORKOBJECT_MUSIC = Types::GetIndex(GreatWorkObjectTypes::HASH_GREATWORKOBJECT_MUSIC);
-    GREATWORKOBJECT_RELIC = Types::GetIndex(GreatWorkObjectTypes::HASH_GREATWORKOBJECT_RELIC);
-    GREATWORKOBJECT_HERO = Types::GetIndex(GreatWorkObjectTypes::HASH_GREATWORKOBJECT_HERO);
-    GREATWORKOBJECT_PRODUCT = Types::GetIndex(GreatWorkObjectTypes::HASH_GREATWORKOBJECT_PRODUCT);
+// Linux XP2 RVA 0x2977130
+void Culture::ClearCivics() {
+    m_vCivicNodes.edit().clear();
+    m_vActiveCivics.edit().clear();
 }
 
 // Linux XP2 RVA 0x2977160
@@ -1024,15 +1428,15 @@ void Culture::ValidateCivics() {
 
 } // namespace GameCore::Game
 
-#include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesContainers.h"
-#include "Civ6/Src/GameCore/Shared/Serialization_STL.h"
-#include "CivTech/Libs/Serialization/Common/StreamOperators/Stream_TypesArray.h"
-
-namespace GameCore::Game {
-Culture::~Culture() = default;
+// Linux XP2 RVA 0x2979820
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Game::CivicNode & readFrom) {
+    saveTo += readFrom.toString();
+    return saveTo;
 }
 
 namespace GameCore::Game {
+
+Culture::~Culture() = default;
 
 int Culture::FindOrAddGreatWork(GreatWorkTypes eGreatWorkType) {
     int i;
@@ -1053,59 +1457,6 @@ AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Gam
     saveTo += readFrom.toString();
     return saveTo;
 }
-
-// Linux XP2 RVA 0x2979820
-AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Game::CivicNode & readFrom) {
-    saveTo += readFrom.toString();
-    return saveTo;
-}
-
-namespace GameCore::Game {
-
-// Linux XP2 RVA 0x2977130
-void Culture::ClearCivics() {
-    m_vCivicNodes.edit().clear();
-    m_vActiveCivics.edit().clear();
-}
-
-// Linux XP2 RVA 0x2977450
-void CivicNode::AddPrereq(GameCore::CivicTypes ePrereq) {
-    const auto found = eastl::find_if(m_vPrereqs.begin(), m_vPrereqs.end(),
-        [ePrereq](GameCore::CivicTypes value) { return value == ePrereq; });
-    if (!found || found == m_vPrereqs.end()) m_vPrereqs.push_back(ePrereq);
-}
-
-// Linux XP2 RVA 0x2977500
-AutoVariableString CivicNode::toString() const {
-    AutoVariableString text;
-    text.reserve(0x200);
-    text.sprintf("m_eType = %i, m_bActive = %i, m_xCost = %d",
-        m_eType, m_bActive, m_xCost.AsFloat());
-    text += ", m_vPrereqs = ";
-    AutoVariable::toStringVec(text, m_vPrereqs);
-    return text;
-}
-
-// Linux XP2 RVA 0x2977600
-AutoVariableString GreatWork::toString() const {
-    AutoVariableString text;
-    text.reserve(0x200);
-    text.sprintf("m_eType = %i, m_ePlayer = %i, m_iTurnCreated = %i, m_szGreatPersonName = %s",
-        m_eType, m_ePlayer, m_iTurnCreated, m_szGreatPersonName.c_str());
-    return text;
-}
-
-// Linux XP2 RVA 0x2977aa0
-void Culture::InitializeNewGame() {
-    BuildCivics();
-}
-
-// Linux XP2 RVA 0x29782e0
-void Culture::InitializePostLoad() {
-    if (m_vActiveCivics.get().empty() || m_vCivicNodes.get().empty()) BuildCivics();
-}
-
-} // namespace GameCore::Game
 
 namespace GameCore::Game {
 

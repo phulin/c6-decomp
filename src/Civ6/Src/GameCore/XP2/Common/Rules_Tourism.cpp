@@ -1,118 +1,230 @@
 #include <EASTL/vector.h>
+
 #include <algorithm>
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit_RockbandResult_XP2.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_FixedPoint.h"
+
 #include "CivTech/Libs/Math/Common/Math_FixedPointT.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Rules_Tourism.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Buildings.h"
+
 #include "Civ6/Src/GameCore/Core/Common/City_CManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_CulturalIdentity.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Districts.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Religion.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_GlobalParameters.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_NationalParks.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Building_TourismBomb_XP2.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit_XP2.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/District_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Plot_CityAttributes.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Cities.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Culture.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Religion.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Techs.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Treasury.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+
 #include "Civ6/Src/GameCore/Shared/Random.h"
+
 #include "Civ6/Src/GameCore/Shared/Reporting_Event.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Requirement_Results.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Placement.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_RockBand.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities_WeightedVector.h"
+
 #include "CivTech/Libs/Types/Types_Vector.h"
+
 #include "CivTech/Libs/Types/Types_FastDelegate.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Control_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Region.h"
+
 #include "CivTech/Libs/Localization/include/Localization.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Trade_Graph.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Core_Component.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Core_Component_Container.h"
+
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariable.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_BuildQueue.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Culture.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Growth.h"
+
 #include "Civ6/Src/GameCore/Core/Common/City_IInstance.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/CityOperations/City_Operations_Build.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Placement.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Power.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Resources.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.inl"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_UnitContainer.h"
+
 #include "Civ6/Src/GameCore/Shared/Optional.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ParentPtr.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+
 #include "Civ6/Src/GameCore/Shared/SharedParameters.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Archaeology.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Espionage.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Experience.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_GreatPerson.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Hero.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Unit_IInstance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Religion.h"
+
 #include "Civ6/Src/GameCore/Shared/Utilities_Queue.h"
+
 #include "Civ6/Src/GameCore/Interfaces/RecycledIDContainer.h"
+
 #include "CivTech/Libs/Types/Types_BaseMath.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchive.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.h"
+
 #include "CivTech/Libs/Serialization/Common/Serialization_IOStreams.h"
+
 #include "CivTech/Libs/String/Common/String_PaletteAllocator.h"
+
 #include "CivTech/Libs/String/Common/String_Basic.h"
+
 #include "CivTech/Libs/Types/Types_BlockAllocator.h"
+
 #include "CivTech/Libs/Types/Types_HashTable.h"
+
 #include "CivTech/Libs/Types/Types_Pair.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+
 #include "Civ6/Src/GameCore/Core/Common/City_CInstance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Citizens.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Combat.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Gold.h"
+
 #include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_BaseHandler.h"
+
 #include "Civ6/Src/GameCore/Core/Common/CityOperations/City_Operations_Request.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+
 #include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
 #include "CivTech/Libs/Database/include/Database_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Plot_Reflection.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Unit_CInstance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Queue.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Unit_Trade.h"
+
 #include <limits>
 
 namespace GameCore {
+
 extern YieldTypes YIELD_PRODUCTION;
+
 extern YieldTypes YIELD_FOOD;
+
 extern YieldTypes YIELD_CULTURE;
+
 extern YieldTypes YIELD_FAITH;
+
 extern YieldTypes YIELD_GOLD;
+
 extern YieldTypes YIELD_SCIENCE;
-}
+
+} // namespace GameCore
 
 namespace GameCore::Rules {
 
@@ -225,19 +337,6 @@ bool Tourism::CanTourismBomb(const Map::Plot::Instance * pkPlot, const Unit::Ins
     return false;
 }
 
-// Linux XP2 RVA 0x2bf28a0
-int Tourism::GetTourismBombValueBuilding(BuildingTypes type) {
-    const auto* building = Definitions::GetBuildingDefinitions().Find(static_cast<uint>(type));
-    if (!building) return 0;
-    const auto* row = Definitions::GetBuilding_TourismBomb_XP2Definitions().Find(building->GetTypeHash());
-    return row ? row->GetTourismBombValue() : 0;
-}
-
-// Linux XP2 RVA 0x2bf2900
-int Tourism::GetTourismBombValueWonders() {
-    return Context::Globals::GetParameters()->TOURISM_BOMB_WONDER_ADDITIONAL();
-}
-
 // Linux XP2 RVA 0x2bf2910
 int Tourism::GetTourismBombValue(const Map::Plot::Instance * pkPlot, const Unit::Instance * pkUnit) {
     int iReturnValue = 0;
@@ -280,6 +379,19 @@ int Tourism::GetTourismBombValue(const Map::Plot::Instance * pkPlot, const Unit:
         }
     }
     return iReturnValue;
+}
+
+// Linux XP2 RVA 0x2bf28a0
+int Tourism::GetTourismBombValueBuilding(BuildingTypes type) {
+    const auto* building = Definitions::GetBuildingDefinitions().Find(static_cast<uint>(type));
+    if (!building) return 0;
+    const auto* row = Definitions::GetBuilding_TourismBomb_XP2Definitions().Find(building->GetTypeHash());
+    return row ? row->GetTourismBombValue() : 0;
+}
+
+// Linux XP2 RVA 0x2bf2900
+int Tourism::GetTourismBombValueWonders() {
+    return Context::Globals::GetParameters()->TOURISM_BOMB_WONDER_ADDITIONAL();
 }
 
 // Linux XP2 RVA 0x2bf2b90
@@ -425,17 +537,6 @@ void Tourism::ResolveAdditionalTourismBombEffects(RockBandResultTypes eResult, U
     }
 }
 
-// Linux XP2 RVA 0x2bf3600
-void Tourism::LevelUpRockBand(Unit::Instance * pkRockBand) {
-    if (pkRockBand->GetExperience().GetLevel() <
-        Context::Globals::GetParameters()->ROCK_BAND_MAX_PROMOTIONS()) {
-        const int iNeededExperience = pkRockBand->GetExperience().GetExperienceForNextLevel();
-        pkRockBand->EditExperience().ChangeExperience(iNeededExperience);
-    } else {
-        pkRockBand->EditRockBand().ChangeMaxPromotions(true);
-    }
-}
-
 // Linux XP2 RVA 0x2bf3690
 RockBandResultTypes Tourism::GetConcertResult(Unit::Instance * pkBand) {
     Game::Instance * pkGame = Context::Globals::GetGame();
@@ -446,6 +547,43 @@ RockBandResultTypes Tourism::GetConcertResult(Unit::Instance * pkBand) {
         aWeightedResults.push_back(static_cast<int>(iI), aResults[iI]);
     }
     return static_cast<RockBandResultTypes>(aWeightedResults.ChooseByWeight(&rndFcn, "Rolling Concert Result"));
+}
+
+// Linux XP2 RVA 0x2bf38d0
+int Tourism::GetProbabilityUnitDies(const Unit::Instance* band, const PlotCoord& location) {
+    auto weights = GetResultsArray(band, location);
+    const auto& results = Definitions::GetUnit_RockbandResult_XP2Definitions();
+    FixedPoint survival(0);
+    const int count = static_cast<int>(weights.size());
+    for (int i = 0; i < count; ++i)
+        if (!results.Find(static_cast<uint>(i))->IsDies()) survival += FixedPoint(weights[i]);
+    survival = FixedPoint(100) - (survival / FixedPoint(216)) * FixedPoint(100);
+    return survival.AsInt();
+}
+
+// Linux XP2 RVA 0x2bf37a0
+eastl::vector<int> Tourism::GetResultsArray(const Unit::Instance* band, const PlotCoord& location) {
+    const auto& results = Definitions::GetUnit_RockbandResult_XP2Definitions();
+    eastl::vector<int> weights;
+    weights.resize(results.GetCount(), 0);
+    int iLastRollNeeded = 19;
+    for (const auto& kResult : results) {
+        const int iDRM = ComputeDieRollModifier(band, location);
+        int iNeededDieRoll = kResult->GetBaseProbability() - iDRM;
+        iNeededDieRoll = std::min(iNeededDieRoll, iLastRollNeeded - 1);
+        iNeededDieRoll = std::max(iNeededDieRoll,
+            static_cast<int>(2 + results.GetCount() - kResult->GetCollectionIndex()));
+        weights[kResult->GetCollectionIndex()] = GetNumRollsForResult(iNeededDieRoll, iLastRollNeeded - 1);
+        iLastRollNeeded = iNeededDieRoll;
+    }
+    return weights;
+}
+
+// Linux XP2 RVA 0x2bf3a30
+int Tourism::ComputeDieRollModifier(const Unit::Instance* band, const PlotCoord& location) {
+    if (!band->GetPlot()) return 0;
+    Context::Globals::GetPlayer(band->GetOwner());
+    return CalculateLevel(band, location) - 1;
 }
 
 // Linux XP2 RVA 0x2bf3a70
@@ -474,46 +612,20 @@ int Tourism::CalculateLevel(const Unit::Instance * pkBand, const PlotCoord & kLo
     return iLevel;
 }
 
-// Linux XP2 RVA 0x2bf37a0
-eastl::vector<int> Tourism::GetResultsArray(const Unit::Instance* band, const PlotCoord& location) {
-    const auto& results = Definitions::GetUnit_RockbandResult_XP2Definitions();
-    eastl::vector<int> weights;
-    weights.resize(results.GetCount(), 0);
-    int iLastRollNeeded = 19;
-    for (const auto& kResult : results) {
-        const int iDRM = ComputeDieRollModifier(band, location);
-        int iNeededDieRoll = kResult->GetBaseProbability() - iDRM;
-        iNeededDieRoll = std::min(iNeededDieRoll, iLastRollNeeded - 1);
-        iNeededDieRoll = std::max(iNeededDieRoll,
-            static_cast<int>(2 + results.GetCount() - kResult->GetCollectionIndex()));
-        weights[kResult->GetCollectionIndex()] = GetNumRollsForResult(iNeededDieRoll, iLastRollNeeded - 1);
-        iLastRollNeeded = iNeededDieRoll;
-    }
-    return weights;
-}
-
-// Linux XP2 RVA 0x2bf38d0
-int Tourism::GetProbabilityUnitDies(const Unit::Instance* band, const PlotCoord& location) {
-    auto weights = GetResultsArray(band, location);
-    const auto& results = Definitions::GetUnit_RockbandResult_XP2Definitions();
-    FixedPoint survival(0);
-    const int count = static_cast<int>(weights.size());
-    for (int i = 0; i < count; ++i)
-        if (!results.Find(static_cast<uint>(i))->IsDies()) survival += FixedPoint(weights[i]);
-    survival = FixedPoint(100) - (survival / FixedPoint(216)) * FixedPoint(100);
-    return survival.AsInt();
-}
-
 // Linux XP2 RVA 0x2bf3670
 int Tourism::CalculateTourismBonusYield(int tourism, int modifier) {
     return (tourism * (100 + modifier)) / 100;
 }
 
-// Linux XP2 RVA 0x2bf3a30
-int Tourism::ComputeDieRollModifier(const Unit::Instance* band, const PlotCoord& location) {
-    if (!band->GetPlot()) return 0;
-    Context::Globals::GetPlayer(band->GetOwner());
-    return CalculateLevel(band, location) - 1;
+// Linux XP2 RVA 0x2bf3600
+void Tourism::LevelUpRockBand(Unit::Instance * pkRockBand) {
+    if (pkRockBand->GetExperience().GetLevel() <
+        Context::Globals::GetParameters()->ROCK_BAND_MAX_PROMOTIONS()) {
+        const int iNeededExperience = pkRockBand->GetExperience().GetExperienceForNextLevel();
+        pkRockBand->EditExperience().ChangeExperience(iNeededExperience);
+    } else {
+        pkRockBand->EditRockBand().ChangeMaxPromotions(true);
+    }
 }
 
 } // namespace GameCore::Rules

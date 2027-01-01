@@ -1,119 +1,216 @@
 #include <EASTL/vector.h>
+
 #include "Civ6/Src/GameCore/Shared/Lua_ScopedInstanceHelpers.h"
+
 #include "CivTech/SDKSources/HavokScript/source/lua.h"
+
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/lua_impl.inl"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/Start_Positioner.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/MapAnalysis.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_Utility.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCoreTypes.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_PlayerComponentID.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Unit_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Plot_Instance.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/ObjectPairingManager.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IUnit.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IDefinitions.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Game_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Cache/Cache_Plot_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Cache/Cache_Map_Utility.h"
+
 #include "Civ6/Src/GameCore/Core/Cache/Cache_Map_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Units.h"
+
 #include "Civ6/Src/GameCore/Core/Lua/Lua_Utility.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_NationalParks.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Rules_Cities.h"
+
 #include "Civ6/Src/GameCore/Core/Lua/Lua_IMapPlot.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Plot_CityAttributes.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/AI/Value_Manager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Feature.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Resource.h"
+
 #include "Civ6/Src/GameCore/Core/Lua/Lua_IMapArea.h"
+
 #include "Civ6/Src/GameCore/Core/Lua/Lua_IMapFeature.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Route_Builder.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_EventManager.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Stats.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Rules_Appeal.h"
+
 #include "Civ6/Src/GameCore/Shared/Scripting_Manager.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_TeleportTo.h"
+
 #include "CivTech/SDKSources/HavokScript/source/virtualMachine/State.h"
+
 #include "Civ6/Src/GameCore/Shared/Lua_ScopedInstance.h"
+
 #include "Civ6/Src/GameCore/Shared/Lua_ScopedVirtualInstance.h"
+
 #include "CivTech/Libs/DataVariant/Data_Variant.h"
+
 #include "Civ6/Src/GameCore/Core/Lua/Lua_DynamicPropertiesHelpers.h"
+
 #include "Civ6/Src/GameCore/Core/Common/MapGen/Map_Area.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_Instance.h"
+
 #include "Civ6/Src/GameCore/Core/Cache/Cache_Context_Instance.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Signals.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Manager.h"
+
 #include "Civ6/Src/GameCore/Shared/Reporting_Event.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Governor_Instance.h"
+
 #include "CivTech/Libs/Localization/include/Localization.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Core_Component_Container.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariable.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement_ValidResource.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Improvement.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Unit.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/GameCore_IndexTypes.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.h"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_IInstance.inl"
+
 #include "Civ6/Src/GameCore/Core/Common/Map_UnitContainer.h"
+
 #include "Civ6/Src/GameCore/Shared/Optional.h"
+
 #include "Civ6/Src/GameCore/Shared/Random.h"
+
 #include "Civ6/Src/GameCore/Shared/SharedParameters.h"
+
 #include "Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_BaseHandler.h"
+
 #include "CivTech/Libs/FileSystem/Common/Path_Buffer.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Allocators.h"
+
 #include "CivTech/Libs/Types/Types_BaseMath.h"
+
 #include "Civ6/Src/GameCore/Shared/GameAttribute.h"
+
 #include "CivTech/Libs/Types/Types_FastDelegate.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchive.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoArchiveClassContainer.h"
+
 #include "CivTech/Libs/String/Common/String_Basic.h"
+
 #include "CivTech/Libs/String/Common/String_PaletteAllocator.h"
+
 #include "CivTech/Libs/Types/Types_BlockAllocator.h"
+
 #include "CivTech/Libs/Types/Types_List.h"
+
 #include "CivTech/Libs/Types/Types_Vector.h"
+
 #include "CivTech/Libs/Types/Types_Pair.h"
+
 #include "CivTech/Libs/AutoVariable/FAutoVariableString.h"
+
 #include "Civ6/Src/GameCore/Shared/Base/Definition_IProperties.h"
+
 #include "CivTech/Libs/DataVariant/Data_TypedVariantVectorMap.h"
+
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
+
 #include "CivTech/Libs/Database/include/Database_Interfaces.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_ICore.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_MapComponentIDVector.h"
+
 #include "Civ6/Src/GameCore/Interfaces/GameCore_Plot_Reflection.h"
+
 #include "Civ6/Src/GameCore/Shared/Signals_Interface.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Civic.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_RandomAgendaForCivic.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Visibility.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Game_Initializer.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Culture.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Diplomacy.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Districts.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Governors.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_GreatPeoplePoints.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Influence.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Instance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Resources.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Signals.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Techs.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/Player_Trade.h"
+
 #include "Civ6/Src/GameCore/Core/Common/City_IInstance.h"
+
 #include "Civ6/Src/GameCore/XP2/Common/City_Instance.h"
 
 namespace GameCore::Lua {
-
-// XP2 emits these specializations in a caller without the local type-name definition.
-
-// Linux XP2 RVA 0x2cc9090
-void IMapPlot::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
-
-// Linux XP2 RVA 0x2cc90a0
-const char * IMapPlot::GetTypeName() { return "Plot"; }
 
 // Linux XP2 RVA 0x2cc6bf0
 void IMapPlot::PushMethods(lua_State* L, int t) {
@@ -303,10 +400,67 @@ void IMapPlot::PushMethods(lua_State* L, int t) {
     }
 }
 
+// XP2 emits these specializations in a caller without the local type-name definition.
+
+// Linux XP2 RVA 0x2cc9090
+void IMapPlot::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
+
+// Linux XP2 RVA 0x2cc90a0
+const char * IMapPlot::GetTypeName() { return "Plot"; }
+
+// Linux XP2 RVA 0x2cc7bc0
+int32 IMapPlot::lIsNone(lua_State * L) {
+    const bool isNone = !GetInstance(L, 0, true);
+    lua_pushboolean(L, isNone);
+    return 1;
+}
+
 // Linux XP2 RVA 0x2cc7bf0
 int32 IMapPlot::lGetComponentID(lua_State* L) {
     auto* view = GetInstance(L, 1, true);
     ::Lua::Details::Push(L, view->GetComponentID());
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cc7c30
+int32 IMapPlot::lGetArea(lua_State* L) {
+    const auto* plot = GetInstance(L, 1, true);
+    IMapArea::Push(L, const_cast<Map::Area::Instance*>(plot->GetArea()));
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cc7c60
+int32 IMapPlot::lGetAreaID(lua_State* L) {
+    const auto* plot = GetInstance(L, 1, true);
+    const auto* area = plot->GetArea();
+    if (area) {
+        lua_pushinteger(L, int(area->GetID()));
+    } else {
+        lua_pushinteger(L, -1);
+    }
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cc8fc0
+int32 IMapPlot::lSetOwner(lua_State* L) {
+    return BasicLuaMethod(L, &Map::Plot::Instance::SetOwner);
+}
+
+// Linux XP2 RVA 0x2cc8300
+int32 IMapPlot::lIsAdjacentToArea(lua_State* L) {
+    auto* plot = GetInstance(L, 1, true);
+    const auto* area = IMapArea::GetInstance(L, 2, true);
+    const bool result = plot->IsAdjacentToArea(area->GetID());
+    lua_pushboolean(L, result);
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cc8360
+int32 IMapPlot::lSharesAdjacentArea(lua_State* L) {
+    auto* view = GetInstance(L, 1, true);
+    const auto* other = GetInstance(L, 2, true);
+    const bool result = view->SharesAdjacentArea(other);
+    lua_pushboolean(L, result);
     return 1;
 }
 
@@ -319,22 +473,10 @@ int32 IMapPlot::lIsRiverCrossingFlowClockwise(lua_State* L) {
     return 1;
 }
 
-// Linux XP2 RVA 0x2cc7e90
-int32 IMapPlot::lGetFeature(lua_State* L) {
-    auto* view = GetInstance(L, 1, true);
-    if (view) {
-        IMapFeature::Push(L, view);
-        return 1;
-    }
-    return 0;
-}
-
-// Linux XP2 RVA 0x2cc8360
-int32 IMapPlot::lSharesAdjacentArea(lua_State* L) {
-    auto* view = GetInstance(L, 1, true);
-    const auto* other = GetInstance(L, 2, true);
-    const bool result = view->SharesAdjacentArea(other);
-    lua_pushboolean(L, result);
+// Linux XP2 RVA 0x2cc83b0
+int32 IMapPlot::lGetNearestLandArea(lua_State* L) {
+    const auto* area = GetInstance(L, 1, true)->GetNearestLandArea();
+    IMapArea::Push(L, const_cast<Map::Area::Instance*>(area));
     return 1;
 }
 
@@ -343,11 +485,6 @@ int32 IMapPlot::lGetNearestLandPlot(lua_State* L) {
     auto* view = GetInstance(L, 1, true);
     Push(L, const_cast<Map::Plot::Instance*>(view->GetNearestLandPlot()));
     return 1;
-}
-
-// Linux XP2 RVA 0x2cc8fc0
-int32 IMapPlot::lSetOwner(lua_State* L) {
-    return BasicLuaMethod(L, &Map::Plot::Instance::SetOwner);
 }
 
 // Linux XP2 RVA 0x2cc7db0
@@ -359,30 +496,16 @@ int32 IMapPlot::lGetResourceType(lua_State* L) {
     return 1;
 }
 
-// Linux XP2 RVA 0x2cc7e50
-int32 IMapPlot::lGetFeatureType(lua_State* L) {
-    int value = -1;
-    auto* plot = GetInstance(L, 1, true);
-    if (plot) value = int(plot->GetFeatureType());
-    lua_pushinteger(L, value);
-    return 1;
-}
-
-// Linux XP2 RVA 0x2cc7ed0
-int32 IMapPlot::lGetTerrainType(lua_State* L) {
-    int value = -1;
-    auto* plot = GetInstance(L, 1, true);
-    if (plot) value = int(plot->GetTerrainType());
-    lua_pushinteger(L, value);
-    return 1;
-}
-
-// Linux XP2 RVA 0x2cc7f10
-int32 IMapPlot::lGetTerrainClassType(lua_State* L) {
-    int value = -1;
-    auto* plot = GetInstance(L, 1, true);
-    if (plot) value = int(plot->GetTerrainClassType());
-    lua_pushinteger(L, value);
+// Linux XP2 RVA 0x2cc7df0
+int32 IMapPlot::lGetResourceTypeHash(lua_State* L) {
+    const auto* plot = GetInstance(L, 1, true);
+    int hash = -1;
+    if (plot) {
+        const auto type = plot->GetResourceType();
+        if (int(type) != -1)
+            hash = int(Definitions::GetResourceDefinitions().Find(uint(type))->GetTypeHash());
+    }
+    lua_pushinteger(L, hash);
     return 1;
 }
 
@@ -404,14 +527,54 @@ int32 IMapPlot::lGetWonderType(lua_State* L) {
     return 1;
 }
 
-// Linux XP2 RVA 0x2cc80d0
-int32 IMapPlot::lIsWonderComplete(lua_State* L) {
-    bool bReturnValue = false;
-    Map::Plot::Instance* pkPlot = GetInstance(L, 1, true);
-    if (pkPlot) {
-        bReturnValue = pkPlot->GetCityAttributes().IsWonderComplete();
+// Linux XP2 RVA 0x2cc7e50
+int32 IMapPlot::lGetFeatureType(lua_State* L) {
+    int value = -1;
+    auto* plot = GetInstance(L, 1, true);
+    if (plot) value = int(plot->GetFeatureType());
+    lua_pushinteger(L, value);
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cc7e90
+int32 IMapPlot::lGetFeature(lua_State* L) {
+    auto* view = GetInstance(L, 1, true);
+    if (view) {
+        IMapFeature::Push(L, view);
+        return 1;
     }
-    lua_pushboolean(L, bReturnValue);
+    return 0;
+}
+
+// Linux XP2 RVA 0x2cc7ed0
+int32 IMapPlot::lGetTerrainType(lua_State* L) {
+    int value = -1;
+    auto* plot = GetInstance(L, 1, true);
+    if (plot) value = int(plot->GetTerrainType());
+    lua_pushinteger(L, value);
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cc7f10
+int32 IMapPlot::lGetTerrainClassType(lua_State* L) {
+    int value = -1;
+    auto* plot = GetInstance(L, 1, true);
+    if (plot) value = int(plot->GetTerrainClassType());
+    lua_pushinteger(L, value);
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cc7cb0
+int32 IMapPlot::lIsRiverCrossingToPlot(lua_State* L) {
+    const auto* from = GetInstance(L, 1, true);
+    const auto* to = GetInstance(L, 2, true);
+    bool crossing = false;
+    if (from && to) {
+        const auto origin = from->GetLocation();
+        const auto destination = to->GetLocation();
+        crossing = from->IsRiverCrossing(Context::Globals::GetMap()->GetDirectionToPlot(origin, destination));
+    }
+    lua_pushboolean(L, crossing);
     return 1;
 }
 
@@ -451,125 +614,6 @@ int32 IMapPlot::lGetYield(lua_State* L) {
     }
     if (plot) lua_pushinteger(L, plot->GetYield(yield, player, natureOnly));
     else lua_pushinteger(L, 0);
-    return 1;
-}
-
-// Linux XP2 RVA 0x2cc8f90
-int32 IMapPlot::lGetProperty(lua_State* L) {
-    return Utility::GetProperty(L, 2, GetInstance(L, 1, true)->GetDynamicProperties());
-}
-
-// Linux XP2 RVA 0x2cc8fd0
-int32 IMapPlot::lSetProperty(lua_State* L) {
-    auto* plot = GetInstance(L, 1, true);
-    unsigned key;
-    const auto result = Utility::SetProperty(L, 2, plot->EditDynamicProperties(), &key);
-    if (result == Utility::PropertyResult::Updated ||
-        result == Utility::PropertyResult::Removed) {
-        const auto location = plot->GetLocation();
-        const int eventKey = int(key);
-        Reporting::Event::Send(0x6195d70f, location, eventKey);
-        GameCore::Game::GetInstance().GetSignals().OnPlotPropertyChanged.Dispatch(
-            plot->GetLocation(), key, int(result));
-    }
-    return 0;
-}
-
-// Linux XP2 RVA 0x2cc7c30
-int32 IMapPlot::lGetArea(lua_State* L) {
-    const auto* plot = GetInstance(L, 1, true);
-    IMapArea::Push(L, const_cast<Map::Area::Instance*>(plot->GetArea()));
-    return 1;
-}
-
-// Linux XP2 RVA 0x2cc7c60
-int32 IMapPlot::lGetAreaID(lua_State* L) {
-    const auto* plot = GetInstance(L, 1, true);
-    const auto* area = plot->GetArea();
-    if (area) {
-        lua_pushinteger(L, int(area->GetID()));
-    } else {
-        lua_pushinteger(L, -1);
-    }
-    return 1;
-}
-
-// Linux XP2 RVA 0x2cc83b0
-int32 IMapPlot::lGetNearestLandArea(lua_State* L) {
-    const auto* area = GetInstance(L, 1, true)->GetNearestLandArea();
-    IMapArea::Push(L, const_cast<Map::Area::Instance*>(area));
-    return 1;
-}
-
-// Linux XP2 RVA 0x2cc8300
-int32 IMapPlot::lIsAdjacentToArea(lua_State* L) {
-    auto* plot = GetInstance(L, 1, true);
-    const auto* area = IMapArea::GetInstance(L, 2, true);
-    const bool result = plot->IsAdjacentToArea(area->GetID());
-    lua_pushboolean(L, result);
-    return 1;
-}
-
-// Linux XP2 RVA 0x2cc8680
-int32 IMapPlot::lGetAdjacencyYield(lua_State* L) {
-    int result = 0;
-    auto* plot = GetInstance(L, 1, true);
-    if (plot && lua_gettop(L) >= 5) {
-        const auto player = PlayerTypes(lua_tointeger(L, 2));
-        const uint city = lua_tointeger(L, 3);
-        const auto district = DistrictTypes(lua_tointeger(L, 4));
-        const auto yield = YieldTypes(lua_tointeger(L, 5));
-        result = plot->GetAdjacencyYield(player, city, district, yield);
-    }
-    lua_pushinteger(L, result);
-    return 1;
-}
-
-// Linux XP2 RVA 0x2cc8020
-int32 IMapPlot::lIsInternalOnlyDistrict(lua_State* L) {
-    bool bReturnValue = false;
-    Map::Plot::Instance* pkPlot = GetInstance(L, 1, true);
-    if (pkPlot) {
-        if (pkPlot->GetDistrictType() != DistrictTypes::NO_DISTRICT) {
-            bReturnValue = pkPlot->GetCityAttributes().IsInternalOnlyDistrict();
-        }
-    }
-    lua_pushboolean(L, bReturnValue);
-    return 1;
-}
-
-// Linux XP2 RVA 0x2cc7fa0
-int32 IMapPlot::lGetDistrictID(lua_State* L) {
-    Player::ComponentID id;
-    if (auto* plot = GetInstance(L, 1, true)) id = plot->GetCityAttributes().GetDistrict();
-    lua_pushinteger(L, id.GetID());
-    return 1;
-}
-
-// Linux XP2 RVA 0x2cc7cb0
-int32 IMapPlot::lIsRiverCrossingToPlot(lua_State* L) {
-    const auto* from = GetInstance(L, 1, true);
-    const auto* to = GetInstance(L, 2, true);
-    bool crossing = false;
-    if (from && to) {
-        const auto origin = from->GetLocation();
-        const auto destination = to->GetLocation();
-        crossing = from->IsRiverCrossing(Context::Globals::GetMap()->GetDirectionToPlot(origin, destination));
-    }
-    lua_pushboolean(L, crossing);
-    return 1;
-}
-
-// Linux XP2 RVA 0x2cc7df0
-int32 IMapPlot::lGetResourceTypeHash(lua_State* L) {
-    const auto* plot = GetInstance(L, 1, true);
-    int hash = -1;
-    if (plot) {
-        const auto type = plot->GetResourceType();
-        if (int(type) != -1)
-            hash = int(Definitions::GetResourceDefinitions().Find(uint(type))->GetTypeHash());
-    }
-    lua_pushinteger(L, hash);
     return 1;
 }
 
@@ -711,95 +755,25 @@ bool IMapPlot::EditPlotInstance(lua_State* L, GameCore::Map::Plot::Instance ** p
     return false;
 }
 
-// Linux XP2 RVA 0x2cc8860
-int32 IMapPlot::lGetAdjacencyBonusType(lua_State * L) {
-    auto* instance = GetInstance(L, 1, true);
-    auto& instance2 = GameCore::Map::GetInstance();
-    const auto finalKindOf = instance->IsFinalKindOf(0);
-    const auto value2 = lua_tointeger(L, 2);
-    const auto value3 = lua_tointeger(L, 3);
-    const auto value4 = lua_tointeger(L, 4);
-    const auto value5 = lua_tointeger(L, 5);
-    auto& improvementYields = instance2.GetImprovementYields();
-    int value6 = -1;
-    lua_pushinteger(L, static_cast<int>(improvementYields.GetAdjacencyBonusType(static_cast<GameCore::PlayerTypes>(value2), value3, static_cast<GameCore::DistrictTypes>(value4), (!finalKindOf ? instance2.GetPlot(instance->GetIndex()) : instance), static_cast<GameCore::DirectionTypes>(value5), value6)));
-    lua_pushinteger(L, value6);
-    return 2;
+// Linux XP2 RVA 0x2cc8f90
+int32 IMapPlot::lGetProperty(lua_State* L) {
+    return Utility::GetProperty(L, 2, GetInstance(L, 1, true)->GetDynamicProperties());
 }
 
-// Linux XP2 RVA 0x2cc8640
-int32 IMapPlot::lGetDefenseModifier(lua_State * L) {
-    int value = 0;
-    auto* instance = GetInstance(L, 1, true);
-    if (instance) value = instance->GetDefenseModifier();
-    lua_pushinteger(L, value);
-    return 1;
-}
-
-// Linux XP2 RVA 0x2cc8600
-int32 IMapPlot::lGetMovementCost(lua_State * L) {
-    int value = 0;
-    auto* instance = GetInstance(L, 1, true);
-    if (instance) value = instance->GetMovementCost();
-    lua_pushinteger(L, value);
-    return 1;
-}
-
-// Linux XP2 RVA 0x2cc8e60
-int32 IMapPlot::lGetNationalParkName(lua_State * L) {
-    auto* instance = GetInstance(L, 1, true);
-    Localization::String string;
-    if (instance) {
-        if (instance->IsFinalKindOf(0x49ec56a8)) {
-            string = GameCore::Cache::Game::GetInstance().GetNationalParks().GetNationalParkName(instance->GetLocation());
-        } else {
-            string = GameCore::Game::NationalParks::Get().GetNationalParkName(instance->GetLocation());
-        }
+// Linux XP2 RVA 0x2cc8fd0
+int32 IMapPlot::lSetProperty(lua_State* L) {
+    auto* plot = GetInstance(L, 1, true);
+    unsigned key;
+    const auto result = Utility::SetProperty(L, 2, plot->EditDynamicProperties(), &key);
+    if (result == Utility::PropertyResult::Updated ||
+        result == Utility::PropertyResult::Removed) {
+        const auto location = plot->GetLocation();
+        const int eventKey = int(key);
+        Reporting::Event::Send(0x6195d70f, location, eventKey);
+        GameCore::Game::GetInstance().GetSignals().OnPlotPropertyChanged.Dispatch(
+            plot->GetLocation(), key, int(result));
     }
-    lua_pushstring(L, string.toUTF8());
-    return 1;
-}
-
-// Linux XP2 RVA 0x2cc8540
-int32 IMapPlot::lIsChokepoint(lua_State * L) {
-    bool result = false;
-    auto* instance = GetInstance(L, 1, true);
-    if (instance) {
-        if (instance->IsFinalKindOf(0x49ec56a8)) result = static_cast<const GameCore::Cache::Map::Plot::Instance *>(instance)->IsChokepoint();
-    }
-    lua_pushboolean(L, result);
-    return 1;
-}
-
-// Linux XP2 RVA 0x2cc8db0
-int32 IMapPlot::lIsNationalPark(lua_State * L) {
-    int result;
-    auto* instance = GetInstance(L, 1, true);
-    if (instance) {
-        result = (instance->IsFinalKindOf(0x49ec56a8) ? GameCore::Cache::Game::GetInstance().GetNationalParks().IsNationalPark(instance->GetLocation()) : GameCore::Game::NationalParks::Get().IsNationalPark(instance->GetLocation()));
-    } else {
-        result = 0;
-    }
-    lua_pushboolean(L, result);
-    return 1;
-}
-
-// Linux XP2 RVA 0x2cc7bc0
-int32 IMapPlot::lIsNone(lua_State * L) {
-    const bool isNone = !GetInstance(L, 0, true);
-    lua_pushboolean(L, isNone);
-    return 1;
-}
-
-// Linux XP2 RVA 0x2cc85a0
-int32 IMapPlot::lIsValidFoundLocation(lua_State * L) {
-    bool result = false;
-    auto* instance = GetInstance(L, 1, true);
-    if (instance) {
-        if (instance->IsFinalKindOf(0x49ec56a8)) result = static_cast<const GameCore::Cache::Map::Plot::Instance *>(instance)->IsValidFoundLocation();
-    }
-    lua_pushboolean(L, result);
-    return 1;
+    return 0;
 }
 
 // Linux XP2 RVA 0x2cc8110
@@ -829,6 +803,137 @@ int32 IMapPlot::lGetAirUnits(lua_State* L) {
     return 1;
 }
 
+// Linux XP2 RVA 0x2cc7fa0
+int32 IMapPlot::lGetDistrictID(lua_State* L) {
+    Player::ComponentID id;
+    if (auto* plot = GetInstance(L, 1, true)) id = plot->GetCityAttributes().GetDistrict();
+    lua_pushinteger(L, id.GetID());
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cc8020
+int32 IMapPlot::lIsInternalOnlyDistrict(lua_State* L) {
+    bool bReturnValue = false;
+    Map::Plot::Instance* pkPlot = GetInstance(L, 1, true);
+    if (pkPlot) {
+        if (pkPlot->GetDistrictType() != DistrictTypes::NO_DISTRICT) {
+            bReturnValue = pkPlot->GetCityAttributes().IsInternalOnlyDistrict();
+        }
+    }
+    lua_pushboolean(L, bReturnValue);
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cc80d0
+int32 IMapPlot::lIsWonderComplete(lua_State* L) {
+    bool bReturnValue = false;
+    Map::Plot::Instance* pkPlot = GetInstance(L, 1, true);
+    if (pkPlot) {
+        bReturnValue = pkPlot->GetCityAttributes().IsWonderComplete();
+    }
+    lua_pushboolean(L, bReturnValue);
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cc8540
+int32 IMapPlot::lIsChokepoint(lua_State * L) {
+    bool result = false;
+    auto* instance = GetInstance(L, 1, true);
+    if (instance) {
+        if (instance->IsFinalKindOf(0x49ec56a8)) result = static_cast<const GameCore::Cache::Map::Plot::Instance *>(instance)->IsChokepoint();
+    }
+    lua_pushboolean(L, result);
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cc85a0
+int32 IMapPlot::lIsValidFoundLocation(lua_State * L) {
+    bool result = false;
+    auto* instance = GetInstance(L, 1, true);
+    if (instance) {
+        if (instance->IsFinalKindOf(0x49ec56a8)) result = static_cast<const GameCore::Cache::Map::Plot::Instance *>(instance)->IsValidFoundLocation();
+    }
+    lua_pushboolean(L, result);
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cc8600
+int32 IMapPlot::lGetMovementCost(lua_State * L) {
+    int value = 0;
+    auto* instance = GetInstance(L, 1, true);
+    if (instance) value = instance->GetMovementCost();
+    lua_pushinteger(L, value);
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cc8640
+int32 IMapPlot::lGetDefenseModifier(lua_State * L) {
+    int value = 0;
+    auto* instance = GetInstance(L, 1, true);
+    if (instance) value = instance->GetDefenseModifier();
+    lua_pushinteger(L, value);
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cc8860
+int32 IMapPlot::lGetAdjacencyBonusType(lua_State * L) {
+    auto* instance = GetInstance(L, 1, true);
+    auto& instance2 = GameCore::Map::GetInstance();
+    const auto finalKindOf = instance->IsFinalKindOf(0);
+    const auto value2 = lua_tointeger(L, 2);
+    const auto value3 = lua_tointeger(L, 3);
+    const auto value4 = lua_tointeger(L, 4);
+    const auto value5 = lua_tointeger(L, 5);
+    auto& improvementYields = instance2.GetImprovementYields();
+    int value6 = -1;
+    lua_pushinteger(L, static_cast<int>(improvementYields.GetAdjacencyBonusType(static_cast<GameCore::PlayerTypes>(value2), value3, static_cast<GameCore::DistrictTypes>(value4), (!finalKindOf ? instance2.GetPlot(instance->GetIndex()) : instance), static_cast<GameCore::DirectionTypes>(value5), value6)));
+    lua_pushinteger(L, value6);
+    return 2;
+}
+
+// Linux XP2 RVA 0x2cc8680
+int32 IMapPlot::lGetAdjacencyYield(lua_State* L) {
+    int result = 0;
+    auto* plot = GetInstance(L, 1, true);
+    if (plot && lua_gettop(L) >= 5) {
+        const auto player = PlayerTypes(lua_tointeger(L, 2));
+        const uint city = lua_tointeger(L, 3);
+        const auto district = DistrictTypes(lua_tointeger(L, 4));
+        const auto yield = YieldTypes(lua_tointeger(L, 5));
+        result = plot->GetAdjacencyYield(player, city, district, yield);
+    }
+    lua_pushinteger(L, result);
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cc8db0
+int32 IMapPlot::lIsNationalPark(lua_State * L) {
+    int result;
+    auto* instance = GetInstance(L, 1, true);
+    if (instance) {
+        result = (instance->IsFinalKindOf(0x49ec56a8) ? GameCore::Cache::Game::GetInstance().GetNationalParks().IsNationalPark(instance->GetLocation()) : GameCore::Game::NationalParks::Get().IsNationalPark(instance->GetLocation()));
+    } else {
+        result = 0;
+    }
+    lua_pushboolean(L, result);
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cc8e60
+int32 IMapPlot::lGetNationalParkName(lua_State * L) {
+    auto* instance = GetInstance(L, 1, true);
+    Localization::String string;
+    if (instance) {
+        if (instance->IsFinalKindOf(0x49ec56a8)) {
+            string = GameCore::Cache::Game::GetInstance().GetNationalParks().GetNationalParkName(instance->GetLocation());
+        } else {
+            string = GameCore::Game::NationalParks::Get().GetNationalParkName(instance->GetLocation());
+        }
+    }
+    lua_pushstring(L, string.toUTF8());
+    return 1;
+}
+
 // Linux XP2 RVA 0x2cc8720
 int32 IMapPlot::lCanHaveDistrict(lua_State* L) {
     bool result = false;
@@ -841,11 +946,6 @@ int32 IMapPlot::lCanHaveDistrict(lua_State* L) {
     lua_pushboolean(L, result);
     return 1;
 }
-
-} // namespace GameCore::Lua
-
-
-namespace GameCore::Lua {
 
 int32 IMapPlot::lCanHaveWonder(lua_State* L) {
     bool result = false;
