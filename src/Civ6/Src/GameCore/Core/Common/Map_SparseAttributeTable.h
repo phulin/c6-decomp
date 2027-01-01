@@ -139,7 +139,7 @@ const T* SparseAttributeTable<T>::GetAtInstanceIndex(uint index) const {
 template<class T>
 T* SparseAttributeTable<T>::EditAt(int plot) {
     if (uint(plot) >= m_aIndices.size()) return nullptr;
-    const unsigned short index = m_aIndices[plot];
+    const uint index = m_aIndices[plot];
     return index ? &m_kAttributes[index - 1] : nullptr;
 }
 
@@ -153,7 +153,7 @@ T* SparseAttributeTable<T>::EditAt(const PlotCoord& location) {
 template<class T>
 T* SparseAttributeTable<T>::AddAt(int plot) {
     if (uint(plot) >= m_aIndices.size()) return nullptr;
-    const unsigned short index = m_aIndices[plot];
+    const uint index = m_aIndices[plot];
     if (index) return &m_kAttributes[index - 1];
     m_kAttributes.push_back();
     m_aIndices[plot] = static_cast<unsigned short>(m_kAttributes.size());
@@ -170,7 +170,7 @@ T* SparseAttributeTable<T>::AddAt(const PlotCoord& location) {
 template<class T>
 void SparseAttributeTable<T>::RemoveAt(int plot) {
     if (uint(plot) >= m_aIndices.size()) return;
-    const unsigned short index = m_aIndices[plot];
+    const uint index = m_aIndices[plot];
     if (!index) return;
     m_aIndices[plot] = 0;
 
@@ -179,7 +179,7 @@ void SparseAttributeTable<T>::RemoveAt(int plot) {
     if (index != last) {
         m_kAttributes[index - 1] = std::move(m_kAttributes.back());
         for (auto it = m_aIndices.begin(); it != m_aIndices.end(); ++it)
-            if (*it == last) *it = index;
+            if (*it == last) *it = static_cast<unsigned short>(index);
     }
     m_kAttributes.pop_back();
 }

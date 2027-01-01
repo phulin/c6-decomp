@@ -394,29 +394,35 @@ bool Route::Manager::Write(Serialization::OStream & saveTo) const {
 
 // Linux XP2 RVA 0x2bd0120
 bool Route::Manager::ReadPortals(Serialization::IStream & loadFrom) {
+    bool bSuccess = true;
+
     uint uiVersion;
     loadFrom >> uiVersion;
-    if (!uiVersion) return true;
 
-    uint uiWidth;
-    uint uiHeight;
-    uint uiCount;
-    loadFrom >> uiWidth;
-    loadFrom >> uiHeight;
-    loadFrom >> uiCount;
-    m_kMapAreaPortals.Initialize(uiWidth, uiHeight);
-    if (uiCount) {
-        m_kMapAreaPortals.Reserve(uiCount);
-        uint uiRecordVersion;
-        loadFrom >> uiRecordVersion;
-        for (uint i = 0; i < uiCount; ++i) {
-            GameCore::Map::Route::Portal::AreaInstance kPortal;
-            kPortal.Read(loadFrom, uiRecordVersion);
-            auto * pkPortal = m_kMapAreaPortals.AddAt(kPortal.GetEntrancePlotIndex());
-            *pkPortal = std::move(kPortal);
+    if (uiVersion >= 1) {
+        uint uiWidth, uiHeight, uiInstanceCount;
+        loadFrom >> uiWidth;
+        loadFrom >> uiHeight;
+        loadFrom >> uiInstanceCount;
+
+        m_kMapAreaPortals.Initialize(uiWidth, uiHeight);
+
+        if (uiInstanceCount > 0) {
+            m_kMapAreaPortals.Reserve(uiInstanceCount);
+
+            uint uiPortalInstanceVersion;
+            loadFrom >> uiPortalInstanceVersion;
+
+            for (uint uiIndex = 0; uiIndex < uiInstanceCount; ++uiIndex) {
+                GameCore::Map::Route::Portal::AreaInstance kTempPortal;
+                kTempPortal.Read(loadFrom, uiPortalInstanceVersion);
+
+                auto * pkPortal = m_kMapAreaPortals.AddAt(kTempPortal.GetEntrancePlotIndex());
+                *pkPortal = std::move(kTempPortal);
+            }
         }
     }
-    return true;
+    return bSuccess;
 }
 
 } // namespace GameCore::Map
@@ -502,9 +508,9 @@ void Route::Manager::RemovePortalAtPlot(
 void Route::Manager::RemoveAllPortalsAtPlot(const GameCore::PlotCoord & kLocation) {
     auto * pkPortal = m_kMapAreaPortals.EditAt(kLocation);
     if (pkPortal) {
+        bool bRemoved = false;
         GameCore::Map::Route::Portal::Instance::SourcePlotVector aSourcePlots =
             pkPortal->GetSourcePlots();
-        bool bRemoved = false;
         for (int iSourcePlot : aSourcePlots) {
             if (pkPortal->RemoveSourceAt(iSourcePlot)) bRemoved = true;
         }
