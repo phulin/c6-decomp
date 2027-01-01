@@ -802,18 +802,19 @@ unsigned int StartPositioner::GetPlotFertility(const GameCore::Map::Plot::Instan
         for (int direction = 0; direction < 6; ++direction) {
             const GameCore::Map::Plot::Instance* adjacent =
                 map.GetAdjacentPlot(location, static_cast<GameCore::DirectionTypes>(direction));
-            if (!adjacent) continue;
-            const FeatureTypes feature = adjacent->GetFeatureType();
-            if (feature == ms_eIce) {
-                bAdjacentIce = true;
-                break;
+            if (adjacent) {
+                const FeatureTypes feature = adjacent->GetFeatureType();
+                if (feature == ms_eIce) {
+                    bAdjacentIce = true;
+                    break;
+                }
+                if (feature != static_cast<FeatureTypes>(-1) &&
+                    kFeatureDefs.At(
+                        static_cast<uint32_t>(adjacent->GetFeatureType()))->IsNaturalWonder()) {
+                    naturalWonder = true;
+                }
+                if (adjacent->IsMountain()) total += ms_iMountainAdjacentFertility;
             }
-            if (feature != static_cast<FeatureTypes>(-1) &&
-                kFeatureDefs.At(
-                    static_cast<uint32_t>(adjacent->GetFeatureType()))->IsNaturalWonder()) {
-                naturalWonder = true;
-            }
-            if (adjacent->IsMountain()) total += ms_iMountainAdjacentFertility;
         }
         if (!bAdjacentIce) {
             if (naturalWonder) total += ms_iNaturalWonderAdjacentFertility;

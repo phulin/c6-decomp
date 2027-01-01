@@ -217,51 +217,52 @@ bool HeroDestroyDevelopment::CanStart(const GameCore::Unit::Instance* pkUnit,
     if (!location.IsValid()) return false;
 
     const auto* map = GameCore::Context::Globals::GetMap();
-    if (!map) return false;
+    if (map) {
+        const auto* plot = map->GetPlot(location);
+        if (plot) {
+            const auto& diplomacy = GameCore::Context::Globals::GetPlayer(pkUnit->GetOwner()).GetDiplomacy();
+            bool canStart = true;
+            if (!diplomacy.IsAtWarWith(plot->GetOwner())) {
+                Localization::String error("LOC_UNITCOMMAND_FAILURE_HERO_NO_TARGETS");
+                errors.push_back(error);
+                canStart = false;
+            } else if (plot->GetDistrictType() == static_cast<GameCore::DistrictTypes>(-1)) {
+                Localization::String error("LOC_UNITCOMMAND_FAILURE_HERO_NOT_ON_DISTRICT");
+                errors.push_back(error);
+                canStart = false;
+            } else {
+                const auto* district = GameCore::City::CManager::GetDistrictAt(location);
+                if (!district) return false;
 
-    const auto* plot = map->GetPlot(location);
-    if (!plot) return false;
+                if (district->IsCityCenter()) {
+                    Localization::String error("LOC_UNITCOMMAND_FAILURE_HERO_ON_CITY_CENTER");
+                    errors.push_back(error);
+                    canStart = false;
+                }
+                if (district->IsPillaged()) {
+                    Localization::String error("LOC_UNITCOMMAND_FAILURE_HERO_DISTRICT_PILLAGED");
+                    errors.push_back(error);
+                    canStart = false;
+                }
+                if (plot->GetCityAttributes().GetWonderType() != static_cast<GameCore::BuildingTypes>(-1)) {
+                    Localization::String error("LOC_UNITCOMMAND_FAILURE_HERO_ON_WONDER");
+                    errors.push_back(error);
+                    canStart = false;
+                }
+            }
 
-    const auto& diplomacy = GameCore::Context::Globals::GetPlayer(pkUnit->GetOwner()).GetDiplomacy();
-    bool canStart = true;
-    if (!diplomacy.IsAtWarWith(plot->GetOwner())) {
-        Localization::String error("LOC_UNITCOMMAND_FAILURE_HERO_NO_TARGETS");
-        errors.push_back(error);
-        canStart = false;
-    } else if (plot->GetDistrictType() == static_cast<GameCore::DistrictTypes>(-1)) {
-        Localization::String error("LOC_UNITCOMMAND_FAILURE_HERO_NOT_ON_DISTRICT");
-        errors.push_back(error);
-        canStart = false;
-    } else {
-        const auto* district = GameCore::City::CManager::GetDistrictAt(location);
-        if (!district) return false;
-
-        if (district->IsCityCenter()) {
-            Localization::String error("LOC_UNITCOMMAND_FAILURE_HERO_ON_CITY_CENTER");
-            errors.push_back(error);
-            canStart = false;
-        }
-        if (district->IsPillaged()) {
-            Localization::String error("LOC_UNITCOMMAND_FAILURE_HERO_DISTRICT_PILLAGED");
-            errors.push_back(error);
-            canStart = false;
-        }
-        if (plot->GetCityAttributes().GetWonderType() != static_cast<GameCore::BuildingTypes>(-1)) {
-            Localization::String error("LOC_UNITCOMMAND_FAILURE_HERO_ON_WONDER");
-            errors.push_back(error);
-            canStart = false;
+            if (pkResults && !canStart && errors.size()) {
+                auto error = errors.begin();
+                const auto end = errors.end();
+                for (; error != end; ++error) {
+                    Localization::String text(*error);
+                    GameCore::Reporting::AddString(*pkResults, 0x87150719u, text);
+                }
+            }
+            return canStart || bIsExclusionTest;
         }
     }
-
-    if (pkResults && !canStart && errors.size()) {
-        auto error = errors.begin();
-        const auto end = errors.end();
-        for (; error != end; ++error) {
-            Localization::String text(*error);
-            GameCore::Reporting::AddString(*pkResults, 0x87150719u, text);
-        }
-    }
-    return canStart || bIsExclusionTest;
+    return false;
 }
 
 } // namespace GameCore::Unit::Commands

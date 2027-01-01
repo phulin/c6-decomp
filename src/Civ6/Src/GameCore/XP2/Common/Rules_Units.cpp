@@ -886,113 +886,114 @@ void Instance::HealUnit(GameCore::Unit::Instance* pkUnit) {
 
     if (!pkUnit->IsEligibleToHeal()) return;
     if (pkUnit->IsDelayedDeath()) return;
-    if (!pkUnit->GetPlot()) return;
-
-    bool bCanHeal = true;
-    GameCore::Definition::UnitReference pUnitInfo = pkUnit->GetDefinition();
-    static_cast<void>(pUnitInfo);
-    const auto* pkResource =
-        pkUnit->GetDefinition()->GetStrategicResourceReference();
-    if (pkResource) {
-        GameCore::ResourceTypes strategicType =
-            static_cast<GameCore::ResourceTypes>(pkResource->GetCollectionIndex());
-        const GameCore::Player::Resources& kPlayerResources = kUnitOwner.GetResources();
-        if (!GameCore::Map::Resource::Manager::CanAccessResourceForUnitHealing(kUnitOwner, strategicType)) {
-            bCanHeal = kPlayerResources.GetResourceAmount(
-                strategicType, static_cast<GameCore::ResourceOwnershipTypes>(0), true) > 0;
+    if (pkUnit->GetPlot()) {
+        bool bCanHeal = true;
+        GameCore::Definition::UnitReference pUnitInfo = pkUnit->GetDefinition();
+        static_cast<void>(pUnitInfo);
+        const auto* pkResource =
+            pkUnit->GetDefinition()->GetStrategicResourceReference();
+        if (pkResource) {
+            GameCore::ResourceTypes strategicType =
+                static_cast<GameCore::ResourceTypes>(pkResource->GetCollectionIndex());
+            const GameCore::Player::Resources& kPlayerResources = kUnitOwner.GetResources();
+            if (!GameCore::Map::Resource::Manager::CanAccessResourceForUnitHealing(kUnitOwner, strategicType)) {
+                bCanHeal = kPlayerResources.GetResourceAmount(
+                    strategicType, static_cast<GameCore::ResourceOwnershipTypes>(0), true) > 0;
+            }
         }
-    }
 
-    if (eTerritory == static_cast<GameCore::TerritoryTypes>(3) &&
-        kUnitOwner.GetUnits().IsNoForeignHeal())
-        bCanHeal = false;
-    else if (eTerritory == static_cast<GameCore::TerritoryTypes>(2) &&
-        kUnitOwner.GetUnits().IsNoNeutralHeal())
-        bCanHeal = false;
-    if (!bCanHeal) return;
-
-    int iHealRate = 0;
-    if (pkUnit->GetDomain() == static_cast<GameCore::DomainTypes>(0)) {
-        if (eTerritory == static_cast<GameCore::TerritoryTypes>(1)) {
-            iHealRate = GameCore::Context::Globals::GetParameters()->COMBAT_HEAL_NAVAL_FRIENDLY() +
-                pkUnit->GetHealthModifiers().GetExtraFriendlyHeal();
-        } else if (eTerritory == static_cast<GameCore::TerritoryTypes>(3)) {
-            iHealRate = GameCore::Context::Globals::GetParameters()->COMBAT_HEAL_NAVAL_ENEMY() +
-                pkUnit->GetHealthModifiers().GetExtraEnemyHeal();
-        } else if (eTerritory == static_cast<GameCore::TerritoryTypes>(2)) {
-            iHealRate = GameCore::Context::Globals::GetParameters()->COMBAT_HEAL_NAVAL_NEUTRAL() +
-                pkUnit->GetHealthModifiers().GetExtraNeutralHeal();
-        }
-    } else {
-        const auto* pPlot = pkUnit->GetPlot();
-        if (!pPlot) return;
-
-        if (pkUnit->GetReligion().GetReligiousStrength() > 0) {
-            int iDistrictHealRate = kUnitOwner.GetDistricts().GetReligionHealRate(pPlot);
-            int iImprovementHealRate = 0;
-            if (pPlot->GetOwner() == pkUnit->GetOwner() &&
-                pPlot->GetImprovementType() != static_cast<GameCore::ImprovementTypes>(-1) &&
-                !pPlot->IsImprovementPillaged()) {
-                const auto* const pImprovementInfo = GameCore::Definitions::GetImprovementDefinitions().At(
-                    static_cast<uint>(pPlot->GetImprovementType()));
-                if (pImprovementInfo && pImprovementInfo->GetReligiousUnitHealRate() > 0)
-                    iImprovementHealRate = pImprovementInfo->GetReligiousUnitHealRate();
-            }
-            iHealRate = iDistrictHealRate > iImprovementHealRate ? iDistrictHealRate : iImprovementHealRate;
-
-            if (eTerritory == static_cast<GameCore::TerritoryTypes>(1)) {
-                iHealRate += pkUnit->GetHealthReligionModifiers().GetExtraFriendlyHealReligion();
-            } else if (eTerritory == static_cast<GameCore::TerritoryTypes>(3)) {
-                iHealRate += pkUnit->GetHealthReligionModifiers().GetExtraEnemyHealReligion();
-            } else if (eTerritory == static_cast<GameCore::TerritoryTypes>(2)) {
-                iHealRate += pkUnit->GetHealthReligionModifiers().GetExtraNeutralHealReligion();
-            }
-
-            if (pPlot->GetOwner() == pkUnit->GetOwner()) {
-                const auto* pkCity = GameCore::Context::Globals::GetMap()->GetCityPlots()
-                                         .GetPurchasedByCity(pPlot->GetLocation());
-                if (pkCity) iHealRate += pkCity->GetReligion().GetExtraReligiousHeal();
-            }
-        } else {
-            if (eTerritory == static_cast<GameCore::TerritoryTypes>(1)) {
-                const auto* plot = pkUnit->GetPlot();
-                iHealRate = plot->IsCity()
-                    ? GameCore::Context::Globals::GetParameters()->COMBAT_HEAL_CITY_GARRISON()
-                    : GameCore::Context::Globals::GetParameters()->COMBAT_HEAL_LAND_FRIENDLY();
-                iHealRate += pkUnit->GetHealthModifiers().GetExtraFriendlyHeal();
-            } else if (eTerritory == static_cast<GameCore::TerritoryTypes>(3)) {
-                if (!pkUnit->IsEmbarked()) {
-                    iHealRate = GameCore::Context::Globals::GetParameters()->COMBAT_HEAL_LAND_ENEMY() +
+        if (eTerritory == static_cast<GameCore::TerritoryTypes>(3) &&
+            kUnitOwner.GetUnits().IsNoForeignHeal())
+            bCanHeal = false;
+        else if (eTerritory == static_cast<GameCore::TerritoryTypes>(2) &&
+            kUnitOwner.GetUnits().IsNoNeutralHeal())
+            bCanHeal = false;
+        if (bCanHeal) {
+            int iHealRate = 0;
+            if (pkUnit->GetDomain() == static_cast<GameCore::DomainTypes>(0)) {
+                if (eTerritory == static_cast<GameCore::TerritoryTypes>(1)) {
+                    iHealRate = GameCore::Context::Globals::GetParameters()->COMBAT_HEAL_NAVAL_FRIENDLY() +
+                        pkUnit->GetHealthModifiers().GetExtraFriendlyHeal();
+                } else if (eTerritory == static_cast<GameCore::TerritoryTypes>(3)) {
+                    iHealRate = GameCore::Context::Globals::GetParameters()->COMBAT_HEAL_NAVAL_ENEMY() +
                         pkUnit->GetHealthModifiers().GetExtraEnemyHeal();
-                }
-            } else if (eTerritory == static_cast<GameCore::TerritoryTypes>(2)) {
-                if (!pkUnit->IsEmbarked()) {
-                    iHealRate = GameCore::Context::Globals::GetParameters()->COMBAT_HEAL_LAND_NEUTRAL() +
+                } else if (eTerritory == static_cast<GameCore::TerritoryTypes>(2)) {
+                    iHealRate = GameCore::Context::Globals::GetParameters()->COMBAT_HEAL_NAVAL_NEUTRAL() +
                         pkUnit->GetHealthModifiers().GetExtraNeutralHeal();
                 }
+            } else {
+                const auto* pPlot = pkUnit->GetPlot();
+                if (!pPlot) return;
+
+                if (pkUnit->GetReligion().GetReligiousStrength() > 0) {
+                    int iDistrictHealRate = kUnitOwner.GetDistricts().GetReligionHealRate(pPlot);
+                    int iImprovementHealRate = 0;
+                    if (pPlot->GetOwner() == pkUnit->GetOwner() &&
+                        pPlot->GetImprovementType() != static_cast<GameCore::ImprovementTypes>(-1) &&
+                        !pPlot->IsImprovementPillaged()) {
+                        const auto* const pImprovementInfo = GameCore::Definitions::GetImprovementDefinitions().At(
+                            static_cast<uint>(pPlot->GetImprovementType()));
+                        if (pImprovementInfo && pImprovementInfo->GetReligiousUnitHealRate() > 0)
+                            iImprovementHealRate = pImprovementInfo->GetReligiousUnitHealRate();
+                    }
+                    iHealRate = iDistrictHealRate > iImprovementHealRate ? iDistrictHealRate : iImprovementHealRate;
+
+                    if (eTerritory == static_cast<GameCore::TerritoryTypes>(1)) {
+                        iHealRate += pkUnit->GetHealthReligionModifiers().GetExtraFriendlyHealReligion();
+                    } else if (eTerritory == static_cast<GameCore::TerritoryTypes>(3)) {
+                        iHealRate += pkUnit->GetHealthReligionModifiers().GetExtraEnemyHealReligion();
+                    } else if (eTerritory == static_cast<GameCore::TerritoryTypes>(2)) {
+                        iHealRate += pkUnit->GetHealthReligionModifiers().GetExtraNeutralHealReligion();
+                    }
+
+                    if (pPlot->GetOwner() == pkUnit->GetOwner()) {
+                        const auto* pkCity = GameCore::Context::Globals::GetMap()->GetCityPlots()
+                                                 .GetPurchasedByCity(pPlot->GetLocation());
+                        if (pkCity) iHealRate += pkCity->GetReligion().GetExtraReligiousHeal();
+                    }
+                } else {
+                    if (eTerritory == static_cast<GameCore::TerritoryTypes>(1)) {
+                        const auto* plot = pkUnit->GetPlot();
+                        iHealRate = plot->IsCity()
+                            ? GameCore::Context::Globals::GetParameters()->COMBAT_HEAL_CITY_GARRISON()
+                            : GameCore::Context::Globals::GetParameters()->COMBAT_HEAL_LAND_FRIENDLY();
+                        iHealRate += pkUnit->GetHealthModifiers().GetExtraFriendlyHeal();
+                    } else if (eTerritory == static_cast<GameCore::TerritoryTypes>(3)) {
+                        if (!pkUnit->IsEmbarked()) {
+                            iHealRate = GameCore::Context::Globals::GetParameters()->COMBAT_HEAL_LAND_ENEMY() +
+                                pkUnit->GetHealthModifiers().GetExtraEnemyHeal();
+                        }
+                    } else if (eTerritory == static_cast<GameCore::TerritoryTypes>(2)) {
+                        if (!pkUnit->IsEmbarked()) {
+                            iHealRate = GameCore::Context::Globals::GetParameters()->COMBAT_HEAL_LAND_NEUTRAL() +
+                                pkUnit->GetHealthModifiers().GetExtraNeutralHeal();
+                        }
+                    }
+
+                    if (pPlot->GetOwner() == pkUnit->GetOwner()) {
+                        const auto* pkCity = GameCore::Context::Globals::GetMap()->GetCityPlots()
+                                                 .GetPurchasedByCity(pPlot->GetLocation());
+                        if (pkCity) {
+                            const auto& kGovernorManager = GameCore::Player::Governors::Get(
+                                GameCore::Context::Globals::GetPlayer(pkCity->GetOwner()));
+                            const auto* pkGovernor = kGovernorManager.GetAssignedGovernor(pkCity);
+                            if (pkGovernor && pkGovernor->IsEstablished())
+                                iHealRate += pkGovernor->GetExtraHeal();
+                        }
+                    }
+                }
             }
 
-            if (pPlot->GetOwner() == pkUnit->GetOwner()) {
-                const auto* pkCity = GameCore::Context::Globals::GetMap()->GetCityPlots()
-                                         .GetPurchasedByCity(pPlot->GetLocation());
-                if (pkCity) {
-                    const auto& kGovernorManager = GameCore::Player::Governors::Get(
-                        GameCore::Context::Globals::GetPlayer(pkCity->GetOwner()));
-                    const auto* pkGovernor = kGovernorManager.GetAssignedGovernor(pkCity);
-                    if (pkGovernor && pkGovernor->IsEstablished())
-                        iHealRate += pkGovernor->GetExtraHeal();
-                }
+            if (iHealRate > 0) {
+                int preHealDamage = pkUnit->GetDamage();
+                pkUnit->ChangeDamage(-iHealRate);
+                int postHealDamage = pkUnit->GetDamage();
+                int damageHealed = preHealDamage - postHealDamage;
+                GameCore::Context::Globals::GetGame()->GetSignals().UnitHealed.Dispatch(
+                    pkUnit, iHealRate, damageHealed);
             }
         }
     }
-
-    if (iHealRate <= 0) return;
-    int preHealDamage = pkUnit->GetDamage();
-    pkUnit->ChangeDamage(-iHealRate);
-    int postHealDamage = pkUnit->GetDamage();
-    int damageHealed = preHealDamage - postHealDamage;
-    GameCore::Context::Globals::GetGame()->GetSignals().UnitHealed.Dispatch(
-        pkUnit, iHealRate, damageHealed);
 }
 
 // Linux XP2 RVA 0x2bf50f0

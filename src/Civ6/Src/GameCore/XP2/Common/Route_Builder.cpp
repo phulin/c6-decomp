@@ -468,67 +468,67 @@ GameCore::Map::Route::Connections Builder::CalculateRouteConnectivity(
     RouteConnectivity nRouteConnectivityMask;
     if (!pkPlot) return nRouteConnectivityMask;
     const GameCore::Map::Instance* pkMap = Context::Globals::GetMap();
-    if (!pkMap) return nRouteConnectivityMask;
-
-    GameCore::RouteTypes pNeighboringRoutes[6] = {
-        static_cast<GameCore::RouteTypes>(-1),
-        static_cast<GameCore::RouteTypes>(-1),
-        static_cast<GameCore::RouteTypes>(-1),
-        static_cast<GameCore::RouteTypes>(-1),
-        static_cast<GameCore::RouteTypes>(-1),
-        static_cast<GameCore::RouteTypes>(-1)
-    };
-    for (uint32 nDirection = 0; nDirection != 6; ++nDirection) {
-        const GameCore::Map::Plot::Instance* pkNeighboringPlot =
-            pkMap->GetAdjacentPlot(
-                pkPlot->GetLocation(),
-                static_cast<GameCore::DirectionTypes>(nDirection));
-        if (pkNeighboringPlot)
-            pNeighboringRoutes[nDirection] = pkNeighboringPlot->GetRouteType();
-    }
-
-    for (uint32 nDirIn = 0; nDirIn < 6; ++nDirIn) {
-        if (pNeighboringRoutes[nDirIn] ==
-            static_cast<GameCore::RouteTypes>(-1))
-            continue;
-
-        bool bTwoEdges = false;
-        for (uint32 nDirOut = 0; nDirOut < 6; ++nDirOut) {
-            if (nDirIn != nDirOut &&
-                pNeighboringRoutes[nDirOut] !=
-                    static_cast<GameCore::RouteTypes>(-1)) {
-                const GameCore::DirectionTypes eDirIn =
-                    static_cast<GameCore::DirectionTypes>(nDirIn);
-                const GameCore::DirectionTypes eDirOut =
-                    static_cast<GameCore::DirectionTypes>(nDirOut);
-                nRouteConnectivityMask.SetConnection(eDirIn, eDirOut);
-                bTwoEdges = true;
-            }
+    if (pkMap) {
+        GameCore::RouteTypes pNeighboringRoutes[6] = {
+            static_cast<GameCore::RouteTypes>(-1),
+            static_cast<GameCore::RouteTypes>(-1),
+            static_cast<GameCore::RouteTypes>(-1),
+            static_cast<GameCore::RouteTypes>(-1),
+            static_cast<GameCore::RouteTypes>(-1),
+            static_cast<GameCore::RouteTypes>(-1)
+        };
+        for (uint32 nDirection = 0; nDirection != 6; ++nDirection) {
+            const GameCore::Map::Plot::Instance* pkNeighboringPlot =
+                pkMap->GetAdjacentPlot(
+                    pkPlot->GetLocation(),
+                    static_cast<GameCore::DirectionTypes>(nDirection));
+            if (pkNeighboringPlot)
+                pNeighboringRoutes[nDirection] = pkNeighboringPlot->GetRouteType();
         }
 
-        const GameCore::Map::Plot::Instance* pkNeighboringPlot =
-            pkMap->GetAdjacentPlot(
-                pkPlot->GetLocation(),
-                static_cast<GameCore::DirectionTypes>(nDirIn));
-        if (pkNeighboringPlot &&
-            pkNeighboringPlot->GetRouteType() !=
-                static_cast<GameCore::RouteTypes>(-1) &&
-            (NeighborsToUpdate & (1u << nDirIn))) {
-            RouteConnectivity nNeighboringConnectivityMask =
-                CalculateRouteConnectivity(pkNeighboringPlot, 0);
-            auto& kVisManager = Context::Globals::EditMap()->GetPlayerVisibility();
-            if (!kVisManager.AreVisibilityUpdateMessagesDisabled()) {
-                GameCore::Reporting::Event::Send(
-                    GameCore::Reporting::Event::Type(0x7b65ff2e, 0xa5eea1c0), pkNeighboringPlot->GetLocation(),
-                    nNeighboringConnectivityMask.GetHighBits(),
-                    nNeighboringConnectivityMask.GetLowBits());
-            }
-        }
+        for (uint32 nDirIn = 0; nDirIn < 6; ++nDirIn) {
+            if (pNeighboringRoutes[nDirIn] ==
+                static_cast<GameCore::RouteTypes>(-1))
+                continue;
 
-        if (bTwoEdges) continue;
-        nRouteConnectivityMask.SetBits(
-            (std::uint64_t(nDirIn + 1) << 60) & UINT64_C(0x7000000000000000));
-        break;
+            bool bTwoEdges = false;
+            for (uint32 nDirOut = 0; nDirOut < 6; ++nDirOut) {
+                if (nDirIn != nDirOut &&
+                    pNeighboringRoutes[nDirOut] !=
+                        static_cast<GameCore::RouteTypes>(-1)) {
+                    const GameCore::DirectionTypes eDirIn =
+                        static_cast<GameCore::DirectionTypes>(nDirIn);
+                    const GameCore::DirectionTypes eDirOut =
+                        static_cast<GameCore::DirectionTypes>(nDirOut);
+                    nRouteConnectivityMask.SetConnection(eDirIn, eDirOut);
+                    bTwoEdges = true;
+                }
+            }
+
+            const GameCore::Map::Plot::Instance* pkNeighboringPlot =
+                pkMap->GetAdjacentPlot(
+                    pkPlot->GetLocation(),
+                    static_cast<GameCore::DirectionTypes>(nDirIn));
+            if (pkNeighboringPlot &&
+                pkNeighboringPlot->GetRouteType() !=
+                    static_cast<GameCore::RouteTypes>(-1) &&
+                (NeighborsToUpdate & (1u << nDirIn))) {
+                RouteConnectivity nNeighboringConnectivityMask =
+                    CalculateRouteConnectivity(pkNeighboringPlot, 0);
+                auto& kVisManager = Context::Globals::EditMap()->GetPlayerVisibility();
+                if (!kVisManager.AreVisibilityUpdateMessagesDisabled()) {
+                    GameCore::Reporting::Event::Send(
+                        GameCore::Reporting::Event::Type(0x7b65ff2e, 0xa5eea1c0), pkNeighboringPlot->GetLocation(),
+                        nNeighboringConnectivityMask.GetHighBits(),
+                        nNeighboringConnectivityMask.GetLowBits());
+                }
+            }
+
+            if (bTwoEdges) continue;
+            nRouteConnectivityMask.SetBits(
+                (std::uint64_t(nDirIn + 1) << 60) & UINT64_C(0x7000000000000000));
+            break;
+        }
     }
     return nRouteConnectivityMask;
 }

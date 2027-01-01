@@ -331,13 +331,14 @@ void Instance::UpdateOnly(GameCore::Map::Plot::Instance* plot) {
 
 // Linux XP2 RVA 0x2bd3870
 void Instance::Update(GameCore::Map::Plot::Instance* plot) {
-    if (!plot) return;
-    UpdateOnly(plot);
-    const auto center = plot->GetLocation();
-    auto& map = GameCore::Map::EditInstance();
-    for (int direction = 0; direction < 6; ++direction) {
-        const auto location = map.GetAdjacentPlotLocation(center, static_cast<GameCore::DirectionTypes>(direction));
-        if (location.IsValid()) UpdateOnly(map.EditPlot(location));
+    if (plot) {
+        UpdateOnly(plot);
+        const auto center = plot->GetLocation();
+        auto& map = GameCore::Map::EditInstance();
+        for (int direction = 0; direction < 6; ++direction) {
+            const auto location = map.GetAdjacentPlotLocation(center, static_cast<GameCore::DirectionTypes>(direction));
+            if (location.IsValid()) UpdateOnly(map.EditPlot(location));
+        }
     }
 }
 

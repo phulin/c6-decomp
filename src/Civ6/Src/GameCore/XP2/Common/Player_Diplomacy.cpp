@@ -4463,44 +4463,43 @@ void Diplomacy::OnCityBuilt(const City::Instance* city, bool) {
 
     const PlayerTypes owningPlayer = city->GetOwner();
     if (owningPlayer == GetPlayer().GetID()) return;
-    if (city->IsOriginalCapital()) return;
-    if (GetPlayer().IsAtWarWith(city->GetOwner())) return;
-    if (HasAllied(city->GetOwner())) return;
-    if (city->IsOccupied(true)) return;
-    if (city->GetTurnCityFounded() != Context::Globals::GetGame()->GetCurrentGameTurn()) return;
+    if (!city->IsOriginalCapital()) {
+        if (GetPlayer().IsAtWarWith(city->GetOwner())) return;
+        if (HasAllied(city->GetOwner())) return;
+        if (city->IsOccupied(true)) return;
+        if (city->GetTurnCityFounded() != Context::Globals::GetGame()->GetCurrentGameTurn()) return;
 
-    bool bInPrimaryRegion = false;
-    for (const unsigned int& region : regions) {
-        if (region != static_cast<unsigned int>(-1)) {
-            const Map::Plot::Instance* plot = city->GetPlot();
-            if (plot != nullptr) {
-                const Map::Region::Instance* cityRegion = plot->GetRegion();
-                if (cityRegion != nullptr) {
-                    const unsigned int cityRegionID = cityRegion->GetID();
-                    if (cityRegionID == region) {
-                        bInPrimaryRegion = true;
-                        break;
+        bool bInPrimaryRegion = false;
+        for (const unsigned int& region : regions) {
+            if (region != static_cast<unsigned int>(-1)) {
+                const Map::Plot::Instance* plot = city->GetPlot();
+                if (plot != nullptr) {
+                    const Map::Region::Instance* cityRegion = plot->GetRegion();
+                    if (cityRegion != nullptr) {
+                        const unsigned int cityRegionID = cityRegion->GetID();
+                        if (cityRegionID == region) {
+                            bInPrimaryRegion = true;
+                            break;
+                        }
                     }
                 }
             }
         }
-    }
-    if (!bInPrimaryRegion) return;
-    for (const City::Instance& myCity : GetPlayer().GetCities()) {
-        if (map->GetPlotDistance(city->GetLocation(), myCity.GetLocation()) >
-            Context::Globals::GetParameters()->CITY_MIN_DISTANCE_FOR_INCURSION()) {
-            continue;
+        if (!bInPrimaryRegion) return;
+        for (const City::Instance& myCity : GetPlayer().GetCities()) {
+            if (map->GetPlotDistance(city->GetLocation(), myCity.GetLocation()) <= Context::Globals::GetParameters()->CITY_MIN_DISTANCE_FOR_INCURSION()) {
+                const PlayerTypes otherPlayer = GetPlayer().GetID();
+                const PlayerTypes owningCityPlayer = city->GetOwner();
+                const int currentTurn = Context::Globals::GetGame()->GetCurrentGameTurn();
+                EditPlayer().EditDiplomacy().AddIncursionData(
+                    city->GetOwner(), PromiseTypes::PROMISE_DONT_SETTLE_NEAR_ME, currentTurn);
+                EditPlayer().EditDiplomacy().UpdatePromise(
+                    city->GetOwner(), PromiseTypes::PROMISE_DONT_SETTLE_NEAR_ME);
+                (void)otherPlayer;
+                (void)owningCityPlayer;
+                return;
+            }
         }
-        const PlayerTypes otherPlayer = GetPlayer().GetID();
-        const PlayerTypes owningCityPlayer = city->GetOwner();
-        const int currentTurn = Context::Globals::GetGame()->GetCurrentGameTurn();
-        EditPlayer().EditDiplomacy().AddIncursionData(
-            city->GetOwner(), PromiseTypes::PROMISE_DONT_SETTLE_NEAR_ME, currentTurn);
-        EditPlayer().EditDiplomacy().UpdatePromise(
-            city->GetOwner(), PromiseTypes::PROMISE_DONT_SETTLE_NEAR_ME);
-        (void)otherPlayer;
-        (void)owningCityPlayer;
-        return;
     }
 }
 
@@ -6143,13 +6142,14 @@ eastl::vector<PlayerTypes, eastl::allocator> Diplomacy::GetJointWarPartners(
     if (!kPlayerManager.IsValid(eOpponent) || Context::Globals::GetPlayer(eOpponent).IsBarbarian()) return aPartners;
 
     for (auto* const& kPlayer : kPlayerManager.GetAliveMajors()) {
-        if (!kPlayer->GetDiplomacy().IsAtWarWith(eOpponent)) continue;
-        if (kPlayer->GetDiplomacy().GetJointWarExperienceRange() <= 0 &&
-            kPlayer->GetDiplomacy().GetJointWarPlunderMultiplier() <= 0) continue;
+        if (kPlayer->GetDiplomacy().IsAtWarWith(eOpponent)) {
+            if (kPlayer->GetDiplomacy().GetJointWarExperienceRange() <= 0 &&
+                kPlayer->GetDiplomacy().GetJointWarPlunderMultiplier() <= 0) continue;
 
-        eJointWarBuffPlayer = kPlayer->GetID();
-        iMultiplier = kPlayer->GetDiplomacy().GetJointWarPlunderMultiplier();
-        iRange = kPlayer->GetDiplomacy().GetJointWarExperienceRange();
+            eJointWarBuffPlayer = kPlayer->GetID();
+            iMultiplier = kPlayer->GetDiplomacy().GetJointWarPlunderMultiplier();
+            iRange = kPlayer->GetDiplomacy().GetJointWarExperienceRange();
+        }
     }
 
     if (eJointWarBuffPlayer != PlayerTypes::NO_PLAYER) {

@@ -642,27 +642,25 @@ int Instance::GetYield(const GameCore::Map::Plot::Instance * pkPlot,
         const GameCore::Definition::DefinitionCollection<GameCore::Definition::Terrain_YieldChange> & kTerrainYieldChanges =
             GameCore::Definitions::GetTerrain_YieldChangeDefinitions();
         for (auto it = kTerrainYieldChanges.begin(); it != kTerrainYieldChanges.end(); ++it) {
-            if (pkTerrainDef->GetTerrainTypeHash() != (*it)->GetTerrainTypeHash()) {
-                continue;
-            }
-            const GameCore::YieldTypes eLoopYield = GameCore::Definition::Utility::NameToYieldType((*it)->GetYieldTypeHash());
-            if (eLoopYield != eYield) {
-                continue;
-            }
-            int iMultiplier = 1;
-            for (int iI = 0; iI < 6; ++iI) {
-                const GameCore::Map::Plot::Instance * pAdjacentPlot =
-                    kMap.GetAdjacentPlot(pkPlot->GetX(), pkPlot->GetY(), static_cast<GameCore::DirectionTypes>(iI));
-                if (pAdjacentPlot && pAdjacentPlot->GetFeatureType() != GameCore::FeatureTypes::NO_FEATURE) {
-                    const GameCore::Definition::Feature * const & kFeature =
-                        GameCore::Definitions::GetFeatureDefinitions().At(static_cast<uint>(pAdjacentPlot->GetFeatureType()));
-                    if (kFeature->IsDoubleAdjacentTerrainYield()) {
-                        iMultiplier = 2;
+            if (pkTerrainDef->GetTerrainTypeHash() == (*it)->GetTerrainTypeHash()) {
+                const GameCore::YieldTypes eLoopYield = GameCore::Definition::Utility::NameToYieldType((*it)->GetYieldTypeHash());
+                if (eLoopYield == eYield) {
+                    int iMultiplier = 1;
+                    for (int iI = 0; iI < 6; ++iI) {
+                        const GameCore::Map::Plot::Instance * pAdjacentPlot =
+                            kMap.GetAdjacentPlot(pkPlot->GetX(), pkPlot->GetY(), static_cast<GameCore::DirectionTypes>(iI));
+                        if (pAdjacentPlot && pAdjacentPlot->GetFeatureType() != GameCore::FeatureTypes::NO_FEATURE) {
+                            const GameCore::Definition::Feature * const & kFeature =
+                                GameCore::Definitions::GetFeatureDefinitions().At(static_cast<uint>(pAdjacentPlot->GetFeatureType()));
+                            if (kFeature->IsDoubleAdjacentTerrainYield()) {
+                                iMultiplier = 2;
+                            }
+                        }
                     }
+                    iYield = (*it)->GetYieldChange() * iMultiplier;
+                    break;
                 }
             }
-            iYield = (*it)->GetYieldChange() * iMultiplier;
-            break;
         }
     }
 
@@ -675,13 +673,12 @@ int Instance::GetYield(const GameCore::Map::Plot::Instance * pkPlot,
             iYield = 0;
         }
         for (auto featIt = kFeatureYieldChanges.begin(); featIt != kFeatureYieldChanges.end(); ++featIt) {
-            if (pkFeatureDef->GetFeatureTypeHash() != (*featIt)->GetFeatureTypeHash()) {
-                continue;
-            }
-            const GameCore::YieldTypes eLoopYield = GameCore::Definition::Utility::NameToYieldType((*featIt)->GetYieldTypeHash());
-            if (eLoopYield == eYield) {
-                iYield += (*featIt)->GetYieldChange();
-                break;
+            if (pkFeatureDef->GetFeatureTypeHash() == (*featIt)->GetFeatureTypeHash()) {
+                const GameCore::YieldTypes eLoopYield = GameCore::Definition::Utility::NameToYieldType((*featIt)->GetYieldTypeHash());
+                if (eLoopYield == eYield) {
+                    iYield += (*featIt)->GetYieldChange();
+                    break;
+                }
             }
         }
     }
@@ -694,13 +691,12 @@ int Instance::GetYield(const GameCore::Map::Plot::Instance * pkPlot,
         const GameCore::Definition::Resource_YieldChangeReferenceCollection & kResourceYieldChanges =
             pkResourceDef->GetYieldChangeCollection();
         for (const GameCore::Definition::Resource_YieldChange * const & resourceYield : kResourceYieldChanges) {
-            if (!resourceYield) {
-                continue;
-            }
-            const GameCore::Definition::Yield * pYield = resourceYield->GetYieldReference();
-            if (pYield && pYield->GetCollectionIndex() == static_cast<uint>(eYield)) {
-                iYield += resourceYield->GetYieldChange();
-                break;
+            if (resourceYield) {
+                const GameCore::Definition::Yield * pYield = resourceYield->GetYieldReference();
+                if (pYield && pYield->GetCollectionIndex() == static_cast<uint>(eYield)) {
+                    iYield += resourceYield->GetYieldChange();
+                    break;
+                }
             }
         }
     }
@@ -766,56 +762,52 @@ int Instance::GetYield(const GameCore::Map::Plot::Instance * pkPlot,
     for (int dir = 0; dir < 6; ++dir) {
         const GameCore::Map::Plot::Instance * neighbor =
             kMap.GetAdjacentPlot(pkPlot->GetLocation(), static_cast<GameCore::DirectionTypes>(dir));
-        if (!neighbor) {
-            continue;
-        }
-        const GameCore::FeatureTypes eNeighborFeature = neighbor->GetFeatureType();
-        if (eNeighborFeature != GameCore::FeatureTypes::NO_FEATURE) {
-            const GameCore::Definition::Feature * pkNeighborFeatureDef =
-                GameCore::Definitions::GetFeatureDefinitions().At(static_cast<uint>(eNeighborFeature));
-            const GameCore::Definition::Feature_AdjacentYieldReferenceCollection & kAdjacentFeatureYield =
-                pkNeighborFeatureDef->GetAdjacentYields();
-            for (const GameCore::Definition::Feature_AdjacentYield * const & featureYield : kAdjacentFeatureYield) {
-                const GameCore::Definition::Yield * pYield = featureYield->GetYieldReference();
-                if (pYield && pYield->GetCollectionIndex() == static_cast<uint>(eYield)) {
-                    const int iChange = featureYield->GetYieldChange();
-                    iYield += iChange;
+        if (neighbor) {
+            const GameCore::FeatureTypes eNeighborFeature = neighbor->GetFeatureType();
+            if (eNeighborFeature != GameCore::FeatureTypes::NO_FEATURE) {
+                const GameCore::Definition::Feature * pkNeighborFeatureDef =
+                    GameCore::Definitions::GetFeatureDefinitions().At(static_cast<uint>(eNeighborFeature));
+                const GameCore::Definition::Feature_AdjacentYieldReferenceCollection & kAdjacentFeatureYield =
+                    pkNeighborFeatureDef->GetAdjacentYields();
+                for (const GameCore::Definition::Feature_AdjacentYield * const & featureYield : kAdjacentFeatureYield) {
+                    const GameCore::Definition::Yield * pYield = featureYield->GetYieldReference();
+                    if (pYield && pYield->GetCollectionIndex() == static_cast<uint>(eYield)) {
+                        const int iChange = featureYield->GetYieldChange();
+                        iYield += iChange;
+                    }
                 }
             }
-        }
 
-        const GameCore::Definition::District * pDistrictDef =
-            GameCore::Definitions::GetDistrictDefinitions().Find(static_cast<uint>(neighbor->GetCityAttributes().GetDistrictType()));
-        if (pDistrictDef && !natureOnly) {
-            const GameCore::Definition::Adjacent_AppealYieldChangeReferenceCollection & kAdjacent_AppealYieldChanges =
-                pDistrictDef->GetAdjacencyAppealYieldChanges();
-            const GameCore::City::Instance * const pkOwningCity =
-                GameCore::City::CManager::GetCity(neighbor->GetCityAttributes().GetOwningCity());
-            if (pkOwningCity && pkOwningCity->GetOwner() == pkPlot->GetOwner()) {
-                for (const GameCore::Definition::Adjacent_AppealYieldChange * appealYield : kAdjacent_AppealYieldChanges) {
-                    const GameCore::Definition::Yield * pYield = appealYield->GetYieldReference();
-                    if (!pYield || pYield->GetCollectionIndex() != static_cast<uint>(eYield)) {
-                        continue;
-                    }
-                    if (pkPlot->GetImprovementType() != GameCore::ImprovementTypes::NO_IMPROVEMENT
-                        && appealYield->IsUnimproved()) {
-                        continue;
-                    }
-                    const GameCore::Definition::Building * pReqBuilding =
-                        GameCore::Definitions::GetBuildingDefinitions().Find(appealYield->GetBuildingTypeHash());
-                    if (pReqBuilding) {
-                        if (pkOwningCity->GetBuildings().GetBuildingLocation(
-                                static_cast<GameCore::BuildingTypes>(pReqBuilding->GetCollectionIndex()))
-                                != neighbor->GetIndex()
-                            || pkOwningCity->GetBuildings().IsPillaged(
-                                static_cast<GameCore::BuildingTypes>(pReqBuilding->GetCollectionIndex()))) {
-                            continue;
+            const GameCore::Definition::District * pDistrictDef =
+                GameCore::Definitions::GetDistrictDefinitions().Find(static_cast<uint>(neighbor->GetCityAttributes().GetDistrictType()));
+            if (pDistrictDef && !natureOnly) {
+                const GameCore::Definition::Adjacent_AppealYieldChangeReferenceCollection & kAdjacent_AppealYieldChanges =
+                    pDistrictDef->GetAdjacencyAppealYieldChanges();
+                const GameCore::City::Instance * const pkOwningCity =
+                    GameCore::City::CManager::GetCity(neighbor->GetCityAttributes().GetOwningCity());
+                if (pkOwningCity && pkOwningCity->GetOwner() == pkPlot->GetOwner()) {
+                    for (const GameCore::Definition::Adjacent_AppealYieldChange * appealYield : kAdjacent_AppealYieldChanges) {
+                        const GameCore::Definition::Yield * pYield = appealYield->GetYieldReference();
+                        if (pYield && pYield->GetCollectionIndex() == static_cast<uint>(eYield)) {
+                            if (pkPlot->GetImprovementType() == GameCore::ImprovementTypes::NO_IMPROVEMENT || !appealYield->IsUnimproved()) {
+                                const GameCore::Definition::Building * pReqBuilding =
+                                    GameCore::Definitions::GetBuildingDefinitions().Find(appealYield->GetBuildingTypeHash());
+                                if (pReqBuilding) {
+                                    if (pkOwningCity->GetBuildings().GetBuildingLocation(
+                                            static_cast<GameCore::BuildingTypes>(pReqBuilding->GetCollectionIndex()))
+                                            != neighbor->GetIndex()
+                                        || pkOwningCity->GetBuildings().IsPillaged(
+                                            static_cast<GameCore::BuildingTypes>(pReqBuilding->GetCollectionIndex()))) {
+                                        continue;
+                                    }
+                                }
+                                const int iAppeal = pkPlot->GetAppeal();
+                                if (iAppeal >= appealYield->GetMinimumValue()
+                                    && iAppeal <= appealYield->GetMaximumValue()) {
+                                    iYield += appealYield->GetYieldChange();
+                                }
+                            }
                         }
-                    }
-                    const int iAppeal = pkPlot->GetAppeal();
-                    if (iAppeal >= appealYield->GetMinimumValue()
-                        && iAppeal <= appealYield->GetMaximumValue()) {
-                        iYield += appealYield->GetYieldChange();
                     }
                 }
             }

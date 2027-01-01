@@ -1108,15 +1108,15 @@ void Graph::RemoveRoutesByPlayer(PlayerTypes player, CityRouteInfoArray & remove
         if (!edge->m_bHasActiveRoute.get()) continue;
         const auto& from = edge->m_kFromVertex.get();
         const auto& to = edge->m_kToVertex.get();
-        if (from.m_eType != Vertex::VertexTypes::VERTEX_CITY ||
-            to.m_eType != Vertex::VertexTypes::VERTEX_CITY) continue;
-        if (from.GetPlayer() != player && to.GetPlayer() != player) continue;
-        CityRouteInfo removed;
-        removed.m_kRoute = edge->m_kMostRecentRoute.get();
-        removed.m_kOriginCity = from.AsCityID();
-        removed.m_kDestinationCity = to.AsCityID();
-        removedRoutes.push_back(removed);
-        edge->RemoveCurrentRoute();
+        if (from.m_eType == Vertex::VertexTypes::VERTEX_CITY && to.m_eType == Vertex::VertexTypes::VERTEX_CITY) {
+            if (from.GetPlayer() != player && to.GetPlayer() != player) continue;
+            CityRouteInfo removed;
+            removed.m_kRoute = edge->m_kMostRecentRoute.get();
+            removed.m_kOriginCity = from.AsCityID();
+            removed.m_kDestinationCity = to.AsCityID();
+            removedRoutes.push_back(removed);
+            edge->RemoveCurrentRoute();
+        }
     }
 }
 

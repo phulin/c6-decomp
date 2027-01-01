@@ -814,40 +814,37 @@ void Manager::Reset() {
 void Manager::AddTurnVisibility(GameCore::Game::Gossip::TurnVisibility kTurnRecord) {
     const auto & kSources = GameCore::Definitions::GetDiplomaticVisibilitySourceDefinitions();
     const auto & mostRecent = GetMostRecent(kTurnRecord.GetViewingPlayer(), kTurnRecord.GetViewedPlayer());
-    if (mostRecent.GetSource() == kTurnRecord.GetSource() &&
-        mostRecent.GetVisibility() == kTurnRecord.GetVisibility()) {
-        return;
-    }
-
-    int iNameIndex;
-    if (kTurnRecord.GetSource() != static_cast<GameCore::DiplomaticVisibilitySources>(-1) &&
-        kSources.At(static_cast<unsigned>(kTurnRecord.GetSource()))->IsSpy()) {
-        iNameIndex = GameCore::Context::Globals::GetPlayer(kTurnRecord.GetViewingPlayer())
-            .GetEspionage().GetSpyNameIndex(kTurnRecord.GetViewedPlayer());
-        kTurnRecord.SetSourceNameIndex(iNameIndex);
-    } else {
-        GameCore::DiplomaticSourceTypes eNameType = static_cast<GameCore::DiplomaticSourceTypes>(0);
-        if (kTurnRecord.GetSource() != static_cast<GameCore::DiplomaticVisibilitySources>(-1)) {
-            if (kSources.At(static_cast<unsigned>(kTurnRecord.GetSource()))->GetPrereqTechReference() ||
-                kSources.At(static_cast<unsigned>(kTurnRecord.GetSource()))->GetTraitReference()) {
-                auto aList = GameCore::Context::Globals::GetPlayer(kTurnRecord.GetViewingPlayer())
-                    .GetDiplomacy().GetDynamicVisibility(kTurnRecord.GetSource());
-                for (auto & kItem : aList) {
-                    if (kItem.m_eSource == kTurnRecord.GetSource()) {
-                        eNameType = kItem.m_eSourceType;
+    if (mostRecent.GetSource() != kTurnRecord.GetSource() || mostRecent.GetVisibility() != kTurnRecord.GetVisibility()) {
+        int iNameIndex;
+        if (kTurnRecord.GetSource() != static_cast<GameCore::DiplomaticVisibilitySources>(-1) &&
+            kSources.At(static_cast<unsigned>(kTurnRecord.GetSource()))->IsSpy()) {
+            iNameIndex = GameCore::Context::Globals::GetPlayer(kTurnRecord.GetViewingPlayer())
+                .GetEspionage().GetSpyNameIndex(kTurnRecord.GetViewedPlayer());
+            kTurnRecord.SetSourceNameIndex(iNameIndex);
+        } else {
+            GameCore::DiplomaticSourceTypes eNameType = static_cast<GameCore::DiplomaticSourceTypes>(0);
+            if (kTurnRecord.GetSource() != static_cast<GameCore::DiplomaticVisibilitySources>(-1)) {
+                if (kSources.At(static_cast<unsigned>(kTurnRecord.GetSource()))->GetPrereqTechReference() ||
+                    kSources.At(static_cast<unsigned>(kTurnRecord.GetSource()))->GetTraitReference()) {
+                    auto aList = GameCore::Context::Globals::GetPlayer(kTurnRecord.GetViewingPlayer())
+                        .GetDiplomacy().GetDynamicVisibility(kTurnRecord.GetSource());
+                    for (auto & kItem : aList) {
+                        if (kItem.m_eSource == kTurnRecord.GetSource()) {
+                            eNameType = kItem.m_eSourceType;
+                        }
                     }
                 }
             }
+            iNameIndex = ChooseNewSource(kTurnRecord.GetViewingPlayer(), eNameType);
         }
-        iNameIndex = ChooseNewSource(kTurnRecord.GetViewingPlayer(), eNameType);
+        if (kTurnRecord.GetVisibility() >= 1) {
+            kTurnRecord.SetSourceNameIndex(iNameIndex);
+        }
+        m_turnVisibilities.edit().push_back(kTurnRecord);
+        GameCore::Context::Globals::GetGame()->GetSignals().OnDiplomaticVisibilityChanged.Dispatch(
+            &GameCore::Player::Manager::GetInstance().GetPlayer(kTurnRecord.GetViewingPlayer()),
+            &GameCore::Player::Manager::GetInstance().GetPlayer(kTurnRecord.GetViewedPlayer()));
     }
-    if (kTurnRecord.GetVisibility() >= 1) {
-        kTurnRecord.SetSourceNameIndex(iNameIndex);
-    }
-    m_turnVisibilities.edit().push_back(kTurnRecord);
-    GameCore::Context::Globals::GetGame()->GetSignals().OnDiplomaticVisibilityChanged.Dispatch(
-        &GameCore::Player::Manager::GetInstance().GetPlayer(kTurnRecord.GetViewingPlayer()),
-        &GameCore::Player::Manager::GetInstance().GetPlayer(kTurnRecord.GetViewedPlayer()));
 }
 
 // Linux XP2 RVA 0x29b1e10

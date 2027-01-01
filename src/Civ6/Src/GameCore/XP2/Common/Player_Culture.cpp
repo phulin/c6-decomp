@@ -1892,10 +1892,11 @@ void Culture::BuildSlots(GameCore::GovernmentTypes eGovernment) {
     }
     const GovernmentTypeSlotModifier* itr = m_aGovernmentTypeModifiedSlots.get().begin();
     for (; itr != m_aGovernmentTypeModifiedSlots.get().end(); ++itr) {
-        if (GetCurrentGovernment() != itr->m_eGovernmentType) continue;
-        for (int i = 0; i < std::abs(itr->m_iDelta); ++i) {
-            if (itr->m_iDelta > 0) addActiveSlot(itr->m_eSlotType);
-            else if (itr->m_iDelta < 0) removeActiveSlot(itr->m_eSlotType);
+        if (GetCurrentGovernment() == itr->m_eGovernmentType) {
+            for (int i = 0; i < std::abs(itr->m_iDelta); ++i) {
+                if (itr->m_iDelta > 0) addActiveSlot(itr->m_eSlotType);
+                else if (itr->m_iDelta < 0) removeActiveSlot(itr->m_eSlotType);
+            }
         }
     }
 
@@ -1907,10 +1908,11 @@ void Culture::BuildSlots(GameCore::GovernmentTypes eGovernment) {
             ::Types::LinearAlloc::Default<1, 0> > pToRemove;
         static_cast<void>(pToRemove);
         for (uint iSlot = static_cast<uint>(m_aActivePolicies.get().size()); iSlot-- > 0;) {
-            if (m_aActivePolicies.edit()[iSlot].m_eSlotType != eReplacedSlot) continue;
-            m_aActivePolicies.edit().erase(m_aActivePolicies.edit().get_iterator(iSlot));
-            addActiveSlot(m_aReplacedSlots.get()[static_cast<size_t>(iI)].m_eAddedSlotType);
-            if (!m_aReplacedSlots.get()[static_cast<size_t>(iI)].m_bReplacesAll) break;
+            if (m_aActivePolicies.edit()[iSlot].m_eSlotType == eReplacedSlot) {
+                m_aActivePolicies.edit().erase(m_aActivePolicies.edit().get_iterator(iSlot));
+                addActiveSlot(m_aReplacedSlots.get()[static_cast<size_t>(iI)].m_eAddedSlotType);
+                if (!m_aReplacedSlots.get()[static_cast<size_t>(iI)].m_bReplacesAll) break;
+            }
         }
     }
 
@@ -2188,18 +2190,19 @@ bool Culture::CanPolicyBeSlotted(GameCore::PolicyTypes ePolicy,
     bool bExclusivePolicy = false;
     for (auto* const& exclusive : exclusives) {
         const auto policyHash = GameCore::Utilities::MakeHash(exclusive->GetPolicyType());
-        if (policy->GetTypeHash() != policyHash) continue;
-        bExclusivePolicy = true;
-        if (eGovernment != GameCore::GovernmentTypes(-1)) {
-            government = GameCore::Definitions::GetGovernmentDefinitions().Find(
-                static_cast<unsigned int>(eGovernment));
-        } else if (GetCurrentGovernment() != GameCore::GovernmentTypes(-1)) {
-            government = GameCore::Definitions::GetGovernmentDefinitions().Find(
-                static_cast<unsigned int>(GetCurrentGovernment()));
-        }
-        const auto governmentHash = GameCore::Utilities::MakeHash(exclusive->GetGovernmentType());
-        if (government && government->GetGovernmentTypeHash() == governmentHash) {
-            return true;
+        if (policy->GetTypeHash() == policyHash) {
+            bExclusivePolicy = true;
+            if (eGovernment != GameCore::GovernmentTypes(-1)) {
+                government = GameCore::Definitions::GetGovernmentDefinitions().Find(
+                    static_cast<unsigned int>(eGovernment));
+            } else if (GetCurrentGovernment() != GameCore::GovernmentTypes(-1)) {
+                government = GameCore::Definitions::GetGovernmentDefinitions().Find(
+                    static_cast<unsigned int>(GetCurrentGovernment()));
+            }
+            const auto governmentHash = GameCore::Utilities::MakeHash(exclusive->GetGovernmentType());
+            if (government && government->GetGovernmentTypeHash() == governmentHash) {
+                return true;
+            }
         }
     }
     if (bExclusivePolicy == true) {
@@ -2552,37 +2555,37 @@ bool Culture::HasCivic(CivicTypes eCivic) const {
 // Linux XP2 RVA 0x2a764b0
 void Culture::SetCivic(GameCore::CivicTypes eCivic, bool bValue) {
     const auto eCivicIndex = GameCore::Types::GetIndex(eCivic);
-    if (static_cast<unsigned int>(eCivicIndex) >= m_abHasCivic.get().size()) return;
+    if (static_cast<unsigned int>(eCivicIndex) < m_abHasCivic.get().size()) {
+        const bool bWasOwned = m_abHasCivic.get()[static_cast<size_t>(eCivicIndex)];
+        m_abHasCivic.edit()[static_cast<size_t>(eCivicIndex)] = bValue;
+        const auto& gameCulture = GameCore::Game::Culture::Get();
+        if (gameCulture.HasCivic(eCivicIndex) && bValue) {
+            if (bWasOwned) {
+                const auto* civic = GameCore::Definitions::GetCivicDefinitions().At(
+                    static_cast<unsigned int>(eCivicIndex));
+                if (civic && civic->IsRepeatable()) ++m_iNumCivicsRepeated;
+            }
 
-    const bool bWasOwned = m_abHasCivic.get()[static_cast<size_t>(eCivicIndex)];
-    m_abHasCivic.edit()[static_cast<size_t>(eCivicIndex)] = bValue;
-    const auto& gameCulture = GameCore::Game::Culture::Get();
-    if (gameCulture.HasCivic(eCivicIndex) && bValue) {
-        if (bWasOwned) {
-            const auto* civic = GameCore::Definitions::GetCivicDefinitions().At(
-                static_cast<unsigned int>(eCivicIndex));
-            if (civic && civic->IsRepeatable()) ++m_iNumCivicsRepeated;
-        }
+            EditPlayer().GetSignals().OnCivicCompleted.Dispatch(eCivicIndex);
+            EditPlayer().GetSignals().OnAiUnitEvent.Dispatch(GameCore::AI::AI_EVENT_GAIN_CIVIC, nullptr);
+            EditPlayer().EditUnits().RecomputeAllCosts();
+            EditPlayer().EditDistricts().RecomputeAllCosts();
 
-        EditPlayer().GetSignals().OnCivicCompleted.Dispatch(eCivicIndex);
-        EditPlayer().GetSignals().OnAiUnitEvent.Dispatch(GameCore::AI::AI_EVENT_GAIN_CIVIC, nullptr);
-        EditPlayer().EditUnits().RecomputeAllCosts();
-        EditPlayer().EditDistricts().RecomputeAllCosts();
-
-        const auto& aliveMajors = GameCore::Context::Globals::GetPlayerManager().EditAliveMajors();
-        for (GameCore::Player::Instance* const otherPlayer : aliveMajors) {
-            if (otherPlayer->GetID() != m_pPlayer->GetID()
-                && otherPlayer->GetTeam() == m_pPlayer->GetTeam()) {
-                if (!otherPlayer->GetCulture().HasBoostBeenTriggered(eCivicIndex)) {
-                    otherPlayer->EditCulture().TriggerBoost(eCivicIndex,
-                        static_cast<GameCore::BoostSource>(6));
+            const auto& aliveMajors = GameCore::Context::Globals::GetPlayerManager().EditAliveMajors();
+            for (GameCore::Player::Instance* const otherPlayer : aliveMajors) {
+                if (otherPlayer->GetID() != m_pPlayer->GetID()
+                    && otherPlayer->GetTeam() == m_pPlayer->GetTeam()) {
+                    if (!otherPlayer->GetCulture().HasBoostBeenTriggered(eCivicIndex)) {
+                        otherPlayer->EditCulture().TriggerBoost(eCivicIndex,
+                            static_cast<GameCore::BoostSource>(6));
+                    }
                 }
             }
-        }
 
-        GameCore::Game::Instance* pGame = GameCore::Context::Globals::GetGame();
-        auto& civicCulturevated = pGame->GetSignals().OnCivicCulturevated;
-        civicCulturevated.Dispatch(m_pPlayer.edit(), eCivicIndex);
+            GameCore::Game::Instance* pGame = GameCore::Context::Globals::GetGame();
+            auto& civicCulturevated = pGame->GetSignals().OnCivicCulturevated;
+            civicCulturevated.Dispatch(m_pPlayer.edit(), eCivicIndex);
+        }
     }
 }
 

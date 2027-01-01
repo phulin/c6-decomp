@@ -405,16 +405,16 @@ bool Route::Manager::ReadPortals(Serialization::IStream & loadFrom) {
     loadFrom >> uiHeight;
     loadFrom >> uiCount;
     m_kMapAreaPortals.Initialize(uiWidth, uiHeight);
-    if (!uiCount) return true;
-
-    m_kMapAreaPortals.Reserve(uiCount);
-    uint uiRecordVersion;
-    loadFrom >> uiRecordVersion;
-    for (uint i = 0; i < uiCount; ++i) {
-        GameCore::Map::Route::Portal::AreaInstance kPortal;
-        kPortal.Read(loadFrom, uiRecordVersion);
-        auto * pkPortal = m_kMapAreaPortals.AddAt(kPortal.GetEntrancePlotIndex());
-        *pkPortal = std::move(kPortal);
+    if (uiCount) {
+        m_kMapAreaPortals.Reserve(uiCount);
+        uint uiRecordVersion;
+        loadFrom >> uiRecordVersion;
+        for (uint i = 0; i < uiCount; ++i) {
+            GameCore::Map::Route::Portal::AreaInstance kPortal;
+            kPortal.Read(loadFrom, uiRecordVersion);
+            auto * pkPortal = m_kMapAreaPortals.AddAt(kPortal.GetEntrancePlotIndex());
+            *pkPortal = std::move(kPortal);
+        }
     }
     return true;
 }

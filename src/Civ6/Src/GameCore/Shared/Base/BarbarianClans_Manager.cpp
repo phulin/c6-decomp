@@ -817,25 +817,26 @@ void GameCore::Barbarian::ClansManager::ClearCamp(
             GameCore::Reporting::Event::Type(0x45b517d6u, static_cast<uint>(GameCore::YIELD_FAITH)),
             pkUnit->GetComponentID(), pkUnit->GetLocation(), szString);
     }
-    if (!pkUnit) return;
-    const int iXP = GameCore::Unit::Commands::DisperseClan::GetDispersalXPReward();
-    if (iXP > 0 && pkUnit->GetExperience().CanEarnExperience(nullptr))
-        pkUnit->EditExperience().ChangeExperience(iXP);
-    const auto eModifiedGoody = kPlayer.GetModifiedGoody(ePlotImprovement);
-    if (int(eModifiedGoody) != -1) {
-        const auto* pkGoodyInfo = GameCore::Definitions::GetImprovementDefinitions().At(
-            static_cast<uint>(eModifiedGoody));
-        if (pkGoodyInfo->IsGoody())
-            kPlayer.EditGoodyHut().ApplyGoodyHut(pkUnit, pkCampPlot, eModifiedGoody);
-    }
-    const int iHealing = kPlayer.GetHealingFromDispersal();
-    if (iHealing > 0) {
-        pkUnit->ChangeDamage(-iHealing);
-        auto szString = Localization::Lookup("LOC_BARB_CAMP_DISPERSAL_DESCRIPTION_HEALING");
-        szString << iHealing;
-        GameCore::Reporting::Event::Send(
-            GameCore::Reporting::Event::Type(0x45b517d6u, static_cast<uint>(GameCore::YIELD_FAITH)),
-            pkUnit->GetComponentID(), pkUnit->GetLocation(), szString);
+    if (pkUnit) {
+        const int iXP = GameCore::Unit::Commands::DisperseClan::GetDispersalXPReward();
+        if (iXP > 0 && pkUnit->GetExperience().CanEarnExperience(nullptr))
+            pkUnit->EditExperience().ChangeExperience(iXP);
+        const auto eModifiedGoody = kPlayer.GetModifiedGoody(ePlotImprovement);
+        if (int(eModifiedGoody) != -1) {
+            const auto* pkGoodyInfo = GameCore::Definitions::GetImprovementDefinitions().At(
+                static_cast<uint>(eModifiedGoody));
+            if (pkGoodyInfo->IsGoody())
+                kPlayer.EditGoodyHut().ApplyGoodyHut(pkUnit, pkCampPlot, eModifiedGoody);
+        }
+        const int iHealing = kPlayer.GetHealingFromDispersal();
+        if (iHealing > 0) {
+            pkUnit->ChangeDamage(-iHealing);
+            auto szString = Localization::Lookup("LOC_BARB_CAMP_DISPERSAL_DESCRIPTION_HEALING");
+            szString << iHealing;
+            GameCore::Reporting::Event::Send(
+                GameCore::Reporting::Event::Type(0x45b517d6u, static_cast<uint>(GameCore::YIELD_FAITH)),
+                pkUnit->GetComponentID(), pkUnit->GetLocation(), szString);
+        }
     }
 }
 
@@ -949,14 +950,12 @@ bool GameCore::Barbarian::ClansManager::AttemptTribeClaimUniqueUnit(
     int iBestRangedStrength = 0;
     for (const auto* pkUnitInfo : kUnitInfos) {
         if (!pkUnitInfo) continue;
-        if (!m_pBarbarianManager->CanTribeTrainUnitNow(
-                pkTribe->GetTribeIndex(),
-                static_cast<GameCore::UnitTypes>(pkUnitInfo->GetCollectionIndex())))
-            continue;
-        if (iBestMeleeStrength <= pkUnitInfo->GetCombat())
-            iBestMeleeStrength = pkUnitInfo->GetCombat();
-        if (iBestRangedStrength <= pkUnitInfo->GetRangedCombat())
-            iBestRangedStrength = pkUnitInfo->GetRangedCombat();
+        if (m_pBarbarianManager->CanTribeTrainUnitNow( pkTribe->GetTribeIndex(), static_cast<GameCore::UnitTypes>(pkUnitInfo->GetCollectionIndex()))) {
+            if (iBestMeleeStrength <= pkUnitInfo->GetCombat())
+                iBestMeleeStrength = pkUnitInfo->GetCombat();
+            if (iBestRangedStrength <= pkUnitInfo->GetRangedCombat())
+                iBestRangedStrength = pkUnitInfo->GetRangedCombat();
+        }
     }
     if (iBestMeleeStrength <= 0) return false;
     if (iBestRangedStrength <= 0) return false;

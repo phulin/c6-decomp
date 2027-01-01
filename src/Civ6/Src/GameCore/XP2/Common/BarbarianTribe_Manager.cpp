@@ -1065,37 +1065,37 @@ bool Manager::CreateTribeUnits(int tribe, const char * tag, int number, int plot
 // Linux XP2 RVA 0x2830c30
 bool Manager::StartOperationWithCityTarget(int tribe, const char* operationName,
                                             PlayerTypes cityOwner, IDType cityIdNum) {
-    if (tribe < 0 || tribe >= int(m_tribes->size())) return false;
+    if (tribe >= 0 && tribe < int(m_tribes->size())) {
+        const Player::CityID cityId(cityOwner, cityIdNum);
+        const City::Instance* const city = City::CManager::GetCity(cityId);
+        if (city) {
+            auto& militaryAi = m_player->GetMilitaryAI();
+            const unsigned int opHash = Utilities::MakeHash(operationName);
+            AI::Operation::Operation* op = militaryAi.StartMilitaryOperation(opHash, city->GetLocation(), true);
+            if (!op && !militaryAi.HasAnalyzedForces()) {
+                militaryAi.EvaluateNewOps();
+                Context::Globals::GetGame()->GetGlobalAi().WaitForJobs();
+                op = militaryAi.StartMilitaryOperation(opHash, city->GetLocation(), true);
+            }
+            if (!op) return false;
 
-    const Player::CityID cityId(cityOwner, cityIdNum);
-    const City::Instance* const city = City::CManager::GetCity(cityId);
-    if (city) {
-        auto& militaryAi = m_player->GetMilitaryAI();
-        const unsigned int opHash = Utilities::MakeHash(operationName);
-        AI::Operation::Operation* op = militaryAi.StartMilitaryOperation(opHash, city->GetLocation(), true);
-        if (!op && !militaryAi.HasAnalyzedForces()) {
-            militaryAi.EvaluateNewOps();
-            Context::Globals::GetGame()->GetGlobalAi().WaitForJobs();
-            op = militaryAi.StartMilitaryOperation(opHash, city->GetLocation(), true);
+            PlotCoord tribeLocation = m_tribes.get()[tribe].m_campLocation;
+            op->SetTargetAndRallyPoints(city->GetLocation(), tribeLocation);
+            op->SetEnemyPlayer(city->GetOwner());
+            auto* tree = m_player->GetBehaviorTreeManager().FindById(op->GetTreeManagerId());
+            if (tree) {
+                const auto& opponent = Player::Manager::GetInstance().GetPlayer(city->GetOwner());
+                AI::GameModifierAnalysis trigger;
+                trigger.City = city;
+                trigger.Count = tribe;
+                trigger.Handicap = opponent.IsHuman() ? opponent.GetHandicap() : HandicapTypes(3);
+                tree->AssignTrigger(trigger);
+                ::String::Basic treeOwner;
+                treeOwner.Format("Tribe %d", tribe);
+                tree->ChangeOwnerName(treeOwner);
+            }
+            return true;
         }
-        if (!op) return false;
-
-        PlotCoord tribeLocation = m_tribes.get()[tribe].m_campLocation;
-        op->SetTargetAndRallyPoints(city->GetLocation(), tribeLocation);
-        op->SetEnemyPlayer(city->GetOwner());
-        auto* tree = m_player->GetBehaviorTreeManager().FindById(op->GetTreeManagerId());
-        if (tree) {
-            const auto& opponent = Player::Manager::GetInstance().GetPlayer(city->GetOwner());
-            AI::GameModifierAnalysis trigger;
-            trigger.City = city;
-            trigger.Count = tribe;
-            trigger.Handicap = opponent.IsHuman() ? opponent.GetHandicap() : HandicapTypes(3);
-            tree->AssignTrigger(trigger);
-            ::String::Basic treeOwner;
-            treeOwner.Format("Tribe %d", tribe);
-            tree->ChangeOwnerName(treeOwner);
-        }
-        return true;
     }
     return false;
 }
@@ -1182,8 +1182,8 @@ void Manager::OnImprovementCreated(Map::Plot::Instance* plot,
     BarbarianTribeTypes tribeType = BarbarianTribeTypes(-1);
     bool allowDuplicate = true;
     if (m_kClansManager.get().IsActive()) {
-        tribeType = m_kClansManager.get().SelectTribeTypeForPlot(plot);
         allowDuplicate = false;
+        tribeType = m_kClansManager.get().SelectTribeTypeForPlot(plot);
     }
     if (int(tribeType) == -1) {
         for (auto* const& tribe : Definitions::GetBarbarianTribeDefinitions()) {
@@ -1227,7 +1227,9 @@ void Manager::OnImprovementCreated(Map::Plot::Instance* plot,
         m_tribes.edit().push_back();
         m_tribes.edit().back().Initialize(m_player, index, newTribe, plot->GetLocation());
         auto* pkNewTribe = &m_tribes.edit()[index];
-        Context::Globals::GetGame()->GetSignals().OnBarbarianTribeCreated.Dispatch(pkNewTribe);
+        if (pkNewTribe) {
+            Context::Globals::GetGame()->GetSignals().OnBarbarianTribeCreated.Dispatch(pkNewTribe);
+        }
     } else {
         m_managingCampsDirectly = true;
         Context::Globals::EditMap()->GetImprovementBuilder().SetImprovementType(

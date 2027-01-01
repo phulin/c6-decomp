@@ -1290,15 +1290,16 @@ void Resources::IncrementAccumulatedResources() {
     const auto & kResources = GameCore::Definitions::GetResourceDefinitions();
     for (auto * kRes : kResources) {
         const auto * const pkConsumption = GameCore::Definitions::GetResource_ConsumptionDefinitions().Find(kRes->GetTypeHash());
-        if (pkConsumption == nullptr || !pkConsumption->IsAccumulate()) continue;
-        const ResourceTypes eResource = static_cast<ResourceTypes>(kRes->GetCollectionIndex());
-        (void)IsObsolete(eResource);
-        if (GetResourceImportedExtracted(eResource) > 0)
-            ChangeResourceAmount(eResource, ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED,
-                GetResourceImportedExtracted(eResource));
-        if (GetFreeResourcesExtracted(eResource) > 0)
-            ChangeResourceAmount(eResource, ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED,
-                GetFreeResourcesExtracted(eResource));
+        if (pkConsumption != nullptr && pkConsumption->IsAccumulate()) {
+            const ResourceTypes eResource = static_cast<ResourceTypes>(kRes->GetCollectionIndex());
+            (void)IsObsolete(eResource);
+            if (GetResourceImportedExtracted(eResource) > 0)
+                ChangeResourceAmount(eResource, ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED,
+                    GetResourceImportedExtracted(eResource));
+            if (GetFreeResourcesExtracted(eResource) > 0)
+                ChangeResourceAmount(eResource, ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED,
+                    GetFreeResourcesExtracted(eResource));
+        }
     }
 
     GameCore::Player::Cities & kPlayerCities = m_pPlayer->EditCities();
@@ -1310,78 +1311,82 @@ void Resources::IncrementAccumulatedResources() {
         kMapCityPlots.GetPurchasedPlots(kCityID, kPlots);
         for (const int iPlot : kPlots) {
             const GameCore::Map::Plot::Instance * const pkPlot = kMap.GetPlot(iPlot);
-            if (!pkPlot) continue;
-            const ResourceTypes eResource = GetVisibleResource(pkPlot->GetResourceType());
-            if (eResource == ResourceTypes(-1)) continue;
-            const GameCore::Definition::Resource * const resourceInfo =
-                GameCore::Definitions::GetResourceDefinitions().Find(static_cast<uint>(eResource));
-            // XP2 reads the visible resource definition before checking its pointer.
-            const auto & kConsumptionDefinitions = GameCore::Definitions::GetResource_ConsumptionDefinitions();
-            const auto pkConsumption = kConsumptionDefinitions.Find(resourceInfo->GetTypeHash());
-            if (!resourceInfo || !pkConsumption || IsObsolete(eResource)) continue;
-            if (!pkConsumption->IsAccumulate()) continue;
+            if (pkPlot) {
+                const ResourceTypes eResource = GetVisibleResource(pkPlot->GetResourceType());
+                if (eResource == ResourceTypes(-1)) continue;
+                const GameCore::Definition::Resource * const resourceInfo =
+                    GameCore::Definitions::GetResourceDefinitions().Find(static_cast<uint>(eResource));
+                // XP2 reads the visible resource definition before checking its pointer.
+                const auto & kConsumptionDefinitions = GameCore::Definitions::GetResource_ConsumptionDefinitions();
+                const auto pkConsumption = kConsumptionDefinitions.Find(resourceInfo->GetTypeHash());
+                if (!resourceInfo || !pkConsumption || IsObsolete(eResource)) continue;
+                if (pkConsumption->IsAccumulate()) {
+                    int iExtractionRate = pkConsumption->GetBaseExtractionRate();
+                    bool bCanExtractResource = false;
+                    const ImprovementTypes eImprovement = pkPlot->GetImprovementType();
+                    if (eImprovement != ImprovementTypes(-1) && !pkPlot->IsImprovementPillaged()) {
+                        const GameCore::Definition::Improvement * const improvementInfo =
+                            GameCore::Definitions::GetImprovementDefinitions().Find(static_cast<uint>(eImprovement));
+                        if (improvementInfo != nullptr) {
+                            const auto & kValidResources = improvementInfo->GetValidResources();
+                            for (const auto& pResource : kValidResources) {
+                                if (pResource != nullptr) {
+                                    const auto * const pResourceRef = pResource->GetResourceReference();
+                                    if (pResourceRef && pResourceRef->GetResourceTypeHash() == resourceInfo->GetResourceTypeHash())
+                                        bCanExtractResource = true;
+                                }
+                            }
+                        }
+                    }
+                    if (!bCanExtractResource) {
+                        const GameCore::District::Instance * const pkDistrict =
+                            it->GetDistricts().GetDistrictAt(pkPlot->GetIndex());
+                        if (pkDistrict != nullptr && !pkDistrict->IsPillaged()) bCanExtractResource = true;
+                    }
+                    if (bCanExtractResource) {
+                        iExtractionRate += pkConsumption->GetImprovedExtractionRate();
+                        int iPlayerExtraAccumulation = GetExtraAccumulationModifier(eResource);
+                        if (iPlayerExtraAccumulation < 0) iPlayerExtraAccumulation = 0;
+                        iExtractionRate += iPlayerExtraAccumulation;
 
-            int iExtractionRate = pkConsumption->GetBaseExtractionRate();
-            bool bCanExtractResource = false;
-            const ImprovementTypes eImprovement = pkPlot->GetImprovementType();
-            if (eImprovement != ImprovementTypes(-1) && !pkPlot->IsImprovementPillaged()) {
-                const GameCore::Definition::Improvement * const improvementInfo =
-                    GameCore::Definitions::GetImprovementDefinitions().Find(static_cast<uint>(eImprovement));
-                if (improvementInfo != nullptr) {
-                    const auto & kValidResources = improvementInfo->GetValidResources();
-                    for (const auto& pResource : kValidResources) {
-                        if (pResource == nullptr) continue;
-                        const auto * const pResourceRef = pResource->GetResourceReference();
-                        if (pResourceRef && pResourceRef->GetResourceTypeHash() == resourceInfo->GetResourceTypeHash())
-                            bCanExtractResource = true;
+                        if (it->GetResources().GetExtraAccumulationModifier() > 0)
+                            iExtractionRate += it->GetResources().GetExtraAccumulationModifier();
+                        if (it->GetResources().GetExtraAccumulationSpecificResourceModifier(eResource) > 0)
+                            iExtractionRate += it->GetResources().GetExtraAccumulationSpecificResourceModifier(eResource);
+                        if (it->GetResources().GetExtraAccumulationForStrategicDiversityModifier() > 0) {
+                            const auto & kResources = GameCore::Definitions::GetResourceDefinitions();
+                            for (auto * kRes : kResources) {
+                                const auto * const pkConsumption =
+                                    GameCore::Definitions::GetResource_ConsumptionDefinitions().Find(kRes->GetTypeHash());
+                                if (pkConsumption != nullptr && pkConsumption->IsAccumulate()) {
+                                    const ResourceTypes eResource = static_cast<ResourceTypes>(kRes->GetCollectionIndex());
+                                    if (it->GetResources().CountLocalResourceTypes(eResource, true) > 0)
+                                        iExtractionRate += it->GetResources().GetExtraAccumulationForStrategicDiversityModifier();
+                                }
+                            }
+                        }
+                    }
+
+                    const GameCore::TerrainTypes eTerrainType = pkPlot->GetTerrainType();
+                    int iTerrainExtraction = 1;
+                    if (eTerrainType != GameCore::TerrainTypes(-1)) {
+                        const GameCore::Player::CityID kOwningCityID = pkPlot->GetCityAttributes().GetOwningCity();
+                        const GameCore::City::Instance * const pkOwningCity = GameCore::City::CManager::GetCity(kOwningCityID);
+                        if (pkOwningCity != nullptr)
+                            iTerrainExtraction = pkOwningCity->GetResources().GetExtraAccumulationTerrainModifier(eTerrainType);
+                        if (iTerrainExtraction > 0) {
+                            const FixedPoint xExtractionRate =
+                                FixedPoint(iExtractionRate) * FixedPoint(100 + iTerrainExtraction) / FixedPoint(100);
+                            iExtractionRate = xExtractionRate.Ceil();
+                        }
+                    }
+                    if (iExtractionRate != 0) {
+                        ChangeResourceAmount(eResource, ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, iExtractionRate);
+                        ChangeAccumulatedResourcesPerTurn(eResource, iExtractionRate);
+                        eSendResource = eResource;
                     }
                 }
             }
-            if (!bCanExtractResource) {
-                const GameCore::District::Instance * const pkDistrict =
-                    it->GetDistricts().GetDistrictAt(pkPlot->GetIndex());
-                if (pkDistrict != nullptr && !pkDistrict->IsPillaged()) bCanExtractResource = true;
-            }
-            if (bCanExtractResource) {
-                iExtractionRate += pkConsumption->GetImprovedExtractionRate();
-                int iPlayerExtraAccumulation = GetExtraAccumulationModifier(eResource);
-                if (iPlayerExtraAccumulation < 0) iPlayerExtraAccumulation = 0;
-                iExtractionRate += iPlayerExtraAccumulation;
-
-                if (it->GetResources().GetExtraAccumulationModifier() > 0)
-                    iExtractionRate += it->GetResources().GetExtraAccumulationModifier();
-                if (it->GetResources().GetExtraAccumulationSpecificResourceModifier(eResource) > 0)
-                    iExtractionRate += it->GetResources().GetExtraAccumulationSpecificResourceModifier(eResource);
-                if (it->GetResources().GetExtraAccumulationForStrategicDiversityModifier() > 0) {
-                    const auto & kResources = GameCore::Definitions::GetResourceDefinitions();
-                    for (auto * kRes : kResources) {
-                        const auto * const pkConsumption =
-                            GameCore::Definitions::GetResource_ConsumptionDefinitions().Find(kRes->GetTypeHash());
-                        if (pkConsumption == nullptr || !pkConsumption->IsAccumulate()) continue;
-                        const ResourceTypes eResource = static_cast<ResourceTypes>(kRes->GetCollectionIndex());
-                        if (it->GetResources().CountLocalResourceTypes(eResource, true) > 0)
-                            iExtractionRate += it->GetResources().GetExtraAccumulationForStrategicDiversityModifier();
-                    }
-                }
-            }
-
-            const GameCore::TerrainTypes eTerrainType = pkPlot->GetTerrainType();
-            int iTerrainExtraction = 1;
-            if (eTerrainType != GameCore::TerrainTypes(-1)) {
-                const GameCore::Player::CityID kOwningCityID = pkPlot->GetCityAttributes().GetOwningCity();
-                const GameCore::City::Instance * const pkOwningCity = GameCore::City::CManager::GetCity(kOwningCityID);
-                if (pkOwningCity != nullptr)
-                    iTerrainExtraction = pkOwningCity->GetResources().GetExtraAccumulationTerrainModifier(eTerrainType);
-                if (iTerrainExtraction > 0) {
-                    const FixedPoint xExtractionRate =
-                        FixedPoint(iExtractionRate) * FixedPoint(100 + iTerrainExtraction) / FixedPoint(100);
-                    iExtractionRate = xExtractionRate.Ceil();
-                }
-            }
-            if (iExtractionRate == 0) continue;
-            ChangeResourceAmount(eResource, ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, iExtractionRate);
-            ChangeAccumulatedResourcesPerTurn(eResource, iExtractionRate);
-            eSendResource = eResource;
         }
     }
     GameCore::Reporting::Event::EndBlock(0x1153df52u);

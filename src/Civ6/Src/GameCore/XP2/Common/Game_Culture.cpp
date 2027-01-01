@@ -1074,71 +1074,73 @@ GreatWorkTypes Culture::AddRelic(City::Instance * pkCity, BuildingTypes eBuildin
         aRelics.push_back(static_cast<int>(pWork->GetCollectionIndex()), 1);
     }
 
-    if (aRelics.size() <= 0) return static_cast<GreatWorkTypes>(-1);
-    int iChoice = aRelics.ChooseAtRandom(&fcn, "Choosing a Relic");
+    if (aRelics.size() > 0) {
+        int iChoice = aRelics.ChooseAtRandom(&fcn, "Choosing a Relic");
 
-    const GreatWorkTypes eGreatWork = static_cast<GreatWorkTypes>(iChoice);
-    String::Basic sString;
-    switch (eRelicSource) {
-    case RelicSource::RELIC_SOURCE_RELIGIOUS_UNIT:
-        sString = "LOC_RELIGION_MARTYRED_APOSTLE";
-        break;
-    case RelicSource::RELIC_SOURCE_TRIBAL_VILLAGE:
-        sString = "LOC_RELIC_TRIBAL_VILLAGE";
-        break;
-    case RelicSource::RELIC_SOURCE_CITY_STATE:
-        sString = "LOC_RELIC_CITY_STATE";
-        break;
-    case RelicSource::RELIC_SOURCE_NATURAL_WONDER:
-        sString = "LOC_NATURAL_WONDER_NAME";
-        break;
-    case RelicSource::RELIC_SOURCE_GOVERNOR: {
-        const Definition::GreatWork * const greatWorkInfo =
-            Definitions::GetGreatWorkDefinitions().At(static_cast<uint>(eGreatWork));
-        if (greatWorkInfo) {
-            sString = "LOC_RELIC_GOVERNOR";
-            const Definition::GreatWork_MODE * const greatWorksMODEdef =
-                greatWorksMODE.Find(greatWorkInfo->GetGreatWorkTypeHash());
-            if (greatWorksMODEdef) {
-                const Definition::Governor * const kGovernor = Definitions::GetGovernorDefinitions().Find(
-                    greatWorksMODEdef->GetRequiredGovernorHash());
-                sString = kGovernor->GetName();
+        const GreatWorkTypes eGreatWork = static_cast<GreatWorkTypes>(iChoice);
+        String::Basic sString;
+        switch (eRelicSource) {
+        case RelicSource::RELIC_SOURCE_RELIGIOUS_UNIT:
+            sString = "LOC_RELIGION_MARTYRED_APOSTLE";
+            break;
+        case RelicSource::RELIC_SOURCE_TRIBAL_VILLAGE:
+            sString = "LOC_RELIC_TRIBAL_VILLAGE";
+            break;
+        case RelicSource::RELIC_SOURCE_CITY_STATE:
+            sString = "LOC_RELIC_CITY_STATE";
+            break;
+        case RelicSource::RELIC_SOURCE_NATURAL_WONDER:
+            sString = "LOC_NATURAL_WONDER_NAME";
+            break;
+        case RelicSource::RELIC_SOURCE_GOVERNOR: {
+            const Definition::GreatWork * const greatWorkInfo =
+                Definitions::GetGreatWorkDefinitions().At(static_cast<uint>(eGreatWork));
+            if (greatWorkInfo) {
+                sString = "LOC_RELIC_GOVERNOR";
+                const Definition::GreatWork_MODE * const greatWorksMODEdef =
+                    greatWorksMODE.Find(greatWorkInfo->GetGreatWorkTypeHash());
+                if (greatWorksMODEdef) {
+                    const Definition::Governor * const kGovernor = Definitions::GetGovernorDefinitions().Find(
+                        greatWorksMODEdef->GetRequiredGovernorHash());
+                    sString = kGovernor->GetName();
+                }
             }
+            break;
         }
-        break;
+        default:
+            break;
+        }
+
+        GreatWork kWork(eGreatWork, pkCity->GetOwner(), sString);
+        m_kGreatWorks.edit().push_back(kWork);
+        GreatWorkListIndex iIndex = static_cast<GreatWorkListIndex>(m_kGreatWorks.edit().size() - 1);
+        pkCity->EditBuildings().AddGreatWorkToSlot(iIndex, eBuilding, iSlot);
+        Game::Signals & gameSignals = Context::Globals::GetGame()->GetSignals();
+        gameSignals.OnRelicReceived.Dispatch(pkCity->GetOwner(), eGreatWork);
+
+        const Definition::GreatWorkCollection & kWorks = Definitions::GetGreatWorkDefinitions();
+        const auto & kBuildings = Definitions::GetBuildingDefinitions();
+        Data::TypedVariantVectorMap kVarMap;
+        kVarMap.SetVariant(0xa8154907, pkCity->GetLocation().x);
+        kVarMap.SetVariant(0xdf127991, pkCity->GetLocation().y);
+        kVarMap.SetVariant(0x7e902faf, static_cast<int>(eBuilding));
+        kVarMap.SetVariant(0x8f3d7aef, static_cast<int>(iIndex));
+
+        Localization::String szSummary;
+        szSummary = static_cast<const Localization::String &>(
+            Localization::Lookup("LOC_NOTIFICATION_RELIC_CREATED_SUMMARY"));
+        szSummary << kWorks.At(static_cast<uint>(eGreatWork))->GetName();
+        szSummary << kBuildings.At(static_cast<uint>(eBuilding))->GetName();
+        szSummary << pkCity->GetName();
+
+        Localization::String szMessage;
+        szMessage = static_cast<const Localization::String &>(
+            Localization::Lookup("LOC_NOTIFICATION_RELIC_CREATED_MESSAGE"));
+        Reporting::Notification::Send(pkCity->GetOwner(), 0xae278cfa,
+                                      szMessage, szSummary, kVarMap);
+        return eGreatWork;
     }
-    default:
-        break;
-    }
-
-    GreatWork kWork(eGreatWork, pkCity->GetOwner(), sString);
-    m_kGreatWorks.edit().push_back(kWork);
-    GreatWorkListIndex iIndex = static_cast<GreatWorkListIndex>(m_kGreatWorks.edit().size() - 1);
-    pkCity->EditBuildings().AddGreatWorkToSlot(iIndex, eBuilding, iSlot);
-    Game::Signals & gameSignals = Context::Globals::GetGame()->GetSignals();
-    gameSignals.OnRelicReceived.Dispatch(pkCity->GetOwner(), eGreatWork);
-
-    const Definition::GreatWorkCollection & kWorks = Definitions::GetGreatWorkDefinitions();
-    const auto & kBuildings = Definitions::GetBuildingDefinitions();
-    Data::TypedVariantVectorMap kVarMap;
-    kVarMap.SetVariant(0xa8154907, pkCity->GetLocation().x);
-    kVarMap.SetVariant(0xdf127991, pkCity->GetLocation().y);
-    kVarMap.SetVariant(0x7e902faf, static_cast<int>(eBuilding));
-    kVarMap.SetVariant(0x8f3d7aef, static_cast<int>(iIndex));
-
-    Localization::String szSummary;
-    szSummary = static_cast<const Localization::String &>(
-        Localization::Lookup("LOC_NOTIFICATION_RELIC_CREATED_SUMMARY"));
-    szSummary << kWorks.At(static_cast<uint>(eGreatWork))->GetName();
-    szSummary << kBuildings.At(static_cast<uint>(eBuilding))->GetName();
-    szSummary << pkCity->GetName();
-
-    Localization::String szMessage;
-    szMessage = static_cast<const Localization::String &>(
-        Localization::Lookup("LOC_NOTIFICATION_RELIC_CREATED_MESSAGE"));
-    Reporting::Notification::Send(pkCity->GetOwner(), 0xae278cfa,
-                                  szMessage, szSummary, kVarMap);
-    return eGreatWork;
+    return static_cast<GreatWorkTypes>(-1);
 }
 
 // Linux XP2 RVA 0x29790f0

@@ -1157,78 +1157,78 @@ void Manager::StartEmergency(PlayerTypes eTarget,
     auto* gameEffects = EditParent()->GetGameEffects();
     auto& requirementSystem = gameEffects->GetRequirementSystem();
     const char * targetRequirements = kEmergency->GetTargetRequirementSet();
-    if (!targetRequirements || !targetRequirements[0]) return;
+    if (targetRequirements && targetRequirements[0]) {
+        Instance temporary;
+        temporary.eTarget = eTarget;
+        temporary.eEmergencyType = static_cast<EmergencyTypes>(kEmergency->GetCollectionIndex());
+        FUNC(&temporary);
+        m_tempEmergencies.push_back(temporary);
 
-    Instance temporary;
-    temporary.eTarget = eTarget;
-    temporary.eEmergencyType = static_cast<EmergencyTypes>(kEmergency->GetCollectionIndex());
-    FUNC(&temporary);
-    m_tempEmergencies.push_back(temporary);
-
-    const auto emergencyObject = GameEffects::MakeObject(GameEffects::MakeEmergencyReference(
-        eTarget, static_cast<EmergencyTypes>(kEmergency->GetCollectionIndex()), -1));
-    const auto* const& targetPlayer = Context::Globals::GetPlayerManager().GetValidPlayer(eTarget);
-    const auto* xp2Definition = Definitions::GetEmergencyAlliance_XP2Definitions().Find(
-        kEmergency->GetEmergencyTypeHash());
-    if (targetPlayer && targetPlayer->IsMajor() && xp2Definition) {
-        const auto requirementSet = requirementSystem.GetRequirementSet(
-            emergencyObject, GameEffects::MakeObject(targetPlayer), targetRequirements);
-        if (requirementSet && requirementSet->IsMet()) {
-            ::Types::Vector<PlayerTypes, ::Types::LinearAlloc::Default<1, 0>> members;
-            const char* memberRequirements = kEmergency->GetMemberRequirementSet();
-            for (const auto& player : Context::Globals::GetPlayerManager().GetAliveMajors()) {
-                // Targeted definitions must provide resolvable member requirements.
-                const auto memberSet = requirementSystem.GetRequirementSet(
-                    emergencyObject, GameEffects::MakeObject(player), memberRequirements);
-                if (player->GetDiplomacy().HasMet(eTarget) && memberSet->IsMet()) {
-                    if (player->GetTeam() == targetPlayer->GetTeam() && xp2Definition->IsHostile())
-                        continue;
-                    members.push_back(player->GetID());
+        const auto emergencyObject = GameEffects::MakeObject(GameEffects::MakeEmergencyReference(
+            eTarget, static_cast<EmergencyTypes>(kEmergency->GetCollectionIndex()), -1));
+        const auto* const& targetPlayer = Context::Globals::GetPlayerManager().GetValidPlayer(eTarget);
+        const auto* xp2Definition = Definitions::GetEmergencyAlliance_XP2Definitions().Find(
+            kEmergency->GetEmergencyTypeHash());
+        if (targetPlayer && targetPlayer->IsMajor() && xp2Definition) {
+            const auto requirementSet = requirementSystem.GetRequirementSet(
+                emergencyObject, GameEffects::MakeObject(targetPlayer), targetRequirements);
+            if (requirementSet && requirementSet->IsMet()) {
+                ::Types::Vector<PlayerTypes, ::Types::LinearAlloc::Default<1, 0>> members;
+                const char* memberRequirements = kEmergency->GetMemberRequirementSet();
+                for (const auto& player : Context::Globals::GetPlayerManager().GetAliveMajors()) {
+                    // Targeted definitions must provide resolvable member requirements.
+                    const auto memberSet = requirementSystem.GetRequirementSet(
+                        emergencyObject, GameEffects::MakeObject(player), memberRequirements);
+                    if (player->GetDiplomacy().HasMet(eTarget) && memberSet->IsMet()) {
+                        if (player->GetTeam() == targetPlayer->GetTeam() && xp2Definition->IsHostile())
+                            continue;
+                        members.push_back(player->GetID());
+                    }
+                }
+                if (members.size() > 1) {
+                    const int currentTurn = GetParent()->GetCurrentGameTurn();
+                    Instance emergency;
+                    emergency.eTarget = eTarget;
+                    emergency.eEmergencyType = static_cast<EmergencyTypes>(kEmergency->GetCollectionIndex());
+                    emergency.m_Members = members;
+                    emergency.iStartingTurn = currentTurn;
+                    emergency.iEndingTurn = -1;
+                    emergency.bComplete = false;
+                    emergency.bExpired = false;
+                    emergency.bForceTargetWin = false;
+                    emergency.m_PlayerScores.resize(0x40, 0);
+                    FUNC(&emergency);
+                    m_Emergencies.push_back(emergency);
                 }
             }
-            if (members.size() > 1) {
-                const int currentTurn = GetParent()->GetCurrentGameTurn();
-                Instance emergency;
-                emergency.eTarget = eTarget;
-                emergency.eEmergencyType = static_cast<EmergencyTypes>(kEmergency->GetCollectionIndex());
-                emergency.m_Members = members;
-                emergency.iStartingTurn = currentTurn;
-                emergency.iEndingTurn = -1;
-                emergency.bComplete = false;
-                emergency.bExpired = false;
-                emergency.bForceTargetWin = false;
-                emergency.m_PlayerScores.resize(0x40, 0);
-                FUNC(&emergency);
-                m_Emergencies.push_back(emergency);
+        } else if (eTarget == static_cast<PlayerTypes>(-1)) {
+            const auto requirementSet = requirementSystem.GetRequirementSet(emergencyObject,
+                GameEffects::MakeGameObject(static_cast<GameEffects::GameSubType>(0), 0), targetRequirements);
+            if (requirementSet && requirementSet->IsMet()) {
+                ::Types::Vector<PlayerTypes, ::Types::LinearAlloc::Default<1, 0>> members;
+                // Global emergencies look up the member requirements but admit all living majors.
+                [[maybe_unused]] const char* memberRequirements = kEmergency->GetMemberRequirementSet();
+                for (const auto& player : Context::Globals::GetPlayerManager().GetAliveMajors())
+                    members.push_back(player->GetID());
+                if (members.size() > 1) {
+                    const int currentTurn = GetParent()->GetCurrentGameTurn();
+                    Instance emergency;
+                    emergency.eTarget = eTarget;
+                    emergency.eEmergencyType = static_cast<EmergencyTypes>(kEmergency->GetCollectionIndex());
+                    emergency.m_Members = members;
+                    emergency.iStartingTurn = currentTurn;
+                    emergency.iEndingTurn = -1;
+                    emergency.bComplete = false;
+                    emergency.bExpired = false;
+                    emergency.bForceTargetWin = false;
+                    emergency.m_PlayerScores.resize(0x40, 0);
+                    FUNC(&emergency);
+                    m_Emergencies.push_back(emergency);
+                }
             }
         }
-    } else if (eTarget == static_cast<PlayerTypes>(-1)) {
-        const auto requirementSet = requirementSystem.GetRequirementSet(emergencyObject,
-            GameEffects::MakeGameObject(static_cast<GameEffects::GameSubType>(0), 0), targetRequirements);
-        if (requirementSet && requirementSet->IsMet()) {
-            ::Types::Vector<PlayerTypes, ::Types::LinearAlloc::Default<1, 0>> members;
-            // Global emergencies look up the member requirements but admit all living majors.
-            [[maybe_unused]] const char* memberRequirements = kEmergency->GetMemberRequirementSet();
-            for (const auto& player : Context::Globals::GetPlayerManager().GetAliveMajors())
-                members.push_back(player->GetID());
-            if (members.size() > 1) {
-                const int currentTurn = GetParent()->GetCurrentGameTurn();
-                Instance emergency;
-                emergency.eTarget = eTarget;
-                emergency.eEmergencyType = static_cast<EmergencyTypes>(kEmergency->GetCollectionIndex());
-                emergency.m_Members = members;
-                emergency.iStartingTurn = currentTurn;
-                emergency.iEndingTurn = -1;
-                emergency.bComplete = false;
-                emergency.bExpired = false;
-                emergency.bForceTargetWin = false;
-                emergency.m_PlayerScores.resize(0x40, 0);
-                FUNC(&emergency);
-                m_Emergencies.push_back(emergency);
-            }
-        }
+        m_tempEmergencies.clear();
     }
-    m_tempEmergencies.clear();
 }
 
 // Linux XP2 RVA 0x292d280
@@ -1323,39 +1323,82 @@ void Manager::RemoveEmergency(Instance * pEmergency, bool bSuccess) {
     ApplyRewards(pEmergency, bSuccess);
     const auto * const & pDefinition = Definitions::GetEmergencyAllianceDefinitions().At(
         static_cast<uint>(pEmergency->eEmergencyType));
-    if (!pDefinition) return;
+    if (pDefinition) {
+        if (pDefinition->IsOpenBorders()) RemoveOpenBorders(pEmergency);
+        if (pDefinition->IsShareVis()) RemoveSharedVis(pEmergency);
+        MembersNeedToLookAtEmergency(pEmergency);
+        TargetNeedsToLookAtEmergency(pEmergency);
 
-    if (pDefinition->IsOpenBorders()) RemoveOpenBorders(pEmergency);
-    if (pDefinition->IsShareVis()) RemoveSharedVis(pEmergency);
-    MembersNeedToLookAtEmergency(pEmergency);
-    TargetNeedsToLookAtEmergency(pEmergency);
-
-    for (auto * pPlayer : Player::Manager::GetInstance().GetAliveMajors()) {
-        if (!pPlayer->IsHuman()) continue;
-        const auto * pEmergencyDefXP2 = Definitions::GetEmergencyAlliance_XP2Definitions().Find(
-            pDefinition->GetEmergencyTypeHash());
-        if (pEmergencyDefXP2 && !pEmergencyDefXP2->IsHostile()) {
-            Localization::String kMessage;
-            Localization::String kSummary;
-            kMessage = Localization::Lookup("LOC_NOTIFICATION_SCORED_COMPETITION_OVER_MESSAGE");
-            kSummary = Localization::Lookup("LOC_NOTIFICATION_SCORED_COMPETITION_OVER_SUMMARY");
-            kSummary << pDefinition->GetName();
-            Reporting::Notification::Send(pPlayer->GetID(), 0x61a7540c,
-                kMessage, kSummary,
-                Reporting::Value(0xf06a2af2, static_cast<int>(pEmergency->GetTarget())),
-                Reporting::Value(0x876d1a64, static_cast<int>(pEmergency->GetType())));
-        } else {
-            if (pPlayer->GetID() != pEmergency->GetTarget()) {
-                const bool bHasMetTarget = pPlayer->GetDiplomacy().HasMet(pEmergency->GetTarget());
-                if (bSuccess) {
-                    if (bHasMetTarget) {
+        for (auto * pPlayer : Player::Manager::GetInstance().GetAliveMajors()) {
+            if (!pPlayer->IsHuman()) continue;
+            const auto * pEmergencyDefXP2 = Definitions::GetEmergencyAlliance_XP2Definitions().Find(
+                pDefinition->GetEmergencyTypeHash());
+            if (pEmergencyDefXP2 && !pEmergencyDefXP2->IsHostile()) {
+                Localization::String kMessage;
+                Localization::String kSummary;
+                kMessage = Localization::Lookup("LOC_NOTIFICATION_SCORED_COMPETITION_OVER_MESSAGE");
+                kSummary = Localization::Lookup("LOC_NOTIFICATION_SCORED_COMPETITION_OVER_SUMMARY");
+                kSummary << pDefinition->GetName();
+                Reporting::Notification::Send(pPlayer->GetID(), 0x61a7540c,
+                    kMessage, kSummary,
+                    Reporting::Value(0xf06a2af2, static_cast<int>(pEmergency->GetTarget())),
+                    Reporting::Value(0x876d1a64, static_cast<int>(pEmergency->GetType())));
+            } else {
+                if (pPlayer->GetID() != pEmergency->GetTarget()) {
+                    const bool bHasMetTarget = pPlayer->GetDiplomacy().HasMet(pEmergency->GetTarget());
+                    if (bSuccess) {
+                        if (bHasMetTarget) {
+                            Data::TypedVariantVectorMap kDummyValues;
+                            Localization::String kMessage;
+                            Localization::String kSummary;
+                            kMessage = Localization::Lookup("LOC_NOTIFICATION_EMERGENCY_SUCCEEDED_MESSAGE");
+                            kSummary = Localization::Lookup("LOC_NOTIFICATION_EMERGENCY_SUCCEEDED_SUMMARY");
+                            kSummary << Player::Manager::GetInstance().GetValidPlayer(pEmergency->GetTarget())->GetName();
+                            Reporting::Notification::Send(pPlayer->GetID(), 0x2ddcd4d1,
+                                kMessage, kSummary,
+                                Reporting::Value(0xf06a2af2, static_cast<int>(pEmergency->GetTarget())),
+                                Reporting::Value(0x876d1a64, static_cast<int>(pEmergency->GetType())));
+                        } else {
+                            Data::TypedVariantVectorMap kDummyValues;
+                            Localization::String kMessage;
+                            Localization::String kSummary;
+                            kMessage = Localization::Lookup("LOC_NOTIFICATION_EMERGENCY_SUCCEEDED_MESSAGE");
+                            kSummary = Localization::Lookup("LOC_NOTIFICATION_EMERGENCY_SUCCEEDED_UNKNOWN_TARGET_SUMMARY");
+                            Reporting::Notification::Send(pPlayer->GetID(), 0x2ddcd4d1,
+                                kMessage, kSummary,
+                                Reporting::Value(0xf06a2af2, static_cast<int>(pEmergency->GetTarget())),
+                                Reporting::Value(0x876d1a64, static_cast<int>(pEmergency->GetType())));
+                        }
+                    } else if (bHasMetTarget) {
                         Data::TypedVariantVectorMap kDummyValues;
                         Localization::String kMessage;
                         Localization::String kSummary;
-                        kMessage = Localization::Lookup("LOC_NOTIFICATION_EMERGENCY_SUCCEEDED_MESSAGE");
-                        kSummary = Localization::Lookup("LOC_NOTIFICATION_EMERGENCY_SUCCEEDED_SUMMARY");
+                        kMessage = Localization::Lookup("LOC_NOTIFICATION_EMERGENCY_FAILED_MESSAGE");
+                        kSummary = Localization::Lookup("LOC_NOTIFICATION_EMERGENCY_FAILED_SUMMARY");
                         kSummary << Player::Manager::GetInstance().GetValidPlayer(pEmergency->GetTarget())->GetName();
-                        Reporting::Notification::Send(pPlayer->GetID(), 0x2ddcd4d1,
+                        Reporting::Notification::Send(pPlayer->GetID(), 0x72845674,
+                            kMessage, kSummary,
+                            Reporting::Value(0xf06a2af2, static_cast<int>(pEmergency->GetTarget())),
+                            Reporting::Value(0x876d1a64, static_cast<int>(pEmergency->GetType())));
+                    } else {
+                        Data::TypedVariantVectorMap kDummyValues;
+                        Localization::String kMessage;
+                        Localization::String kSummary;
+                        kMessage = Localization::Lookup("LOC_NOTIFICATION_EMERGENCY_FAILED_MESSAGE");
+                        kSummary = Localization::Lookup("LOC_NOTIFICATION_EMERGENCY_FAILED_UNKNOWN_TARGET_SUMMARY");
+                        Reporting::Notification::Send(pPlayer->GetID(), 0x72845674,
+                            kMessage, kSummary,
+                            Reporting::Value(0xf06a2af2, static_cast<int>(pEmergency->GetTarget())),
+                            Reporting::Value(0x876d1a64, static_cast<int>(pEmergency->GetType())));
+                    }
+                } else {
+                    if (!bSuccess) {
+                        Data::TypedVariantVectorMap kDummyValues;
+                        Localization::String kMessage;
+                        Localization::String kSummary;
+                        kMessage = Localization::Lookup("LOC_NOTIFICATION_EMERGENCY_FAILED_MESSAGE");
+                        kSummary = Localization::Lookup("LOC_NOTIFICATION_EMERGENCY_FAILED_TARGET_SUMMARY");
+                        Reporting::Notification::Send(pPlayer->GetID(), 0x9568b110,
                             kMessage, kSummary,
                             Reporting::Value(0xf06a2af2, static_cast<int>(pEmergency->GetTarget())),
                             Reporting::Value(0x876d1a64, static_cast<int>(pEmergency->GetType())));
@@ -1364,75 +1407,32 @@ void Manager::RemoveEmergency(Instance * pEmergency, bool bSuccess) {
                         Localization::String kMessage;
                         Localization::String kSummary;
                         kMessage = Localization::Lookup("LOC_NOTIFICATION_EMERGENCY_SUCCEEDED_MESSAGE");
-                        kSummary = Localization::Lookup("LOC_NOTIFICATION_EMERGENCY_SUCCEEDED_UNKNOWN_TARGET_SUMMARY");
-                        Reporting::Notification::Send(pPlayer->GetID(), 0x2ddcd4d1,
+                        kSummary = Localization::Lookup("LOC_NOTIFICATION_EMERGENCY_SUCCEEDED_TARGET_SUMMARY");
+                        Reporting::Notification::Send(pPlayer->GetID(), 0x488e63f4,
                             kMessage, kSummary,
                             Reporting::Value(0xf06a2af2, static_cast<int>(pEmergency->GetTarget())),
                             Reporting::Value(0x876d1a64, static_cast<int>(pEmergency->GetType())));
                     }
-                } else if (bHasMetTarget) {
-                    Data::TypedVariantVectorMap kDummyValues;
-                    Localization::String kMessage;
-                    Localization::String kSummary;
-                    kMessage = Localization::Lookup("LOC_NOTIFICATION_EMERGENCY_FAILED_MESSAGE");
-                    kSummary = Localization::Lookup("LOC_NOTIFICATION_EMERGENCY_FAILED_SUMMARY");
-                    kSummary << Player::Manager::GetInstance().GetValidPlayer(pEmergency->GetTarget())->GetName();
-                    Reporting::Notification::Send(pPlayer->GetID(), 0x72845674,
-                        kMessage, kSummary,
-                        Reporting::Value(0xf06a2af2, static_cast<int>(pEmergency->GetTarget())),
-                        Reporting::Value(0x876d1a64, static_cast<int>(pEmergency->GetType())));
-                } else {
-                    Data::TypedVariantVectorMap kDummyValues;
-                    Localization::String kMessage;
-                    Localization::String kSummary;
-                    kMessage = Localization::Lookup("LOC_NOTIFICATION_EMERGENCY_FAILED_MESSAGE");
-                    kSummary = Localization::Lookup("LOC_NOTIFICATION_EMERGENCY_FAILED_UNKNOWN_TARGET_SUMMARY");
-                    Reporting::Notification::Send(pPlayer->GetID(), 0x72845674,
-                        kMessage, kSummary,
-                        Reporting::Value(0xf06a2af2, static_cast<int>(pEmergency->GetTarget())),
-                        Reporting::Value(0x876d1a64, static_cast<int>(pEmergency->GetType())));
-                }
-            } else {
-                if (!bSuccess) {
-                    Data::TypedVariantVectorMap kDummyValues;
-                    Localization::String kMessage;
-                    Localization::String kSummary;
-                    kMessage = Localization::Lookup("LOC_NOTIFICATION_EMERGENCY_FAILED_MESSAGE");
-                    kSummary = Localization::Lookup("LOC_NOTIFICATION_EMERGENCY_FAILED_TARGET_SUMMARY");
-                    Reporting::Notification::Send(pPlayer->GetID(), 0x9568b110,
-                        kMessage, kSummary,
-                        Reporting::Value(0xf06a2af2, static_cast<int>(pEmergency->GetTarget())),
-                        Reporting::Value(0x876d1a64, static_cast<int>(pEmergency->GetType())));
-                } else {
-                    Data::TypedVariantVectorMap kDummyValues;
-                    Localization::String kMessage;
-                    Localization::String kSummary;
-                    kMessage = Localization::Lookup("LOC_NOTIFICATION_EMERGENCY_SUCCEEDED_MESSAGE");
-                    kSummary = Localization::Lookup("LOC_NOTIFICATION_EMERGENCY_SUCCEEDED_TARGET_SUMMARY");
-                    Reporting::Notification::Send(pPlayer->GetID(), 0x488e63f4,
-                        kMessage, kSummary,
-                        Reporting::Value(0xf06a2af2, static_cast<int>(pEmergency->GetTarget())),
-                        Reporting::Value(0x876d1a64, static_cast<int>(pEmergency->GetType())));
                 }
             }
         }
-    }
 
-    pEmergency->bComplete = true;
-    pEmergency->iEndingTurn = GetParent()->GetCurrentGameTurn() - 1;
-    EditParent()->GetSignals().OnEmergencyEnded.Dispatch(
-        pEmergency->eTarget, pEmergency->eEmergencyType, pEmergency->iStartingTurn);
-    for (const auto eMember : pEmergency->m_Members) {
-        const auto * pMember = Player::Manager::GetInstance().GetValidPlayer(eMember);
-        if (pMember && pMember->IsHuman() == true) {
-            m_EmergencySignals.push_front(static_cast<const EmergencySignal&>(EmergencySignal(eMember, pEmergency,
-                static_cast<Events::EventTypes>(0x697de853))));
+        pEmergency->bComplete = true;
+        pEmergency->iEndingTurn = GetParent()->GetCurrentGameTurn() - 1;
+        EditParent()->GetSignals().OnEmergencyEnded.Dispatch(
+            pEmergency->eTarget, pEmergency->eEmergencyType, pEmergency->iStartingTurn);
+        for (const auto eMember : pEmergency->m_Members) {
+            const auto * pMember = Player::Manager::GetInstance().GetValidPlayer(eMember);
+            if (pMember && pMember->IsHuman() == true) {
+                m_EmergencySignals.push_front(static_cast<const EmergencySignal&>(EmergencySignal(eMember, pEmergency,
+                    static_cast<Events::EventTypes>(0x697de853))));
+            }
         }
-    }
-    const auto * pTarget = Player::Manager::GetInstance().GetValidPlayer(pEmergency->eTarget);
-    if (pTarget && pTarget->IsHuman() == true) {
-        m_EmergencySignals.push_front(static_cast<const EmergencySignal&>(EmergencySignal(pEmergency->eTarget, pEmergency,
-            static_cast<Events::EventTypes>(0xe0e14d36))));
+        const auto * pTarget = Player::Manager::GetInstance().GetValidPlayer(pEmergency->eTarget);
+        if (pTarget && pTarget->IsHuman() == true) {
+            m_EmergencySignals.push_front(static_cast<const EmergencySignal&>(EmergencySignal(pEmergency->eTarget, pEmergency,
+                static_cast<Events::EventTypes>(0xe0e14d36))));
+        }
     }
 }
 

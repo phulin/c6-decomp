@@ -1473,12 +1473,13 @@ void Districts::SetCanEverZone() {
 
         const auto& exclusions = district->GetExclusionReference();
         for (const GameCore::Definition::ExcludedDistrict* const& exclusionTraitRefWeak : exclusions) {
-            if (!exclusionTraitRefWeak) continue;
-            const auto* exclusionTraitRef = exclusionTraitRefWeak->GetTraitReference();
-            if (civ && civ->GetTraitCollection().Contains(exclusionTraitRef)) {
-                bZone = false;
-            } else if (leader && leader->GetTraitCollection().Contains(exclusionTraitRef)) {
-                bZone = false;
+            if (exclusionTraitRefWeak) {
+                const auto* exclusionTraitRef = exclusionTraitRefWeak->GetTraitReference();
+                if (civ && civ->GetTraitCollection().Contains(exclusionTraitRef)) {
+                    bZone = false;
+                } else if (leader && leader->GetTraitCollection().Contains(exclusionTraitRef)) {
+                    bZone = false;
+                }
             }
         }
         if (!bZone)

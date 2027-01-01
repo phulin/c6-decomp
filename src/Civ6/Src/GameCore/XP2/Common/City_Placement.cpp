@@ -220,113 +220,117 @@ namespace GameCore::City {
 
 // Linux XP2 RVA 0x28bd1c0
 GameCore::City::Placement::PLACEMENT_RESULT Placement::Set(GameCore::City::Instance * pkInstance, int iX, int iY, bool bCopyingCity) {
-    if (IsValidLocation(pkInstance, iX, iY) != VALID_LOCATION) return INVALID_LOCATION;
-    const bool bIsUnserialzing = GameCore::Context::Globals::IsUnserializing();
-    pkInstance->m_kLocation.edit().x = iX;
-    pkInstance->m_kLocation.edit().y = iY;
-    GameCore::Map::Instance * pkMap = GameCore::Context::Globals::EditMap();
-    if (!pkMap) return VALID_LOCATION;
-    GameCore::Map::Plot::Instance * pkPlot = pkMap->EditPlot(iX, iY);
-    if (!pkPlot) return VALID_LOCATION;
-    GameCore::Map::CityPlots & kMapCityPlots = pkMap->GetCityPlots();
-    kMapCityPlots.SetPurchasedByCity(pkInstance->m_kLocation, pkInstance->GetOwner(), pkInstance->GetID());
-    GameCore::Map::CityPlots & kWorkingCityPlots = pkMap->GetCityPlots();
-    kWorkingCityPlots.SetWorkingCity(pkInstance->m_kLocation, pkInstance->GetOwner(), pkInstance->GetID());
+    if (IsValidLocation(pkInstance, iX, iY) == VALID_LOCATION) {
+        const bool bIsUnserialzing = GameCore::Context::Globals::IsUnserializing();
+        pkInstance->m_kLocation.edit().x = iX;
+        pkInstance->m_kLocation.edit().y = iY;
+        GameCore::Map::Instance * pkMap = GameCore::Context::Globals::EditMap();
+        if (pkMap) {
+            GameCore::Map::Plot::Instance * pkPlot = pkMap->EditPlot(iX, iY);
+            if (pkPlot) {
+                GameCore::Map::CityPlots & kMapCityPlots = pkMap->GetCityPlots();
+                kMapCityPlots.SetPurchasedByCity(pkInstance->m_kLocation, pkInstance->GetOwner(), pkInstance->GetID());
+                GameCore::Map::CityPlots & kWorkingCityPlots = pkMap->GetCityPlots();
+                kWorkingCityPlots.SetWorkingCity(pkInstance->m_kLocation, pkInstance->GetOwner(), pkInstance->GetID());
 
-    const GameCore::Definition::Feature * const & kFeatureDefinition =
-        GameCore::Definitions::GetFeatureDefinitions().Find(static_cast<uint>(pkPlot->GetFeatureType()));
-    if (kFeatureDefinition && kFeatureDefinition->IsRemovable()) {
-        GameCore::Context::Globals::EditMap()->GetTerrainBuilder().SetFeatureType(
-            pkPlot, static_cast<GameCore::FeatureTypes>(-1), static_cast<GameCore::DirectionTypes>(-1));
-    }
+                const GameCore::Definition::Feature * const & kFeatureDefinition =
+                    GameCore::Definitions::GetFeatureDefinitions().Find(static_cast<uint>(pkPlot->GetFeatureType()));
+                if (kFeatureDefinition && kFeatureDefinition->IsRemovable()) {
+                    GameCore::Context::Globals::EditMap()->GetTerrainBuilder().SetFeatureType(
+                        pkPlot, static_cast<GameCore::FeatureTypes>(-1), static_cast<GameCore::DirectionTypes>(-1));
+                }
 
-    GameCore::Reporting::Event::Send(0xfa5b1159,
-        pkInstance->GetComponentID(), pkPlot->GetLocation());
-    GameCore::Rules::Appeal::Get().Update(pkPlot->GetLocation());
-    GameCore::Player::Instance * pkPlayer = &GameCore::Context::Globals::GetPlayer(pkInstance->GetOwner());
-    const GameCore::Configuration::Game::Instance * const pconfig = GameCore::Context::Globals::GetConfiguration();
-    int iPopulation = GameCore::Player::Initializer::GetStartingOtherPopulation(*pconfig);
-    if (pkPlayer->GetCities().GetCount() == 1) {
-        iPopulation = GameCore::Player::Initializer::GetStartingCapitalPopulation(*pconfig);
-        pkInstance->EditGrowth().ChangeHousingFromStartingEraModifier(
-            GameCore::Player::Initializer::GetStartingCapitalHousing(*pconfig));
-        pkInstance->EditGrowth().ChangeAmenitiesFromStartingEra(
-            GameCore::Player::Initializer::GetStartingCapitalAmenities(*pconfig));
-    } else {
-        pkInstance->EditGrowth().ChangeHousingFromStartingEraModifier(
-            GameCore::Player::Initializer::GetStartingOtherHousing(*pconfig));
-        pkInstance->EditGrowth().ChangeAmenitiesFromStartingEra(
-            GameCore::Player::Initializer::GetStartingOtherAmenities(*pconfig));
-    }
+                GameCore::Reporting::Event::Send(0xfa5b1159,
+                    pkInstance->GetComponentID(), pkPlot->GetLocation());
+                GameCore::Rules::Appeal::Get().Update(pkPlot->GetLocation());
+                GameCore::Player::Instance * pkPlayer = &GameCore::Context::Globals::GetPlayer(pkInstance->GetOwner());
+                const GameCore::Configuration::Game::Instance * const pconfig = GameCore::Context::Globals::GetConfiguration();
+                int iPopulation = GameCore::Player::Initializer::GetStartingOtherPopulation(*pconfig);
+                if (pkPlayer->GetCities().GetCount() == 1) {
+                    iPopulation = GameCore::Player::Initializer::GetStartingCapitalPopulation(*pconfig);
+                    pkInstance->EditGrowth().ChangeHousingFromStartingEraModifier(
+                        GameCore::Player::Initializer::GetStartingCapitalHousing(*pconfig));
+                    pkInstance->EditGrowth().ChangeAmenitiesFromStartingEra(
+                        GameCore::Player::Initializer::GetStartingCapitalAmenities(*pconfig));
+                } else {
+                    pkInstance->EditGrowth().ChangeHousingFromStartingEraModifier(
+                        GameCore::Player::Initializer::GetStartingOtherHousing(*pconfig));
+                    pkInstance->EditGrowth().ChangeAmenitiesFromStartingEra(
+                        GameCore::Player::Initializer::GetStartingOtherAmenities(*pconfig));
+                }
 
-    const GameCore::ContinentTypes eCityContinent = pkPlot->GetContinentType();
-    const GameCore::ContinentTypes eHomeContinent = pkPlayer->GetCities().GetHomeContinent();
-    if (eCityContinent != eHomeContinent) {
-        if (eCityContinent != GameCore::ContinentTypes::NO_CONTINENT &&
-            eHomeContinent != GameCore::ContinentTypes::NO_CONTINENT) {
-            iPopulation += pkPlayer->GetCities().GetExtraStartingPopulationOffHomeContinent();
-        }
-    }
+                const GameCore::ContinentTypes eCityContinent = pkPlot->GetContinentType();
+                const GameCore::ContinentTypes eHomeContinent = pkPlayer->GetCities().GetHomeContinent();
+                if (eCityContinent != eHomeContinent) {
+                    if (eCityContinent != GameCore::ContinentTypes::NO_CONTINENT &&
+                        eHomeContinent != GameCore::ContinentTypes::NO_CONTINENT) {
+                        iPopulation += pkPlayer->GetCities().GetExtraStartingPopulationOffHomeContinent();
+                    }
+                }
 
-    const GameCore::DistrictTypes eCityCenterDistrictType =
-        GameCore::Types::GetIndex(GameCore::DistrictTypes::DISTRICT_CITY_CENTER);
-    if (eCityCenterDistrictType != GameCore::DistrictTypes::NO_DISTRICT &&
-        GameCore::Context::Globals::EditMap()->GetImprovementBuilder().SetDistrictType(
-            pkPlot, eCityCenterDistrictType, pkInstance->GetOwner())) {
-        GameCore::PlotCoord kDistrictLocation = pkPlot->GetLocation();
-        GameCore::District::Instance * pkDistrict = GameCore::City::CManager::EditDistrictAt(kDistrictLocation);
-        if (pkDistrict) {
-            GameCore::City::Manager::SetComplete(pkDistrict, true, true);
-            Placement::Set(pkDistrict, pkDistrict->GetLocation());
-            pkMap->GetCityPlots().SetValidDomains(pkPlot);
-        }
-    }
-    if (!pkInstance->HasDistrict()) return INVALID_LOCATION;
-    pkInstance->ChangePopulation(iPopulation);
-    if (!bIsUnserialzing) {
-        pkInstance->EditGrowth().DoFoundCity();
-        pkInstance->EditCulture().DoFoundCity();
-        pkInstance->EditCitizens().DoFoundCity();
-        pkInstance->EditBuildings().DoFoundCity();
-        pkInstance->EditBuildQueue().DoFoundCity();
-        pkInstance->EditTurnManager().DoFoundCity();
-    }
-    GameCore::Rules::Improvements::Get().UnitActivateImprovement(nullptr, pkPlot);
-    GameCore::Context::Globals::EditPlayer(pkInstance->GetOwner()).EditDistricts().RecomputeAllCosts();
-    if (GameCore::AI::IsActive() && pkInstance->HasCityBuildAI()) {
-        pkInstance->EditCityBuildAI().DoFoundCity();
-    }
-    if (!bIsUnserialzing && !bCopyingCity) {
-        GameCore::Player::Initializer::StartingBuildings(
-            *pconfig, *pkPlayer, pkInstance->GetLocation(), pkInstance, eCityCenterDistrictType);
-    }
+                const GameCore::DistrictTypes eCityCenterDistrictType =
+                    GameCore::Types::GetIndex(GameCore::DistrictTypes::DISTRICT_CITY_CENTER);
+                if (eCityCenterDistrictType != GameCore::DistrictTypes::NO_DISTRICT &&
+                    GameCore::Context::Globals::EditMap()->GetImprovementBuilder().SetDistrictType(
+                        pkPlot, eCityCenterDistrictType, pkInstance->GetOwner())) {
+                    GameCore::PlotCoord kDistrictLocation = pkPlot->GetLocation();
+                    GameCore::District::Instance * pkDistrict = GameCore::City::CManager::EditDistrictAt(kDistrictLocation);
+                    if (pkDistrict) {
+                        GameCore::City::Manager::SetComplete(pkDistrict, true, true);
+                        Placement::Set(pkDistrict, pkDistrict->GetLocation());
+                        pkMap->GetCityPlots().SetValidDomains(pkPlot);
+                    }
+                }
+                if (!pkInstance->HasDistrict()) return INVALID_LOCATION;
+                pkInstance->ChangePopulation(iPopulation);
+                if (!bIsUnserialzing) {
+                    pkInstance->EditGrowth().DoFoundCity();
+                    pkInstance->EditCulture().DoFoundCity();
+                    pkInstance->EditCitizens().DoFoundCity();
+                    pkInstance->EditBuildings().DoFoundCity();
+                    pkInstance->EditBuildQueue().DoFoundCity();
+                    pkInstance->EditTurnManager().DoFoundCity();
+                }
+                GameCore::Rules::Improvements::Get().UnitActivateImprovement(nullptr, pkPlot);
+                GameCore::Context::Globals::EditPlayer(pkInstance->GetOwner()).EditDistricts().RecomputeAllCosts();
+                if (GameCore::AI::IsActive() && pkInstance->HasCityBuildAI()) {
+                    pkInstance->EditCityBuildAI().DoFoundCity();
+                }
+                if (!bIsUnserialzing && !bCopyingCity) {
+                    GameCore::Player::Initializer::StartingBuildings(
+                        *pconfig, *pkPlayer, pkInstance->GetLocation(), pkInstance, eCityCenterDistrictType);
+                }
 
-    GameCore::Rules::Cities::Get().EnumerateCityMinimumDistancePlots(pkInstance,
-        [](const GameCore::City::Instance * pkCity, const GameCore::Map::Plot::Instance * pkDistancePlot) {
-            if (pkDistancePlot->GetCityAttributes().GetOwningCity() != pkCity->GetComponentID()) {
-                GameCore::Reporting::Event::Send(
-                    GameCore::Reporting::Event::Type(0x24a71ff8, 0xaa44375e),
-                    pkCity->GetComponentID(), pkDistancePlot->GetLocation());
+                GameCore::Rules::Cities::Get().EnumerateCityMinimumDistancePlots(pkInstance,
+                    [](const GameCore::City::Instance * pkCity, const GameCore::Map::Plot::Instance * pkDistancePlot) {
+                        if (pkDistancePlot->GetCityAttributes().GetOwningCity() != pkCity->GetComponentID()) {
+                            GameCore::Reporting::Event::Send(
+                                GameCore::Reporting::Event::Type(0x24a71ff8, 0xaa44375e),
+                                pkCity->GetComponentID(), pkDistancePlot->GetLocation());
+                        }
+                    });
+                pkInstance->EditCitizens().AssignCitizens();
+
+                if (!GameCore::Context::Globals::GetPlayerVisibility().AreVisibilityUpdateMessagesDisabled()) {
+                    const GameCore::RevealedState eVisState = GameCore::Context::Globals::GetLocalPlayerVisibility()
+                        .GetRevealedState(pkPlot->GetLocation());
+                    if (eVisState != GameCore::RevealedState::NOT_REVEALED) {
+                        GameCore::Reporting::Event::Send(0x1d355e83,
+                            pkInstance->GetComponentID(), static_cast<int>(eVisState));
+                    }
+                }
+
+                GameCore::Rules::Placement::ExpelOptions kExpelOptions;
+                kExpelOptions.eOnFailureAction = GameCore::Rules::Placement::ExpelOptions::KILL_ON_FAILURE;
+                kExpelOptions.eMapLayer = static_cast<GameCore::Map::UnitLayers>(-1);
+                GameCore::Rules::Placement::Get().ExpelFromPlot(pkPlot->GetLocation(), &kExpelOptions);
+                GameCore::Reporting::Event::Send(0x2b1ba0f8,
+                    pkInstance->GetComponentID(), pkPlot->GetLocation());
             }
-        });
-    pkInstance->EditCitizens().AssignCitizens();
-
-    if (!GameCore::Context::Globals::GetPlayerVisibility().AreVisibilityUpdateMessagesDisabled()) {
-        const GameCore::RevealedState eVisState = GameCore::Context::Globals::GetLocalPlayerVisibility()
-            .GetRevealedState(pkPlot->GetLocation());
-        if (eVisState != GameCore::RevealedState::NOT_REVEALED) {
-            GameCore::Reporting::Event::Send(0x1d355e83,
-                pkInstance->GetComponentID(), static_cast<int>(eVisState));
         }
+        return VALID_LOCATION;
     }
-
-    GameCore::Rules::Placement::ExpelOptions kExpelOptions;
-    kExpelOptions.eOnFailureAction = GameCore::Rules::Placement::ExpelOptions::KILL_ON_FAILURE;
-    kExpelOptions.eMapLayer = static_cast<GameCore::Map::UnitLayers>(-1);
-    GameCore::Rules::Placement::Get().ExpelFromPlot(pkPlot->GetLocation(), &kExpelOptions);
-    GameCore::Reporting::Event::Send(0x2b1ba0f8,
-        pkInstance->GetComponentID(), pkPlot->GetLocation());
-    return VALID_LOCATION;
+    return INVALID_LOCATION;
 }
 
 // Linux XP2 RVA 0x28bd810

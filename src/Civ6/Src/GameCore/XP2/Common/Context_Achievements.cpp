@@ -2550,223 +2550,223 @@ void Achievements::OnWarDeclared(const Player::Instance* player1, const Player::
 
 // Linux XP2 RVA 0x28fc620
 void Achievements::OnPlayerTurnInitializationComplete(Player::Instance* pPlayer) {
-    if (!CanUnlockAchievements()) return;
-    for (auto city = pPlayer->GetCities().Begin(); city != pPlayer->GetCities().End(); ++city) {
-        const auto* happiness = Definitions::GetHappinessDefinitions().Find(static_cast<uint>(city->GetGrowth().GetHappiness()));
-        if (happiness && Platform::strcmp(happiness->GetHappinessType(), "HAPPINESS_ECSTATIC") == 0) {
-            UnlockAchievement(pPlayer->GetID(), "NEW_ACHIEVEMENT_4_16");
-            break;
-        }
-    }
-    const auto& emergencies = Emergency::Manager::Get();
-    const auto* literature = Definitions::GetEmergencyAllianceDefinitions().Find(Utilities::MakeHash("EMERGENCY_NOBEL_PRIZE_LITERATURE"));
-    const auto* peace = Definitions::GetEmergencyAllianceDefinitions().Find(Utilities::MakeHash("EMERGENCY_NOBEL_PRIZE_PEACE"));
-    const auto* physics = Definitions::GetEmergencyAllianceDefinitions().Find(Utilities::MakeHash("EMERGENCY_NOBEL_PRIZE_PHYSICS"));
-    const auto player = pPlayer->GetID();
-    if (literature &&
-        emergencies.GetPlayersCompletedEmergencies(player, static_cast<EmergencyTypes>(literature->GetCollectionIndex()))
-                .size() != 0) {
-        for (const auto& emergency : emergencies.GetPlayersCompletedEmergencies(
-                 player, static_cast<EmergencyTypes>(literature->GetCollectionIndex()))) {
-            if (emergency->IsGoalCompleted() && emergency->IsPlayerInFirstPlace(player)) {
-                m_aiNobelBits[static_cast<int>(player)] |= 1;
-            }
-        }
-    }
-    if (peace &&
-        emergencies.GetPlayersCompletedEmergencies(player, static_cast<EmergencyTypes>(peace->GetCollectionIndex()))
-                .size() != 0) {
-        for (const auto& emergency : emergencies.GetPlayersCompletedEmergencies(
-                 player, static_cast<EmergencyTypes>(peace->GetCollectionIndex()))) {
-            if (emergency->IsGoalCompleted() && emergency->IsPlayerInFirstPlace(player)) {
-                m_aiNobelBits[static_cast<int>(player)] |= 2;
-            }
-        }
-    }
-    if (physics &&
-        emergencies.GetPlayersCompletedEmergencies(player, static_cast<EmergencyTypes>(physics->GetCollectionIndex()))
-                .size() != 0) {
-        for (const auto& emergency : emergencies.GetPlayersCompletedEmergencies(
-                 player, static_cast<EmergencyTypes>(physics->GetCollectionIndex()))) {
-            if (emergency->IsGoalCompleted() && emergency->IsPlayerInFirstPlace(player)) {
-                m_aiNobelBits[static_cast<int>(player)] |= 4;
-            }
-        }
-    }
-    if (m_aiNobelBits[static_cast<int>(player)] == 7) UnlockAchievement(player, "VSV_ACHIEVEMENT_20");
-
-    const auto civilizationType = pPlayer->GetCivilizationType();
-    const auto* civilization = Definitions::GetCivilizationDefinitions().Find(static_cast<uint>(civilizationType));
-    if (civilization) {
-        if (Platform::strcmp(civilization->GetCivilizationType(), "CIVILIZATION_CHINA") == 0) {
-            const auto* map = Globals::GetMap();
-            const auto& units = map->GetUnits();
-            int tigers = 0;
-            for (int i = 0; i < map->GetPlotCount(); ++i) {
-                const auto* plot = Globals::GetMap()->GetPlot(i);
-                if (!plot || plot->GetOwner() != pPlayer->GetID()) continue;
-                const auto improvement = plot->GetImprovementType();
-                if (improvement == ImprovementTypes::NO_IMPROVEMENT ||
-                    std::strcmp(Definitions::GetImprovementDefinitions().At(static_cast<uint>(improvement))->GetTypeName(),
-                                "IMPROVEMENT_GREAT_WALL") != 0) {
-                    continue;
-                }
-                const auto& ids = units.GetUnits(plot->GetLocation(), 0u);
-                for (auto id = ids.begin(); id != ids.end(); ++id) {
-                    if (!id->IsValid()) continue;
-                    const auto* unit = pPlayer->GetUnits().Find(id->GetID());
-                    if (unit && unit->GetOwner() == pPlayer->GetID() &&
-                        std::strcmp(Definitions::GetUnitDefinitions().At(static_cast<uint>(unit->GetType()))->GetTypeName(),
-                                    "UNIT_CHINESE_CROUCHING_TIGER") == 0) {
-                        if (++tigers >= 5) {
-                            UnlockAchievement(pPlayer->GetID(), "NEW_ACHIEVEMENT_3_7");
-                            break;
-                        }
-                    }
-                }
-            }
-        }
-        if (Platform::strcmp(civilization->GetCivilizationType(), "CIVILIZATION_INDIA") == 0) {
-            const auto size = m_Context->GetConfiguration().GetMapConfiguration().GetMapSize();
-            const auto* mapSize = Definitions::GetMapDefinitions().Find(static_cast<uint>(size));
-            if (mapSize && Platform::strcmp(mapSize->GetMapSizeType(), "MAPSIZE_HUGE") == 0 &&
-                pPlayer->GetReligion().GetFaithFromPeacefulReligionFounders() >= 35) {
-                UnlockAchievement(pPlayer->GetID(), "NEW_ACHIEVEMENT_3_14");
-            }
-        }
-        if (Platform::strcmp(civilization->GetCivilizationType(), "CIVILIZATION_ENGLAND") == 0) {
-            const auto size = m_Context->GetConfiguration().GetMapConfiguration().GetMapSize();
-            const auto* mapSize = Definitions::GetMapDefinitions().Find(static_cast<uint>(size));
-            if (mapSize && Platform::strcmp(mapSize->GetMapSizeType(), "MAPSIZE_HUGE") == 0) {
-                bool everyContinent = true;
-                for (const auto& continent : Globals::GetMap()->GetContinents()) {
-                    bool hasCity = false;
-                    for (auto city = pPlayer->GetCities().Begin(); city != pPlayer->GetCities().End(); ++city) {
-                        if (city->GetPlot()->GetContinentType() == continent.GetContinentType()) {
-                            hasCity = true;
-                            break;
-                        }
-                    }
-                    if (!hasCity) {
-                        everyContinent = false;
-                        break;
-                    }
-                }
-                if (everyContinent) UnlockAchievement(pPlayer->GetID(), "NEW_ACHIEVEMENT_3_10");
-            }
-        }
-        if (Platform::strcmp(civilization->GetCivilizationType(), "CIVILIZATION_RUSSIA") == 0) {
-            const auto* capital = pPlayer->GetCities().GetCapitalCity();
-            if (capital) {
-                const auto* capitalPlot = capital->GetPlot();
-                const auto* map = Globals::GetMap();
-                for (auto city = pPlayer->GetCities().Begin(); city != pPlayer->GetCities().End(); ++city) {
-                    if (map->GetPlotDistance(capitalPlot->GetLocation(), PlotCoord(city->GetLocation())) >= 60) {
-                        if (Trade::Manager::Get().BestPathConnectingValue(capital->GetComponentID(),
-                                                                           city->GetComponentID()) > 0) {
-                            UnlockAchievement(pPlayer->GetID(), "NEW_ACHIEVEMENT_3_19");
-                        }
-                    }
-                }
-            }
-        }
-    }
-    const auto silverHash = Utilities::MakeHash("RESOURCE_SILVER");
-    const auto* silver = Definitions::GetResourceDefinitions().Find(silverHash);
-    if (silver) {
-        const auto silverType = static_cast<ResourceTypes>(silver->GetCollectionIndex());
-        if (pPlayer->GetResources().GetResourceAmount(silverType, ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, true) >= 6) {
-            UnlockAchievement(pPlayer->GetID(), "NEW_ACHIEVEMENT_4_22");
-        }
-    }
-    const auto jebelBarkalHash = Utilities::MakeHash("BUILDING_JEBEL_BARKAL");
-    const auto* jebelBarkal = Definitions::GetBuildingDefinitions().Find(jebelBarkalHash);
-    if (jebelBarkal) {
-        const auto jebelBarkalType = static_cast<BuildingTypes>(jebelBarkal->GetCollectionIndex());
-        int location = -1;
+    if (CanUnlockAchievements()) {
         for (auto city = pPlayer->GetCities().Begin(); city != pPlayer->GetCities().End(); ++city) {
-            if (city->GetBuildings().HasBuilding(jebelBarkalType)) {
-                location = city->GetBuildings().GetBuildingLocation(jebelBarkalType);
+            const auto* happiness = Definitions::GetHappinessDefinitions().Find(static_cast<uint>(city->GetGrowth().GetHappiness()));
+            if (happiness && Platform::strcmp(happiness->GetHappinessType(), "HAPPINESS_ECSTATIC") == 0) {
+                UnlockAchievement(pPlayer->GetID(), "NEW_ACHIEVEMENT_4_16");
                 break;
             }
         }
-        if (location >= 0) {
-            uint nearby = 0;
-            for (auto city = pPlayer->GetCities().Begin(); city != pPlayer->GetCities().End(); ++city) {
-                if (Globals::GetMap()->GetPlotDistance(location, city->GetPlot()->GetIndex()) <= 6) ++nearby;
+        const auto& emergencies = Emergency::Manager::Get();
+        const auto* literature = Definitions::GetEmergencyAllianceDefinitions().Find(Utilities::MakeHash("EMERGENCY_NOBEL_PRIZE_LITERATURE"));
+        const auto* peace = Definitions::GetEmergencyAllianceDefinitions().Find(Utilities::MakeHash("EMERGENCY_NOBEL_PRIZE_PEACE"));
+        const auto* physics = Definitions::GetEmergencyAllianceDefinitions().Find(Utilities::MakeHash("EMERGENCY_NOBEL_PRIZE_PHYSICS"));
+        const auto player = pPlayer->GetID();
+        if (literature &&
+            emergencies.GetPlayersCompletedEmergencies(player, static_cast<EmergencyTypes>(literature->GetCollectionIndex()))
+                    .size() != 0) {
+            for (const auto& emergency : emergencies.GetPlayersCompletedEmergencies(
+                     player, static_cast<EmergencyTypes>(literature->GetCollectionIndex()))) {
+                if (emergency->IsGoalCompleted() && emergency->IsPlayerInFirstPlace(player)) {
+                    m_aiNobelBits[static_cast<int>(player)] |= 1;
+                }
             }
-            if (nearby >= 7) UnlockAchievement(pPlayer->GetID(), "DLC5_ACHIEVEMENT_05");
         }
-    }
-    if (IsRegularGame()) {
-        for (auto city = pPlayer->GetCities().Begin(); city != pPlayer->GetCities().End(); ++city) {
-            const auto& buildings = Definitions::GetBuildingDefinitions();
-            const auto& districts = Definitions::GetDistrictDefinitions();
-            const auto amberHash = Utilities::MakeHash("RESOURCE_AMBER");
-            const auto* amber = Definitions::GetResourceDefinitions().Find(amberHash);
-            if (amber) {
-                const auto amberType = static_cast<ResourceTypes>(amber->GetCollectionIndex());
-                if (city->GetResources().CountLocalResourceTypes(amberType, true) != 0) {
-                    const auto zooHash = Utilities::MakeHash("BUILDING_ZOO");
-                    const auto* zoo = buildings.Find(zooHash);
-                    if (zoo) {
-                        const auto zooType = static_cast<BuildingTypes>(zoo->GetCollectionIndex());
-                        if (city->GetBuildings().HasBuilding(zooType)) {
-                            const auto museumHash = Utilities::MakeHash("BUILDING_MUSEUM_ARTIFACT");
-                            const auto* museum = buildings.Find(museumHash);
-                            if (museum) {
-                                const auto museumType = static_cast<BuildingTypes>(museum->GetCollectionIndex());
-                                if (city->GetBuildings().HasBuilding(museumType)) {
-                                    UnlockAchievement(pPlayer->GetID(), "RAF_ACHIEVEMENT_37");
+        if (peace &&
+            emergencies.GetPlayersCompletedEmergencies(player, static_cast<EmergencyTypes>(peace->GetCollectionIndex()))
+                    .size() != 0) {
+            for (const auto& emergency : emergencies.GetPlayersCompletedEmergencies(
+                     player, static_cast<EmergencyTypes>(peace->GetCollectionIndex()))) {
+                if (emergency->IsGoalCompleted() && emergency->IsPlayerInFirstPlace(player)) {
+                    m_aiNobelBits[static_cast<int>(player)] |= 2;
+                }
+            }
+        }
+        if (physics &&
+            emergencies.GetPlayersCompletedEmergencies(player, static_cast<EmergencyTypes>(physics->GetCollectionIndex()))
+                    .size() != 0) {
+            for (const auto& emergency : emergencies.GetPlayersCompletedEmergencies(
+                     player, static_cast<EmergencyTypes>(physics->GetCollectionIndex()))) {
+                if (emergency->IsGoalCompleted() && emergency->IsPlayerInFirstPlace(player)) {
+                    m_aiNobelBits[static_cast<int>(player)] |= 4;
+                }
+            }
+        }
+        if (m_aiNobelBits[static_cast<int>(player)] == 7) UnlockAchievement(player, "VSV_ACHIEVEMENT_20");
+
+        const auto civilizationType = pPlayer->GetCivilizationType();
+        const auto* civilization = Definitions::GetCivilizationDefinitions().Find(static_cast<uint>(civilizationType));
+        if (civilization) {
+            if (Platform::strcmp(civilization->GetCivilizationType(), "CIVILIZATION_CHINA") == 0) {
+                const auto* map = Globals::GetMap();
+                const auto& units = map->GetUnits();
+                int tigers = 0;
+                for (int i = 0; i < map->GetPlotCount(); ++i) {
+                    const auto* plot = Globals::GetMap()->GetPlot(i);
+                    if (plot && plot->GetOwner() == pPlayer->GetID()) {
+                        const auto improvement = plot->GetImprovementType();
+                        if (improvement != ImprovementTypes::NO_IMPROVEMENT && std::strcmp(Definitions::GetImprovementDefinitions().At(static_cast<uint>(improvement))->GetTypeName(), "IMPROVEMENT_GREAT_WALL") == 0) {
+                            const auto& ids = units.GetUnits(plot->GetLocation(), 0u);
+                            for (auto id = ids.begin(); id != ids.end(); ++id) {
+                                if (id->IsValid()) {
+                                    const auto* unit = pPlayer->GetUnits().Find(id->GetID());
+                                    if (unit && unit->GetOwner() == pPlayer->GetID() &&
+                                        std::strcmp(Definitions::GetUnitDefinitions().At(static_cast<uint>(unit->GetType()))->GetTypeName(),
+                                                    "UNIT_CHINESE_CROUCHING_TIGER") == 0) {
+                                        if (++tigers >= 5) {
+                                            UnlockAchievement(pPlayer->GetID(), "NEW_ACHIEVEMENT_3_7");
+                                            break;
+                                        }
+                                    }
                                 }
                             }
                         }
                     }
                 }
             }
-            const auto governmentHash = Utilities::MakeHash("DISTRICT_GOVERNMENT");
-            const auto* government = districts.Find(governmentHash);
-            if (government) {
-                const auto governmentType = static_cast<DistrictTypes>(government->GetCollectionIndex());
-                if (city->GetDistricts().HasDistrict(governmentType, true, false)) {
-                    const auto* map = Globals::GetMap();
-                    if (map) {
-                        int complete = 0;
-                        const auto owner = pPlayer->GetID();
-                        const auto* plot = city->GetDistricts().GetDistrict(governmentType, 0)->GetPlot();
-                        map->IterateNeighbors(plot, 1, [&complete, owner](const Map::Plot::Instance* neighbor) {
-                            if (!neighbor || neighbor->GetOwner() != owner) return;
-                            if ((neighbor->GetCityAttributes().IsDistrictComplete() == true &&
-                                 !neighbor->GetCityAttributes().IsDistrictPillaged()) ||
-                                (!neighbor->GetCityAttributes().IsDistrictPillaged() &&
-                                 neighbor->GetCityAttributes().IsWonderComplete() == true)) {
-                                ++complete;
+            if (Platform::strcmp(civilization->GetCivilizationType(), "CIVILIZATION_INDIA") == 0) {
+                const auto size = m_Context->GetConfiguration().GetMapConfiguration().GetMapSize();
+                const auto* mapSize = Definitions::GetMapDefinitions().Find(static_cast<uint>(size));
+                if (mapSize && Platform::strcmp(mapSize->GetMapSizeType(), "MAPSIZE_HUGE") == 0 &&
+                    pPlayer->GetReligion().GetFaithFromPeacefulReligionFounders() >= 35) {
+                    UnlockAchievement(pPlayer->GetID(), "NEW_ACHIEVEMENT_3_14");
+                }
+            }
+            if (Platform::strcmp(civilization->GetCivilizationType(), "CIVILIZATION_ENGLAND") == 0) {
+                const auto size = m_Context->GetConfiguration().GetMapConfiguration().GetMapSize();
+                const auto* mapSize = Definitions::GetMapDefinitions().Find(static_cast<uint>(size));
+                if (mapSize && Platform::strcmp(mapSize->GetMapSizeType(), "MAPSIZE_HUGE") == 0) {
+                    bool everyContinent = true;
+                    for (const auto& continent : Globals::GetMap()->GetContinents()) {
+                        bool hasCity = false;
+                        for (auto city = pPlayer->GetCities().Begin(); city != pPlayer->GetCities().End(); ++city) {
+                            if (city->GetPlot()->GetContinentType() == continent.GetContinentType()) {
+                                hasCity = true;
+                                break;
                             }
-                        });
-                        if (complete == 7) UnlockAchievement(owner, "RAF_ACHIEVEMENT_38");
+                        }
+                        if (!hasCity) {
+                            everyContinent = false;
+                            break;
+                        }
+                    }
+                    if (everyContinent) UnlockAchievement(pPlayer->GetID(), "NEW_ACHIEVEMENT_3_10");
+                }
+            }
+            if (Platform::strcmp(civilization->GetCivilizationType(), "CIVILIZATION_RUSSIA") == 0) {
+                const auto* capital = pPlayer->GetCities().GetCapitalCity();
+                if (capital) {
+                    const auto* capitalPlot = capital->GetPlot();
+                    const auto* map = Globals::GetMap();
+                    for (auto city = pPlayer->GetCities().Begin(); city != pPlayer->GetCities().End(); ++city) {
+                        if (map->GetPlotDistance(capitalPlot->GetLocation(), PlotCoord(city->GetLocation())) >= 60) {
+                            if (Trade::Manager::Get().BestPathConnectingValue(capital->GetComponentID(),
+                                                                               city->GetComponentID()) > 0) {
+                                UnlockAchievement(pPlayer->GetID(), "NEW_ACHIEVEMENT_3_19");
+                            }
+                        }
                     }
                 }
             }
         }
-        const auto provincienHash = Utilities::MakeHash("UNIT_DE_ZEVEN_PROVINCIEN");
-        const auto* provincien = Definitions::GetUnitDefinitions().Find(provincienHash);
-        if (provincien) {
-            const auto provincienType = static_cast<UnitTypes>(provincien->GetCollectionIndex());
-            int ships = pPlayer->GetStats().GetNumUnitsOfType(provincienType, static_cast<MilitaryFormationTypes>(0), false, false);
-            ships += pPlayer->GetStats().GetNumUnitsOfType(provincienType, static_cast<MilitaryFormationTypes>(1), false, false);
-            ships += pPlayer->GetStats().GetNumUnitsOfType(provincienType, static_cast<MilitaryFormationTypes>(2), false, false);
-            if (ships == 7 && pPlayer->GetStats().GetNumCities() == 7) {
-                UnlockAchievement(pPlayer->GetID(), "RAF_ACHIEVEMENT_13");
+        const auto silverHash = Utilities::MakeHash("RESOURCE_SILVER");
+        const auto* silver = Definitions::GetResourceDefinitions().Find(silverHash);
+        if (silver) {
+            const auto silverType = static_cast<ResourceTypes>(silver->GetCollectionIndex());
+            if (pPlayer->GetResources().GetResourceAmount(silverType, ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, true) >= 6) {
+                UnlockAchievement(pPlayer->GetID(), "NEW_ACHIEVEMENT_4_22");
             }
         }
-    }
-    if (IsRuleset("RULESET_SCENARIO_WARMACHINE")) {
-        m_CitiesWithFullHealthPerTurn.clear();
-        for (Player::Instance* const& other : Globals::GetGame()->GetPlayerManager().GetAlive()) {
-            for (const auto& district : other->GetDistricts()) {
-                if (district.IsCityCenter() && district.GetDamage(DefenseTypes::DISTRICT_DEFENSE_GARRISON) == 0 &&
-                    district.GetDamage(DefenseTypes::DISTRICT_DEFENSE_OUTER) == 0) {
-                    m_CitiesWithFullHealthPerTurn.emplace(district.GetPlot()->GetIndex());
+        const auto jebelBarkalHash = Utilities::MakeHash("BUILDING_JEBEL_BARKAL");
+        const auto* jebelBarkal = Definitions::GetBuildingDefinitions().Find(jebelBarkalHash);
+        if (jebelBarkal) {
+            const auto jebelBarkalType = static_cast<BuildingTypes>(jebelBarkal->GetCollectionIndex());
+            int location = -1;
+            for (auto city = pPlayer->GetCities().Begin(); city != pPlayer->GetCities().End(); ++city) {
+                if (city->GetBuildings().HasBuilding(jebelBarkalType)) {
+                    location = city->GetBuildings().GetBuildingLocation(jebelBarkalType);
+                    break;
+                }
+            }
+            if (location >= 0) {
+                uint nearby = 0;
+                for (auto city = pPlayer->GetCities().Begin(); city != pPlayer->GetCities().End(); ++city) {
+                    if (Globals::GetMap()->GetPlotDistance(location, city->GetPlot()->GetIndex()) <= 6) ++nearby;
+                }
+                if (nearby >= 7) UnlockAchievement(pPlayer->GetID(), "DLC5_ACHIEVEMENT_05");
+            }
+        }
+        if (IsRegularGame()) {
+            for (auto city = pPlayer->GetCities().Begin(); city != pPlayer->GetCities().End(); ++city) {
+                const auto& buildings = Definitions::GetBuildingDefinitions();
+                const auto& districts = Definitions::GetDistrictDefinitions();
+                const auto amberHash = Utilities::MakeHash("RESOURCE_AMBER");
+                const auto* amber = Definitions::GetResourceDefinitions().Find(amberHash);
+                if (amber) {
+                    const auto amberType = static_cast<ResourceTypes>(amber->GetCollectionIndex());
+                    if (city->GetResources().CountLocalResourceTypes(amberType, true) != 0) {
+                        const auto zooHash = Utilities::MakeHash("BUILDING_ZOO");
+                        const auto* zoo = buildings.Find(zooHash);
+                        if (zoo) {
+                            const auto zooType = static_cast<BuildingTypes>(zoo->GetCollectionIndex());
+                            if (city->GetBuildings().HasBuilding(zooType)) {
+                                const auto museumHash = Utilities::MakeHash("BUILDING_MUSEUM_ARTIFACT");
+                                const auto* museum = buildings.Find(museumHash);
+                                if (museum) {
+                                    const auto museumType = static_cast<BuildingTypes>(museum->GetCollectionIndex());
+                                    if (city->GetBuildings().HasBuilding(museumType)) {
+                                        UnlockAchievement(pPlayer->GetID(), "RAF_ACHIEVEMENT_37");
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                const auto governmentHash = Utilities::MakeHash("DISTRICT_GOVERNMENT");
+                const auto* government = districts.Find(governmentHash);
+                if (government) {
+                    const auto governmentType = static_cast<DistrictTypes>(government->GetCollectionIndex());
+                    if (city->GetDistricts().HasDistrict(governmentType, true, false)) {
+                        const auto* map = Globals::GetMap();
+                        if (map) {
+                            int complete = 0;
+                            const auto owner = pPlayer->GetID();
+                            const auto* plot = city->GetDistricts().GetDistrict(governmentType, 0)->GetPlot();
+                            map->IterateNeighbors(plot, 1, [&complete, owner](const Map::Plot::Instance* neighbor) {
+                                if (!neighbor || neighbor->GetOwner() != owner) return;
+                                if ((neighbor->GetCityAttributes().IsDistrictComplete() == true &&
+                                     !neighbor->GetCityAttributes().IsDistrictPillaged()) ||
+                                    (!neighbor->GetCityAttributes().IsDistrictPillaged() &&
+                                     neighbor->GetCityAttributes().IsWonderComplete() == true)) {
+                                    ++complete;
+                                }
+                            });
+                            if (complete == 7) UnlockAchievement(owner, "RAF_ACHIEVEMENT_38");
+                        }
+                    }
+                }
+            }
+            const auto provincienHash = Utilities::MakeHash("UNIT_DE_ZEVEN_PROVINCIEN");
+            const auto* provincien = Definitions::GetUnitDefinitions().Find(provincienHash);
+            if (provincien) {
+                const auto provincienType = static_cast<UnitTypes>(provincien->GetCollectionIndex());
+                int ships = pPlayer->GetStats().GetNumUnitsOfType(provincienType, static_cast<MilitaryFormationTypes>(0), false, false);
+                ships += pPlayer->GetStats().GetNumUnitsOfType(provincienType, static_cast<MilitaryFormationTypes>(1), false, false);
+                ships += pPlayer->GetStats().GetNumUnitsOfType(provincienType, static_cast<MilitaryFormationTypes>(2), false, false);
+                if (ships == 7 && pPlayer->GetStats().GetNumCities() == 7) {
+                    UnlockAchievement(pPlayer->GetID(), "RAF_ACHIEVEMENT_13");
+                }
+            }
+        }
+        if (IsRuleset("RULESET_SCENARIO_WARMACHINE")) {
+            m_CitiesWithFullHealthPerTurn.clear();
+            for (Player::Instance* const& other : Globals::GetGame()->GetPlayerManager().GetAlive()) {
+                for (const auto& district : other->GetDistricts()) {
+                    if (district.IsCityCenter() && district.GetDamage(DefenseTypes::DISTRICT_DEFENSE_GARRISON) == 0 &&
+                        district.GetDamage(DefenseTypes::DISTRICT_DEFENSE_OUTER) == 0) {
+                        m_CitiesWithFullHealthPerTurn.emplace(district.GetPlot()->GetIndex());
+                    }
                 }
             }
         }
@@ -3271,164 +3271,165 @@ void Achievements::OnPreCityConquered(PlayerTypes eCapturingPlayer, const City::
 
 // Linux XP2 RVA 0x28ff520
 void Achievements::OnCityConquered(PlayerTypes ePreviousOwner, const City::Instance* pkCity) {
-    if (!CanUnlockAchievements()) return;
-    if (pkCity->GetOwner() != PlayerTypes::NO_PLAYER) {
-        const auto& player = Globals::GetPlayer(pkCity->GetOwner());
-        const auto civilizationType = player.GetCivilizationType();
-        const auto* civilization = Definitions::GetCivilizationDefinitions().Find(static_cast<uint>(civilizationType));
-        ++m_aiCitiesConquered[static_cast<int>(pkCity->GetOwner())];
-        if (civilization) {
-            if (Platform::strcmp(civilization->GetCivilizationType(), "CIVILIZATION_GERMANY") == 0) {
-                const auto previousType = Globals::GetPlayer(ePreviousOwner).GetCivilizationType();
-                const auto* previous = Definitions::GetCivilizationDefinitions().Find(static_cast<uint>(previousType));
-                if (Platform::strcmp(previous->GetCivilizationType(), "CIVILIZATION_JERUSALEM") == 0) {
-                    UnlockAchievement(pkCity->GetOwner(), "NEW_ACHIEVEMENT_3_12");
+    if (CanUnlockAchievements()) {
+        if (pkCity->GetOwner() != PlayerTypes::NO_PLAYER) {
+            const auto& player = Globals::GetPlayer(pkCity->GetOwner());
+            const auto civilizationType = player.GetCivilizationType();
+            const auto* civilization = Definitions::GetCivilizationDefinitions().Find(static_cast<uint>(civilizationType));
+            ++m_aiCitiesConquered[static_cast<int>(pkCity->GetOwner())];
+            if (civilization) {
+                if (Platform::strcmp(civilization->GetCivilizationType(), "CIVILIZATION_GERMANY") == 0) {
+                    const auto previousType = Globals::GetPlayer(ePreviousOwner).GetCivilizationType();
+                    const auto* previous = Definitions::GetCivilizationDefinitions().Find(static_cast<uint>(previousType));
+                    if (Platform::strcmp(previous->GetCivilizationType(), "CIVILIZATION_JERUSALEM") == 0) {
+                        UnlockAchievement(pkCity->GetOwner(), "NEW_ACHIEVEMENT_3_12");
+                    }
                 }
-            }
-            if (Platform::strcmp(civilization->GetCivilizationType(), "CIVILIZATION_MACEDON") == 0) {
-                const auto libraryHash = Utilities::MakeHash("BUILDING_GREAT_LIBRARY");
-                const auto* library = Definitions::GetBuildingDefinitions().Find(libraryHash);
-                if (library) {
-                    const auto libraryType = static_cast<BuildingTypes>(library->GetCollectionIndex());
-                    if (pkCity->GetBuildings().HasBuilding(libraryType)) {
-                        const auto lighthouseHash = Utilities::MakeHash("BUILDING_GREAT_LIGHTHOUSE");
-                        const auto* lighthouse = Definitions::GetBuildingDefinitions().Find(lighthouseHash);
-                        if (lighthouse) {
-                            const auto lighthouseType = static_cast<BuildingTypes>(lighthouse->GetCollectionIndex());
-                            if (pkCity->GetBuildings().HasBuilding(lighthouseType)) {
-                                UnlockAchievement(pkCity->GetOwner(), "DLC4_ACHIEVEMENT_03");
+                if (Platform::strcmp(civilization->GetCivilizationType(), "CIVILIZATION_MACEDON") == 0) {
+                    const auto libraryHash = Utilities::MakeHash("BUILDING_GREAT_LIBRARY");
+                    const auto* library = Definitions::GetBuildingDefinitions().Find(libraryHash);
+                    if (library) {
+                        const auto libraryType = static_cast<BuildingTypes>(library->GetCollectionIndex());
+                        if (pkCity->GetBuildings().HasBuilding(libraryType)) {
+                            const auto lighthouseHash = Utilities::MakeHash("BUILDING_GREAT_LIGHTHOUSE");
+                            const auto* lighthouse = Definitions::GetBuildingDefinitions().Find(lighthouseHash);
+                            if (lighthouse) {
+                                const auto lighthouseType = static_cast<BuildingTypes>(lighthouse->GetCollectionIndex());
+                                if (pkCity->GetBuildings().HasBuilding(lighthouseType)) {
+                                    UnlockAchievement(pkCity->GetOwner(), "DLC4_ACHIEVEMENT_03");
+                                }
                             }
                         }
                     }
                 }
-            }
-            if (Platform::strcmp(civilization->GetCivilizationType(), "CIVILIZATION_PERSIA") == 0 &&
-                pkCity->IsOriginalCapital()) {
-                const auto originalType = Globals::GetPlayer(pkCity->GetOriginalOwner()).GetCivilizationType();
-                const auto* original = Definitions::GetCivilizationDefinitions().Find(static_cast<uint>(originalType));
-                if (original && Platform::strcmp(original->GetCivilizationType(), "CIVILIZATION_SCYTHIA") == 0) {
-                    const auto turn = Globals::GetGame()->GetCurrentGameTurn();
-                    if (turn - m_aiTurnSurpriseWar[static_cast<int>(pkCity->GetOriginalOwner())] <= 10) {
-                        UnlockAchievement(player.GetID(), "DLC4_ACHIEVEMENT_04");
+                if (Platform::strcmp(civilization->GetCivilizationType(), "CIVILIZATION_PERSIA") == 0 &&
+                    pkCity->IsOriginalCapital()) {
+                    const auto originalType = Globals::GetPlayer(pkCity->GetOriginalOwner()).GetCivilizationType();
+                    const auto* original = Definitions::GetCivilizationDefinitions().Find(static_cast<uint>(originalType));
+                    if (original && Platform::strcmp(original->GetCivilizationType(), "CIVILIZATION_SCYTHIA") == 0) {
+                        const auto turn = Globals::GetGame()->GetCurrentGameTurn();
+                        if (turn - m_aiTurnSurpriseWar[static_cast<int>(pkCity->GetOriginalOwner())] <= 10) {
+                            UnlockAchievement(player.GetID(), "DLC4_ACHIEVEMENT_04");
+                        }
+                    }
+                }
+                if (Platform::strcmp(civilization->GetCivilizationType(), "CIVILIZATION_SCYTHIA") == 0 &&
+                    pkCity->GetOriginalOwner() == player.GetID()) {
+                    const auto previousType = Globals::GetPlayer(ePreviousOwner).GetCivilizationType();
+                    const auto* previous = Definitions::GetCivilizationDefinitions().Find(static_cast<uint>(previousType));
+                    if (previous && Platform::strcmp(previous->GetCivilizationType(), "CIVILIZATION_PERSIA") == 0) {
+                        UnlockAchievement(player.GetID(), "DLC4_ACHIEVEMENT_10");
+                    }
+                }
+                if (Platform::strcmp(civilization->GetCivilizationType(), "CIVILIZATION_EGYPT") == 0 &&
+                    pkCity->IsOriginalCapital()) {
+                    const auto& originalOwner = Globals::GetPlayer(pkCity->GetOriginalOwner());
+                    const auto originalType = originalOwner.GetCivilizationType();
+                    const auto* original = Definitions::GetCivilizationDefinitions().Find(static_cast<uint>(originalType));
+                    if (original && Platform::strcmp(original->GetCivilizationType(), "CIVILIZATION_NUBIA") == 0) {
+                        const auto turn = Globals::GetGame()->GetCurrentGameTurn();
+                        if (turn - m_aiTurnFormalWar[static_cast<int>(originalOwner.GetID())] <= 10) {
+                            UnlockAchievement(player.GetID(), "DLC5_ACHIEVEMENT_3");
+                        }
+                    }
+                }
+                if (Platform::strcmp(civilization->GetCivilizationType(), "CIVILIZATION_NUBIA") == 0 &&
+                    pkCity->IsOriginalCapital()) {
+                    const auto originalType = Globals::GetPlayer(pkCity->GetOriginalOwner()).GetCivilizationType();
+                    const auto* original = Definitions::GetCivilizationDefinitions().Find(static_cast<uint>(originalType));
+                    if (original && Platform::strcmp(original->GetCivilizationType(), "CIVILIZATION_EGYPT") == 0 &&
+                        pkCity->GetOriginalOwner() != ePreviousOwner &&
+                        Game::DiplomaticRelations::Get().GetWarType(player.GetID(), ePreviousOwner) ==
+                            WarTypes::LIBERATION_WAR) {
+                        UnlockAchievement(player.GetID(), "DLC5_ACHIEVEMENT_4");
                     }
                 }
             }
-            if (Platform::strcmp(civilization->GetCivilizationType(), "CIVILIZATION_SCYTHIA") == 0 &&
-                pkCity->GetOriginalOwner() == player.GetID()) {
-                const auto previousType = Globals::GetPlayer(ePreviousOwner).GetCivilizationType();
-                const auto* previous = Definitions::GetCivilizationDefinitions().Find(static_cast<uint>(previousType));
-                if (previous && Platform::strcmp(previous->GetCivilizationType(), "CIVILIZATION_PERSIA") == 0) {
-                    UnlockAchievement(player.GetID(), "DLC4_ACHIEVEMENT_10");
-                }
-            }
-            if (Platform::strcmp(civilization->GetCivilizationType(), "CIVILIZATION_EGYPT") == 0 &&
-                pkCity->IsOriginalCapital()) {
-                const auto& originalOwner = Globals::GetPlayer(pkCity->GetOriginalOwner());
-                const auto originalType = originalOwner.GetCivilizationType();
+            const auto& configuration = m_Context->GetConfiguration().GetPlayerConfiguration(
+                static_cast<uint>(pkCity->GetOwner()));
+            const auto* leader = Definitions::GetLeaderDefinitions().Find(static_cast<uint>(configuration.GetLeaderTypeID()));
+            if (leader && Platform::strcmp("LEADER_BASIL", leader->GetLeaderType()) == 0 && pkCity->IsOriginalCapital()) {
+                const auto originalType = Globals::GetPlayer(pkCity->GetOriginalOwner()).GetCivilizationType();
                 const auto* original = Definitions::GetCivilizationDefinitions().Find(static_cast<uint>(originalType));
-                if (original && Platform::strcmp(original->GetCivilizationType(), "CIVILIZATION_NUBIA") == 0) {
-                    const auto turn = Globals::GetGame()->GetCurrentGameTurn();
-                    if (turn - m_aiTurnFormalWar[static_cast<int>(originalOwner.GetID())] <= 10) {
-                        UnlockAchievement(player.GetID(), "DLC5_ACHIEVEMENT_3");
+                if (original && Platform::strcmp(original->GetCivilizationType(), "CIVILIZATION_ROME") == 0) {
+                    const auto cityReligion = pkCity->GetReligion().GetMajorityReligion();
+                    const auto playerReligion = player.GetReligion().GetReligionTypeCreated();
+                    const auto* majority = Definitions::GetReligionDefinitions().Find(static_cast<uint>(cityReligion));
+                    const auto* created = Definitions::GetReligionDefinitions().Find(static_cast<uint>(playerReligion));
+                    if (majority && created && majority->GetReligionTypeHash() == created->GetReligionTypeHash()) {
+                        UnlockAchievement(player.GetID(), "STK3_ACHIEVEMENT_03");
                     }
                 }
             }
-            if (Platform::strcmp(civilization->GetCivilizationType(), "CIVILIZATION_NUBIA") == 0 &&
-                pkCity->IsOriginalCapital()) {
-                const auto originalType = Globals::GetPlayer(pkCity->GetOriginalOwner()).GetCivilizationType();
-                const auto* original = Definitions::GetCivilizationDefinitions().Find(static_cast<uint>(originalType));
-                if (original && Platform::strcmp(original->GetCivilizationType(), "CIVILIZATION_EGYPT") == 0 &&
-                    pkCity->GetOriginalOwner() != ePreviousOwner &&
-                    Game::DiplomaticRelations::Get().GetWarType(player.GetID(), ePreviousOwner) ==
-                        WarTypes::LIBERATION_WAR) {
-                    UnlockAchievement(player.GetID(), "DLC5_ACHIEVEMENT_4");
+            if (Game::Capabilities::Manager::Get().HasCapability(
+                    static_cast<uint32_t>(GameCore::Game::CapabilityTypes::Types::CAPABILITY_DRAMATICAGES)) &&
+                Globals::GetLocalPlayer() == ePreviousOwner) {
+                if (m_iPlayerCitiesLostInDarkAge++ >= 3) UnlockAchievement(ePreviousOwner, "STK3_ACHIEVEMENT_05");
+            }
+        }
+        if (IsRuleset("RULESET_SCENARIO_ALEXANDER") && pkCity->GetOwner() != PlayerTypes::NO_PLAYER) {
+            const auto& player = Globals::GetPlayer(pkCity->GetOwner());
+            const auto civilizationType = player.GetCivilizationType();
+            const auto* civilization = Definitions::GetCivilizationDefinitions().Find(static_cast<uint>(civilizationType));
+            if (civilization && Platform::strcmp(civilization->GetCivilizationType(), "CIVILIZATION_MACEDON") == 0) {
+                const std::vector<std::string> uniqueUnits = {
+                    "UNIT_GREEK_HOPLITE",         "UNIT_INDIAN_VARU",
+                    "UNIT_PERSIAN_IMMORTAL",      "UNIT_SCYTHIAN_HORSE_ARCHER",
+                    "UNIT_EGYPTIAN_CHARIOT_ARCHER",
+                };
+                uint owned = 0;
+                for (const auto& name : uniqueUnits) {
+                    const auto unitHash = Utilities::MakeHash(name.c_str());
+                    const auto unit = GameCore::Types::GetIndex(static_cast<UnitTypes>(unitHash));
+                    if (unit != UnitTypes::NO_UNIT && player.GetUnits().GetNumUnitsOfType(unit) != 0) ++owned;
+                }
+                if (owned == uniqueUnits.size()) UnlockAchievement(player.GetID(), "DLC4_ACHIEVEMENT_09");
+            }
+        }
+        if (IsRuleset("RULESET_SCENARIO_NUBIA") && pkCity->GetOwner() != PlayerTypes::NO_PLAYER) {
+            const auto& player = Globals::GetPlayer(pkCity->GetOwner());
+            const auto civilizationType = player.GetCivilizationType();
+            const auto* civilization = Definitions::GetCivilizationDefinitions().Find(static_cast<uint>(civilizationType));
+            if (civilization && Platform::strcmp(civilization->GetCivilizationType(), "CIVILIZATION_EGYPT") == 0) {
+                if (pkCity->GetX() == 34 && pkCity->GetY() == 32) {
+                    if (Globals::GetMap()->GetPlot(18, 1)->GetOwner() == player.GetID()) {
+                        UnlockAchievement(player.GetID(), "DLC5_ACHIEVEMENT_10");
+                    }
+                } else if (pkCity->GetX() == 18 && pkCity->GetY() == 1) {
+                    if (Globals::GetMap()->GetPlot(34, 32)->GetOwner() == player.GetID()) {
+                        UnlockAchievement(player.GetID(), "DLC5_ACHIEVEMENT_10");
+                    }
                 }
             }
         }
-        const auto& configuration = m_Context->GetConfiguration().GetPlayerConfiguration(
-            static_cast<uint>(pkCity->GetOwner()));
-        const auto* leader = Definitions::GetLeaderDefinitions().Find(static_cast<uint>(configuration.GetLeaderTypeID()));
-        if (leader && Platform::strcmp("LEADER_BASIL", leader->GetLeaderType()) == 0 && pkCity->IsOriginalCapital()) {
-            const auto originalType = Globals::GetPlayer(pkCity->GetOriginalOwner()).GetCivilizationType();
-            const auto* original = Definitions::GetCivilizationDefinitions().Find(static_cast<uint>(originalType));
-            if (original && Platform::strcmp(original->GetCivilizationType(), "CIVILIZATION_ROME") == 0) {
-                const auto cityReligion = pkCity->GetReligion().GetMajorityReligion();
-                const auto playerReligion = player.GetReligion().GetReligionTypeCreated();
-                const auto* majority = Definitions::GetReligionDefinitions().Find(static_cast<uint>(cityReligion));
-                const auto* created = Definitions::GetReligionDefinitions().Find(static_cast<uint>(playerReligion));
-                if (majority && created && majority->GetReligionTypeHash() == created->GetReligionTypeHash()) {
-                    UnlockAchievement(player.GetID(), "STK3_ACHIEVEMENT_03");
-                }
+        if (IsRuleset("RULESET_SCENARIO_WARMACHINE")) {
+            const auto& player = Globals::GetPlayer(pkCity->GetOwner());
+            const auto civilizationType = player.GetCivilizationType();
+            const auto* civilization = Definitions::GetCivilizationDefinitions().Find(static_cast<uint>(civilizationType));
+            if (civilization &&
+                Platform::strcmp(civilization->GetCivilizationType(), "CIVILIZATION_WARMACHINE_SCENARIO_FRANCE") == 0 &&
+                pkCity && std::strcmp(pkCity->GetName(), "LOC_CITY_NAME_METZ") == 0 &&
+                Globals::GetGame()->GetCurrentGameTurn() <= 5) {
+                UnlockAchievement(pkCity->GetOwner(), "VSV_ACHIEVEMENT_47");
+            }
+            const int plot = pkCity->GetPlot()->GetIndex();
+            if (m_CitiesWithFullHealthPerTurn.find(plot) != m_CitiesWithFullHealthPerTurn.end()) {
+                UnlockAchievement(pkCity->GetOwner(), "VSV_ACHIEVEMENT_48");
             }
         }
-        if (Game::Capabilities::Manager::Get().HasCapability(
-                static_cast<uint32_t>(GameCore::Game::CapabilityTypes::Types::CAPABILITY_DRAMATICAGES)) &&
-            Globals::GetLocalPlayer() == ePreviousOwner) {
-            if (m_iPlayerCitiesLostInDarkAge++ >= 3) UnlockAchievement(ePreviousOwner, "STK3_ACHIEVEMENT_05");
-        }
-    }
-    if (IsRuleset("RULESET_SCENARIO_ALEXANDER") && pkCity->GetOwner() != PlayerTypes::NO_PLAYER) {
-        const auto& player = Globals::GetPlayer(pkCity->GetOwner());
-        const auto civilizationType = player.GetCivilizationType();
-        const auto* civilization = Definitions::GetCivilizationDefinitions().Find(static_cast<uint>(civilizationType));
-        if (civilization && Platform::strcmp(civilization->GetCivilizationType(), "CIVILIZATION_MACEDON") == 0) {
-            const std::vector<std::string> uniqueUnits = {
-                "UNIT_GREEK_HOPLITE",         "UNIT_INDIAN_VARU",
-                "UNIT_PERSIAN_IMMORTAL",      "UNIT_SCYTHIAN_HORSE_ARCHER",
-                "UNIT_EGYPTIAN_CHARIOT_ARCHER",
-            };
-            uint owned = 0;
-            for (const auto& name : uniqueUnits) {
-                const auto unitHash = Utilities::MakeHash(name.c_str());
-                const auto unit = GameCore::Types::GetIndex(static_cast<UnitTypes>(unitHash));
-                if (unit != UnitTypes::NO_UNIT && player.GetUnits().GetNumUnitsOfType(unit) != 0) ++owned;
-            }
-            if (owned == uniqueUnits.size()) UnlockAchievement(player.GetID(), "DLC4_ACHIEVEMENT_09");
-        }
-    }
-    if (IsRuleset("RULESET_SCENARIO_NUBIA") && pkCity->GetOwner() != PlayerTypes::NO_PLAYER) {
-        const auto& player = Globals::GetPlayer(pkCity->GetOwner());
-        const auto civilizationType = player.GetCivilizationType();
-        const auto* civilization = Definitions::GetCivilizationDefinitions().Find(static_cast<uint>(civilizationType));
-        if (civilization && Platform::strcmp(civilization->GetCivilizationType(), "CIVILIZATION_EGYPT") == 0) {
-            if (pkCity->GetX() == 34 && pkCity->GetY() == 32) {
-                if (Globals::GetMap()->GetPlot(18, 1)->GetOwner() == player.GetID()) {
-                    UnlockAchievement(player.GetID(), "DLC5_ACHIEVEMENT_10");
+        if (IsRegularGame() && ePreviousOwner != PlayerTypes::NO_PLAYER && pkCity->IsOriginalCapital() &&
+            pkCity->GetOriginalOwner() == ePreviousOwner) {
+            const auto& game = m_Context->GetConfiguration();
+            const auto& previousConfiguration = game.GetPlayerConfiguration(static_cast<uint>(ePreviousOwner));
+            const auto* previous =
+                Definitions::GetLeaderDefinitions().Find(static_cast<uint>(previousConfiguration.GetLeaderTypeID()));
+            if (previous && Platform::strcmp(previous->GetLeaderType(), "LEADER_PHILIP_II") == 0) {
+                const auto& configuration = game.GetPlayerConfiguration(static_cast<uint>(pkCity->GetOwner()));
+                const auto* leader =
+                    Definitions::GetLeaderDefinitions().Find(static_cast<uint>(configuration.GetLeaderTypeID()));
+                if (leader && Platform::strcmp(leader->GetLeaderType(), "LEADER_LAUTARO") == 0) {
+                    UnlockAchievement(pkCity->GetOwner(), "RAF_ACHIEVEMENT_11");
                 }
-            } else if (pkCity->GetX() == 18 && pkCity->GetY() == 1) {
-                if (Globals::GetMap()->GetPlot(34, 32)->GetOwner() == player.GetID()) {
-                    UnlockAchievement(player.GetID(), "DLC5_ACHIEVEMENT_10");
-                }
-            }
-        }
-    }
-    if (IsRuleset("RULESET_SCENARIO_WARMACHINE")) {
-        const auto& player = Globals::GetPlayer(pkCity->GetOwner());
-        const auto civilizationType = player.GetCivilizationType();
-        const auto* civilization = Definitions::GetCivilizationDefinitions().Find(static_cast<uint>(civilizationType));
-        if (civilization &&
-            Platform::strcmp(civilization->GetCivilizationType(), "CIVILIZATION_WARMACHINE_SCENARIO_FRANCE") == 0 &&
-            pkCity && std::strcmp(pkCity->GetName(), "LOC_CITY_NAME_METZ") == 0 &&
-            Globals::GetGame()->GetCurrentGameTurn() <= 5) {
-            UnlockAchievement(pkCity->GetOwner(), "VSV_ACHIEVEMENT_47");
-        }
-        const int plot = pkCity->GetPlot()->GetIndex();
-        if (m_CitiesWithFullHealthPerTurn.find(plot) != m_CitiesWithFullHealthPerTurn.end()) {
-            UnlockAchievement(pkCity->GetOwner(), "VSV_ACHIEVEMENT_48");
-        }
-    }
-    if (IsRegularGame() && ePreviousOwner != PlayerTypes::NO_PLAYER && pkCity->IsOriginalCapital() &&
-        pkCity->GetOriginalOwner() == ePreviousOwner) {
-        const auto& game = m_Context->GetConfiguration();
-        const auto& previousConfiguration = game.GetPlayerConfiguration(static_cast<uint>(ePreviousOwner));
-        const auto* previous =
-            Definitions::GetLeaderDefinitions().Find(static_cast<uint>(previousConfiguration.GetLeaderTypeID()));
-        if (previous && Platform::strcmp(previous->GetLeaderType(), "LEADER_PHILIP_II") == 0) {
-            const auto& configuration = game.GetPlayerConfiguration(static_cast<uint>(pkCity->GetOwner()));
-            const auto* leader =
-                Definitions::GetLeaderDefinitions().Find(static_cast<uint>(configuration.GetLeaderTypeID()));
-            if (leader && Platform::strcmp(leader->GetLeaderType(), "LEADER_LAUTARO") == 0) {
-                UnlockAchievement(pkCity->GetOwner(), "RAF_ACHIEVEMENT_11");
             }
         }
     }

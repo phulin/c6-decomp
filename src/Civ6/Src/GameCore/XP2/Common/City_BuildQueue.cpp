@@ -1313,91 +1313,92 @@ void BuildQueue::UpdateDistrictProgress(const GameCore::City::BuildQueueNode * p
 // Linux XP2 RVA 0x28507e0
 void BuildQueue::UpdateProjectProgress(const GameCore::City::BuildQueueNode * pFront,
     GameCore::City::BuildQueue::ProgressUpdateParameters & kParams) {
-    if (pFront->eDirective != OrderTypes::ORDER_ADVANCE) return;
-
-    const auto eProjectType = pFront->GetProjectType();
-    if (eProjectType == ProjectTypes::NO_PROJECT ||
-        !CanAdvance(eProjectType, false, nullptr, true)) {
-        PopFront();
-        return;
-    }
-
-    auto& kPlayer = Player::Manager::GetInstance().GetPlayer(GetCity().GetOwner());
-    const bool bHasProgress = m_axProjectProgress[int(eProjectType)] > FixedPoint(0);
-    const auto iOverallBonus = Player::Bonuses::Get(kPlayer).GetTotalBonus(
-        GovernmentBonusTypes::GOVERNMENTBONUS_OVERALL_PRODUCTION);
-    const FixedPoint xGovernmentBonus(1.0f + float(iOverallBonus) * 0.01f);
-    kParams.xTotalBonuses *= xGovernmentBonus * GetProjectProductionMultiplier(eProjectType);
-
-    if (!bHasProgress && !CanIgnoreStrategicResourceRequirements()) {
-        for (auto * const pResourceCostInfo : Definitions::GetProject_ResourceCostDefinitions()) {
-            if (!pResourceCostInfo || !pResourceCostInfo->GetProjectReference() ||
-                !pResourceCostInfo->GetResourceReference()) continue;
-            if (uint(eProjectType) != pResourceCostInfo->GetProjectReference()->GetCollectionIndex()) continue;
-
-            const auto eResource = ResourceTypes(pResourceCostInfo->GetResourceReference()->GetCollectionIndex());
-            auto& kPlayerResources = kPlayer.EditResources();
-            const int iStartProductionCost = pResourceCostInfo->GetStartProductionCost();
-            const int iRequiredResourceAmount = Rules::Economic::Get().AdjustForGameSpeed(iStartProductionCost);
-            kPlayerResources.ChangeReservedResourceAmount(eResource, -iRequiredResourceAmount);
-            kPlayerResources.ChangeResourceAmount(eResource,
-                ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, -iRequiredResourceAmount);
-            Game::Climate::Manager::Edit().ConsumeResource(kPlayer.GetID(), eResource,
-                iRequiredResourceAmount, ResourceUsageType::RESOURCE_USAGE_PROJECT);
+    if (pFront->eDirective == OrderTypes::ORDER_ADVANCE) {
+        const auto eProjectType = pFront->GetProjectType();
+        if (eProjectType == ProjectTypes::NO_PROJECT ||
+            !CanAdvance(eProjectType, false, nullptr, true)) {
+            PopFront();
+            return;
         }
-    }
 
-    const FixedPoint xUsableProgress = std::min(kParams.xProgress, FixedPoint(GetCurrentBuildProgressRequired()));
-    if (m_axProjectProgress[int(eProjectType)] <= FixedPoint(0)) {
-        Context::Globals::GetGame()->GetSignals().OnProjectStartedInCity.Dispatch(&GetCity(), eProjectType);
-    }
+        auto& kPlayer = Player::Manager::GetInstance().GetPlayer(GetCity().GetOwner());
+        const bool bHasProgress = m_axProjectProgress[int(eProjectType)] > FixedPoint(0);
+        const auto iOverallBonus = Player::Bonuses::Get(kPlayer).GetTotalBonus(
+            GovernmentBonusTypes::GOVERNMENTBONUS_OVERALL_PRODUCTION);
+        const FixedPoint xGovernmentBonus(1.0f + float(iOverallBonus) * 0.01f);
+        kParams.xTotalBonuses *= xGovernmentBonus * GetProjectProductionMultiplier(eProjectType);
 
-    kParams.xProgress *= kParams.xTotalBonuses;
-    m_axProjectProgress[int(eProjectType)] += kParams.xProgress;
-    const auto* pkProjectInfo = Definitions::GetProjectDefinitions().Find(uint(eProjectType));
-    auto eVisualBuilding = BuildingTypes::NO_BUILDING;
-    if (pkProjectInfo) {
-        bool bHasYields = false;
-        for (const auto * const pkYieldConversionInfo : pkProjectInfo->GetYieldConversionsCollectionReference()) {
-            if (!pkYieldConversionInfo) continue;
-            const auto* pkYieldInfo = pkYieldConversionInfo->GetYieldReference();
-            if (!pkYieldInfo) continue;
-
-            const auto eYield = YieldTypes(pkYieldInfo->GetCollectionIndex());
-            if (eYield == m_eYield) continue;
-            FixedPoint xAmount = xUsableProgress *
-                (FixedPoint(pkYieldConversionInfo->GetPercentOfProductionRate()) / FixedPoint(100));
-            xAmount += xAmount * (FixedPoint(Player::Bonuses::Get(kPlayer).GetTotalBonus(
-                GovernmentBonusTypes::GOVERNMENTBONUS_DISTRICT_PROJECTS)) / FixedPoint(100));
-            if (!(xAmount >= FixedPoint(0))) xAmount = 0;
-            EditCity().m_aProjectYield.edit()[int(eYield)] += xAmount;
-            bHasYields = true;
-        }
-        if (bHasYields) EditCity().m_uiProjectYieldProjectHash.edit() = pkProjectInfo->GetTypeHash();
-
-        const auto* pVisualBuildingInfo = pkProjectInfo->GetVisualBuildingReference();
-        if (pVisualBuildingInfo) eVisualBuilding = BuildingTypes(pVisualBuildingInfo->GetCollectionIndex());
-    }
-
-    Reporting::Event::Send(Reporting::Event::Type(0x4d2a6519, 0xef09d10b),
-        GetCity().GetComponentID(), int(eProjectType));
-
-    if (eVisualBuilding != BuildingTypes::NO_BUILDING) {
-        const int iProgressPercentage = GetPercentComplete(eProjectType);
-        if (iProgressPercentage < 100) {
-            const int iBuildingPlotIndex = m_aiConstructionPlot[int(eVisualBuilding)];
-            if (iBuildingPlotIndex >= 0) {
-                const auto kBuildingLocation = Map::GetInstance().GetPlotXY(iBuildingPlotIndex);
-                Rules::Cities::Get().OnConstructionChanged(eVisualBuilding, kBuildingLocation,
-                    m_pCity.edit(), iProgressPercentage, false);
-                Reporting::Event::Send(Reporting::Event::Type(0xe66012a7, 0xccb6d5be),
-                    GetCity().GetComponentID(), kBuildingLocation, int(eVisualBuilding), iProgressPercentage);
+        if (!bHasProgress && !CanIgnoreStrategicResourceRequirements()) {
+            for (auto * const pResourceCostInfo : Definitions::GetProject_ResourceCostDefinitions()) {
+                if (!pResourceCostInfo || !pResourceCostInfo->GetProjectReference() ||
+                    !pResourceCostInfo->GetResourceReference()) continue;
+                if (uint(eProjectType) == pResourceCostInfo->GetProjectReference()->GetCollectionIndex()) {
+                    const auto eResource = ResourceTypes(pResourceCostInfo->GetResourceReference()->GetCollectionIndex());
+                    auto& kPlayerResources = kPlayer.EditResources();
+                    const int iStartProductionCost = pResourceCostInfo->GetStartProductionCost();
+                    const int iRequiredResourceAmount = Rules::Economic::Get().AdjustForGameSpeed(iStartProductionCost);
+                    kPlayerResources.ChangeReservedResourceAmount(eResource, -iRequiredResourceAmount);
+                    kPlayerResources.ChangeResourceAmount(eResource,
+                        ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, -iRequiredResourceAmount);
+                    Game::Climate::Manager::Edit().ConsumeResource(kPlayer.GetID(), eResource,
+                        iRequiredResourceAmount, ResourceUsageType::RESOURCE_USAGE_PROJECT);
+                }
             }
         }
-    }
 
-    if (pkProjectInfo) kParams.itemBeingBuilt = pkProjectInfo->GetProjectType();
-    kParams.xCurrentProgress = m_axProjectProgress[int(eProjectType)];
+        const FixedPoint xUsableProgress = std::min(kParams.xProgress, FixedPoint(GetCurrentBuildProgressRequired()));
+        if (m_axProjectProgress[int(eProjectType)] <= FixedPoint(0)) {
+            Context::Globals::GetGame()->GetSignals().OnProjectStartedInCity.Dispatch(&GetCity(), eProjectType);
+        }
+
+        kParams.xProgress *= kParams.xTotalBonuses;
+        m_axProjectProgress[int(eProjectType)] += kParams.xProgress;
+        const auto* pkProjectInfo = Definitions::GetProjectDefinitions().Find(uint(eProjectType));
+        auto eVisualBuilding = BuildingTypes::NO_BUILDING;
+        if (pkProjectInfo) {
+            bool bHasYields = false;
+            for (const auto * const pkYieldConversionInfo : pkProjectInfo->GetYieldConversionsCollectionReference()) {
+                if (!pkYieldConversionInfo) continue;
+                const auto* pkYieldInfo = pkYieldConversionInfo->GetYieldReference();
+                if (!pkYieldInfo) continue;
+
+                const auto eYield = YieldTypes(pkYieldInfo->GetCollectionIndex());
+                if (eYield != m_eYield) {
+                    FixedPoint xAmount = xUsableProgress *
+                        (FixedPoint(pkYieldConversionInfo->GetPercentOfProductionRate()) / FixedPoint(100));
+                    xAmount += xAmount * (FixedPoint(Player::Bonuses::Get(kPlayer).GetTotalBonus(
+                        GovernmentBonusTypes::GOVERNMENTBONUS_DISTRICT_PROJECTS)) / FixedPoint(100));
+                    if (!(xAmount >= FixedPoint(0))) xAmount = 0;
+                    EditCity().m_aProjectYield.edit()[int(eYield)] += xAmount;
+                    bHasYields = true;
+                }
+            }
+            if (bHasYields) EditCity().m_uiProjectYieldProjectHash.edit() = pkProjectInfo->GetTypeHash();
+
+            const auto* pVisualBuildingInfo = pkProjectInfo->GetVisualBuildingReference();
+            if (pVisualBuildingInfo) eVisualBuilding = BuildingTypes(pVisualBuildingInfo->GetCollectionIndex());
+        }
+
+        Reporting::Event::Send(Reporting::Event::Type(0x4d2a6519, 0xef09d10b),
+            GetCity().GetComponentID(), int(eProjectType));
+
+        if (eVisualBuilding != BuildingTypes::NO_BUILDING) {
+            const int iProgressPercentage = GetPercentComplete(eProjectType);
+            if (iProgressPercentage < 100) {
+                const int iBuildingPlotIndex = m_aiConstructionPlot[int(eVisualBuilding)];
+                if (iBuildingPlotIndex >= 0) {
+                    const auto kBuildingLocation = Map::GetInstance().GetPlotXY(iBuildingPlotIndex);
+                    Rules::Cities::Get().OnConstructionChanged(eVisualBuilding, kBuildingLocation,
+                        m_pCity.edit(), iProgressPercentage, false);
+                    Reporting::Event::Send(Reporting::Event::Type(0xe66012a7, 0xccb6d5be),
+                        GetCity().GetComponentID(), kBuildingLocation, int(eVisualBuilding), iProgressPercentage);
+                }
+            }
+        }
+
+        if (pkProjectInfo) kParams.itemBeingBuilt = pkProjectInfo->GetProjectType();
+        kParams.xCurrentProgress = m_axProjectProgress[int(eProjectType)];
+    }
 }
 
 // Linux XP2 RVA 0x2854780
@@ -3240,32 +3241,35 @@ bool BuildQueue::CanZone(GameCore::DistrictTypes eDistrict, bool bIsExclusionTes
 
     const auto & kExclusiveDistricts = pDistrictInfo->GetMutuallyExclusiveDistrictReference();
     for (const auto * const & sharedIt : kExclusiveDistricts) {
-        if (!sharedIt) continue;
-        const auto * pDistrictToCheck = sharedIt->GetMutuallyExclusiveDistrictReference();
-        GameCore::DistrictTypes eExclusiveDistrict =
-            GameCore::DistrictTypes(pDistrictToCheck->GetCollectionIndex());
-        const GameCore::DistrictTypes eBuildDistrict = kPlayer.GetDistricts().GetBuildDistrict(eExclusiveDistrict);
-        if (kCityDistricts.HasDistrict(eBuildDistrict, false, false)) return false;
+        if (sharedIt) {
+            const auto * pDistrictToCheck = sharedIt->GetMutuallyExclusiveDistrictReference();
+            GameCore::DistrictTypes eExclusiveDistrict =
+                GameCore::DistrictTypes(pDistrictToCheck->GetCollectionIndex());
+            const GameCore::DistrictTypes eBuildDistrict = kPlayer.GetDistricts().GetBuildDistrict(eExclusiveDistrict);
+            if (kCityDistricts.HasDistrict(eBuildDistrict, false, false)) return false;
+        }
     }
 
     if (bCanalWonderExtensionBeingBuilt) return false;
     if (bIsExclusionTest) return true;
 
     if (bFlooded) {
-        if (!pkResults) return false;
-        Localization::String szString = Localization::Lookup("LOC_DISTRICT_REPAIR_LOCATION_FLOODED");
-        Reporting::AddString(*pkResults, 0x87150719u, szString);
+        if (pkResults) {
+            Localization::String szString = Localization::Lookup("LOC_DISTRICT_REPAIR_LOCATION_FLOODED");
+            Reporting::AddString(*pkResults, 0x87150719u, szString);
+        }
         return false;
     }
     if (bContaminated) {
         if (!pkResults) return false;
         const GameCore::District::Instance * pkRepairDistrict = kCityDistricts.GetDistrict(eDistrict, false);
-        if (!pkRepairDistrict) return false;
-        Localization::String szString = Localization::Lookup("LOC_DISTRICT_REPAIR_LOCATION_CONTAMINATED");
-        const int iFalloutTurns = Game::Fallout::Manager::Get().GetFalloutTurnsRemaining(
-            pkRepairDistrict->GetPlot()->GetIndex());
-        szString << iFalloutTurns;
-        Reporting::AddString(*pkResults, 0x87150719u, szString);
+        if (pkRepairDistrict) {
+            Localization::String szString = Localization::Lookup("LOC_DISTRICT_REPAIR_LOCATION_CONTAMINATED");
+            const int iFalloutTurns = Game::Fallout::Manager::Get().GetFalloutTurnsRemaining(
+                pkRepairDistrict->GetPlot()->GetIndex());
+            szString << iFalloutTurns;
+            Reporting::AddString(*pkResults, 0x87150719u, szString);
+        }
         return false;
     }
     const auto & pCityDistricts = GetCity().GetDistricts();
@@ -3279,13 +3283,14 @@ bool BuildQueue::CanZone(GameCore::DistrictTypes eDistrict, bool bIsExclusionTes
     if (pDistrictInfo->IsRequiresPopulation() && !bIsPillaged) {
         int iDistrictCount = kCityDistricts.GetNumDistricts(true, false, true, false, false);
         if (kCityDistricts.GetNumAllowedDistricts() <= iDistrictCount && !bHasDistrict) {
-            if (!pkResults) return false;
-            Localization::String szString = Localization::Lookup("LOC_DISTRICT_ZONE_POPULATION_TOO_LOW_SHORT");
-            int iNextPopThreshold =
-                (iDistrictCount - GetCity().GetDistricts().GetExtraDistricts()) *
-                    Context::Globals::GetParameters()->DISTRICT_POPULATION_REQUIRED_PER() + 1;
-            szString << iNextPopThreshold;
-            Reporting::AddString(*pkResults, 0x87150719u, szString);
+            if (pkResults) {
+                Localization::String szString = Localization::Lookup("LOC_DISTRICT_ZONE_POPULATION_TOO_LOW_SHORT");
+                int iNextPopThreshold =
+                    (iDistrictCount - GetCity().GetDistricts().GetExtraDistricts()) *
+                        Context::Globals::GetParameters()->DISTRICT_POPULATION_REQUIRED_PER() + 1;
+                szString << iNextPopThreshold;
+                Reporting::AddString(*pkResults, 0x87150719u, szString);
+            }
             return false;
         }
     }
@@ -3300,24 +3305,25 @@ bool BuildQueue::CanZone(GameCore::DistrictTypes eDistrict, bool bIsExclusionTes
         aBlockedPlots.reserve(CityHexspace::GetNumPlots());
         aMountainPlots.reserve(CityHexspace::GetNumPlots());
         for (uint iPlotLoop = 0; iPlotLoop < CityHexspace::GetNumPlots(); ++iPlotLoop) {
-            if (iPlotLoop == 0) continue;
-            const auto * pLoopPlot = CityHexspace::GetPlotFromCityIndex(m_pCity.get(), iPlotLoop);
-            if (!pLoopPlot) continue;
+            if (iPlotLoop != 0) {
+                const auto * pLoopPlot = CityHexspace::GetPlotFromCityIndex(m_pCity.get(), iPlotLoop);
+                if (!pLoopPlot) continue;
 
-            bool canAutomaticallyRemoveFeature =
-                kTerrainBuilder.CanCityRemoveFeature(pLoopPlot, GetCity(), false);
-            bool canAutomaticallyHarvestResource =
-                Map::Resource::Manager::CanCityAutoHarvestResource(pLoopPlot, GetCity(), false);
-            bool modifiedValidFeature = GetValidFeatureForDistrict(eDistrict, pLoopPlot->GetFeatureType());
-            if (kImprovementBuilder.CanHaveDistrict(pLoopPlot, eDistrict, GetCity().GetOwner(), false,
-                    canAutomaticallyRemoveFeature, canAutomaticallyHarvestResource,
-                    modifiedValidFeature, m_pCity.get())) {
-                aTargetPlots.push_back(pLoopPlot->GetIndex());
-            } else if (pLoopPlot->GetOwner() == GetCity().GetOwner()) {
-                if (pLoopPlot->IsMountain()) aMountainPlots.push_back(pLoopPlot->GetIndex());
-                if (kImprovementBuilder.CanHaveDistrict(pLoopPlot, eDistrict, GetCity().GetOwner(), true,
-                        true, true, modifiedValidFeature, m_pCity.get()))
-                    aBlockedPlots.push_back(pLoopPlot->GetIndex());
+                bool canAutomaticallyRemoveFeature =
+                    kTerrainBuilder.CanCityRemoveFeature(pLoopPlot, GetCity(), false);
+                bool canAutomaticallyHarvestResource =
+                    Map::Resource::Manager::CanCityAutoHarvestResource(pLoopPlot, GetCity(), false);
+                bool modifiedValidFeature = GetValidFeatureForDistrict(eDistrict, pLoopPlot->GetFeatureType());
+                if (kImprovementBuilder.CanHaveDistrict(pLoopPlot, eDistrict, GetCity().GetOwner(), false,
+                        canAutomaticallyRemoveFeature, canAutomaticallyHarvestResource,
+                        modifiedValidFeature, m_pCity.get())) {
+                    aTargetPlots.push_back(pLoopPlot->GetIndex());
+                } else if (pLoopPlot->GetOwner() == GetCity().GetOwner()) {
+                    if (pLoopPlot->IsMountain()) aMountainPlots.push_back(pLoopPlot->GetIndex());
+                    if (kImprovementBuilder.CanHaveDistrict(pLoopPlot, eDistrict, GetCity().GetOwner(), true,
+                            true, true, modifiedValidFeature, m_pCity.get()))
+                        aBlockedPlots.push_back(pLoopPlot->GetIndex());
+                }
             }
         }
 

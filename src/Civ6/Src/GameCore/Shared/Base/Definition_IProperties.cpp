@@ -100,40 +100,40 @@ static bool IsNumber(const char* text, bool* isFloat) {
 // Linux XP2 RVA 0x2641270
 void IProperties::_ResolveProperties(::Database::IDatabaseQuery1* pQuery,
                                     const char* szKeyName) {
-    if (!szKeyName || !*szKeyName) return;
-
-    pQuery->Bind(1, szKeyName, true);
-    while (pQuery->Step()) {
-        const char* szType = pQuery->GetText(0);
-        const char* szValue = pQuery->GetText(1);
-        if (!szType || !szValue) continue;
-
-        if (!m_pkProperties) {
-            m_pkProperties = new (Platform::GetMemBlockType(),
-                kSourceFile,
-                123, 51, 0) ::Data::TypedVariantVectorMap(ms_kProperyManagerAccessor.Get());
-        }
-
-        const uint hID = m_pkProperties->GetManager()->RegisterKey(szType);
-        if (Platform::strcmp(szValue, "true") == 0) {
-            m_pkProperties->SetVariant(hID, true);
-        } else if (Platform::strcmp(szValue, "false") == 0) {
-            m_pkProperties->SetVariant(hID, false);
-        } else {
-            bool isFloat = false;
-            if (IsNumber(szValue, &isFloat)) {
-                if (isFloat) {
-                    m_pkProperties->SetVariant(hID, static_cast<float>(Platform::strtod(szValue, nullptr)));
-                } else {
-                    m_pkProperties->SetVariant(hID, static_cast<int>(Platform::strtol(szValue, nullptr, 10)));
+    if (szKeyName && *szKeyName) {
+        pQuery->Bind(1, szKeyName, true);
+        while (pQuery->Step()) {
+            const char* szType = pQuery->GetText(0);
+            const char* szValue = pQuery->GetText(1);
+            if (szType && szValue) {
+                if (!m_pkProperties) {
+                    m_pkProperties = new (Platform::GetMemBlockType(),
+                        kSourceFile,
+                        123, 51, 0) ::Data::TypedVariantVectorMap(ms_kProperyManagerAccessor.Get());
                 }
-            } else {
-                m_pkProperties->SetVariant(hID, szValue);
+
+                const uint hID = m_pkProperties->GetManager()->RegisterKey(szType);
+                if (Platform::strcmp(szValue, "true") == 0) {
+                    m_pkProperties->SetVariant(hID, true);
+                } else if (Platform::strcmp(szValue, "false") == 0) {
+                    m_pkProperties->SetVariant(hID, false);
+                } else {
+                    bool isFloat = false;
+                    if (IsNumber(szValue, &isFloat)) {
+                        if (isFloat) {
+                            m_pkProperties->SetVariant(hID, static_cast<float>(Platform::strtod(szValue, nullptr)));
+                        } else {
+                            m_pkProperties->SetVariant(hID, static_cast<int>(Platform::strtol(szValue, nullptr, 10)));
+                        }
+                    } else {
+                        m_pkProperties->SetVariant(hID, szValue);
+                    }
+                }
             }
         }
-    }
 
-    pQuery->Reset();
+        pQuery->Reset();
+    }
 }
 
 } // namespace GameCore::Definition

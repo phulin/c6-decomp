@@ -924,20 +924,20 @@ int Growth::GetAmenitiesFromEntertainment() const {
             for (; city != kPlayer.GetCities().End(); ++city) {
                 const GameCore::BuildingTypes eBuilding = static_cast<GameCore::BuildingTypes>(iI);
                 if (!city.operator->()->GetBuildings().HasBuilding(eBuilding)) continue;
-                if (city.operator->()->GetBuildings().IsPillaged(eBuilding)) continue;
-                const int iPlotIndex = city.operator->()->GetBuildings().GetBuildingLocation(eBuilding);
-                const GameCore::Map::Plot::Instance * pkPlot =
-                    GameCore::Context::Globals::GetMap()->GetPlot(iPlotIndex);
-                const GameCore::District::Instance *const pkPlotDistrict =
-                    GameCore::City::CManager::GetDistrict(pkPlot->GetCityAttributes().GetDistrict());
-                const int iExtraRegionalRange = pkPlotDistrict ? pkPlotDistrict->GetExtraRegionalRange() : 0;
-                if (GameCore::Context::Globals::GetMap()->GetPlotDistance(
-                        pkPlot->GetLocation(), GetCity().GetLocation()) > iRange + iExtraRegionalRange) continue;
-
-                int iEntertainmentFromRegional = iEntertainment;
-                if (city.operator->()->GetPower().IsFullyPowered()) iEntertainmentFromRegional += iEntertainmentBonusWithPower;
-                if (pkPlotDistrict) iEntertainmentFromRegional += pkPlotDistrict->GetExtraRegionalEntertainment();
-                iBestEntertainmentFromRegional = std::max(iEntertainmentFromRegional, iBestEntertainmentFromRegional);
+                if (!city.operator->()->GetBuildings().IsPillaged(eBuilding)) {
+                    const int iPlotIndex = city.operator->()->GetBuildings().GetBuildingLocation(eBuilding);
+                    const GameCore::Map::Plot::Instance * pkPlot =
+                        GameCore::Context::Globals::GetMap()->GetPlot(iPlotIndex);
+                    const GameCore::District::Instance *const pkPlotDistrict =
+                        GameCore::City::CManager::GetDistrict(pkPlot->GetCityAttributes().GetDistrict());
+                    const int iExtraRegionalRange = pkPlotDistrict ? pkPlotDistrict->GetExtraRegionalRange() : 0;
+                    if (GameCore::Context::Globals::GetMap()->GetPlotDistance( pkPlot->GetLocation(), GetCity().GetLocation()) <= iRange + iExtraRegionalRange) {
+                        int iEntertainmentFromRegional = iEntertainment;
+                        if (city.operator->()->GetPower().IsFullyPowered()) iEntertainmentFromRegional += iEntertainmentBonusWithPower;
+                        if (pkPlotDistrict) iEntertainmentFromRegional += pkPlotDistrict->GetExtraRegionalEntertainment();
+                        iBestEntertainmentFromRegional = std::max(iEntertainmentFromRegional, iBestEntertainmentFromRegional);
+                    }
+                }
             }
             iTotalEntertainment += iBestEntertainmentFromRegional;
         } else if (GetCity().GetBuildings().HasBuilding(static_cast<GameCore::BuildingTypes>(iI)) &&
@@ -952,14 +952,16 @@ int Growth::GetAmenitiesFromEntertainment() const {
     for (int iI = 0; iI < static_cast<int>(kDistricts.GetCount()); ++iI) {
         GameCore::DistrictTypes eDistrict =
             static_cast<GameCore::DistrictTypes>(kDistricts.At(iI)->GetCollectionIndex());
-        if (!GetCity().GetDistricts().HasDistrict(eDistrict, true, false)) continue;
-        if (GetCity().GetDistricts().AreAllPillaged(eDistrict)) continue;
-        const GameCore::District::Instance * pkDistrict = GetCity().GetDistricts().GetDistrict(eDistrict, false);
-        int iEntertainment = pkDistrict->GetExtraEntertainment();
-        iEntertainment += iTotalEntertainment;
-        int iDistrictEntertainment = kDistricts.At(iI)->GetEntertainment();
-        if (iDistrictEntertainment < 0) iDistrictEntertainment = 0;
-        iTotalEntertainment = iEntertainment + iDistrictEntertainment;
+        if (GetCity().GetDistricts().HasDistrict(eDistrict, true, false)) {
+            if (!GetCity().GetDistricts().AreAllPillaged(eDistrict)) {
+                const GameCore::District::Instance * pkDistrict = GetCity().GetDistricts().GetDistrict(eDistrict, false);
+                int iEntertainment = pkDistrict->GetExtraEntertainment();
+                iEntertainment += iTotalEntertainment;
+                int iDistrictEntertainment = kDistricts.At(iI)->GetEntertainment();
+                if (iDistrictEntertainment < 0) iDistrictEntertainment = 0;
+                iTotalEntertainment = iEntertainment + iDistrictEntertainment;
+            }
+        }
     }
 
     GameCore::ProjectTypes eActiveProject = GetCity().GetBuildQueue().GetCurrentProductionProject();

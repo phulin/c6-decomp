@@ -1758,39 +1758,41 @@ void Units::SetCanEverTrain() {
             continue;
         }
 
-        if (!unit->GetTraitReference()) continue;
-        m_unitBuildMap.edit()[unit->GetCollectionIndex()] = UnitTypes::NO_UNIT;
-        bool canBuild = m_pkParent->IsBarbarian() && unit->IsAllowBarbarians();
-        if (civilization && !canBuild) {
-            for (const auto& trait : civilization->GetTraitCollection()) {
-                if (trait == unit->GetTraitReference()) {
-                    canBuild = true;
-                    break;
+        if (unit->GetTraitReference()) {
+            m_unitBuildMap.edit()[unit->GetCollectionIndex()] = UnitTypes::NO_UNIT;
+            bool canBuild = m_pkParent->IsBarbarian() && unit->IsAllowBarbarians();
+            if (civilization && !canBuild) {
+                for (const auto& trait : civilization->GetTraitCollection()) {
+                    if (trait == unit->GetTraitReference()) {
+                        canBuild = true;
+                        break;
+                    }
                 }
             }
-        }
-        const auto* currentLeader = leader;
-        while (!canBuild && currentLeader) {
-            for (const auto& trait : currentLeader->GetTraitCollection()) {
-                if (trait == unit->GetTraitReference()) {
-                    canBuild = true;
-                    break;
+            const auto* currentLeader = leader;
+            while (!canBuild && currentLeader) {
+                for (const auto& trait : currentLeader->GetTraitCollection()) {
+                    if (trait == unit->GetTraitReference()) {
+                        canBuild = true;
+                        break;
+                    }
                 }
+                currentLeader = currentLeader->GetInheritLeaderReference();
             }
-            currentLeader = currentLeader->GetInheritLeaderReference();
-        }
-        if (canBuild) {
-            m_unitBuildMap.edit()[unit->GetCollectionIndex()] =
-                static_cast<UnitTypes>(unit->GetCollectionIndex());
+            if (canBuild) {
+                m_unitBuildMap.edit()[unit->GetCollectionIndex()] =
+                    static_cast<UnitTypes>(unit->GetCollectionIndex());
 
-            const auto& replaces = unit->GetReplacesCollection();
-            for (const auto& replacement : replaces) {
-                if (!replacement) continue;
-                const auto* baseUnit = replacement->GetBaseUnitReference();
-                if (baseUnit) {
-                    const uint baseUnitIndex = baseUnit->GetCollectionIndex();
-                    const auto replacementType = static_cast<UnitTypes>(unit->GetCollectionIndex());
-                    m_unitBuildMap.edit()[baseUnitIndex] = replacementType;
+                const auto& replaces = unit->GetReplacesCollection();
+                for (const auto& replacement : replaces) {
+                    if (replacement) {
+                        const auto* baseUnit = replacement->GetBaseUnitReference();
+                        if (baseUnit) {
+                            const uint baseUnitIndex = baseUnit->GetCollectionIndex();
+                            const auto replacementType = static_cast<UnitTypes>(unit->GetCollectionIndex());
+                            m_unitBuildMap.edit()[baseUnitIndex] = replacementType;
+                        }
+                    }
                 }
             }
         }

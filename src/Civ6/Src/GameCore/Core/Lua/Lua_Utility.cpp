@@ -678,10 +678,14 @@ GameCore::PlayerTypes GetPlayerID(lua_State * L, int iParamIndex) {
 // Linux XP2 RVA 0x2ce82f0
 int GetNumberOrHash(lua_State* L, int index) {
     if (lua_gettop(L) < index) return -1;
-    if (lua_isnumber(L, index)) return lua_tointeger(L, index);
-    if (!lua_isstring(L, index)) return -1;
-    const char* name = lua_tostring(L, index);
-    return *name ? static_cast<int>(GameCore::Utilities::MakeHash(name)) : -1;
+    if (!lua_isnumber(L, index)) {
+        if (lua_isstring(L, index)) {
+            const char* name = lua_tostring(L, index);
+            return *name ? static_cast<int>(GameCore::Utilities::MakeHash(name)) : -1;
+        }
+        return -1;
+    }
+    return lua_tointeger(L, index);
 }
 
 // Linux XP2 RVA 0x2ce83b0

@@ -803,66 +803,68 @@ GameCore::DirectionTypes Instance::GetCanalWonderDirection(const GameCore::Map::
     for (int iI = 0; iI < 6; ++iI) {
         const auto* pkAdjacentPlot = kMap.GetAdjacentPlot(pkPlot->GetLocation(),
             static_cast<GameCore::DirectionTypes>(iI));
-        if (!pkAdjacentPlot) continue;
-        const GameCore::DistrictTypes eAdjacentDistrict = pkAdjacentPlot->GetDistrictType();
-        if (eAdjacentDistrict == static_cast<GameCore::DistrictTypes>(-1) ||
-            pkAdjacentPlot->GetOwner() == static_cast<GameCore::PlayerTypes>(-1)) continue;
-        const auto* pkAdjacentCity = GameCore::City::CManager::GetCity(
-            pkAdjacentPlot->GetCityAttributes().GetOwningCity());
-        if (pkAdjacentCity && pkAdjacentCity->GetDistricts().GetDistrictAt(pkAdjacentPlot->GetLocation()) &&
-            eAdjacentDistrict == eCanalDistrict)
-            return static_cast<GameCore::DirectionTypes>(-1);
+        if (pkAdjacentPlot) {
+            const GameCore::DistrictTypes eAdjacentDistrict = pkAdjacentPlot->GetDistrictType();
+            if (eAdjacentDistrict != static_cast<GameCore::DistrictTypes>(-1) && pkAdjacentPlot->GetOwner() != static_cast<GameCore::PlayerTypes>(-1)) {
+                const auto* pkAdjacentCity = GameCore::City::CManager::GetCity(
+                    pkAdjacentPlot->GetCityAttributes().GetOwningCity());
+                if (pkAdjacentCity && pkAdjacentCity->GetDistricts().GetDistrictAt(pkAdjacentPlot->GetLocation()) &&
+                    eAdjacentDistrict == eCanalDistrict)
+                    return static_cast<GameCore::DirectionTypes>(-1);
+            }
+        }
     }
 
     for (uint d = 0; d < 3; ++d) {
         const auto* a = kMap.GetAdjacentPlot(pkPlot->GetLocation(), static_cast<GameCore::DirectionTypes>(d));
-        if (!a) continue;
-        const bool bCurrentTileWater = a->IsShallowWater() || (a->GetOwner() == eOwner &&
-            (a->IsCity() || CanHaveCanal(a, pkPlot, false)));
-        if (!bCurrentTileWater) continue;
-        const auto* b = kMap.GetAdjacentPlot(pkPlot->GetLocation(), static_cast<GameCore::DirectionTypes>(d + 3));
-        if (!b) continue;
-        const bool bOppositeTileWater = b->IsShallowWater() || (b->GetOwner() == eOwner &&
-            (b->IsCity() || CanHaveCanal(b, pkPlot, false)));
-        if (!bOppositeTileWater) continue;
-        if ((a->IsCity() || a->IsShallowWater()) &&
-            (b->IsCity() || b->IsShallowWater())) continue;
+        if (a) {
+            const bool bCurrentTileWater = a->IsShallowWater() || (a->GetOwner() == eOwner &&
+                (a->IsCity() || CanHaveCanal(a, pkPlot, false)));
+            if (!bCurrentTileWater) continue;
+            const auto* b = kMap.GetAdjacentPlot(pkPlot->GetLocation(), static_cast<GameCore::DirectionTypes>(d + 3));
+            if (b) {
+                const bool bOppositeTileWater = b->IsShallowWater() || (b->GetOwner() == eOwner &&
+                    (b->IsCity() || CanHaveCanal(b, pkPlot, false)));
+                if (bOppositeTileWater) {
+                    if (!a->IsCity() && !a->IsShallowWater() || !b->IsCity() && !b->IsShallowWater()) {
+                        const auto* d1Plot = kMap.GetAdjacentPlot(pkPlot->GetLocation(),
+                            static_cast<GameCore::DirectionTypes>((d + 1) % 6));
+                        const auto* d2Plot = kMap.GetAdjacentPlot(pkPlot->GetLocation(),
+                            static_cast<GameCore::DirectionTypes>((d + 2) % 6));
+                        if (!d1Plot || !d2Plot || !d1Plot->IsShallowWater() && !d1Plot->IsCity() || !d2Plot->IsShallowWater() && !d2Plot->IsCity()) {
+                            const auto* d4Plot = kMap.GetAdjacentPlot(pkPlot->GetLocation(),
+                                static_cast<GameCore::DirectionTypes>((d + 4) % 6));
+                            const auto* d5Plot = kMap.GetAdjacentPlot(pkPlot->GetLocation(),
+                                static_cast<GameCore::DirectionTypes>((d + 5) % 6));
+                            if (d4Plot && d5Plot &&
+                                (d4Plot->IsShallowWater() || d4Plot->IsCity()) &&
+                                (d5Plot->IsShallowWater() || d5Plot->IsCity())) continue;
 
-        const auto* d1Plot = kMap.GetAdjacentPlot(pkPlot->GetLocation(),
-            static_cast<GameCore::DirectionTypes>((d + 1) % 6));
-        const auto* d2Plot = kMap.GetAdjacentPlot(pkPlot->GetLocation(),
-            static_cast<GameCore::DirectionTypes>((d + 2) % 6));
-        if (d1Plot && d2Plot &&
-            (d1Plot->IsShallowWater() || d1Plot->IsCity()) &&
-            (d2Plot->IsShallowWater() || d2Plot->IsCity())) continue;
-        const auto* d4Plot = kMap.GetAdjacentPlot(pkPlot->GetLocation(),
-            static_cast<GameCore::DirectionTypes>((d + 4) % 6));
-        const auto* d5Plot = kMap.GetAdjacentPlot(pkPlot->GetLocation(),
-            static_cast<GameCore::DirectionTypes>((d + 5) % 6));
-        if (d4Plot && d5Plot &&
-            (d4Plot->IsShallowWater() || d4Plot->IsCity()) &&
-            (d5Plot->IsShallowWater() || d5Plot->IsCity())) continue;
+                            if (a->IsShallowWater() || b->IsShallowWater())
+                                return static_cast<GameCore::DirectionTypes>(d);
+                            if (a->IsCity() && a->GetCityAttributes().IsDomainValid(static_cast<GameCore::DomainMask>(1)))
+                                return static_cast<GameCore::DirectionTypes>(d);
+                            if (b->IsCity() && b->GetCityAttributes().IsDomainValid(static_cast<GameCore::DomainMask>(1)))
+                                return static_cast<GameCore::DirectionTypes>(d);
 
-        if (a->IsShallowWater() || b->IsShallowWater())
-            return static_cast<GameCore::DirectionTypes>(d);
-        if (a->IsCity() && a->GetCityAttributes().IsDomainValid(static_cast<GameCore::DomainMask>(1)))
-            return static_cast<GameCore::DirectionTypes>(d);
-        if (b->IsCity() && b->GetCityAttributes().IsDomainValid(static_cast<GameCore::DomainMask>(1)))
-            return static_cast<GameCore::DirectionTypes>(d);
-
-        for (int jJ = 5; jJ < 8; ++jJ) {
-            const auto* p = kMap.GetAdjacentPlot(a->GetLocation(),
-                static_cast<GameCore::DirectionTypes>((d + jJ) % 6));
-            if (p && (p->IsShallowWater() || (p->IsCity() &&
-                p->GetCityAttributes().IsDomainValid(static_cast<GameCore::DomainMask>(1)))))
-                return static_cast<GameCore::DirectionTypes>(d);
-        }
-        for (int jJ = 2; jJ < 5; ++jJ) {
-            const auto* p = kMap.GetAdjacentPlot(b->GetLocation(),
-                static_cast<GameCore::DirectionTypes>((d + jJ) % 6));
-            if (p && (p->IsShallowWater() || (p->IsCity() &&
-                p->GetCityAttributes().IsDomainValid(static_cast<GameCore::DomainMask>(1)))))
-                return static_cast<GameCore::DirectionTypes>(d);
+                            for (int jJ = 5; jJ < 8; ++jJ) {
+                                const auto* p = kMap.GetAdjacentPlot(a->GetLocation(),
+                                    static_cast<GameCore::DirectionTypes>((d + jJ) % 6));
+                                if (p && (p->IsShallowWater() || (p->IsCity() &&
+                                    p->GetCityAttributes().IsDomainValid(static_cast<GameCore::DomainMask>(1)))))
+                                    return static_cast<GameCore::DirectionTypes>(d);
+                            }
+                            for (int jJ = 2; jJ < 5; ++jJ) {
+                                const auto* p = kMap.GetAdjacentPlot(b->GetLocation(),
+                                    static_cast<GameCore::DirectionTypes>((d + jJ) % 6));
+                                if (p && (p->IsShallowWater() || (p->IsCity() &&
+                                    p->GetCityAttributes().IsDomainValid(static_cast<GameCore::DomainMask>(1)))))
+                                    return static_cast<GameCore::DirectionTypes>(d);
+                            }
+                        }
+                    }
+                }
+            }
         }
     }
     return static_cast<GameCore::DirectionTypes>(-1);

@@ -871,43 +871,45 @@ void Culture::GetBuyablePlotList(::Types::Vector<int, ::Types::LinearAlloc::Defa
             const int iDistanceFromCity = pkMap->GetPlotDistance(pLoopPlot->GetLocation(), pThisPlot->GetLocation());
             int iInfluenceCost = static_cast<int>(
                 2LL * iDistanceFromCity * iPLOT_INFLUENCE_DISTANCE_MULTIPLIER);
-            if (iInfluenceCost <= 0) continue;
-            const ResourceTypes eResource = GetPlayer().GetResources().GetVisibleResource(pLoopPlot->GetResourceType());
-            if (eResource != ResourceTypes(-1)) {
-                iInfluenceCost += iDistanceFromCity > 3 ? 0 : iPLOT_INFLUENCE_RESOURCE_COST;
-            } else {
-                if (pLoopPlot->IsWater()) iInfluenceCost += iPLOT_INFLUENCE_WATER_COST;
-                if (pkMap->GetPlotDistance(pLoopPlot->GetLocation(), pThisPlot->GetLocation()) > 3) iInfluenceCost += iPLOT_INFLUENCE_RING_COST;
-            }
-            const ImprovementTypes thisImprovement = pLoopPlot->GetImprovementType();
-            if (thisImprovement != ImprovementTypes(-1)) {
-                if (thisImprovement == eCamp) iInfluenceCost += iPLOT_INFLUENCE_RING_COST;
-                else iInfluenceCost += iPLOT_INFLUENCE_IMPROVEMENT_COST;
-            }
-            if (pLoopPlot->IsNaturalWonder()) iInfluenceCost += iPLOT_INFLUENCE_NW_COST;
-            for (int iYieldLoop = 0; iYieldLoop < GameCore::NUM_YIELD_TYPES; ++iYieldLoop)
-                iInfluenceCost += pLoopPlot->GetYield(static_cast<YieldTypes>(iYieldLoop), ePlayer, false) *
-                                  iPLOT_INFLUENCE_YIELD_POINT_COST;
-
-            bool bUnownedNaturalWonderAdjacentCount = false;
-            for (int iDirectionLoop = 0; iDirectionLoop < 6; ++iDirectionLoop) {
-                const auto* pAdjacentPlot = pkMap->GetAdjacentPlot(pLoopPlot->GetLocation(), static_cast<DirectionTypes>(iDirectionLoop));
-                if (pAdjacentPlot == nullptr || pAdjacentPlot->GetOwner() != PlayerTypes(-1)) continue;
-                const int iPlotDistance = pkMap->GetPlotDistance(pAdjacentPlot->GetLocation(), pThisPlot->GetLocation());
-                const ResourceTypes eAdjacentResource = GetPlayer().GetResources().GetVisibleResource(pAdjacentPlot->GetResourceType());
-                if (eAdjacentResource != ResourceTypes(-1)) iInfluenceCost -= 1;
-                if (pAdjacentPlot->IsNaturalWonder()) {
-                    iInfluenceCost -= 1;
-                    if (iPlotDistance < 4) bUnownedNaturalWonderAdjacentCount = true;
+            if (iInfluenceCost > 0) {
+                const ResourceTypes eResource = GetPlayer().GetResources().GetVisibleResource(pLoopPlot->GetResourceType());
+                if (eResource != ResourceTypes(-1)) {
+                    iInfluenceCost += iDistanceFromCity > 3 ? 0 : iPLOT_INFLUENCE_RESOURCE_COST;
+                } else {
+                    if (pLoopPlot->IsWater()) iInfluenceCost += iPLOT_INFLUENCE_WATER_COST;
+                    if (pkMap->GetPlotDistance(pLoopPlot->GetLocation(), pThisPlot->GetLocation()) > 3) iInfluenceCost += iPLOT_INFLUENCE_RING_COST;
                 }
-            }
-            if (bUnownedNaturalWonderAdjacentCount) iInfluenceCost -= 1;
-            if (iInfluenceCost < iLowestCost) {
-                aiPlotList.clear();
-                iLowestCost = iInfluenceCost;
-            }
-            if (iInfluenceCost == iLowestCost) {
-                aiPlotList.push_back(pkMap->GetPlotIndex(pLoopPlot->GetLocation()));
+                const ImprovementTypes thisImprovement = pLoopPlot->GetImprovementType();
+                if (thisImprovement != ImprovementTypes(-1)) {
+                    if (thisImprovement == eCamp) iInfluenceCost += iPLOT_INFLUENCE_RING_COST;
+                    else iInfluenceCost += iPLOT_INFLUENCE_IMPROVEMENT_COST;
+                }
+                if (pLoopPlot->IsNaturalWonder()) iInfluenceCost += iPLOT_INFLUENCE_NW_COST;
+                for (int iYieldLoop = 0; iYieldLoop < GameCore::NUM_YIELD_TYPES; ++iYieldLoop)
+                    iInfluenceCost += pLoopPlot->GetYield(static_cast<YieldTypes>(iYieldLoop), ePlayer, false) *
+                                      iPLOT_INFLUENCE_YIELD_POINT_COST;
+
+                bool bUnownedNaturalWonderAdjacentCount = false;
+                for (int iDirectionLoop = 0; iDirectionLoop < 6; ++iDirectionLoop) {
+                    const auto* pAdjacentPlot = pkMap->GetAdjacentPlot(pLoopPlot->GetLocation(), static_cast<DirectionTypes>(iDirectionLoop));
+                    if (pAdjacentPlot != nullptr && pAdjacentPlot->GetOwner() == PlayerTypes(-1)) {
+                        const int iPlotDistance = pkMap->GetPlotDistance(pAdjacentPlot->GetLocation(), pThisPlot->GetLocation());
+                        const ResourceTypes eAdjacentResource = GetPlayer().GetResources().GetVisibleResource(pAdjacentPlot->GetResourceType());
+                        if (eAdjacentResource != ResourceTypes(-1)) iInfluenceCost -= 1;
+                        if (pAdjacentPlot->IsNaturalWonder()) {
+                            iInfluenceCost -= 1;
+                            if (iPlotDistance < 4) bUnownedNaturalWonderAdjacentCount = true;
+                        }
+                    }
+                }
+                if (bUnownedNaturalWonderAdjacentCount) iInfluenceCost -= 1;
+                if (iInfluenceCost < iLowestCost) {
+                    aiPlotList.clear();
+                    iLowestCost = iInfluenceCost;
+                }
+                if (iInfluenceCost == iLowestCost) {
+                    aiPlotList.push_back(pkMap->GetPlotIndex(pLoopPlot->GetLocation()));
+                }
             }
         }
     }

@@ -1157,25 +1157,27 @@ void GreatPeoplePoints::OnProjectAdvanced(GameCore::ProjectTypes eProject, GameC
         }
     }
     for (const GameCore::Definition::Project_GreatPersonPoint * const & pPointInfo : kPointInfos) {
-        if (!pPointInfo) continue;
-        const GameCore::Definition::GreatPersonClass * const pClassReference = pPointInfo->GetGreatPersonClassReference();
-        if (!pClassReference) continue;
-        const auto eClass = static_cast<GameCore::GreatPersonClassTypes>(pClassReference->GetCollectionIndex());
-        int iPoints = IsGreatPersonClassNoPoints(eClass) ? 0 : pPointInfo->GetPoints();
-        iPoints = iPoints * (100 + iBuildingBonus) / 100;
-        const GameCore::CostProgressionModels eModel = GameCore::Definition::Utility::NameToCostProgressionModel(
-            static_cast<int>(pPointInfo->GetPointProgressionModelHash()));
-        if (eModel == GameCore::CostProgressionModels::COST_PROGRESSION_GAME_PROGRESS) {
-            const int iParam1 = pPointInfo->GetPointProgressionParam1();
-            const int iTechProgress = GetPlayer().GetTechs().GetPercentCompleteAllTechs();
-            const int iCivicProgress = GetPlayer().GetCulture().GetPercentCompleteAllCivics();
-            const int iData1 = iTechProgress > iCivicProgress ? GetPlayer().GetTechs().GetPercentCompleteAllTechs()
-                                                               : GetPlayer().GetCulture().GetPercentCompleteAllCivics();
-            iPoints = Rules::Economic::Get().ComputeCostEscalation(eModel, iPoints, iParam1, iData1, m_pPlayer.edit());
+        if (pPointInfo) {
+            const GameCore::Definition::GreatPersonClass * const pClassReference = pPointInfo->GetGreatPersonClassReference();
+            if (pClassReference) {
+                const auto eClass = static_cast<GameCore::GreatPersonClassTypes>(pClassReference->GetCollectionIndex());
+                int iPoints = IsGreatPersonClassNoPoints(eClass) ? 0 : pPointInfo->GetPoints();
+                iPoints = iPoints * (100 + iBuildingBonus) / 100;
+                const GameCore::CostProgressionModels eModel = GameCore::Definition::Utility::NameToCostProgressionModel(
+                    static_cast<int>(pPointInfo->GetPointProgressionModelHash()));
+                if (eModel == GameCore::CostProgressionModels::COST_PROGRESSION_GAME_PROGRESS) {
+                    const int iParam1 = pPointInfo->GetPointProgressionParam1();
+                    const int iTechProgress = GetPlayer().GetTechs().GetPercentCompleteAllTechs();
+                    const int iCivicProgress = GetPlayer().GetCulture().GetPercentCompleteAllCivics();
+                    const int iData1 = iTechProgress > iCivicProgress ? GetPlayer().GetTechs().GetPercentCompleteAllTechs()
+                                                                       : GetPlayer().GetCulture().GetPercentCompleteAllCivics();
+                    iPoints = Rules::Economic::Get().ComputeCostEscalation(eModel, iPoints, iParam1, iData1, m_pPlayer.edit());
+                }
+                const GameCore::FixedPoint xPoints(iPoints);
+                m_axPointsEarnedThisTurn.edit()[static_cast<size_t>(eClass)] += xPoints;
+                ChangePointsTotal(eClass, GameCore::FixedPoint(iPoints));
+            }
         }
-        const GameCore::FixedPoint xPoints(iPoints);
-        m_axPointsEarnedThisTurn.edit()[static_cast<size_t>(eClass)] += xPoints;
-        ChangePointsTotal(eClass, GameCore::FixedPoint(iPoints));
     }
 }
 

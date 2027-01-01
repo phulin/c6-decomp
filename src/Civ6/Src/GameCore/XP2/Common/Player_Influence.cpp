@@ -1571,15 +1571,16 @@ void Influence::UpdateSuzerain() {
 
 // Linux XP2 RVA 0x2b20ec0
 void Influence::IncrementLevyTurnCounter() {
-    if (!CanReceiveInfluence()) return;
-    ++m_iLevyTurnCounter;
-    if (m_iLevyTurnCounter.get() >= GetLevyTurnLimit()) {
-        const PlayerTypes suzerain = GetSuzerain();
-        if (suzerain == PlayerTypes::NO_PLAYER) return;
-        Player::Instance& kSuzerain = Context::Globals::EditPlayer(suzerain);
-        kSuzerain.EditInfluence().ReturnLeviedMilitary(GetPlayer().GetID());
+    if (CanReceiveInfluence()) {
+        ++m_iLevyTurnCounter;
+        if (m_iLevyTurnCounter.get() >= GetLevyTurnLimit()) {
+            const PlayerTypes suzerain = GetSuzerain();
+            if (suzerain == PlayerTypes::NO_PLAYER) return;
+            Player::Instance& kSuzerain = Context::Globals::EditPlayer(suzerain);
+            kSuzerain.EditInfluence().ReturnLeviedMilitary(GetPlayer().GetID());
+        }
+        Reporting::Event::Send(0xf2f69b23u, int(GetPlayer().GetID()));
     }
-    Reporting::Event::Send(0xf2f69b23u, int(GetPlayer().GetID()));
 }
 
 // Linux XP2 RVA 0x2b22610

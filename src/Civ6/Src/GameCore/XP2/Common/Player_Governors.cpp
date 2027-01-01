@@ -893,13 +893,14 @@ const bool Governors::CanEverAppointGovernor(GameCore::GovernorTypes eGovernor) 
         Definitions::GetGovernorDefinitions().At(static_cast<uint>(eGovernor));
     if (governorInfo != nullptr) {
         for (const auto * const secretSocietyInfo : governorInfo->GetSecretSocietyCollection()) {
-            if (!secretSocietyInfo) continue;
-            const GameCore::SecretSocietyTypes eSecretSociety =
-                static_cast<GameCore::SecretSocietyTypes>(secretSocietyInfo->GetCollectionIndex());
-            if (!IsAwareOfSecretSociety(eSecretSociety)) return false;
-            const GameCore::SecretSocietyTypes ePlayerMembership = GetSecretSociety();
-            if (ePlayerMembership != eSecretSociety && ePlayerMembership != GameCore::SecretSocietyTypes(-1))
-                return false;
+            if (secretSocietyInfo) {
+                const GameCore::SecretSocietyTypes eSecretSociety =
+                    static_cast<GameCore::SecretSocietyTypes>(secretSocietyInfo->GetCollectionIndex());
+                if (!IsAwareOfSecretSociety(eSecretSociety)) return false;
+                const GameCore::SecretSocietyTypes ePlayerMembership = GetSecretSociety();
+                if (ePlayerMembership != eSecretSociety && ePlayerMembership != GameCore::SecretSocietyTypes(-1))
+                    return false;
+            }
         }
 
         GameCore::GovernorTypes eReplacementGovernor = GameCore::GovernorTypes(-1);

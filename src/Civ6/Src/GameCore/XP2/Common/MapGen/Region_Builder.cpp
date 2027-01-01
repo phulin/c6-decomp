@@ -682,22 +682,23 @@ inline void RegionSplitter::FillRemainingLandTiles(
     for (; i2Curr.j < i2Dims.j; ++i2Curr.j) {
         i2Curr.i = 0;
         for (; i2Curr.i < i2Dims.i; ++i2Curr.i) {
-            if (m_kTerrainGrid.GetValue(i2Curr).mMark == 254) continue;
-            const HEXVec_i hiCurr = m_kTerrainGrid.ToHexFromGrid(i2Curr);
-            bool bFound = false;
-            for (uint i = 0; i < 6; ++i) {
-                const HEXVec_i &translation = HEXVec_i::TRANSLATIONS[i];
-                const HEXVec_i hiNeighbor = hiCurr + translation;
-                const FGXInt2 i2Neighbor = m_kTerrainGrid.ToIndexFromHex(hiNeighbor);
-                if (!m_kTerrainGrid.IsIndexValid(i2Neighbor)) continue;
-                if (m_kTerrainGrid.GetValueFromIndex(i2Neighbor.i, i2Neighbor.j).mMark == 254) {
-                    bFound = true;
-                    break;
+            if (m_kTerrainGrid.GetValue(i2Curr).mMark != 254) {
+                const HEXVec_i hiCurr = m_kTerrainGrid.ToHexFromGrid(i2Curr);
+                bool bFound = false;
+                for (uint i = 0; i < 6; ++i) {
+                    const HEXVec_i &translation = HEXVec_i::TRANSLATIONS[i];
+                    const HEXVec_i hiNeighbor = hiCurr + translation;
+                    const FGXInt2 i2Neighbor = m_kTerrainGrid.ToIndexFromHex(hiNeighbor);
+                    if (!m_kTerrainGrid.IsIndexValid(i2Neighbor)) continue;
+                    if (m_kTerrainGrid.GetValueFromIndex(i2Neighbor.i, i2Neighbor.j).mMark == 254) {
+                        bFound = true;
+                        break;
+                    }
                 }
-            }
-            if (bFound) {
-                SetFloodfillSeedLocation(nSeedPos++, hiCurr, m_kTerrainGrid,
-                                         m_kTerrainGrid.GetValue(i2Curr).mMark);
+                if (bFound) {
+                    SetFloodfillSeedLocation(nSeedPos++, hiCurr, m_kTerrainGrid,
+                                             m_kTerrainGrid.GetValue(i2Curr).mMark);
+                }
             }
         }
     }
@@ -709,12 +710,12 @@ inline void RegionSplitter::FillRemainingLandTiles(
         i2Plot.i = 0;
         for (; i2Plot.i < i2Dims.i; ++i2Plot.i) {
             const GameCore::Map::Plot::Instance *plot = m_pMap->GetPlotUnchecked(i2Plot.i, i2Plot.j);
-            if ((plot->IsWater() && !plot->IsLake()) ||
-                m_pMap->GetPlotUnchecked(i2Plot.i, i2Plot.j)->GetContinentType() != static_cast<GameCore::ContinentTypes>(-1)) continue;
-            const GameCore::ContinentTypes eNewContinent =
-                aContinentIndices[m_kTerrainGrid.GetValue(i2Plot).mMark];
-            m_pMap->GetTerrainBuilder().SetContinentType(
-                m_pMap->EditPlotUnchecked(i2Plot.i, i2Plot.j), eNewContinent);
+            if ((!plot->IsWater() || plot->IsLake()) && m_pMap->GetPlotUnchecked(i2Plot.i, i2Plot.j)->GetContinentType() == static_cast<GameCore::ContinentTypes>(-1)) {
+                const GameCore::ContinentTypes eNewContinent =
+                    aContinentIndices[m_kTerrainGrid.GetValue(i2Plot).mMark];
+                m_pMap->GetTerrainBuilder().SetContinentType(
+                    m_pMap->EditPlotUnchecked(i2Plot.i, i2Plot.j), eNewContinent);
+            }
         }
     }
 }

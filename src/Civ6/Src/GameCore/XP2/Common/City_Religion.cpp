@@ -718,31 +718,30 @@ void Religion::RecomputeFollowers(GameCore::City::ReligiousFollowerChangeReason 
     GameCore::ReligionTypes eMajority = ComputeReligiousMajority(nullptr);
     SetMajorityReligion(eMajority);
     int iFollowers = GetNumFollowers(eMajority);
-    if (eMajority == eOldMajorityReligion && iFollowers == iOldFollowers)
-        return;
-
-    GameCore::Player::Instance & kCityOwner = EditPlayer();
-    if (!HasBeenInitiated(eMajority)) {
-        if (kCityOwner.GetLevel() == GameCore::CivilizationLevelTypes::CIVILIZATION_LEVEL_CITY_STATE) {
-            const GameCore::Game::ReligionData * pReligion = GameCore::Game::Religion::Get().GetReligion(eMajority);
-            if (pReligion && pReligion->IsAwardsEnvoy())
-                Context::Globals::EditPlayer(pReligion->m_eFounder).EditInfluence().GiveFreeTokenToPlayer(kCityOwner.GetID());
+    if (eMajority != eOldMajorityReligion || iFollowers != iOldFollowers) {
+        GameCore::Player::Instance & kCityOwner = EditPlayer();
+        if (!HasBeenInitiated(eMajority)) {
+            if (kCityOwner.GetLevel() == GameCore::CivilizationLevelTypes::CIVILIZATION_LEVEL_CITY_STATE) {
+                const GameCore::Game::ReligionData * pReligion = GameCore::Game::Religion::Get().GetReligion(eMajority);
+                if (pReligion && pReligion->IsAwardsEnvoy())
+                    Context::Globals::EditPlayer(pReligion->m_eFounder).EditInfluence().GiveFreeTokenToPlayer(kCityOwner.GetID());
+            }
+            Context::Globals::GetGame()->GetSignals().OnCityChangesReligion.Dispatch(m_pCity.edit(), eOldMajorityReligion, eMajority);
+            SetInitiated(eMajority, true);
+        } else {
+            Context::Globals::GetGame()->GetSignals().OnCityChangesReligion.Dispatch(m_pCity.edit(), eOldMajorityReligion, eMajority);
         }
-        Context::Globals::GetGame()->GetSignals().OnCityChangesReligion.Dispatch(m_pCity.edit(), eOldMajorityReligion, eMajority);
-        SetInitiated(eMajority, true);
-    } else {
-        Context::Globals::GetGame()->GetSignals().OnCityChangesReligion.Dispatch(m_pCity.edit(), eOldMajorityReligion, eMajority);
-    }
 
-    GameCore::Reporting::Event::Send(0x51c84cba, GetCity().GetComponentID(),
-                                     static_cast<int>(eMajority));
-    GameCore::Player::Instance & pPlayer2 = Context::Globals::GetPlayer(GetCity().GetOwner());
-    Context::Globals::GetGame()->GetSignals().OnCityReligionChanged.Dispatch(eResponsibleParty, pPlayer2, eMajority);
-    if (eResponsibleParty != GameCore::PlayerTypes(-1) && eResponsibleParty != GetCity().GetOwner() &&
-        kCityOwner.GetReligion().HasCreatedReligion() && kCityOwner.GetReligion().GetReligionTypeCreated() != eMajority)
-        kCityOwner.EditDiplomacy().SetHasCityConvertedBy(eResponsibleParty, true, *m_pCity.get());
-    GameCore::Game::Religion::Edit().MarkNearbyCitiesDirty(GetCity().GetLocation());
-    GameCore::Reporting::Event::Send(0x99e85ec6, GetCity().GetComponentID());
+        GameCore::Reporting::Event::Send(0x51c84cba, GetCity().GetComponentID(),
+                                         static_cast<int>(eMajority));
+        GameCore::Player::Instance & pPlayer2 = Context::Globals::GetPlayer(GetCity().GetOwner());
+        Context::Globals::GetGame()->GetSignals().OnCityReligionChanged.Dispatch(eResponsibleParty, pPlayer2, eMajority);
+        if (eResponsibleParty != GameCore::PlayerTypes(-1) && eResponsibleParty != GetCity().GetOwner() &&
+            kCityOwner.GetReligion().HasCreatedReligion() && kCityOwner.GetReligion().GetReligionTypeCreated() != eMajority)
+            kCityOwner.EditDiplomacy().SetHasCityConvertedBy(eResponsibleParty, true, *m_pCity.get());
+        GameCore::Game::Religion::Edit().MarkNearbyCitiesDirty(GetCity().GetLocation());
+        GameCore::Reporting::Event::Send(0x99e85ec6, GetCity().GetComponentID());
+    }
 }
 
 ReligionInCity::ReligionInCity() {

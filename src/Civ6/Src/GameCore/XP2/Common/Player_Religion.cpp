@@ -1271,30 +1271,31 @@ void Religion::CheckNewPurchases(GameCore::FixedPoint xFaithIncome) {
     const uint numBuildingTypes = GameCore::Definitions::GetBuildingDefinitions().GetCount();
     for (uint i = 0; i < numBuildingTypes; ++i) {
         GameCore::BuildingTypes eBuilding = static_cast<GameCore::BuildingTypes>(i);
-        if (!GameCore::Definitions::GetBuildingDefinitions().At(i)->IsEnabledByReligion()) continue;
-        bool bFoundIt = false;
-        for (const GameCore::City::Instance& city : GetPlayer().GetCities()) {
-            GameCore::Requirements::Results kResults;
-            if (city.GetBuildQueue().CanConstruct(
-                    eBuilding, kResults, false, false, false, false, false)) {
-                const int iCost = city.GetGold().GetBuildingPurchaseCost(GameCore::YIELD_FAITH, eBuilding);
-                if (iCost <= xNewBalance.AsInt() && iCost > m_xFaithBalance.get().AsInt()) {
-                    bFoundIt = true;
-                    break;
+        if (GameCore::Definitions::GetBuildingDefinitions().At(i)->IsEnabledByReligion()) {
+            bool bFoundIt = false;
+            for (const GameCore::City::Instance& city : GetPlayer().GetCities()) {
+                GameCore::Requirements::Results kResults;
+                if (city.GetBuildQueue().CanConstruct(
+                        eBuilding, kResults, false, false, false, false, false)) {
+                    const int iCost = city.GetGold().GetBuildingPurchaseCost(GameCore::YIELD_FAITH, eBuilding);
+                    if (iCost <= xNewBalance.AsInt() && iCost > m_xFaithBalance.get().AsInt()) {
+                        bFoundIt = true;
+                        break;
+                    }
                 }
             }
-        }
-        if (bFoundIt) {
-            Localization::String szMessage;
-            Localization::String szSummary;
-            szMessage = static_cast<const Localization::String&>(
-                Localization::Lookup("LOC_NOTIFICATION_CAN_PURCHASE_WITH_FAITH_MESSAGE"));
-            szSummary = static_cast<const Localization::String&>(
-                Localization::Lookup("LOC_NOTIFICATION_CAN_PURCHASE_WITH_FAITH_SUMMARY"));
-            szSummary << GameCore::Types::GetDisplayName(eBuilding);
-            GameCore::Reporting::Notification::Send(
-                GetPlayer().GetID(), 0x0c0377c5u,
-                GameCore::PlotCoord(), szMessage, szSummary);
+            if (bFoundIt) {
+                Localization::String szMessage;
+                Localization::String szSummary;
+                szMessage = static_cast<const Localization::String&>(
+                    Localization::Lookup("LOC_NOTIFICATION_CAN_PURCHASE_WITH_FAITH_MESSAGE"));
+                szSummary = static_cast<const Localization::String&>(
+                    Localization::Lookup("LOC_NOTIFICATION_CAN_PURCHASE_WITH_FAITH_SUMMARY"));
+                szSummary << GameCore::Types::GetDisplayName(eBuilding);
+                GameCore::Reporting::Notification::Send(
+                    GetPlayer().GetID(), 0x0c0377c5u,
+                    GameCore::PlotCoord(), szMessage, szSummary);
+            }
         }
     }
 

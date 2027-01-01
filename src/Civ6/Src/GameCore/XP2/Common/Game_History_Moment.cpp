@@ -473,272 +473,273 @@ Localization::String Moment::GenerateInstanceDescription() const {
     }
 
     for (const auto kExtraDataPair : m_vExtraData) {
-        if (kExtraDataPair.second == -1) continue;
-        switch (kExtraDataPair.first) {
-        case MomentDataTypes::MOMENT_DATA_BELIEF: {
-            if (const auto* pkInfo = Definitions::GetBeliefDefinitions().Find(kExtraDataPair.second)) {
-                kDescription << pkInfo->GetName();
-                kDescription.NameArgument(kDescription.GetArgumentCount(), "BeliefType");
-            }
-            break;
-        }
-        case MomentDataTypes::MOMENT_DATA_BUILDING: {
-            if (const auto* pkInfo = Definitions::GetBuildingDefinitions().Find(kExtraDataPair.second)) {
-                kDescription << pkInfo->GetName();
-                kDescription.NameArgument(kDescription.GetArgumentCount(), "BuildingType");
-            }
-            break;
-        }
-        case MomentDataTypes::MOMENT_DATA_CITY_STATE_PLAYER: {
-            if (const auto* pkPlayer = Player::Manager::GetInstance().GetValidPlayer(
-                    static_cast<PlayerTypes>(kExtraDataPair.second))) {
-                kDescription << pkPlayer->GetName();
-                kDescription.NameArgument(kDescription.GetArgumentCount(), "CityStatePlayerLeaderName");
-                const auto& kPlayerConfig = pkPlayer->GetConfiguration();
-                kDescription << kPlayerConfig.GetCivilizationShortDescription();
-                kDescription.NameArgument(kDescription.GetArgumentCount(), "CityStatePlayerCivName");
-            }
-            break;
-        }
-        case MomentDataTypes::MOMENT_DATA_CIVIC: {
-            if (const auto* pkInfo = Definitions::GetCivicDefinitions().Find(kExtraDataPair.second)) {
-                kDescription << pkInfo->GetName();
-                kDescription.NameArgument(kDescription.GetArgumentCount(), "CivicType");
-            }
-            break;
-        }
-        case MomentDataTypes::MOMENT_DATA_CONTINENT: {
-            if (const auto* pkInfo = Definitions::GetContinentDefinitions().Find(kExtraDataPair.second)) {
-                kDescription << pkInfo->GetDescription();
-                kDescription.NameArgument(kDescription.GetArgumentCount(), "ContinentName");
-            }
-            break;
-        }
-        case MomentDataTypes::MOMENT_DATA_DISTRICT: {
-            if (const auto* pkInfo = Definitions::GetDistrictDefinitions().Find(kExtraDataPair.second)) {
-                kDescription << pkInfo->GetName();
-                kDescription.NameArgument(kDescription.GetArgumentCount(), "DistrictType");
-            }
-            break;
-        }
-        case MomentDataTypes::MOMENT_DATA_EMERGENCY: {
-            if (const auto* pkInfo = Definitions::GetEmergencyAllianceDefinitions().Find(kExtraDataPair.second)) {
-                kDescription << pkInfo->GetName();
-                kDescription.NameArgument(kDescription.GetArgumentCount(), "EmergencyType");
-            }
-            break;
-        }
-        case MomentDataTypes::MOMENT_DATA_FEATURE: {
-            if (const auto* pkInfo = Definitions::GetFeatureDefinitions().Find(kExtraDataPair.second)) {
-                kDescription << pkInfo->GetName();
-                kDescription.NameArgument(kDescription.GetArgumentCount(), "FeatureType");
-            }
-            break;
-        }
-        case MomentDataTypes::MOMENT_DATA_GOVERNMENT: {
-            if (const auto* pkInfo = Definitions::GetGovernmentDefinitions().Find(kExtraDataPair.second)) {
-                kDescription << pkInfo->GetName();
-                kDescription.NameArgument(kDescription.GetArgumentCount(), "GovernmentType");
-            }
-            break;
-        }
-        case MomentDataTypes::MOMENT_DATA_GOVERNOR: {
-            if (const auto* pkInfo = Definitions::GetGovernorDefinitions().Find(kExtraDataPair.second)) {
-                kDescription << pkInfo->GetName();
-                kDescription.NameArgument(kDescription.GetArgumentCount(), "GovernorName");
-                kDescription << pkInfo->GetShortTitle();
-                kDescription.NameArgument(kDescription.GetArgumentCount(), "GovernorShortTitle");
-            }
-            break;
-        }
-        case MomentDataTypes::MOMENT_DATA_GREAT_PERSON_INDIVIDUAL: {
-            if (const auto* pkInfo = Definitions::GetGreatPersonIndividualDefinitions().Find(kExtraDataPair.second)) {
-                kDescription << pkInfo->GetName();
-                kDescription.NameArgument(kDescription.GetArgumentCount(), "GreatPersonIndividualName");
-            }
-            break;
-        }
-        case MomentDataTypes::MOMENT_DATA_GREAT_WORK: {
-            if (const auto* pkInfo = Definitions::GetGreatWorkDefinitions().Find(kExtraDataPair.second)) {
-                kDescription << pkInfo->GetName();
-                kDescription.NameArgument(kDescription.GetArgumentCount(), "GreatWorkName");
-            }
-            break;
-        }
-        case MomentDataTypes::MOMENT_DATA_IMPROVEMENT: {
-            if (const auto* pkInfo = Definitions::GetImprovementDefinitions().Find(kExtraDataPair.second)) {
-                kDescription << pkInfo->GetName();
-                kDescription.NameArgument(kDescription.GetArgumentCount(), "ImprovementType");
-            }
-            break;
-        }
-        case MomentDataTypes::MOMENT_DATA_NAMED_RIVER: {
-            if (const auto* pkInfo = Definitions::GetNamedRiverDefinitions().Find(kExtraDataPair.second)) {
-                kDescription << pkInfo->GetName();
-                kDescription.NameArgument(kDescription.GetArgumentCount(), "RiverName");
-            }
-            break;
-        }
-        case MomentDataTypes::MOMENT_DATA_NAMED_VOLCANO: {
-            if (const auto* pkInfo = Definitions::GetNamedVolcanoDefinitions().Find(kExtraDataPair.second)) {
-                kDescription << pkInfo->GetName();
-                kDescription.NameArgument(kDescription.GetArgumentCount(), "VolcanoName");
-            }
-            break;
-        }
-        case MomentDataTypes::MOMENT_DATA_OLD_RELIGION: {
-            if (Context::Globals::GetGame()) {
-                if (const auto* pkReligion = Religion::Get().GetReligion(
-                        static_cast<ReligionTypes>(kExtraDataPair.second))) {
-                    kDescription << pkReligion->GetName().c_str();
-                    kDescription.NameArgument(kDescription.GetArgumentCount(), "OldReligionName");
+        if (kExtraDataPair.second != -1) {
+            switch (kExtraDataPair.first) {
+            case MomentDataTypes::MOMENT_DATA_BELIEF: {
+                if (const auto* pkInfo = Definitions::GetBeliefDefinitions().Find(kExtraDataPair.second)) {
+                    kDescription << pkInfo->GetName();
+                    kDescription.NameArgument(kDescription.GetArgumentCount(), "BeliefType");
                 }
+                break;
             }
-            break;
-        }
-        case MomentDataTypes::MOMENT_DATA_PLAYER_ERA: {
-            if (const auto* pkInfo = Definitions::GetEraDefinitions().Find(kExtraDataPair.second)) {
-                kDescription << pkInfo->GetName();
-                kDescription.NameArgument(kDescription.GetArgumentCount(), "PlayerEraType");
-            }
-            break;
-        }
-        case MomentDataTypes::MOMENT_DATA_PROJECT: {
-            if (const auto* pkInfo = Definitions::GetProjectDefinitions().Find(kExtraDataPair.second)) {
-                kDescription << pkInfo->GetShortName();
-                kDescription.NameArgument(kDescription.GetArgumentCount(), "ProjectShortName");
-            }
-            break;
-        }
-        case MomentDataTypes::MOMENT_DATA_RANDOM_EVENT: {
-            if (const auto* pkInfo = Definitions::GetRandomEventDefinitions().Find(kExtraDataPair.second)) {
-                kDescription << pkInfo->GetName();
-                kDescription.NameArgument(kDescription.GetArgumentCount(), "ClimateChangeName");
-            }
-            break;
-        }
-        case MomentDataTypes::MOMENT_DATA_RELIGION: {
-            if (Context::Globals::GetGame()) {
-                if (const auto* pkReligion = Religion::Get().GetReligion(
-                        static_cast<ReligionTypes>(kExtraDataPair.second))) {
-                    kDescription << pkReligion->GetName().c_str();
-                    kDescription.NameArgument(kDescription.GetArgumentCount(), "ReligionName");
+            case MomentDataTypes::MOMENT_DATA_BUILDING: {
+                if (const auto* pkInfo = Definitions::GetBuildingDefinitions().Find(kExtraDataPair.second)) {
+                    kDescription << pkInfo->GetName();
+                    kDescription.NameArgument(kDescription.GetArgumentCount(), "BuildingType");
                 }
+                break;
             }
-            break;
-        }
-        case MomentDataTypes::MOMENT_DATA_RESOLUTION: {
-            if (const auto* pkInfo = Definitions::GetResolutionDefinitions().Find(kExtraDataPair.second)) {
-                kDescription << pkInfo->GetName();
-                kDescription.NameArgument(kDescription.GetArgumentCount(), "ResolutionType");
+            case MomentDataTypes::MOMENT_DATA_CITY_STATE_PLAYER: {
+                if (const auto* pkPlayer = Player::Manager::GetInstance().GetValidPlayer(
+                        static_cast<PlayerTypes>(kExtraDataPair.second))) {
+                    kDescription << pkPlayer->GetName();
+                    kDescription.NameArgument(kDescription.GetArgumentCount(), "CityStatePlayerLeaderName");
+                    const auto& kPlayerConfig = pkPlayer->GetConfiguration();
+                    kDescription << kPlayerConfig.GetCivilizationShortDescription();
+                    kDescription.NameArgument(kDescription.GetArgumentCount(), "CityStatePlayerCivName");
+                }
+                break;
             }
-            break;
-        }
-        case MomentDataTypes::MOMENT_DATA_RESOURCE: {
-            if (const auto* pkInfo = Definitions::GetResourceDefinitions().Find(kExtraDataPair.second)) {
-                kDescription << pkInfo->GetName();
-                kDescription.NameArgument(kDescription.GetArgumentCount(), "ResourceType");
+            case MomentDataTypes::MOMENT_DATA_CIVIC: {
+                if (const auto* pkInfo = Definitions::GetCivicDefinitions().Find(kExtraDataPair.second)) {
+                    kDescription << pkInfo->GetName();
+                    kDescription.NameArgument(kDescription.GetArgumentCount(), "CivicType");
+                }
+                break;
             }
-            break;
-        }
-        case MomentDataTypes::MOMENT_DATA_TARGET_PLAYER: {
-            if (const auto* pkPlayer = Player::Manager::GetInstance().GetValidPlayer(
-                    static_cast<PlayerTypes>(kExtraDataPair.second))) {
-                kDescription << pkPlayer->GetName();
-                kDescription.NameArgument(kDescription.GetArgumentCount(), "TargetPlayerLeaderName");
-                const auto& kPlayerConfig = pkPlayer->GetConfiguration();
-                kDescription << kPlayerConfig.GetCivilizationShortDescription();
-                kDescription.NameArgument(kDescription.GetArgumentCount(), "TargetPlayerCivName");
+            case MomentDataTypes::MOMENT_DATA_CONTINENT: {
+                if (const auto* pkInfo = Definitions::GetContinentDefinitions().Find(kExtraDataPair.second)) {
+                    kDescription << pkInfo->GetDescription();
+                    kDescription.NameArgument(kDescription.GetArgumentCount(), "ContinentName");
+                }
+                break;
             }
-            break;
-        }
-        case MomentDataTypes::MOMENT_DATA_TARGET_PLAYER_ERA: {
-            if (const auto* pkInfo = Definitions::GetEraDefinitions().Find(kExtraDataPair.second)) {
-                kDescription << pkInfo->GetName();
-                kDescription.NameArgument(kDescription.GetArgumentCount(), "TargetPlayerEraType");
+            case MomentDataTypes::MOMENT_DATA_DISTRICT: {
+                if (const auto* pkInfo = Definitions::GetDistrictDefinitions().Find(kExtraDataPair.second)) {
+                    kDescription << pkInfo->GetName();
+                    kDescription.NameArgument(kDescription.GetArgumentCount(), "DistrictType");
+                }
+                break;
             }
-            break;
-        }
-        case MomentDataTypes::MOMENT_DATA_TECHNOLOGY: {
-            if (const auto* pkInfo = Definitions::GetTechnologyDefinitions().Find(kExtraDataPair.second)) {
-                kDescription << pkInfo->GetName();
-                kDescription.NameArgument(kDescription.GetArgumentCount(), "TechnologyType");
+            case MomentDataTypes::MOMENT_DATA_EMERGENCY: {
+                if (const auto* pkInfo = Definitions::GetEmergencyAllianceDefinitions().Find(kExtraDataPair.second)) {
+                    kDescription << pkInfo->GetName();
+                    kDescription.NameArgument(kDescription.GetArgumentCount(), "EmergencyType");
+                }
+                break;
             }
-            break;
-        }
-        case MomentDataTypes::MOMENT_DATA_UNIT: {
-            if (const auto* pkInfo = Definitions::GetUnitDefinitions().Find(kExtraDataPair.second)) {
-                kDescription << pkInfo->GetName();
-                kDescription.NameArgument(kDescription.GetArgumentCount(), "UnitType");
+            case MomentDataTypes::MOMENT_DATA_FEATURE: {
+                if (const auto* pkInfo = Definitions::GetFeatureDefinitions().Find(kExtraDataPair.second)) {
+                    kDescription << pkInfo->GetName();
+                    kDescription.NameArgument(kDescription.GetArgumentCount(), "FeatureType");
+                }
+                break;
             }
-            break;
-        }
-        case MomentDataTypes::MOMENT_DATA_WAR: {
-            const auto eWar = static_cast<WarTypes>(Types::GetHash(static_cast<WarTypes>(kExtraDataPair.second)));
-            Localization::String kWarName;
-            switch (eWar) {
-            case WarTypes::SURPRISE_WAR:
-                kWarName = Localization::Lookup("LOC_MOMENT_DATA_WAR_SURPRISE_WAR");
+            case MomentDataTypes::MOMENT_DATA_GOVERNMENT: {
+                if (const auto* pkInfo = Definitions::GetGovernmentDefinitions().Find(kExtraDataPair.second)) {
+                    kDescription << pkInfo->GetName();
+                    kDescription.NameArgument(kDescription.GetArgumentCount(), "GovernmentType");
+                }
                 break;
-            case WarTypes::FORMAL_WAR:
-                kWarName = Localization::Lookup("LOC_MOMENT_DATA_WAR_FORMAL_WAR");
+            }
+            case MomentDataTypes::MOMENT_DATA_GOVERNOR: {
+                if (const auto* pkInfo = Definitions::GetGovernorDefinitions().Find(kExtraDataPair.second)) {
+                    kDescription << pkInfo->GetName();
+                    kDescription.NameArgument(kDescription.GetArgumentCount(), "GovernorName");
+                    kDescription << pkInfo->GetShortTitle();
+                    kDescription.NameArgument(kDescription.GetArgumentCount(), "GovernorShortTitle");
+                }
                 break;
-            case WarTypes::HOLY_WAR:
-                kWarName = Localization::Lookup("LOC_MOMENT_DATA_WAR_HOLY_WAR");
+            }
+            case MomentDataTypes::MOMENT_DATA_GREAT_PERSON_INDIVIDUAL: {
+                if (const auto* pkInfo = Definitions::GetGreatPersonIndividualDefinitions().Find(kExtraDataPair.second)) {
+                    kDescription << pkInfo->GetName();
+                    kDescription.NameArgument(kDescription.GetArgumentCount(), "GreatPersonIndividualName");
+                }
                 break;
-            case WarTypes::RECONQUEST_WAR:
-                kWarName = Localization::Lookup("LOC_MOMENT_DATA_WAR_RECONQUEST_WAR");
+            }
+            case MomentDataTypes::MOMENT_DATA_GREAT_WORK: {
+                if (const auto* pkInfo = Definitions::GetGreatWorkDefinitions().Find(kExtraDataPair.second)) {
+                    kDescription << pkInfo->GetName();
+                    kDescription.NameArgument(kDescription.GetArgumentCount(), "GreatWorkName");
+                }
                 break;
-            case WarTypes::LIBERATION_WAR:
-                kWarName = Localization::Lookup("LOC_MOMENT_DATA_WAR_LIBERATION_WAR");
+            }
+            case MomentDataTypes::MOMENT_DATA_IMPROVEMENT: {
+                if (const auto* pkInfo = Definitions::GetImprovementDefinitions().Find(kExtraDataPair.second)) {
+                    kDescription << pkInfo->GetName();
+                    kDescription.NameArgument(kDescription.GetArgumentCount(), "ImprovementType");
+                }
                 break;
-            case WarTypes::DEFENSIVE_PACT:
-                kWarName = Localization::Lookup("LOC_MOMENT_DATA_WAR_DEFENSIVE_PACT");
+            }
+            case MomentDataTypes::MOMENT_DATA_NAMED_RIVER: {
+                if (const auto* pkInfo = Definitions::GetNamedRiverDefinitions().Find(kExtraDataPair.second)) {
+                    kDescription << pkInfo->GetName();
+                    kDescription.NameArgument(kDescription.GetArgumentCount(), "RiverName");
+                }
                 break;
-            case WarTypes::JOINT_WAR:
-                kWarName = Localization::Lookup("LOC_MOMENT_DATA_WAR_JOINT_WAR");
+            }
+            case MomentDataTypes::MOMENT_DATA_NAMED_VOLCANO: {
+                if (const auto* pkInfo = Definitions::GetNamedVolcanoDefinitions().Find(kExtraDataPair.second)) {
+                    kDescription << pkInfo->GetName();
+                    kDescription.NameArgument(kDescription.GetArgumentCount(), "VolcanoName");
+                }
                 break;
-            case WarTypes::SUZERAIN_WAR:
-                kWarName = Localization::Lookup("LOC_MOMENT_DATA_WAR_SUZERAIN_WAR");
+            }
+            case MomentDataTypes::MOMENT_DATA_OLD_RELIGION: {
+                if (Context::Globals::GetGame()) {
+                    if (const auto* pkReligion = Religion::Get().GetReligion(
+                            static_cast<ReligionTypes>(kExtraDataPair.second))) {
+                        kDescription << pkReligion->GetName().c_str();
+                        kDescription.NameArgument(kDescription.GetArgumentCount(), "OldReligionName");
+                    }
+                }
                 break;
-            case WarTypes::PROTECTORATE_WAR:
-                kWarName = Localization::Lookup("LOC_MOMENT_DATA_WAR_PROTECTORATE_WAR");
+            }
+            case MomentDataTypes::MOMENT_DATA_PLAYER_ERA: {
+                if (const auto* pkInfo = Definitions::GetEraDefinitions().Find(kExtraDataPair.second)) {
+                    kDescription << pkInfo->GetName();
+                    kDescription.NameArgument(kDescription.GetArgumentCount(), "PlayerEraType");
+                }
                 break;
-            case WarTypes::COLONIAL_WAR:
-                kWarName = Localization::Lookup("LOC_MOMENT_DATA_WAR_COLONIAL_WAR");
+            }
+            case MomentDataTypes::MOMENT_DATA_PROJECT: {
+                if (const auto* pkInfo = Definitions::GetProjectDefinitions().Find(kExtraDataPair.second)) {
+                    kDescription << pkInfo->GetShortName();
+                    kDescription.NameArgument(kDescription.GetArgumentCount(), "ProjectShortName");
+                }
                 break;
-            case WarTypes::TERRITORIAL_WAR:
-                kWarName = Localization::Lookup("LOC_MOMENT_DATA_WAR_TERRITORIAL_WAR");
+            }
+            case MomentDataTypes::MOMENT_DATA_RANDOM_EVENT: {
+                if (const auto* pkInfo = Definitions::GetRandomEventDefinitions().Find(kExtraDataPair.second)) {
+                    kDescription << pkInfo->GetName();
+                    kDescription.NameArgument(kDescription.GetArgumentCount(), "ClimateChangeName");
+                }
                 break;
-            case WarTypes::GOLDEN_AGE_WAR:
-                kWarName = Localization::Lookup("LOC_MOMENT_DATA_WAR_GOLDEN_AGE_WAR");
+            }
+            case MomentDataTypes::MOMENT_DATA_RELIGION: {
+                if (Context::Globals::GetGame()) {
+                    if (const auto* pkReligion = Religion::Get().GetReligion(
+                            static_cast<ReligionTypes>(kExtraDataPair.second))) {
+                        kDescription << pkReligion->GetName().c_str();
+                        kDescription.NameArgument(kDescription.GetArgumentCount(), "ReligionName");
+                    }
+                }
                 break;
-            case WarTypes::EMERGENCY_WAR:
-                kWarName = Localization::Lookup("LOC_MOMENT_DATA_WAR_EMERGENCY_WAR");
+            }
+            case MomentDataTypes::MOMENT_DATA_RESOLUTION: {
+                if (const auto* pkInfo = Definitions::GetResolutionDefinitions().Find(kExtraDataPair.second)) {
+                    kDescription << pkInfo->GetName();
+                    kDescription.NameArgument(kDescription.GetArgumentCount(), "ResolutionType");
+                }
                 break;
-            case WarTypes::WAR_OF_RETRIBUTION:
-                kWarName = Localization::Lookup("LOC_MOMENT_DATA_WAR_WAR_OF_RETRIBUTION");
+            }
+            case MomentDataTypes::MOMENT_DATA_RESOURCE: {
+                if (const auto* pkInfo = Definitions::GetResourceDefinitions().Find(kExtraDataPair.second)) {
+                    kDescription << pkInfo->GetName();
+                    kDescription.NameArgument(kDescription.GetArgumentCount(), "ResourceType");
+                }
                 break;
-            case WarTypes::IDEOLOGICAL_WAR:
-                kWarName = Localization::Lookup("LOC_MOMENT_DATA_WAR_IDEOLOGICAL_WAR");
+            }
+            case MomentDataTypes::MOMENT_DATA_TARGET_PLAYER: {
+                if (const auto* pkPlayer = Player::Manager::GetInstance().GetValidPlayer(
+                        static_cast<PlayerTypes>(kExtraDataPair.second))) {
+                    kDescription << pkPlayer->GetName();
+                    kDescription.NameArgument(kDescription.GetArgumentCount(), "TargetPlayerLeaderName");
+                    const auto& kPlayerConfig = pkPlayer->GetConfiguration();
+                    kDescription << kPlayerConfig.GetCivilizationShortDescription();
+                    kDescription.NameArgument(kDescription.GetArgumentCount(), "TargetPlayerCivName");
+                }
                 break;
+            }
+            case MomentDataTypes::MOMENT_DATA_TARGET_PLAYER_ERA: {
+                if (const auto* pkInfo = Definitions::GetEraDefinitions().Find(kExtraDataPair.second)) {
+                    kDescription << pkInfo->GetName();
+                    kDescription.NameArgument(kDescription.GetArgumentCount(), "TargetPlayerEraType");
+                }
+                break;
+            }
+            case MomentDataTypes::MOMENT_DATA_TECHNOLOGY: {
+                if (const auto* pkInfo = Definitions::GetTechnologyDefinitions().Find(kExtraDataPair.second)) {
+                    kDescription << pkInfo->GetName();
+                    kDescription.NameArgument(kDescription.GetArgumentCount(), "TechnologyType");
+                }
+                break;
+            }
+            case MomentDataTypes::MOMENT_DATA_UNIT: {
+                if (const auto* pkInfo = Definitions::GetUnitDefinitions().Find(kExtraDataPair.second)) {
+                    kDescription << pkInfo->GetName();
+                    kDescription.NameArgument(kDescription.GetArgumentCount(), "UnitType");
+                }
+                break;
+            }
+            case MomentDataTypes::MOMENT_DATA_WAR: {
+                const auto eWar = static_cast<WarTypes>(Types::GetHash(static_cast<WarTypes>(kExtraDataPair.second)));
+                Localization::String kWarName;
+                switch (eWar) {
+                case WarTypes::SURPRISE_WAR:
+                    kWarName = Localization::Lookup("LOC_MOMENT_DATA_WAR_SURPRISE_WAR");
+                    break;
+                case WarTypes::FORMAL_WAR:
+                    kWarName = Localization::Lookup("LOC_MOMENT_DATA_WAR_FORMAL_WAR");
+                    break;
+                case WarTypes::HOLY_WAR:
+                    kWarName = Localization::Lookup("LOC_MOMENT_DATA_WAR_HOLY_WAR");
+                    break;
+                case WarTypes::RECONQUEST_WAR:
+                    kWarName = Localization::Lookup("LOC_MOMENT_DATA_WAR_RECONQUEST_WAR");
+                    break;
+                case WarTypes::LIBERATION_WAR:
+                    kWarName = Localization::Lookup("LOC_MOMENT_DATA_WAR_LIBERATION_WAR");
+                    break;
+                case WarTypes::DEFENSIVE_PACT:
+                    kWarName = Localization::Lookup("LOC_MOMENT_DATA_WAR_DEFENSIVE_PACT");
+                    break;
+                case WarTypes::JOINT_WAR:
+                    kWarName = Localization::Lookup("LOC_MOMENT_DATA_WAR_JOINT_WAR");
+                    break;
+                case WarTypes::SUZERAIN_WAR:
+                    kWarName = Localization::Lookup("LOC_MOMENT_DATA_WAR_SUZERAIN_WAR");
+                    break;
+                case WarTypes::PROTECTORATE_WAR:
+                    kWarName = Localization::Lookup("LOC_MOMENT_DATA_WAR_PROTECTORATE_WAR");
+                    break;
+                case WarTypes::COLONIAL_WAR:
+                    kWarName = Localization::Lookup("LOC_MOMENT_DATA_WAR_COLONIAL_WAR");
+                    break;
+                case WarTypes::TERRITORIAL_WAR:
+                    kWarName = Localization::Lookup("LOC_MOMENT_DATA_WAR_TERRITORIAL_WAR");
+                    break;
+                case WarTypes::GOLDEN_AGE_WAR:
+                    kWarName = Localization::Lookup("LOC_MOMENT_DATA_WAR_GOLDEN_AGE_WAR");
+                    break;
+                case WarTypes::EMERGENCY_WAR:
+                    kWarName = Localization::Lookup("LOC_MOMENT_DATA_WAR_EMERGENCY_WAR");
+                    break;
+                case WarTypes::WAR_OF_RETRIBUTION:
+                    kWarName = Localization::Lookup("LOC_MOMENT_DATA_WAR_WAR_OF_RETRIBUTION");
+                    break;
+                case WarTypes::IDEOLOGICAL_WAR:
+                    kWarName = Localization::Lookup("LOC_MOMENT_DATA_WAR_IDEOLOGICAL_WAR");
+                    break;
+                default:
+                    kWarName = Localization::Lookup("LOC_MOMENT_DATA_WAR_SURPRISE_WAR");
+                    break;
+                }
+                kDescription << kWarName;
+                kDescription.NameArgument(kDescription.GetArgumentCount(), "WarType");
+                break;
+            }
+            case MomentDataTypes::MOMENT_DATA_HERO_CLASS: {
+                if (const auto* pkInfo = Definitions::GetHeroClassDefinitions().Find(kExtraDataPair.second)) {
+                    kDescription << pkInfo->GetName();
+                    kDescription.NameArgument(kDescription.GetArgumentCount(), "HeroClassName");
+                }
+                break;
+            }
             default:
-                kWarName = Localization::Lookup("LOC_MOMENT_DATA_WAR_SURPRISE_WAR");
                 break;
             }
-            kDescription << kWarName;
-            kDescription.NameArgument(kDescription.GetArgumentCount(), "WarType");
-            break;
-        }
-        case MomentDataTypes::MOMENT_DATA_HERO_CLASS: {
-            if (const auto* pkInfo = Definitions::GetHeroClassDefinitions().Find(kExtraDataPair.second)) {
-                kDescription << pkInfo->GetName();
-                kDescription.NameArgument(kDescription.GetArgumentCount(), "HeroClassName");
-            }
-            break;
-        }
-        default:
-            break;
         }
     }
 

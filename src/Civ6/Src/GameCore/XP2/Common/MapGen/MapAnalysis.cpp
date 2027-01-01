@@ -1587,28 +1587,28 @@ void MapAnalysis::IdentifyChokePoints() {
                         endpointB = endA;
                     }
                 }
-                if (!(cell.IsRegion() && connectionCenter == cell.Center()) && smallestSideLength >= 0) continue;
-
-                GameCore::FixedPoint bestDist(-1);
-                GameCore::FixedPoint sideDist = GameCore::Map::DistToLineSq(endA, endB, cell.Center());
-                if (bestDist < GameCore::FixedPoint(0) || sideDist < bestDist) {
-                    bestDist = sideDist;
-                    endpointA = endA;
-                    endpointB = endB;
+                if (cell.IsRegion() && connectionCenter == cell.Center() || smallestSideLength < 0) {
+                    GameCore::FixedPoint bestDist(-1);
+                    GameCore::FixedPoint sideDist = GameCore::Map::DistToLineSq(endA, endB, cell.Center());
+                    if (bestDist < GameCore::FixedPoint(0) || sideDist < bestDist) {
+                        bestDist = sideDist;
+                        endpointA = endA;
+                        endpointB = endB;
+                    }
+                    sideDist = GameCore::Map::DistToLineSq(endB, endC, cell.Center());
+                    if (bestDist < GameCore::FixedPoint(0) || sideDist < bestDist) {
+                        bestDist = sideDist;
+                        endpointA = endB;
+                        endpointB = endC;
+                    }
+                    sideDist = GameCore::Map::DistToLineSq(endC, endA, cell.Center());
+                    if (bestDist < GameCore::FixedPoint(0) || sideDist < bestDist) {
+                        bestDist = sideDist;
+                        endpointA = endC;
+                        endpointB = endA;
+                    }
+                    smallestSideLength = bestDist.AsInt();
                 }
-                sideDist = GameCore::Map::DistToLineSq(endB, endC, cell.Center());
-                if (bestDist < GameCore::FixedPoint(0) || sideDist < bestDist) {
-                    bestDist = sideDist;
-                    endpointA = endB;
-                    endpointB = endC;
-                }
-                sideDist = GameCore::Map::DistToLineSq(endC, endA, cell.Center());
-                if (bestDist < GameCore::FixedPoint(0) || sideDist < bestDist) {
-                    bestDist = sideDist;
-                    endpointA = endC;
-                    endpointB = endA;
-                }
-                smallestSideLength = bestDist.AsInt();
             }
             if (smallestSideLength >= 0) MarkMapCells(endpointA, endpointB, log, cell.Center(), tri);
         }
@@ -1765,49 +1765,50 @@ void MapAnalysis::MarkRegions() {
 void MapAnalysis::FindChokePoints() {
     const int size = m_graph.size();
     for (int i = 0; i < size; ++i) {
-        if (!m_graph[i].IsRegion()) continue;
-        const uint order = m_graph[i].Order();
-        for (uint j = 0; j < order; ++j) {
-            auto radius = m_graph[i].Radius();
-            int minimum = i;
-            int previous = i;
-            int next = m_graph[i].GetLink(j);
-            while (!m_graph[next].IsRegion()) {
-                if (m_graph[next].Radius() <= radius) {
+        if (m_graph[i].IsRegion()) {
+            const uint order = m_graph[i].Order();
+            for (uint j = 0; j < order; ++j) {
+                auto radius = m_graph[i].Radius();
+                int minimum = i;
+                int previous = i;
+                int next = m_graph[i].GetLink(j);
+                while (!m_graph[next].IsRegion()) {
+                    if (m_graph[next].Radius() <= radius) {
+                        radius = m_graph[next].Radius();
+                        minimum = next;
+                    }
+                    const bool forward = m_graph[next].GetLink(0) == previous;
+                    const int outgoing = m_graph[next].GetLink(forward);
+                    previous = next;
+                    next = outgoing;
+                }
+                if (m_graph[next].Radius() < radius) {
                     radius = m_graph[next].Radius();
                     minimum = next;
                 }
-                const bool forward = m_graph[next].GetLink(0) == previous;
-                const int outgoing = m_graph[next].GetLink(forward);
-                previous = next;
-                next = outgoing;
+                if (next <= i) continue;
+                m_graph[minimum].MakeChokePoint(i, next);
+                uint k = 0;
+                while (k < m_graph[i].Order()) {
+                    if (m_graph[i].GetLink(k) == minimum) goto nextEndpoint;
+                    ++k;
+                }
+                if (minimum != i) {
+                    m_graph[minimum].LinkTo(i);
+                    m_graph[i].LinkTo(minimum);
+                }
+            nextEndpoint:
+                k = 0;
+                while (k < m_graph[next].Order()) {
+                    if (m_graph[next].GetLink(k) == minimum) goto nextPair;
+                    ++k;
+                }
+                if (minimum != next) {
+                    m_graph[next].LinkTo(minimum);
+                    m_graph[minimum].LinkTo(next);
+                }
+            nextPair:;
             }
-            if (m_graph[next].Radius() < radius) {
-                radius = m_graph[next].Radius();
-                minimum = next;
-            }
-            if (next <= i) continue;
-            m_graph[minimum].MakeChokePoint(i, next);
-            uint k = 0;
-            while (k < m_graph[i].Order()) {
-                if (m_graph[i].GetLink(k) == minimum) goto nextEndpoint;
-                ++k;
-            }
-            if (minimum != i) {
-                m_graph[minimum].LinkTo(i);
-                m_graph[i].LinkTo(minimum);
-            }
-        nextEndpoint:
-            k = 0;
-            while (k < m_graph[next].Order()) {
-                if (m_graph[next].GetLink(k) == minimum) goto nextPair;
-                ++k;
-            }
-            if (minimum != next) {
-                m_graph[next].LinkTo(minimum);
-                m_graph[minimum].LinkTo(next);
-            }
-        nextPair:;
         }
     }
 }
@@ -1828,10 +1829,11 @@ bool MapAnalysis::MergeGraphRegions(GameCore::Interfaces::ILogFile1* log) {
     GameCore::FixedPoint chokePointRadius(0);
     for (uint i = 0; i < m_graph.size(); ++i) {
         if (!m_graph[i].IsChokePoint()) continue;
-        if (m_graph[i].HasBeenPruned()) continue;
-        if (biggestUnprunedChokePoint < 0 || m_graph[i].Radius() > chokePointRadius) {
-            biggestUnprunedChokePoint = i;
-            chokePointRadius = m_graph[i].Radius();
+        if (!m_graph[i].HasBeenPruned()) {
+            if (biggestUnprunedChokePoint < 0 || m_graph[i].Radius() > chokePointRadius) {
+                biggestUnprunedChokePoint = i;
+                chokePointRadius = m_graph[i].Radius();
+            }
         }
     }
     if (biggestUnprunedChokePoint < 0) return false;

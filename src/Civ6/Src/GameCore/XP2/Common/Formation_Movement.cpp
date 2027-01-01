@@ -1081,76 +1081,77 @@ void Movement::CalculateMovementPoints(GameCore::Pathfinder::WorkingNode * paren
                                        GameCore::Pathfinder::Instance * finder) {
     auto * movementFinder = static_cast<MovementPathFinder *>(finder);
     auto * cache = static_cast<UnitPathCacheData *>(finder->GetScratchBuffer());
-    if (cache->m_pkLastCostSource == parent && cache->m_pkLastCostDest == node) return;
-    GameCore::FixedPoint remaining(0x7fffff);
-    GameCore::FixedPoint exit(0);
-    int turns = 1;
-    GameCore::FixedPoint cost(0);
-    const auto * formation = static_cast<const Formation::Instance *>(pointer);
-    if (!parent) {
-        remaining = cache->GetStartingMovementRemaining();
-    } else {
-        const auto * from = m_pkParent->GetPlotUnchecked(parent->m_iX, parent->m_iY);
-        const auto * to = m_pkParent->GetPlotUnchecked(node->m_iX, node->m_iY);
-        const auto * finalDestination = cache->GetFinalDestination();
-        const bool fromRevealed = parent->m_kCostCacheData.bIsRevealedToTeam;
-        const bool toRevealed = node->m_kCostCacheData.bIsRevealedToTeam;
-        bool water;
-        if (!fromRevealed && !toRevealed) {
-            water = parent->m_kCostCacheData.bLastRevealedIsWater;
+    if (cache->m_pkLastCostSource != parent || cache->m_pkLastCostDest != node) {
+        GameCore::FixedPoint remaining(0x7fffff);
+        GameCore::FixedPoint exit(0);
+        int turns = 1;
+        GameCore::FixedPoint cost(0);
+        const auto * formation = static_cast<const Formation::Instance *>(pointer);
+        if (!parent) {
+            remaining = cache->GetStartingMovementRemaining();
         } else {
-            water = to->IsWater();
-        }
-        turns = parent->m_iData2;
-        using Values = GameCore::Formation::MovementCost::Values;
-        using ZOCValue = decltype(Values().eInZOC);
-        auto zoc = ZOCValue::NeedsCalculation;
-        GameCore::FixedPoint available;
-        if (parent->m_xData1 > GameCore::FixedPoint(0)) {
-            available = parent->m_xData1;
-        } else {
-            ++turns;
-            const bool slowed = IsSlowedByZOC(formation, from, to, finalDestination, finder);
-            if (!slowed) {
-                zoc = ZOCValue::NotInZOC;
-                available = cache->GetBaseMoves(static_cast<DomainTypes>(water ? 0 : 2));
+            const auto * from = m_pkParent->GetPlotUnchecked(parent->m_iX, parent->m_iY);
+            const auto * to = m_pkParent->GetPlotUnchecked(node->m_iX, node->m_iY);
+            const auto * finalDestination = cache->GetFinalDestination();
+            const bool fromRevealed = parent->m_kCostCacheData.bIsRevealedToTeam;
+            const bool toRevealed = node->m_kCostCacheData.bIsRevealedToTeam;
+            bool water;
+            if (!fromRevealed && !toRevealed) {
+                water = parent->m_kCostCacheData.bLastRevealedIsWater;
             } else {
-                zoc = ZOCValue::InZOC;
-                available = cache->GetBaseMoves(static_cast<DomainTypes>(from->IsWater() ? 0 : 2));
+                water = to->IsWater();
             }
-        }
-        if (!fromRevealed && !toRevealed) {
-            if (!parent->m_xExitCost.IsZero()) cost = parent->m_xExitCost;
-            else cost = 1;
-        } else {
-            Values values(formation, from, to, cache->GetBaseMoves(static_cast<DomainTypes>(water ? 0 : 2)),
-                          GameCore::FixedPoint(cache->GetMaxMoves()), available, GameCore::FixedPoint(0), zoc);
-            MovementCost(values, finalDestination, movementFinder->m_uiModifiers);
-            cost = values.GetFinalCost() + parent->m_xExitCost;
-            exit = values.GetToPlotExitCost();
-        }
-        remaining = available - cost;
-        if (remaining < GameCore::FixedPoint(0)) {
-            remaining = 0;
-            exit = 0;
-            if ((PlotCoord(parent->m_iX, parent->m_iY) == formation->GetLocation() && (finder->GetInfo() & 0x100)) ||
-                parent->m_iData2 != turns) {
-                if (available > GameCore::FixedPoint(0)) {
-                    cost = available;
-                } else if (cost <= GameCore::FixedPoint(0)) {
-                    cost = 1;
-                }
+            turns = parent->m_iData2;
+            using Values = GameCore::Formation::MovementCost::Values;
+            using ZOCValue = decltype(Values().eInZOC);
+            auto zoc = ZOCValue::NeedsCalculation;
+            GameCore::FixedPoint available;
+            if (parent->m_xData1 > GameCore::FixedPoint(0)) {
+                available = parent->m_xData1;
             } else {
                 ++turns;
+                const bool slowed = IsSlowedByZOC(formation, from, to, finalDestination, finder);
+                if (!slowed) {
+                    zoc = ZOCValue::NotInZOC;
+                    available = cache->GetBaseMoves(static_cast<DomainTypes>(water ? 0 : 2));
+                } else {
+                    zoc = ZOCValue::InZOC;
+                    available = cache->GetBaseMoves(static_cast<DomainTypes>(from->IsWater() ? 0 : 2));
+                }
+            }
+            if (!fromRevealed && !toRevealed) {
+                if (!parent->m_xExitCost.IsZero()) cost = parent->m_xExitCost;
+                else cost = 1;
+            } else {
+                Values values(formation, from, to, cache->GetBaseMoves(static_cast<DomainTypes>(water ? 0 : 2)),
+                              GameCore::FixedPoint(cache->GetMaxMoves()), available, GameCore::FixedPoint(0), zoc);
+                MovementCost(values, finalDestination, movementFinder->m_uiModifiers);
+                cost = values.GetFinalCost() + parent->m_xExitCost;
+                exit = values.GetToPlotExitCost();
+            }
+            remaining = available - cost;
+            if (remaining < GameCore::FixedPoint(0)) {
+                remaining = 0;
+                exit = 0;
+                if ((PlotCoord(parent->m_iX, parent->m_iY) == formation->GetLocation() && (finder->GetInfo() & 0x100)) ||
+                    parent->m_iData2 != turns) {
+                    if (available > GameCore::FixedPoint(0)) {
+                        cost = available;
+                    } else if (cost <= GameCore::FixedPoint(0)) {
+                        cost = 1;
+                    }
+                } else {
+                    ++turns;
+                }
             }
         }
+        cache->m_pkLastCostSource = parent;
+        cache->m_pkLastCostDest = node;
+        cache->m_xLastMovementCost = cost;
+        cache->m_xLastMovementRemaining = remaining;
+        cache->m_xLastMovementExitCost = exit;
+        cache->m_iLastMovementTurns = turns;
     }
-    cache->m_pkLastCostSource = parent;
-    cache->m_pkLastCostDest = node;
-    cache->m_xLastMovementCost = cost;
-    cache->m_xLastMovementRemaining = remaining;
-    cache->m_xLastMovementExitCost = exit;
-    cache->m_iLastMovementTurns = turns;
 }
 
 // Linux XP2 RVA 0x2946520
@@ -1447,12 +1448,14 @@ int Movement::PathValid(GameCore::Pathfinder::WorkingNode * parent,
     if (formationLocation == fromLocation) return 1;
     if (info & 1) {
         if (!previous.bIsRevealedToTeam) return 0;
-        if (territory == owner || !owned) return 1;
-        const auto & plotOwner = Context::Globals::GetPlayer(territory);
-        if (plotOwner.GetDiplomacy().CanEnforceBorders() &&
-            !plotOwner.GetDiplomacy().IsAtWarWith(owner) &&
-            !Context::Globals::GetPlayer(owner).GetDiplomacy().HasOpenBordersFrom(plotOwner.GetID()))
-            return 0;
+        if (territory != owner && owned) {
+            const auto & plotOwner = Context::Globals::GetPlayer(territory);
+            if (plotOwner.GetDiplomacy().CanEnforceBorders() &&
+                !plotOwner.GetDiplomacy().IsAtWarWith(owner) &&
+                !Context::Globals::GetPlayer(owner).GetDiplomacy().HasOpenBordersFrom(plotOwner.GetID()))
+                return 0;
+        }
+        return 1;
     }
     return 1;
 }

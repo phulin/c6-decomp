@@ -3754,17 +3754,17 @@ void TradingPostChangedDispatcher::OnSignal(const GameCore::City::Instance& city
 
     bool complete = false;
     for (const auto* candidate : Context::Globals::GetPlayerManager().GetAliveMajors()) {
-        if (!candidate) continue;
-
-        bool all = true;
-        for (const auto opponent : Context::Globals::GetPlayerManager().GetAliveMajorIDs()) {
-            if (candidate->GetID() != opponent &&
-                !candidate->GetTrade().HasTradingPostInOpponentCity(opponent, false)) {
-                all = false;
-                break;
+        if (candidate) {
+            bool all = true;
+            for (const auto opponent : Context::Globals::GetPlayerManager().GetAliveMajorIDs()) {
+                if (candidate->GetID() != opponent &&
+                    !candidate->GetTrade().HasTradingPostInOpponentCity(opponent, false)) {
+                    all = false;
+                    break;
+                }
             }
+            if (all && candidate->GetID() == player) complete = true;
         }
-        if (all && candidate->GetID() == player) complete = true;
     }
 
     if (complete) {
