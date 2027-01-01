@@ -159,15 +159,23 @@ bool Purchase::ClassParameters::Read(const Data::TypedVariantMap& kParameters) {
     if (const auto* building = kParameters.FindVariant(0xb5361112u)) {
         const auto buildingHash = static_cast<uint>(building->GetValue().m_iValue);
         eDirective = 1;
-        const auto* definition = Definitions::GetBuildingDefinitions().Find(buildingHash);
-        if (!definition) return false;
-        eBuildingType = static_cast<BuildingTypes>(definition->GetCollectionIndex());
+        const auto& kBuildingDefinitions = Definitions::GetBuildingDefinitions();
+        const auto* definition = kBuildingDefinitions.Find(buildingHash);
+        if (definition) {
+            eBuildingType = static_cast<BuildingTypes>(definition->GetCollectionIndex());
+        } else {
+            return false;
+        }
     } else if (const auto* unit = kParameters.FindVariant(0x8ec26d13u)) {
         const auto unitHash = static_cast<uint>(unit->GetValue().m_iValue);
         eDirective = 0;
-        const auto* definition = Definitions::GetUnitDefinitions().Find(unitHash);
-        if (!definition) return false;
-        eUnitType = static_cast<UnitTypes>(definition->GetCollectionIndex());
+        const auto& kUnitDefinitions = Definitions::GetUnitDefinitions();
+        const auto* definition = kUnitDefinitions.Find(unitHash);
+        if (definition) {
+            eUnitType = static_cast<UnitTypes>(definition->GetCollectionIndex());
+        } else {
+            return false;
+        }
     } else if (kParameters.FindVariant(0xd17440aeu)) {
         eDirective = 4;
     }

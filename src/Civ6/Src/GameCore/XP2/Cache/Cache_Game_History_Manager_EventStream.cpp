@@ -131,21 +131,20 @@ void Manager::OnGameHistoryMomentRecorded(uint hEvent, const GameCore::Events::E
 
 // Linux XP2 RVA 0x275fc50
 void Manager::Process(GameCore::Cache::GameHistoryManager::EventStream::Type eType, uint uiID) {
-    if (eType != static_cast<GameCore::Cache::GameHistoryManager::EventStream::Type>(-1510104096)) {
-        if (eType == static_cast<GameCore::Cache::GameHistoryManager::EventStream::Type>(-1274143871) && ms_aRebuildEventInstances.is_element_valid(uiID)) {
+    if (eType == static_cast<GameCore::Cache::GameHistoryManager::EventStream::Type>(-1274143871)) {
+        if (ms_aRebuildEventInstances.is_element_valid(uiID)) {
             auto& value = ms_aRebuildEventInstances[uiID];
             auto& historyManager = GameCore::Cache::Context::EditGame().EditHistoryManager();
             historyManager.Update(value.data.m_kValues);
             Destroy(eType, uiID);
-            return;
         }
-        return;
-    }
-    if (ms_aMomentEventInstances.is_element_valid(uiID)) {
-        auto& value2 = ms_aMomentEventInstances[uiID];
-        auto& historyManager2 = GameCore::Cache::Context::EditGame().EditHistoryManager();
-        historyManager2.Update(value2.data.m_kValues);
-        Destroy(eType, uiID);
+    } else if (eType == static_cast<GameCore::Cache::GameHistoryManager::EventStream::Type>(-1510104096)) {
+        if (ms_aMomentEventInstances.is_element_valid(uiID)) {
+            auto& value2 = ms_aMomentEventInstances[uiID];
+            auto& historyManager2 = GameCore::Cache::Context::EditGame().EditHistoryManager();
+            historyManager2.Update(value2.data.m_kValues);
+            Destroy(eType, uiID);
+        }
     }
 }
 

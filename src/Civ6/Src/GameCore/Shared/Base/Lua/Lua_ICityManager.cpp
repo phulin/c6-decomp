@@ -268,52 +268,40 @@ int32 ICityManager::lTransferCity(lua_State * L) {
 
 // Linux XP2 RVA 0x2ca5a60
 int32 ICityManager::lDestroyCity(lua_State * L) {
-    const auto value = lua_gettop(L);
-    if (value > 0) {
+    const int count = lua_gettop(L);
+    if (count > 0) {
         auto* instance = GameCore::Lua::ICity::GetInstance(L, 1, false);
-        if (instance) {
-            GameCore::City::Manager::Destroy(instance, true);
-            return 0;
+        if (!instance) {
+            GameCore::Player::ComponentID componentID;
+            if (!::Lua::Details::Get(L, &componentID, 1)) {
+                if (count == 2) {
+                    componentID.SetPlayer(static_cast<GameCore::PlayerTypes>(lua_tointeger(L, 1)));
+                    componentID.SetID(lua_tointeger(L, 2));
+                }
+            }
+            if (componentID.IsValid()) instance = GameCore::City::CManager::EditCity(componentID);
         }
-        GameCore::Player::ComponentID componentID;
-        const auto value2 = ::Lua::Details::Get(L, &componentID, 1);
-        if (value == 2 && !value2) {
-            componentID.SetPlayer(static_cast<GameCore::PlayerTypes>(lua_tointeger(L, 1)));
-            componentID.SetID(lua_tointeger(L, 2));
-        }
-        if (componentID.IsValid()) {
-            auto* city = GameCore::City::CManager::EditCity(componentID);
-            if (!city) return 0;
-            GameCore::City::Manager::Destroy(city, true);
-            return 0;
-        }
-        return 0;
+        if (instance) GameCore::City::Manager::Destroy(instance, true);
     }
     return 0;
 }
 
 // Linux XP2 RVA 0x2ca5d70
 int32 ICityManager::lDestroyDistrict(lua_State * L) {
-    const auto value = lua_gettop(L);
-    if (value > 0) {
+    const int count = lua_gettop(L);
+    if (count > 0) {
         auto* instance = GameCore::Lua::IDistrict::GetInstance(L, 1, false);
-        if (instance) {
-            GameCore::City::Manager::Destroy(instance, true);
-            return 0;
+        if (!instance) {
+            GameCore::Player::ComponentID componentID;
+            if (!::Lua::Details::Get(L, &componentID, 1)) {
+                if (count == 2) {
+                    componentID.SetPlayer(static_cast<GameCore::PlayerTypes>(lua_tointeger(L, 1)));
+                    componentID.SetID(lua_tointeger(L, 2));
+                }
+            }
+            if (componentID.IsValid()) instance = GameCore::City::CManager::EditDistrict(componentID);
         }
-        GameCore::Player::ComponentID componentID;
-        const auto value2 = ::Lua::Details::Get(L, &componentID, 1);
-        if (value == 2 && !value2) {
-            componentID.SetPlayer(static_cast<GameCore::PlayerTypes>(lua_tointeger(L, 1)));
-            componentID.SetID(lua_tointeger(L, 2));
-        }
-        if (componentID.IsValid()) {
-            auto* district = GameCore::City::CManager::EditDistrict(componentID);
-            if (!district) return 0;
-            GameCore::City::Manager::Destroy(district, true);
-            return 0;
-        }
-        return 0;
+        if (instance) GameCore::City::Manager::Destroy(instance, true);
     }
     return 0;
 }

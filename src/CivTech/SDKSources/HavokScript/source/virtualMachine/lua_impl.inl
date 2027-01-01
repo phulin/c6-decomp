@@ -127,12 +127,33 @@ __forceinline bool LookUp(lua_State* L, int index, HksObject*& object) {
     return true;
 }
 
-__forceinline int ToBoolean(const HksObject* object) {
-    switch (object->t & TYPE_MASK) {
-    case TNIL: return 0;
-    case TBOOLEAN: if (!object->v.boolean) return 0;
-    default: return 1;
+// The same search for callers that read the slot's type themselves.
+__forceinline bool LookUpForType(lua_State* L, int index, HksObject*& object) {
+    if (index > LUA_REGISTRYINDEX) {
+        if (index > 0) {
+            HksObject* const slot = L->m_apistack.base - 1 + index;
+            if (slot < L->m_apistack.top) object = slot;
+            else object = nullptr;
+            if (slot >= L->m_apistack.top) return false;
+        } else {
+            if (index >= 0) return false;
+            HksObject* const slot = L->m_apistack.top + index;
+            if (slot >= L->m_apistack.base) {
+                object = slot;
+            } else {
+                object = nullptr;
+                return false;
+            }
+        }
+    } else {
+        object = GetPseudoObject(L, index);
     }
+    return true;
+}
+
+__forceinline int ToBoolean(const HksObject* object) {
+    const hksUint32 type = object->t & TYPE_MASK;
+    return type != TNIL && (type != TBOOLEAN || object->v.boolean);
 }
 
 HKS_FORCEINLINE hksUint32 Rotate(hksUint32 value, int bits) {
@@ -427,7 +448,7 @@ inline int hksi_lua_isnumber(lua_State* L, int index) {
 // Linux XP2 RVA 0x2773b50
 inline int hksi_lua_isstring(lua_State* L, int index) {
     HksObject* object;
-    if (!LookUp(L, index, object)) return 0;
+    if (!LookUpForType(L, index, object)) return 0;
     return hks_obj_isstring(object);
 }
 
@@ -448,14 +469,14 @@ inline void hksi_lua_pushnumber(lua_State* L, lua_Number value) {
 // Linux XP2 RVA 0x2773d50
 inline int hksi_lua_toboolean(lua_State* L, int index) {
     HksObject* object;
-    if (!LookUp(L, index, object)) return 0;
+    if (!LookUpForType(L, index, object)) return 0;
     return ToBoolean(object);
 }
 
 // Linux XP2 RVA 0x27755b0
 inline int hksi_lua_istable(lua_State* L, int index) {
     HksObject* object;
-    if (!LookUp(L, index, object)) return 0;
+    if (!LookUpForType(L, index, object)) return 0;
     return hks_obj_istable(object);
 }
 

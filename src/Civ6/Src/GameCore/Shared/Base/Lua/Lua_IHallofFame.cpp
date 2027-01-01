@@ -62,6 +62,7 @@ void IHallofFame::RegisterMembers(lua_State * L) {
 // Linux XP2 RVA 0x2cc1760
 int32 IHallofFame::lGetRulesetTypes(lua_State* L) {
     const auto& rulesets = EditInstance()->EditRepository().GetRulesetTypes();
+    int index = 1;
     lua_createtable(L, rulesets.size(), 0);
     const int table = lua_gettop(L);
     lua_pushstring(L, "Type");
@@ -72,7 +73,6 @@ int32 IHallofFame::lGetRulesetTypes(lua_State* L) {
     const int nameKey = lua_gettop(L);
     lua_pushstring(L, "Icon");
     const int iconKey = lua_gettop(L);
-    int index = 1;
     for (const auto& entry : rulesets) {
         lua_createtable(L, 0, 4);
         lua_pushvalue(L, typeKey);
@@ -111,7 +111,9 @@ int32 IHallofFame::lCreateObject(lua_State * L) {
     const int plotIndex = luaL_optinteger(L, 4, -1);
     const char * extraData = luaL_optlstring(L, 5, nullptr, nullptr);
     const char * icon = luaL_optlstring(L, 6, nullptr, nullptr);
-    const int objectId = EditInstance()->GetRepository().CreateObject(type, static_cast<GameCore::PlayerTypes>(owner), name, GameCore::Player::ComponentID(), plotIndex, extraData, icon);
+    auto* summary = EditInstance();
+    auto& repository = summary->GetRepository();
+    const int objectId = repository.CreateObject(type, static_cast<GameCore::PlayerTypes>(owner), name, GameCore::Player::ComponentID(), plotIndex, extraData, icon);
     lua_pushinteger(L, objectId);
     return 1;
 }

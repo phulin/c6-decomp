@@ -85,22 +85,21 @@
 #include "CivTech/SDKSources/HavokScript/source/lua.h"
 #include "Civ6/Src/GameCore/Shared/Lua_StaticVirtualInstance.h"
 
+#include "Civ6/Src/GameCore/Interfaces/GameCore_IScriptSystem.h"
+#include "Civ6/Src/GameCore/Shared/Utilities.h"
+#include "CivTech/Libs/DataVariant/Data_Variant.h"
+#include "CivTech/Libs/Lua/Lua_DataVariantSupport.h"
+
 namespace GameCore::Cache::Lua {
 
-// Linux XP2 RVA 0x277c620
-static GameCore::Player::ComponentID GetComponentID(lua_State* L, int iStackPosition) {
-    const int count = lua_gettop(L);
-    GameCore::Player::ComponentID id;
-    if (count >= iStackPosition) {
-        if (GameCore::Lua::CheckScopedInstanceType(L, 1, ICity::GetTypeName())) {
-            const auto* city = ICity::GetInstance(L, 1, true);
-            if (city) id = city->GetComponentID();
-        } else if (GameCore::Lua::CheckScopedInstanceType(L, 1, IDistrict::GetTypeName())) {
-            const auto* district = IDistrict::GetInstance(L, 1, true);
-            if (district) id = district->GetComponentID();
-        }
+// Linux XP2 RVA 0x277bc10
+void ICityManager::Register(lua_State* L) {
+    if (!ms_pkInitializer) {
+        ms_pkInitializer.reset(new (Platform::GetMemBlockType(),
+            C6_GAME_FILE(R"(Shared\Base\Cache\Cache_Lua_ICityManager.cpp)", "Shared/Base/Cache/Cache_Lua_ICityManager.cpp"),
+            38, 51, 0) ICityManager());
     }
-    return id;
+    RegisterMethods(L);
 }
 
 // Linux XP2 RVA 0x277bc90
@@ -118,26 +117,202 @@ void ICityManager::RegisterMembers(lua_State * L) {
     RegisterMethod(L, lIsDistrict, "IsDistrict");
 }
 
-// Linux XP2 RVA 0x277bc10
-void ICityManager::Register(lua_State* L) {
-    if (!ms_pkInitializer) {
-        ms_pkInitializer.reset(new (Platform::GetMemBlockType(),
-            C6_GAME_FILE(R"(Shared\Base\Cache\Cache_Lua_ICityManager.cpp)", "Shared/Base/Cache/Cache_Lua_ICityManager.cpp"),
-            38, 51, 0) ICityManager());
+// Linux XP2 RVA 0x277c6f0
+static GameCore::City::Operations::Types::TypeHash GetOperationType(lua_State* L, int iStackPosition) {
+    auto eOperation = static_cast<GameCore::City::Operations::Types::TypeHash>(0);
+    if (lua_isnumber(L, iStackPosition)) {
+        eOperation = static_cast<GameCore::City::Operations::Types::TypeHash>(lua_tointeger(L, iStackPosition));
+    } else {
+        if (lua_isstring(L, iStackPosition)) {
+            const char* szName = lua_tostring(L, iStackPosition);
+            if (szName) eOperation = static_cast<GameCore::City::Operations::Types::TypeHash>(GameCore::Utilities::MakeHash(szName));
+        }
     }
-    RegisterMethods(L);
+    return eOperation;
 }
 
-// Linux XP2 RVA 0x277c5a0
-int32 ICityManager::lIsCity(lua_State * L) {
-    lua_pushboolean(L, lua_gettop(L) > 0 && GameCore::Lua::CheckScopedInstanceType(L, 1, GameCore::Cache::Lua::ICity::GetTypeName()));
+// Linux XP2 RVA 0x277c620
+static GameCore::Player::ComponentID GetComponentID(lua_State* L, int iStackPosition) {
+    const int count = lua_gettop(L);
+    GameCore::Player::ComponentID id;
+    if (count >= iStackPosition) {
+        if (GameCore::Lua::CheckScopedInstanceType(L, 1, ICity::GetTypeName())) {
+            const auto* city = ICity::GetInstance(L, 1, true);
+            if (city) id = city->GetComponentID();
+        } else if (GameCore::Lua::CheckScopedInstanceType(L, 1, IDistrict::GetTypeName())) {
+            const auto* district = IDistrict::GetInstance(L, 1, true);
+            if (district) id = district->GetComponentID();
+        }
+    }
+    return id;
+}
+
+// Linux XP2 RVA 0x277bd90
+int32 ICityManager::lCanStartOperation(lua_State* L) {
+    const auto kID = GetComponentID(L, 1);
+    if (kID.IsValid()) {
+        const auto eOperation = GetOperationType(L, 2);
+        bool bIsExclusionTest = false;
+        bool bReturnResults = false;
+        ::Data::TypedVariantMap kParameters;
+        const int t = lua_gettop(L);
+        if (t >= 3) {
+            if (lua_isboolean(L, 3)) {
+                bIsExclusionTest = lua_toboolean(L, 3);
+            } else {
+                if (lua_istable(L, 3)) ::Lua::Details::TableToTypedVariantMap(L, 3, &kParameters);
+            }
+            if (t >= 4) {
+                if (lua_isboolean(L, 4)) bReturnResults = lua_toboolean(L, 4);
+            }
+        }
+        if (bReturnResults) {
+            ::Data::TypedVariantMap kResults;
+            lua_pushboolean(L, City::Manager::CanStartOperation(kID, eOperation, kParameters, bIsExclusionTest, &kResults));
+            GameCore::Context::Globals::GetScriptSystem()->PushDataVariantMapOrNil(L, kResults, false);
+            return 2;
+        } else {
+            lua_pushboolean(L, City::Manager::CanStartOperation(kID, eOperation, kParameters, bIsExclusionTest, nullptr));
+            return 1;
+        }
+    }
+    lua_pushboolean(L, false);
     return 1;
 }
 
-// Linux XP2 RVA 0x277c5e0
-int32 ICityManager::lIsDistrict(lua_State * L) {
-    lua_pushboolean(L, lua_gettop(L) > 0 && GameCore::Lua::CheckScopedInstanceType(L, 1, GameCore::Cache::Lua::IDistrict::GetTypeName()));
+// Linux XP2 RVA 0x277bfe0
+int32 ICityManager::lGetOperationTargets(lua_State* L) {
+    const auto kID = GetComponentID(L, 1);
+    if (kID.IsValid()) {
+        const auto eOperation = GetOperationType(L, 2);
+        ::Data::TypedVariantMap kParameters;
+        const int t = lua_gettop(L);
+        if (t >= 3) {
+            if (lua_istable(L, 3)) ::Lua::Details::TableToTypedVariantMap(L, 3, &kParameters);
+        }
+        ::Data::TypedVariantMap kResults;
+        City::Manager::CanStartOperation(kID, eOperation, kParameters, false, &kResults);
+        GameCore::Context::Globals::GetScriptSystem()->PushDataVariantMap(L, kResults, false);
+        return 1;
+    }
+    return 0;
+}
+
+// Linux XP2 RVA 0x277bf40
+int32 ICityManager::lRequestOperation(lua_State* L) {
+    const auto kID = GetComponentID(L, 1);
+    if (kID.IsValid()) {
+        const auto eOperation = GetOperationType(L, 2);
+        ::Data::TypedVariantMap kParameters;
+        const int t = lua_gettop(L);
+        if (t >= 3) ::Lua::Details::TableToTypedVariantMap(L, 3, &kParameters);
+        City::Manager::RequestOperation(kID, eOperation, kParameters);
+    }
+    return 0;
+}
+
+// Linux XP2 RVA 0x277c740
+static GameCore::City::Commands::Types::TypeHash GetCommandType(lua_State* L, int iStackPosition) {
+    auto eCommand = static_cast<GameCore::City::Commands::Types::TypeHash>(0);
+    if (lua_isnumber(L, iStackPosition)) {
+        eCommand = static_cast<GameCore::City::Commands::Types::TypeHash>(lua_tointeger(L, iStackPosition));
+    } else {
+        if (lua_isstring(L, iStackPosition)) {
+            const char* szName = lua_tostring(L, iStackPosition);
+            if (szName) eCommand = static_cast<GameCore::City::Commands::Types::TypeHash>(GameCore::Utilities::MakeHash(szName));
+        }
+    }
+    return eCommand;
+}
+
+// Linux XP2 RVA 0x277c0e0
+int32 ICityManager::lCanStartCommand(lua_State* L) {
+    const auto kID = GetComponentID(L, 1);
+    if (kID.IsValid()) {
+        const auto eCommand = GetCommandType(L, 2);
+        bool bIsExclusionTest = false;
+        bool bReturnResults = false;
+        ::Data::TypedVariantMap kParameters;
+        const int t = lua_gettop(L);
+        if (t >= 3) {
+            int iNextParam = 3;
+            if (lua_isboolean(L, iNextParam)) {
+                bIsExclusionTest = lua_toboolean(L, iNextParam);
+                ++iNextParam;
+            }
+            if (lua_istable(L, iNextParam)) {
+                ::Lua::Details::TableToTypedVariantMap(L, iNextParam, &kParameters);
+                ++iNextParam;
+            }
+            if (t >= iNextParam) {
+                if (lua_isboolean(L, iNextParam)) bReturnResults = lua_toboolean(L, iNextParam);
+            }
+        }
+        if (bReturnResults) {
+            ::Data::TypedVariantMap kResults;
+            lua_pushboolean(L, City::Manager::CanStartCommand(kID, eCommand, kParameters, bIsExclusionTest, &kResults));
+            GameCore::Context::Globals::GetScriptSystem()->PushDataVariantMapOrNil(L, kResults, false);
+            return 2;
+        } else {
+            lua_pushboolean(L, City::Manager::CanStartCommand(kID, eCommand, kParameters, bIsExclusionTest, nullptr));
+            return 1;
+        }
+    }
+    lua_pushboolean(L, false);
     return 1;
+}
+
+// Linux XP2 RVA 0x277c290
+int32 ICityManager::lRequestCommand(lua_State* L) {
+    const auto kID = GetComponentID(L, 1);
+    if (kID.IsValid()) {
+        const auto eCommand = GetCommandType(L, 2);
+        ::Data::TypedVariantMap kParameters;
+        const int t = lua_gettop(L);
+        if (t >= 3) ::Lua::Details::TableToTypedVariantMap(L, 3, &kParameters);
+        City::Manager::RequestCommand(kID, eCommand, kParameters);
+    }
+    return 0;
+}
+
+// Linux XP2 RVA 0x277c330
+int32 ICityManager::lGetCommandTargets(lua_State* L) {
+    const auto kID = GetComponentID(L, 1);
+    if (kID.IsValid()) {
+        const auto eCommand = GetCommandType(L, 2);
+        ::Data::TypedVariantMap kParameters;
+        const int t = lua_gettop(L);
+        if (t >= 3) {
+            if (lua_istable(L, 3)) ::Lua::Details::TableToTypedVariantMap(L, 3, &kParameters);
+        }
+        ::Data::TypedVariantMap kResults;
+        City::Manager::CanStartCommand(kID, eCommand, kParameters, false, &kResults);
+        GameCore::Context::Globals::GetScriptSystem()->PushDataVariantMap(L, kResults, false);
+        return 1;
+    }
+    return 0;
+}
+
+// Linux XP2 RVA 0x277c430
+int32 ICityManager::lGetCity(lua_State * L) {
+    const int iParamCount = lua_gettop(L);
+    if (iParamCount > 0) {
+        GameCore::Player::ComponentID kID;
+        if (!::Lua::Details::Get(L, &kID, 1)) {
+            if (iParamCount == 2) {
+                kID.SetPlayer(static_cast<GameCore::PlayerTypes>(lua_tointeger(L, 1)));
+                kID.SetID(lua_tointeger(L, 2));
+            }
+        }
+        if (kID.IsValid()) {
+            const auto* pkCity = City::Manager::GetCity(kID);
+            if (pkCity) {
+                ICity::Push(L, const_cast<City::Instance*>(pkCity));
+                return 1;
+            }
+        }
+    }
+    return 0;
 }
 
 // Linux XP2 RVA 0x277c4e0
@@ -168,91 +343,24 @@ int32 ICityManager::lGetDistrictAt(lua_State * L) {
     return 0;
 }
 
-// Linux XP2 RVA 0x277c430
-int32 ICityManager::lGetCity(lua_State * L) {
-    const auto value = lua_gettop(L);
-    if (value > 0) {
-        GameCore::Player::ComponentID componentID;
-        const auto value2 = ::Lua::Details::Get(L, &componentID, 1);
-        if (value == 2 && !value2) {
-            componentID.SetPlayer(static_cast<GameCore::PlayerTypes>(lua_tointeger(L, 1)));
-            componentID.SetID(lua_tointeger(L, 2));
-        }
-        if (componentID.IsValid()) {
-            auto* city = GameCore::Cache::City::Manager::GetCity(componentID);
-            if (city) {
-                GameCore::Cache::Lua::ICity::Push(L, const_cast<GameCore::Cache::City::Instance *>(city));
-                return 1;
-            }
-            return 0;
-        }
-        return 0;
+// Linux XP2 RVA 0x277c5a0
+int32 ICityManager::lIsCity(lua_State * L) {
+    bool bResult = false;
+    if (lua_gettop(L) >= 1) {
+        bResult = GameCore::Lua::CheckScopedInstanceType(L, 1, ICity::GetTypeName());
     }
-    return 0;
+    lua_pushboolean(L, bResult);
+    return 1;
 }
 
-} // namespace GameCore::Cache::Lua
-
-#include "Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IUnitManager.h"
-
-namespace GameCore::Cache::Lua {
-
-int32 ICityManager::lCanStartCommand(lua_State* L) {
-    const auto id = GetComponentID(L, 1);
-    if (!id.IsValid()) return Action::Invalid(L);
-    const auto type = Action::ReadType<GameCore::City::Commands::Types::TypeHash>(L);
-    return Action::CanStart(L, 3, true, false, [&](const ::Data::TypedVariantMap& params, bool exclusion,
-                                               ::Data::TypedVariantMap* results) {
-        return City::Manager::CanStartCommand(id, type, params, exclusion, results);
-    });
-}
-
-int32 ICityManager::lCanStartOperation(lua_State* L) {
-    const auto id = GetComponentID(L, 1);
-    if (!id.IsValid()) return Action::Invalid(L);
-    const auto type = Action::ReadType<GameCore::City::Operations::Types::TypeHash>(L);
-    return Action::CanStart(L, 3, false, false, [&](const ::Data::TypedVariantMap& params, bool exclusion,
-                                               ::Data::TypedVariantMap* results) {
-        return City::Manager::CanStartOperation(id, type, params, exclusion, results);
-    });
-}
-
-int32 ICityManager::lGetCommandTargets(lua_State* L) {
-    const auto id = GetComponentID(L, 1);
-    if (!id.IsValid()) return 0;
-    const auto type = Action::ReadType<GameCore::City::Commands::Types::TypeHash>(L);
-    return Action::Targets(L, [&](const ::Data::TypedVariantMap& params, bool exclusion,
-                                               ::Data::TypedVariantMap* results) {
-        return City::Manager::CanStartCommand(id, type, params, exclusion, results);
-    });
-}
-
-int32 ICityManager::lGetOperationTargets(lua_State* L) {
-    const auto id = GetComponentID(L, 1);
-    if (!id.IsValid()) return 0;
-    const auto type = Action::ReadType<GameCore::City::Operations::Types::TypeHash>(L);
-    return Action::Targets(L, [&](const ::Data::TypedVariantMap& params, bool exclusion,
-                                               ::Data::TypedVariantMap* results) {
-        return City::Manager::CanStartOperation(id, type, params, exclusion, results);
-    });
-}
-
-int32 ICityManager::lRequestCommand(lua_State* L) {
-    const auto id = GetComponentID(L, 1);
-    if (!id.IsValid()) return 0;
-    const auto type = Action::ReadType<GameCore::City::Commands::Types::TypeHash>(L);
-    return Action::Request(L, [&](const ::Data::TypedVariantMap& params) {
-        City::Manager::RequestCommand(id, type, params);
-    });
-}
-
-int32 ICityManager::lRequestOperation(lua_State* L) {
-    const auto id = GetComponentID(L, 1);
-    if (!id.IsValid()) return 0;
-    const auto type = Action::ReadType<GameCore::City::Operations::Types::TypeHash>(L);
-    return Action::Request(L, [&](const ::Data::TypedVariantMap& params) {
-        City::Manager::RequestOperation(id, type, params);
-    });
+// Linux XP2 RVA 0x277c5e0
+int32 ICityManager::lIsDistrict(lua_State * L) {
+    bool bResult = false;
+    if (lua_gettop(L) >= 1) {
+        bResult = GameCore::Lua::CheckScopedInstanceType(L, 1, IDistrict::GetTypeName());
+    }
+    lua_pushboolean(L, bResult);
+    return 1;
 }
 
 } // namespace GameCore::Cache::Lua

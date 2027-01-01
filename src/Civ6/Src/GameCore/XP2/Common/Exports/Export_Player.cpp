@@ -273,25 +273,14 @@ void * Player::QueryInterface(::Types::GUID guidInterface) {
     if (guidInterface == GameCore::Interfaces::ICvUnknown::GetInterfaceId() || guidInterface == GameCore::Interfaces::IPlayer1::GetInterfaceId()) {
         IncrementReference();
         return this;
-    }
-    if (guidInterface == GameCore::Interfaces::IPlayerCulturalIdentity1::GetInterfaceId()) {
+    } else if (guidInterface == GameCore::Interfaces::IPlayerCulturalIdentity1::GetInterfaceId()) {
         if (m_pkPlayer != nullptr) return new GameCore::Exports::PlayerCulturalIdentity(*m_pkPlayer);
-        return nullptr;
+    } else if (guidInterface == GameCore::Interfaces::IPlayerGovernors1::GetInterfaceId()) {
+        const auto ePlayer = m_pkPlayer ? m_pkPlayer->GetID() : m_pkCachePlayer ? m_pkCachePlayer->GetID() : static_cast<GameCore::PlayerTypes>(-1);
+        if (ePlayer != static_cast<GameCore::PlayerTypes>(-1)) return new GameCore::Exports::PlayerGovernors(GameCore::Player::Governors::Get(ePlayer));
+    } else if (guidInterface == GameCore::Interfaces::IPlayerStats1::GetInterfaceId()) {
+        if (m_pkPlayer != nullptr) return new GameCore::Exports::PlayerStats(m_pkPlayer->GetStats());
     }
-    if (guidInterface == GameCore::Interfaces::IPlayerGovernors1::GetInterfaceId()) {
-        if (m_pkPlayer) {
-            const auto iD = m_pkPlayer->GetID();
-            if (iD != static_cast<GameCore::PlayerTypes>(-1)) return new GameCore::Exports::PlayerGovernors(GameCore::Player::Governors::Get(iD));
-            return nullptr;
-        }
-        if (m_pkCachePlayer) {
-            const auto iD2 = m_pkCachePlayer->GetID();
-            if (iD2 != static_cast<GameCore::PlayerTypes>(-1)) return new GameCore::Exports::PlayerGovernors(GameCore::Player::Governors::Get(iD2));
-            return nullptr;
-        }
-        return nullptr;
-    }
-    if (guidInterface == GameCore::Interfaces::IPlayerStats1::GetInterfaceId() && m_pkPlayer != nullptr) return new GameCore::Exports::PlayerStats(m_pkPlayer->GetStats());
     return nullptr;
 }
 

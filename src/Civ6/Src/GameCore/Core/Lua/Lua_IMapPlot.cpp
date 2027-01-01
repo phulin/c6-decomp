@@ -729,15 +729,19 @@ int32 IMapPlot::lGetAdjacencyBonusType(lua_State * L) {
 
 // Linux XP2 RVA 0x2cc8640
 int32 IMapPlot::lGetDefenseModifier(lua_State * L) {
+    int value = 0;
     auto* instance = GetInstance(L, 1, true);
-    lua_pushinteger(L, (instance ? instance->GetDefenseModifier() : 0));
+    if (instance) value = instance->GetDefenseModifier();
+    lua_pushinteger(L, value);
     return 1;
 }
 
 // Linux XP2 RVA 0x2cc8600
 int32 IMapPlot::lGetMovementCost(lua_State * L) {
+    int value = 0;
     auto* instance = GetInstance(L, 1, true);
-    lua_pushinteger(L, (instance ? instance->GetMovementCost() : 0));
+    if (instance) value = instance->GetMovementCost();
+    lua_pushinteger(L, value);
     return 1;
 }
 

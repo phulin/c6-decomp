@@ -182,10 +182,12 @@ Instance* Manager::InitUnit(Player::Instance* player, const char* unitType, Plot
 // Linux XP2 RVA 0x26aef20
 Instance* Manager::InitUnit(Player::Instance* player, UnitTypes unitType, PlotCoord location) {
     const auto* definition = Definitions::GetUnitDefinitions().Find(static_cast<uint>(unitType));
-    if (!definition) return nullptr;
-    InitializationParameters parameters;
-    parameters.m_eUnitTypeHash = definition->GetUnitTypeHash();
-    return InitUnit(player, location, parameters);
+    if (definition) {
+        InitializationParameters parameters;
+        parameters.m_eUnitTypeHash = definition->GetUnitTypeHash();
+        return InitUnit(player, location, parameters);
+    }
+    return nullptr;
 }
 
 // Linux XP2 RVA 0x26aefa0

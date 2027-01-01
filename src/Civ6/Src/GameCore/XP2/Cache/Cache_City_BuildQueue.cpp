@@ -777,20 +777,14 @@ int BuildQueue::GetTurnsLeft(GameCore::HashID eProductionHash, uint eTypeModifie
         GameCore::OrderTypes eOrder;
         int iType;
         if (GameCore::City::BuildQueue::ProductionHashToOrderType(eProductionHash, &eOrder, &iType)) {
-            switch (eOrder) {
-            case OrderTypes::ORDER_TRAIN:
-                if (static_cast<GameCore::UnitTypes>(iType) == m_kValues.m_eCurrentProductionUnit && m_kValues.m_uiCurrentProductionTypeModifier == eTypeModifier) return m_kValues.m_iCurrentProductionTurnsLeft;
-                break;
-            case OrderTypes::ORDER_CONSTRUCT:
-                if (static_cast<GameCore::BuildingTypes>(iType) == m_kValues.m_eCurrentProductionBuilding) return m_kValues.m_iCurrentProductionTurnsLeft;
-                break;
-            case OrderTypes::ORDER_ZONE:
+            if (eOrder == OrderTypes::ORDER_TRAIN) {
+                if (static_cast<GameCore::UnitTypes>(iType) == m_kValues.m_eCurrentProductionUnit && eTypeModifier == m_kValues.m_uiCurrentProductionTypeModifier) return m_kValues.m_iCurrentProductionTurnsLeft;
+            } else if (eOrder == OrderTypes::ORDER_ZONE) {
                 if (static_cast<GameCore::DistrictTypes>(iType) == m_kValues.m_eCurrentProductionDistrict) return m_kValues.m_iCurrentProductionTurnsLeft;
-                break;
-            case OrderTypes::ORDER_ADVANCE:
+            } else if (eOrder == OrderTypes::ORDER_CONSTRUCT) {
+                if (static_cast<GameCore::BuildingTypes>(iType) == m_kValues.m_eCurrentProductionBuilding) return m_kValues.m_iCurrentProductionTurnsLeft;
+            } else if (eOrder == OrderTypes::ORDER_ADVANCE) {
                 if (static_cast<GameCore::ProjectTypes>(iType) == m_kValues.m_eCurrentProductionProject) return m_kValues.m_iCurrentProductionTurnsLeft;
-                break;
-            default: break;
             }
         }
         return 0;

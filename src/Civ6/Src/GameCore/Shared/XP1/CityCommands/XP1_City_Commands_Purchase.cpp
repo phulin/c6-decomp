@@ -176,21 +176,35 @@ bool Purchase::ClassParameters::Read(const Data::TypedVariantMap& parameters) {
     if (const auto* property = parameters.FindVariant(0xb5361112u)) {
         const auto typeHash = property->GetValue().m_iValue;
         eDirective = 1;
-        if (!Definitions::GetBuildingDefinitions().Find(static_cast<uint>(typeHash))) return false;
-        eBuildingType = static_cast<BuildingTypes>(Definitions::GetBuildingDefinitions().Find(static_cast<uint>(typeHash))->GetCollectionIndex());
+        const auto& kBuildingDefinitions = Definitions::GetBuildingDefinitions();
+        const auto* definition = kBuildingDefinitions.Find(static_cast<uint>(typeHash));
+        if (definition) {
+            eBuildingType = static_cast<BuildingTypes>(definition->GetCollectionIndex());
+        } else {
+            return false;
+        }
     } else if (const auto* property = parameters.FindVariant(0x8ec26d13u)) {
         const auto typeHash = property->GetValue().m_iValue;
         eDirective = 0;
-        const auto* unit = Definitions::GetUnitDefinitions().Find(static_cast<uint>(typeHash));
-        if (!unit) return false;
-        eUnitType = static_cast<UnitTypes>(unit->GetCollectionIndex());
+        const auto& kUnitDefinitions = Definitions::GetUnitDefinitions();
+        const auto* definition = kUnitDefinitions.Find(static_cast<uint>(typeHash));
+        if (definition) {
+            eUnitType = static_cast<UnitTypes>(definition->GetCollectionIndex());
+        } else {
+            return false;
+        }
     } else if (parameters.FindVariant(0xd17440aeu)) {
         eDirective = 4;
     } else if (const auto* property = parameters.FindVariant(0x5fae19efu)) {
         const auto typeHash = property->GetValue().m_iValue;
         eDirective = 2;
-        if (!Definitions::GetDistrictDefinitions().Find(static_cast<uint>(typeHash))) return false;
-        eDistrictType = static_cast<DistrictTypes>(Definitions::GetDistrictDefinitions().Find(static_cast<uint>(typeHash))->GetCollectionIndex());
+        const auto& kDistrictDefinitions = Definitions::GetDistrictDefinitions();
+        const auto* definition = kDistrictDefinitions.Find(static_cast<uint>(typeHash));
+        if (definition) {
+            eDistrictType = static_cast<DistrictTypes>(definition->GetCollectionIndex());
+        } else {
+            return false;
+        }
     }
     if (const auto* property = parameters.FindVariant(0x2b8aba02u))
         eYieldType = static_cast<YieldTypes>(property->GetValue().m_iValue);

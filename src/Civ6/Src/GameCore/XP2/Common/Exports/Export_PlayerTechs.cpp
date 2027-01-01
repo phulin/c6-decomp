@@ -84,17 +84,14 @@ bool PlayerTechs::HasTech(GameCore::TechTypes eType) const {
 // Linux XP2 RVA 0x2c90790
 void PlayerTechs::GetResearchQueue(GameCore::TechTypes * pkBuffer, uint uiBufferSize) const {
     if (m_pkPlayerTechs) {
-        auto& researchQueue = m_pkPlayerTechs->GetResearchQueue();
-        const auto size2 = researchQueue.GetSize();
-        if ((size2 <= uiBufferSize ? researchQueue.GetSize() : uiBufferSize) != 0) {
-            memcpy(pkBuffer, researchQueue.Front(), (size2 <= uiBufferSize ? researchQueue.GetSize() : uiBufferSize) << 2);
-            return;
-        }
-        return;
+        const auto& kQueue = m_pkPlayerTechs->GetResearchQueue();
+        const uint uiCount = uiBufferSize < kQueue.GetSize() ? uiBufferSize : kQueue.GetSize();
+        if (uiCount != 0) memcpy(pkBuffer, kQueue.Front(), uiCount * sizeof(TechTypes));
+    } else {
+        const auto& kQueue = m_pkCachePlayerTechs->GetResearchQueue();
+        const uint uiCount = uiBufferSize < kQueue.size() ? uiBufferSize : kQueue.size();
+        if (uiCount != 0) memcpy(pkBuffer, kQueue.data(), uiCount * sizeof(TechTypes));
     }
-    auto& researchQueue2 = m_pkCachePlayerTechs->GetResearchQueue();
-    const auto size3 = researchQueue2.size();
-    if ((size3 <= uiBufferSize ? researchQueue2.size() : uiBufferSize) != 0) memcpy(pkBuffer, researchQueue2.data(), (size3 <= uiBufferSize ? researchQueue2.size() : uiBufferSize) << 2);
 }
 
 // Linux XP2 RVA 0x2c90760

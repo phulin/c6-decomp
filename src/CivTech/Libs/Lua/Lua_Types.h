@@ -110,6 +110,7 @@ struct lua_State;
 namespace Lua {
 
 class Table {
+public:
     class Field;
     class iterator;
     class Field {
@@ -182,6 +183,7 @@ class Table {
     private:
         void Advance();
     };
+private:
     ::Lua::Value m_kLuaVal;
 public:
     // XP2 declaration 0x2ccc4b0
@@ -353,10 +355,10 @@ Table::Field::Field(const Table& table, Key key) : m_kTable(const_cast<Table&>(t
     Details::LockAccess();
     if (auto* L = table.GetLuaState()) {
         using Analog = Details::LuaAnalog_<Key>;
-        auto converted = Details::ToLuaAnalog<Analog>::Convert(key);
+        Analog converted = Details::ToLuaAnalog<Analog>::Convert(key);
         if (L->m_apistack.top + 1 > L->m_apistack.alloc_top)
             L->m_callStack.growApiStack(L, 1);
-        Details::Push(L, static_cast<Analog>(converted));
+        Details::Push(L, converted);
         m_kKey.Set(L, -1);
         lua_pop(L, 1);
     }

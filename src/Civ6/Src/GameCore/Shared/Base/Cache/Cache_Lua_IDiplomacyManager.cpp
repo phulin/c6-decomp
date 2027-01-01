@@ -152,7 +152,8 @@ int32 IDiplomacyManager::lIsSessionIDOpen(lua_State * L) {
 } // namespace GameCore::Cache::Lua
 
 #include "Civ6/Src/GameCore/XP2/Common/Diplomacy_Session.h"
-#include "Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IUnitManager.h"
+#include "CivTech/Libs/DataVariant/Data_Variant.h"
+#include "CivTech/Libs/Lua/Lua_DataVariantSupport.h"
 namespace GameCore::Cache::Lua {
 
 int32 IDiplomacyManager::lFindTextKey(lua_State* L) {

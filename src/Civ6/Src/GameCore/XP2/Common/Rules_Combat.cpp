@@ -2549,28 +2549,28 @@ bool Instance::CanDeployWMD(const District::Instance* pkAttacker,
 bool Instance::CanDeployWMD(const Unit::Instance* pkAttacker,
                             int iInitialDamage,
                             ::GameCore::Combat::Results* pkResults) {
-    bool bCanDeployWMD = false;
-    if (pkAttacker) {
-        if (CanUseWMD(pkAttacker, nullptr)) {
-            const bool bAdvancedPillaging = pkAttacker->GetCombatModifiers().GetAdvancedPillaging();
-            const int iMinHealthPercent = bAdvancedPillaging
-                ? Context::Globals::GetParameters()->COMBAT_MIN_HEALTH_PERCENT_TO_ADVANCED_AIR_PILLAGE()
-                : Context::Globals::GetParameters()->COMBAT_MIN_HEALTH_PERCENT_TO_AIR_PILLAGE();
-            const int iMaxHitPoints = Context::Globals::GetParameters()->COMBAT_MAX_HIT_POINTS();
-            if (iMaxHitPoints <= 0 ||
-                100 - ((pkAttacker->GetDamage() + iInitialDamage) * 100 / iMaxHitPoints) >= iMinHealthPercent) {
-                bCanDeployWMD = true;
-                if (pkResults) pkResults->SetWMDStatus(WMD_OK);
-            } else if (pkResults) {
-                pkResults->SetWMDStatus(WMD_FAIL_ATTACKER_LOW_HEALTH);
-            }
-        } else if (pkResults) {
-            pkResults->SetWMDStatus(WMD_FAIL_NOT_CAPABLE);
-        }
-    } else if (pkResults) {
-        pkResults->SetWMDStatus(WMD_FAIL_NO_ATTACKER);
+    if (!pkAttacker) {
+        if (pkResults) pkResults->SetWMDStatus(WMD_FAIL_NO_ATTACKER);
+        return false;
     }
-    return bCanDeployWMD;
+    if (!CanUseWMD(pkAttacker, nullptr)) {
+        if (pkResults) pkResults->SetWMDStatus(WMD_FAIL_NOT_CAPABLE);
+        return false;
+    }
+    const bool bAdvancedPillaging = pkAttacker->GetCombatModifiers().GetAdvancedPillaging();
+    const int iMinHealthPercent = bAdvancedPillaging
+        ? Context::Globals::GetParameters()->COMBAT_MIN_HEALTH_PERCENT_TO_ADVANCED_AIR_PILLAGE()
+        : Context::Globals::GetParameters()->COMBAT_MIN_HEALTH_PERCENT_TO_AIR_PILLAGE();
+    const int iMaxHitPoints = Context::Globals::GetParameters()->COMBAT_MAX_HIT_POINTS();
+    if (iMaxHitPoints > 0) {
+        const int iHealthPercent = 100 - ((pkAttacker->GetDamage() + iInitialDamage) * 100 / iMaxHitPoints);
+        if (iHealthPercent < iMinHealthPercent) {
+            if (pkResults) pkResults->SetWMDStatus(WMD_FAIL_ATTACKER_LOW_HEALTH);
+            return false;
+        }
+    }
+    if (pkResults) pkResults->SetWMDStatus(WMD_OK);
+    return true;
 }
 
 // Linux XP2 RVA 0x2be0e60

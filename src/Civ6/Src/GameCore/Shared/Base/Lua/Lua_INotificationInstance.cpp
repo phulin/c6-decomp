@@ -118,7 +118,9 @@ int32 INotificationInstance::lGetID(lua_State * L) {
 int32 INotificationInstance::lActivate(lua_State * L) {
     auto* instance = GetInstance(L, 1, true);
     if (instance) {
-        instance->Activate((lua_gettop(L) >= 2 ? lua_toboolean(L, 2) : 0));
+        bool value = false;
+        if (lua_gettop(L) >= 2) value = lua_toboolean(L, 2);
+        instance->Activate(value);
         return 0;
     }
     return 0;

@@ -670,7 +670,6 @@ bool Districts::HasPrereqDistrictAt(GameCore::DistrictTypes eDistrictType, int i
             if (district && Rules::Districts::Get().AreSameOrReplacement(district->GetType(), index) &&
                 district->GetPlot()->GetIndex() == iPlotIndex) return true;
         }
-        return false;
     }
     return false;
 }
@@ -684,7 +683,6 @@ bool Districts::IsContaminated(GameCore::DistrictTypes eDistrictType) const {
             auto* district = owner.Find(*it);
             if (district && district->GetType() == index && IsContaminated(district)) return true;
         }
-        return false;
     }
     return false;
 }

@@ -167,9 +167,7 @@ Governor::Governor(const GameCore::Governor::Instance * governor,
                    GameEffects::GovernorSubType subType,
                    int32_t subValue)
 {
-    const GameCore::Player::GovernorID governorId =
-        governor ? governor->GetComponentID() : GameCore::Player::GovernorID{};
-    m_Governor = governorId;
+    m_Governor = governor ? governor->GetComponentID() : GameCore::Player::GovernorID();
     m_SubType = governor ? subType : GameEffects::GovernorSubType(0);
     m_SubValue = governor ? subValue : 0;
 }
