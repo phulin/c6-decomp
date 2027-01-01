@@ -505,7 +505,6 @@ int IPlayer::pRegister(lua_State * L) {
 
 } // namespace GameCore::Cache::Lua
 
-#ifdef _MSC_VER
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
 
 namespace GameCore::Lua {
@@ -520,10 +519,20 @@ void IPlayer::Register(lua_State* L) {
     ::Lua::Details::CCallWithErrorHandling(L, pRegister, nullptr);
 }
 
+// Linux XP2 RVA 0x279b4a0
 const Player::Instance* IPlayer::GetPlayerInstance(lua_State* L, int index) {
-    const auto player = GetPlayerID(L, index);
-    const auto& manager = Player::Manager::GetInstance();
-    return manager.IsValid(player) ? &manager.GetPlayer(player) : nullptr;
+    PlayerTypes ePlayer = PlayerTypes::NO_PLAYER;
+    if (GameCore::Lua::CheckScopedInstanceType(L, index, GetTypeName())) {
+        ePlayer = GetInstance(L, index, true)->m_id;
+    } else {
+        if (lua_isnumber(L, index)) {
+            ePlayer = static_cast<PlayerTypes>(lua_tointeger(L, index));
+        }
+    }
+    if (Player::Manager::GetInstance().IsValid(ePlayer)) {
+        return &Player::Manager::GetInstance().GetPlayer(ePlayer);
+    }
+    return nullptr;
 }
 
 static GameCore::Lua::PlayerReference observer(PlayerTypes::OBSERVER_ID);
@@ -536,10 +545,6 @@ GameCore::Lua::PlayerReference& IPlayer::GetPlayerReference(PlayerTypes player) 
     return reinterpret_cast<GameCore::Lua::PlayerReference&>(id);
 }
 
-} // namespace GameCore::Cache::Lua
-#endif
-
-namespace GameCore::Cache::Lua {
 
 // Linux XP2 RVA 0x279b3f0
 void IPlayer::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }

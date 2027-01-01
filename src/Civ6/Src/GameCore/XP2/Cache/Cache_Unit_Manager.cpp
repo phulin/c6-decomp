@@ -283,11 +283,6 @@ int Manager::GetTimeToComplete(GameCore::UnitOperationTypes eOperation, GameCore
     return operations.GetTimeToComplete(eOperation, unit);
 }
 
-} // namespace GameCore::Cache::Unit
-
-#ifdef _MSC_VER
-
-namespace GameCore::Cache::Unit {
 
 Localization::String Manager::GetOperationConfirmationText(UnitOperationTypes operation, Instance* unit) {
     auto& units = GameCore::Context::Globals::GetPlayer(unit->GetOwner()).GetUnits();
@@ -296,9 +291,7 @@ Localization::String Manager::GetOperationConfirmationText(UnitOperationTypes op
 }
 
 } // namespace GameCore::Cache::Unit
-#endif
 
-#ifdef _MSC_VER
 #include "Civ6/Src/GameCore/Core/Common/UnitCommands/Unit_Commands_BaseHandler.h"
 namespace GameCore::Cache::Unit {
 
@@ -314,9 +307,7 @@ Localization::String Manager::GetCommandHelpText(GameCore::Unit::Commands::Types
 }
 
 } // namespace GameCore::Cache::Unit
-#endif
 
-#ifdef _MSC_VER
 #include "Civ6/Src/GameCore/Core/Cache/Cache_Map_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Cache/Cache_Player_Visibility_Instance.h"
 #include "Civ6/Src/GameCore/Core/Cache/Cache_Map_UnitContainer.h"
@@ -328,23 +319,28 @@ Localization::String Manager::GetCommandHelpText(GameCore::Unit::Commands::Types
 
 namespace GameCore::Cache::Unit {
 
-int Manager::GetQueuedDestination(const GameCore::Player::ComponentID& id) {
-    const auto& map = Context::GetMap();
+// Linux XP2 RVA 0x28068d0
+int Manager::GetQueuedDestination(const GameCore::Player::ComponentID& kUnitID) {
+    int nPlotIndex = -1;
+    const auto& kMap = Context::GetMap();
+
     GameCore::Context::Globals::GetEngineUtility()->GetGameCoreLock();
-    auto* unit = GameCore::Context::Globals::GetPlayer(id.GetOwner()).GetUnits().Find(id.GetID());
-    int destination = -1;
-    if (unit) {
-        const auto& queue = unit->GetOperationQueue();
-        for (auto it = queue.Begin(); it != queue.End(); ++it) {
-            const auto* handler = GameCore::Unit::Operations::Manager::Get().GetHandler(it->eOperation);
-            if (handler->GetHash() == GameCore::Unit::Operations::Types::MOVE_TO) {
-                destination = map.GetPlotIndex(handler->GetTargetPlot(unit, *it)->GetLocation());
+
+    const auto& kPlayer = GameCore::Context::Globals::GetPlayer(kUnitID.GetOwner());
+    auto* pkUnit = kPlayer.GetUnits().Find(kUnitID.GetID());
+    if (pkUnit) {
+        const auto& rQueue = pkUnit->GetOperationQueue();
+        for (const auto* itNode = rQueue.Begin(); itNode != rQueue.End(); ++itNode) {
+            const auto* const pHandler = GameCore::Unit::Operations::Manager::Get().GetHandler(itNode->eOperation);
+            if (pHandler->GetHash() == GameCore::Unit::Operations::Types::MOVE_TO) {
+                nPlotIndex = kMap.GetPlotIndex(pHandler->GetTargetPlot(pkUnit, *itNode)->GetLocation());
                 break;
             }
         }
     }
+
     GameCore::Context::Globals::GetEngineUtility()->ReleaseGameCoreLock();
-    return destination;
+    return nPlotIndex;
 }
 
 // Both movement bindings populate the caller's list and return false in XP2.
@@ -369,40 +365,48 @@ bool Manager::GetReachableMovement(const GameCore::Player::ComponentID& id, int 
     return false;
 }
 
-bool Manager::GetReachableZonesOfControl(const GameCore::Player::ComponentID& id, PlotList& plots, bool visibleOnly) {
+// Linux XP2 RVA 0x2806ee0
+bool Manager::GetReachableZonesOfControl(const GameCore::Player::ComponentID& kUnitID, PlotList& kPlots, bool bVisibleOnly) {
     GameCore::Context::Globals::GetEngineUtility()->GetGameCoreLock();
-    const auto& map = Context::GetMap();
-    const auto& player = GameCore::Context::Globals::GetPlayer(id.GetOwner());
-    auto* unit = player.GetUnits().Find(id.GetID());
-    if (unit && unit->GetLocation().IsValid()) {
-        const auto* formation = unit->GetFormation();
-        const auto domain = formation->GetDomain();
-        const auto origin = unit->GetLocation();
-        const auto layer = unit->GetLocationLayer();
-        const auto& visibility = map.GetPlayerVisibility(unit->GetOwner());
-        const auto& units = map.GetUnits().GetUnits(origin, layer);
-        const uint count = GameCore::Unit::Placement::GetFriendlyUnitsOfTypeCount(formation, units, false);
-        const bool stacked = count >= static_cast<uint>(GameCore::Context::Globals::GetParameters()->PLOT_UNIT_LIMIT());
-        GameCore::AI::Planning::PlotsOnly positions;
-        positions.Initialize(unit, false, 1);
-        Formation::Movement::BreadthFirstSearch(formation, positions, false, 1, 0x800);
-        for (const auto& pos : positions) {
-            const auto* plot = Context::GetMap().GetPlot(pos);
-            if (!plot || (visibleOnly && !visibility.IsVisible(pos))) continue;
-            const LayeredPlotCoord location(plot->GetLocation(), layer);
-            if (Rules::Movement::Get().IsInEnemyZOC(player.GetID(), domain, unit->GetReligion().GetReligionType(),
-                                                    location, location, stacked) && !unit->IgnoresZOC())
-                plots.push_back(GameCore::Unit::Movement::PlotEntry(map.GetPlotIndex(location.x, location.y)));
+
+    const auto& kMap = Context::GetMap();
+    const auto& kPlayer = GameCore::Context::Globals::GetPlayer(kUnitID.GetOwner());
+    auto* pkUnit = kPlayer.GetUnits().Find(kUnitID.GetID());
+    if (pkUnit && pkUnit->GetLocation().IsValid()) {
+        const auto* pkFormation = pkUnit->GetFormation();
+        DomainTypes eDomain = pkFormation->GetDomain();
+        PlotCoord kLocation = pkUnit->GetLocation();
+        uint uiLayerID = pkUnit->GetLocationLayer();
+
+        const auto& kPlayerVisibility = Context::GetMap().GetPlayerVisibility(pkUnit->GetOwner());
+        const auto& unitContainer = Context::GetMap().GetUnits();
+        const auto& units = unitContainer.GetUnits(kLocation, uiLayerID);
+        bool bWillBeStacked = GameCore::Unit::Placement::GetFriendlyUnitsOfTypeCount(pkFormation, units, false) >= static_cast<uint>(GameCore::Context::Globals::GetParameters()->PLOT_UNIT_LIMIT());
+
+        GameCore::AI::Planning::PlotsOnly movablePlots;
+        movablePlots.Initialize(pkUnit, false, 1);
+        Formation::Movement::BreadthFirstSearch(pkFormation, movablePlots, false, 1, 0x800);
+        for (const PlotCoord& loc : movablePlots) {
+            const auto* evalPlot = Context::GetMap().GetPlot(loc);
+            if (evalPlot) {
+                if (!bVisibleOnly || kPlayerVisibility.IsVisible(loc)) {
+                    LayeredPlotCoord destination(evalPlot->GetLocation(), uiLayerID);
+                    if (Rules::Movement::Get().IsInEnemyZOC(kPlayer.GetID(), eDomain, pkUnit->GetReligion().GetReligionType(), destination, destination, bWillBeStacked)) {
+                        if (!pkUnit->IgnoresZOC()) {
+                            kPlots.push_back(GameCore::Unit::Movement::PlotEntry(kMap.GetPlotIndex(destination.x, destination.y)));
+                        }
+                    }
+                }
+            }
         }
     }
+
     GameCore::Context::Globals::GetEngineUtility()->ReleaseGameCoreLock();
     return false;
 }
 
 } // namespace GameCore::Cache::Unit
-#endif
 
-#ifdef _MSC_VER
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_UnitAbility.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
@@ -432,9 +436,7 @@ void Manager::GetUnitAbilitySummaries(UnitAbilityTypes type,
 }
 
 } // namespace GameCore::Cache::Unit
-#endif
 
-#ifdef _MSC_VER
 #include "Civ6/Src/GameCore/Core/Common/Route_Instance.h"
 #include "Civ6/Src/GameCore/Core/Common/Route_Instance.h"
 #include "Civ6/Src/GameCore/XP2/Common/MapGen/Start_Positioner.h"
@@ -526,9 +528,7 @@ bool Manager::GetMoveToPath(const GameCore::Player::ComponentID& unitID, uint en
 }
 
 } // namespace GameCore::Cache::Unit
-#endif
 
-#ifdef _MSC_VER
 #include "Civ6/Src/GameCore/XP2/Common/Combat_Manager.h"
 #include "Civ6/Src/GameCore/XP2/Common/Rules_Combat.h"
 namespace GameCore::Cache::Unit {
@@ -561,10 +561,6 @@ bool Manager::GetReachableTargets(const GameCore::Player::ComponentID& id, int t
     return false;
 }
 
-} // namespace GameCore::Cache::Unit
-#endif
-
-namespace GameCore::Cache::Unit {
 
 // Linux XP2 RVA 0x2805f20
 const GameCore::Cache::Unit::MovementNode * MovementNodeArray::GetTurnDest(int iTurn) const {

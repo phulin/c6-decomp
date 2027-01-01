@@ -24,8 +24,9 @@ struct VisibleOccurrencEntry {
     GameCore::Cache::Game::Gossip::OccurrenceRef m_pkOccurrence;
     GameCore::Cache::Game::Gossip::TurnVisibilityRef m_pkVisibility;
     VisibleOccurrencEntry();
-    // XP2 declaration 0x2756e50
-    VisibleOccurrencEntry(GameCore::Cache::Game::Gossip::OccurrenceRef pkOccurrence, GameCore::Cache::Game::Gossip::TurnVisibilityRef pkVisibility);
+    // Linux XP2 RVA 0x2756e50
+    VisibleOccurrencEntry(GameCore::Cache::Game::Gossip::OccurrenceRef pkOccurrence, GameCore::Cache::Game::Gossip::TurnVisibilityRef pkVisibility)
+        : m_pkOccurrence(pkOccurrence), m_pkVisibility(pkVisibility) {}
 };
 
 } // namespace GameCore::Cache::Game::Gossip
@@ -66,11 +67,7 @@ struct OccurenceString {
     // XP2 declaration 0x278efa0
     uint GetTurn() const;
     GameCore::PlayerTypes GetOtherPlayerID() const;
-    OccurenceString();
 };
-
-// Linux XP2 RVA 0x2757170
- inline OccurenceString::OccurenceString() = default;
 
 } // namespace GameCore::Cache::Game::Gossip
 
@@ -138,14 +135,16 @@ namespace GameCore::Cache::Game::Gossip {
 inline int32 OccurenceString::GetType() { return static_cast<int32_t>(m_eType); }
 }
 
-#ifdef _MSC_VER
 namespace GameCore::Cache::Game::Gossip {
 
+#ifdef _MSC_VER
 inline VisibleOccurrencEntry::VisibleOccurrencEntry() = default;
+#endif
 
+// Linux XP2 RVA 0x2757010
 inline PlayerTypes OccurrenceStringList::GetViewedPlayer() const { return m_eViewedPlayer; }
 
+// Linux XP2 RVA 0x2756ff0
 inline PlayerTypes OccurrenceStringList::GetViewingPlayer() const { return m_eViewingPlayer; }
 
 } // namespace GameCore::Cache::Game::Gossip
-#endif

@@ -419,18 +419,18 @@ FixedPoint Instance::GetCivilianLoyalty() const {
     return GameCore::Player::Manager::GetInstance().GetPlayer(GetID()).GetCulturalIdentity().GetCivWideLoyaltyPerCivilian();
 }
 
-} // namespace GameCore::Cache::Player
 
-#ifdef _MSC_VER
-namespace GameCore::Cache::Player {
-
+// Linux XP2 RVA 0x27e3150
 std::string Instance::GetFavorPerTurnToolTip() const {
-    if (!GameCore::Player::Manager::GetInstance().IsValid(m_kConstant.m_id)) return "";
-    return GameCore::Player::Congress::Get(m_kConstant.m_id).GetDiplomaticFavorPerTurn(true).GenerateToolTip();
+    if (!GameCore::Player::Manager::GetInstance().IsValid(m_kConstant.m_id)) {
+        return "";
+    }
+    const auto& kPlayerCongress = GameCore::Player::Congress::Get(m_kConstant.m_id);
+    const auto favorPerTurn = kPlayerCongress.GetDiplomaticFavorPerTurn(true);
+    return favorPerTurn.GenerateToolTip();
 }
 
 } // namespace GameCore::Cache::Player
-#endif
 
 #include "Civ6/Src/GameCore/XP2/Common/AI/CultureAi.h"
 #include "Civ6/Src/GameCore/XP2/Common/AI/GrandStrategic.h"

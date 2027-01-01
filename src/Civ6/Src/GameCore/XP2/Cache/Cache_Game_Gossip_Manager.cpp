@@ -104,62 +104,78 @@ GameCore::Cache::Game::Gossip::OccurrenceStringList & Manager::GetVisibleGossipS
 
 } // namespace GameCore::Cache::Game::Gossip
 
-#ifdef _MSC_VER
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Infrastructure.h"
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Prototypes.h"
 namespace GameCore::Cache::Game::Gossip {
 
-TurnVisibilityRef Manager::GetVisibilityForTurn(int turn, PlayerTypes viewer, PlayerTypes viewed) const {
-    if (viewer != viewed && viewer != PlayerTypes::NO_PLAYER && viewed != PlayerTypes::NO_PLAYER) {
-        for (auto it = m_turnVisibilities.rbegin(); it != m_turnVisibilities.rend(); ++it) {
-            const auto& record = *it;
-            if (record->GetTurn() <= turn && record->GetViewingPlayer() == viewer &&
-                record->GetViewedPlayer() == viewed) return record;
+// Linux XP2 RVA 0x2756310
+void Manager::GetVisibleGossip(PlayerTypes eViewingPlayer, PlayerTypes eViewedPlayer, VisibleOccurrencList& kList) {
+    const auto& kGossipDefs = Definitions::GetGossipDefinitions();
+    for (OccurrenceList::const_reverse_iterator itr = m_gossipItems.rbegin(); itr != m_gossipItems.rend(); ++itr) {
+        const OccurrenceRef& currentGossip = *itr;
+        if (eViewedPlayer != PlayerTypes::NO_PLAYER) {
+            if (currentGossip->m_eViewedPlayer != eViewedPlayer) continue;
         }
-    }
-    return m_pkEmptyVisibility;
-}
 
-void Manager::GetVisibleGossip(PlayerTypes viewer, PlayerTypes viewed, VisibleOccurrencList& result) {
-    const auto& definitions = Definitions::GetGossipDefinitions();
-    for (auto it = m_gossipItems.rbegin(); it != m_gossipItems.rend(); ++it) {
-        const auto& item = *it;
-        if (viewed != PlayerTypes::NO_PLAYER && item->m_eViewedPlayer != viewed) continue;
-        auto visibility = GetVisibilityForTurn(item->m_iGameTurn, viewer, item->m_eViewedPlayer);
-        auto* definition = definitions.Find(static_cast<unsigned>(item->m_eType));
-        if (definition && visibility->GetVisibility() >= definition->GetVisibilityLevel()) {
-            VisibleOccurrencEntry entry;
-            entry.m_pkOccurrence = item;
-            entry.m_pkVisibility = visibility;
-            result.push_back(entry);
+        TurnVisibilityRef pkVis = GetVisibilityForTurn(currentGossip->m_iGameTurn, eViewingPlayer, currentGossip->m_eViewedPlayer);
+        const auto* pkDef = kGossipDefs.Find(static_cast<uint>(currentGossip->m_eType));
+        if (pkDef) {
+            if (pkVis->GetVisibility() >= pkDef->GetVisibilityLevel()) {
+                kList.push_back(VisibleOccurrencEntry(currentGossip, pkVis));
+            }
         }
     }
 }
 
-void Manager::PopulateVisibileGossipStringList(OccurrenceStringList& strings) {
-    if (strings.GetViewingPlayer() == PlayerTypes::NO_PLAYER) return;
-    VisibleOccurrencList visible;
-    GetVisibleGossip(strings.GetViewingPlayer(), strings.GetViewedPlayer(), visible);
-    if (visible.size() <= strings.size()) return;
-    auto count = visible.size() - strings.size();
-    auto position = strings.begin();
-    for (auto it = visible.begin(); count && it != visible.end(); --count, ++it) {
-        Localization::String message;
-        const auto& item = it->m_pkOccurrence;
-        if (!m_pkParent->FormatGossip(message, item, *it->m_pkVisibility)) continue;
-        position = strings.insert(position, OccurenceString());
-        position->m_String = message;
-        position->m_uiTurn = item->m_iGameTurn;
-        position->m_eOtherPlayer = item->m_eViewedPlayer;
-        position->m_eType = item->m_eType;
-        ++position;
+// Linux XP2 RVA 0x2756520
+TurnVisibilityRef Manager::GetVisibilityForTurn(int iTurn, PlayerTypes eViewingPlayer, PlayerTypes eViewedPlayer) const {
+    TurnVisibilityRef pkResult = m_pkEmptyVisibility;
+
+    if (eViewedPlayer != PlayerTypes::NO_PLAYER && eViewingPlayer != PlayerTypes::NO_PLAYER &&
+        eViewedPlayer != eViewingPlayer) {
+        for (TurnVisibilityList::const_reverse_iterator itr = m_turnVisibilities.rbegin(); itr != m_turnVisibilities.rend(); ++itr) {
+            if ((*itr)->GetTurn() <= iTurn &&
+                (*itr)->GetViewingPlayer() == eViewingPlayer &&
+                (*itr)->GetViewedPlayer() == eViewedPlayer) {
+                pkResult = (*itr);
+                break;
+            }
+        }
+    }
+
+    return pkResult;
+}
+
+// Linux XP2 RVA 0x27566d0
+void Manager::PopulateVisibileGossipStringList(OccurrenceStringList& kList) {
+    if (kList.GetViewingPlayer() != PlayerTypes::NO_PLAYER) {
+        VisibleOccurrencList kTemp;
+        GetVisibleGossip(kList.GetViewingPlayer(), kList.GetViewedPlayer(), kTemp);
+
+        uint uiParentSize = kTemp.size();
+        uint uiSize = kList.size();
+
+        if (uiParentSize > uiSize) {
+            uiParentSize -= uiSize;
+
+            VisibleOccurrencList::const_iterator itr = kTemp.begin();
+            OccurrenceStringList::iterator kInsert = kList.begin();
+            while (uiParentSize-- > 0 && itr != kTemp.end()) {
+                Localization::String message;
+                if (m_pkParent->FormatGossip(message, itr->m_pkOccurrence, *itr->m_pkVisibility)) {
+                    kInsert = kList.insert(kInsert, OccurenceString());
+                    (*kInsert).m_String = message;
+                    (*kInsert).m_uiTurn = itr->m_pkOccurrence->m_iGameTurn;
+                    (*kInsert).m_eOtherPlayer = itr->m_pkOccurrence->m_eViewedPlayer;
+                    (*kInsert).m_eType = itr->m_pkOccurrence->m_eType;
+                    ++kInsert;
+                }
+                ++itr;
+            }
+        }
     }
 }
 
-} // namespace GameCore::Cache::Game::Gossip
-#endif
-
-namespace GameCore::Cache::Game::Gossip {
 
 // Linux XP2 RVA 0x2755fc0
 OccurrenceStringList::OccurrenceStringList()

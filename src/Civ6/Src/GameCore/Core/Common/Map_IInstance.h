@@ -313,9 +313,7 @@ namespace GameCore::Map {
 
 // Linux XP2 RVA 0x20a8e50
 inline int IInstance::GetPlotIndex(const GameCore::PlotCoord & kCoord) const {
-    const int row = kCoord.y;
-    const int index = row * GetGridWidth();
-    return index + kCoord.x;
+    return kCoord.y * GetGridWidth() + kCoord.x;
 }
 
 } // namespace GameCore::Map

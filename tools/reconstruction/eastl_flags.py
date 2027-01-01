@@ -386,7 +386,6 @@ def xp2_list(header):
     for i in declarations:
         lines[i] = lines[i].replace("const_iterator", "iterator")
     # SetPlayback (0x2d24ab3) passes three mutable list iterators.
-    # Only the range overload was observed with this position type.
     signature = "insert(const_iterator position, InputIterator first, InputIterator last)"
     mutable = signature.replace("const_iterator", "iterator")
     ranges = [i for i, line in enumerate(lines) if signature in line or mutable in line]
@@ -394,6 +393,10 @@ def xp2_list(header):
         raise ValueError("Unexpected EASTL list range insert signatures")
     for i in ranges:
         lines[i] = lines[i].replace(signature, mutable)
+    # The value overload (0x2757120) takes one as well.
+    signature = "insert(const_iterator position, const value_type& value)"
+    for i, line in enumerate(lines):
+        lines[i] = line.replace(signature, signature.replace("const_iterator", "iterator"))
     # 0x2916d70 covers the mutable accessors. In both const emergency
     # queries (0x292ecf0 and 0x292edf0), begin and end have distinct
     # cleanup entries. Their iterator constructor must also permit
@@ -407,6 +410,13 @@ def xp2_list(header):
         ("iterator end()", "list<T, Allocator>::end()"),
         ("const_iterator begin() const", "list<T, Allocator>::begin() const"),
         ("const_iterator end() const", "list<T, Allocator>::end() const"),
+        # GetVisibilityForTurn (0x2756520) cleans up its result around both.
+        ("const_reverse_iterator rbegin() const", "list<T, Allocator>::rbegin() const"),
+        ("const_reverse_iterator rend() const", "list<T, Allocator>::rend() const"),
+        # Its loop also cleans up around the reverse iterator, which steps
+        # back and dereferences through these operators.
+        ("this_type& operator--()", "ListIterator<T, Pointer, Reference>::operator--()"),
+        ("reference operator*() const", "ListIterator<T, Pointer, Reference>::operator*() const"),
         ("ListIterator(const ListNodeBase* pNode)",
          "ListIterator<T, Pointer, Reference>::ListIterator(const ListNodeBase* pNode)"),
     ):
@@ -477,6 +487,21 @@ def xp2_list(header):
         head, rest = text.split(end)
         head, body = head.rsplit("\t\tif(mAllocator == x.mAllocator)\n", 1)
         text = head + body + rest
+    # Every XP2 list copies its values in: push_back (0x1f5e0b0) and insert
+    # (0x2757120) take const references, and so does DoCreateNode.
+    lines = text.splitlines(keepends=True)
+    values = ("push_front", "push_back", "emplace", "::insert(", "iterator insert(",
+              "DoCreateNode", "DoInsertValue")
+    for i, line in enumerate(lines):
+        if line.strip().startswith("#if EASTL_MOVE_SEMANTICS_ENABLED"):
+            block = []
+            for body in lines[i + 1:]:
+                if body.strip().startswith(("#else", "#endif")):
+                    break
+                block.append(body)
+            if any(name in body for body in block for name in values):
+                lines[i] = line[:line.index("#")] + "#if 0\n"
+    text = "".join(lines)
     if text != original:
         header.write_text(text)
 

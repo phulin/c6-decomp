@@ -298,33 +298,30 @@ bool Instance::IsAllowTacticalCommands(GameCore::PlayerTypes ePlayer) {
     return GameCore::Phase::Processor::IsAllowTacticalCommands(ePlayer);
 }
 
-} // namespace GameCore::Cache::Game
 
-#ifdef _MSC_VER
-namespace GameCore::Cache::Game {
-
-void Instance::Initialize(const GameCore::Game::Instance* pkGame, bool children) {
+// Linux XP2 RVA 0x27630b0
+void Instance::Initialize(const GameCore::Game::Instance* pkGame, bool bChildren) {
     Dispatcher::Initialize();
     Fill(pkGame, &m_kValues.m_kConstants);
     Fill(pkGame, &m_kValues.m_kVariants, false);
-    if (children) {
-        m_kPlayerManager.Initialize(&pkGame->GetPlayerManager(), true);
-        m_kTradeManager.Initialize(&GameCore::Trade::Manager::Get(), true);
-        m_kGreatPeople.Initialize(&GameCore::Game::GreatPeople::Get(), true);
-        m_kQuestsManager.Initialize(&GameCore::Quests::Manager::Get(), true);
-        m_kReligion.Initialize(&GameCore::Game::Religion::Get(), true);
-        m_kHistoryManager.Initialize(&GameCore::Game::History::Manager::Get(), true);
-        m_kEras.Initialize(&GameCore::Game::Eras::Get(), true);
-        m_pkMap->Initialize(&pkGame->GetMap(), true);
-        m_kObjectPairing.Initialize(&GameCore::ObjectPairing::Manager::Get(), true);
+    if (bChildren) {
+        m_kPlayerManager.Initialize(&pkGame->GetPlayerManager(), bChildren);
+        m_kTradeManager.Initialize(&GameCore::Trade::Manager::Get(), bChildren);
+        m_kGreatPeople.Initialize(&GameCore::Game::GreatPeople::Get(), bChildren);
+        m_kQuestsManager.Initialize(&GameCore::Quests::Manager::Get(), bChildren);
+        m_kReligion.Initialize(&GameCore::Game::Religion::Get(), bChildren);
+        m_kHistoryManager.Initialize(&GameCore::Game::History::Manager::Get(), bChildren);
+        m_kEras.Initialize(&GameCore::Game::Eras::Get(), bChildren);
+        m_pkMap->Initialize(&pkGame->GetMap(), bChildren);
+        m_kObjectPairing.Initialize(&GameCore::ObjectPairing::Manager::Get(), bChildren);
         m_kGossipManager.Initialize(&GameCore::Game::Gossip::Manager::Get());
         m_kFalloutManager.Initialize(&GameCore::Game::Fallout::Manager::Get());
         m_kNationalParks.Initialize(&GameCore::Game::NationalParks::Get(), true);
         m_pkVictoryManager->Initialize(&pkGame->GetVictoryManager(), true);
         m_kGameDiplomacy.Initialize(&GameCore::Game::DiplomaticRelations::Get(), true);
         m_kEmergencyManager.Initialize(&GameCore::Emergency::Manager::Get(), true);
-        m_kTechs.Initialize(&GameCore::Game::Techs::Get(), true);
-        m_kCulture.Initialize(&GameCore::Game::Culture::Get(), true);
+        m_kTechs.Initialize(&GameCore::Game::Techs::Get(), bChildren);
+        m_kCulture.Initialize(&GameCore::Game::Culture::Get(), bChildren);
         m_kHeroesManager.Initialize(&GameCore::Game::HeroesManager::Get());
         m_kEconomicManager.Initialize(&GameCore::Game::Economic::Manager::Get(), true);
         m_kBarbarianManager.Initialize(&GameCore::Barbarian::Manager::Get(), true);
@@ -335,10 +332,6 @@ void Instance::Initialize(const GameCore::Game::Instance* pkGame, bool children)
     }
 }
 
-} // namespace GameCore::Cache::Game
-#endif
-
-namespace GameCore::Cache::Game {
 
 // Linux XP2 RVA 0x2762b70
 GameCore::Cache::Game::Instance & EditInstance() { return GameCore::Cache::Context::EditGame(); }

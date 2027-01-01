@@ -338,7 +338,6 @@ Manager::Manager() {}
 // through these container operations.
 using StormList = eastl::vector<GameCore::StormID>;
 using DroughtList = eastl::vector<GameCore::DroughtID>;
-using GossipList = eastl::list<GameCore::Cache::Game::Gossip::OccurenceString>;
 using GovernorList = eastl::vector<GameCore::Cache::Governor::Instance>;
 using PlayerAiEntry = GameCore::Cache::PlayerAi::EventStream::Entry;
 using EmergencyInfo = GameCore::Cache::Emergency::Manager::EmergencyInfoCache;
@@ -348,12 +347,6 @@ template StormList& StormList::operator=(const StormList&);
 
 // Linux XP2 RVA 0x2730280
 template DroughtList& DroughtList::operator=(const DroughtList&);
-
-// Linux XP2 RVA 0x27569e0
-template void GossipList::clear();
-
-// Linux XP2 RVA 0x2757120
-template GossipList::iterator GossipList::insert(GossipList::const_iterator, const GossipList::value_type&);
 
 // Linux XP2 RVA 0x27d8080
 template void GovernorList::push_back(const GovernorList::value_type&);

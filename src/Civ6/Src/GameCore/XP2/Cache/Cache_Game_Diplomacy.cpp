@@ -102,28 +102,26 @@ int DiplomaticRelations::GetMinPeaceDuration() {
     return m_kValues.m_vkGameSpeedCache.m_iMin_War_or_Peace;
 }
 
-} // namespace GameCore::Cache::Game
 
-#ifdef _MSC_VER
-namespace GameCore::Cache::Game {
+// Linux XP2 RVA 0x2747340
+::String::Basic DiplomaticRelations::GetAllianceBenefitsString(AllianceTypes eAlliance, int iLevel, bool bIncludePrevious) const {
+    const int iAllianceLevels = GameCore::Context::Globals::GetParameters()->ALLIANCE_LEVEL_COUNT();
 
-::String::Basic DiplomaticRelations::GetAllianceBenefitsString(AllianceTypes type, int level, bool previous) const {
-    const int levels = GameCore::Context::Globals::GetParameters()->ALLIANCE_LEVEL_COUNT();
-    if (static_cast<int>(type) < 0 || level < 1 || level > levels) return {};
-    const uint index = static_cast<uint>(type) * levels + level - 1;
-    if (index >= m_kValues.m_vkCurrentCache.size()) return {};
-    const auto& entry = m_kValues.m_vkCurrentCache.at(index);
-    return previous ? entry.m_sAllEffectsText : entry.m_sSingleEffectsText;
+    if (iLevel > iAllianceLevels || eAlliance == AllianceTypes::NO_ALLIANCE || eAlliance * iAllianceLevels + iLevel > static_cast<int>(m_kValues.m_vkCurrentCache.size()) || iLevel < 1 || eAlliance < 0) {
+        return ::String::Basic();
+    }
+
+    if (bIncludePrevious) {
+        return m_kValues.m_vkCurrentCache.at(eAlliance * iAllianceLevels + iLevel - 1).m_sAllEffectsText;
+    }
+
+    return m_kValues.m_vkCurrentCache.at(eAlliance * iAllianceLevels + iLevel - 1).m_sSingleEffectsText;
 }
 
 ::String::Basic DiplomaticRelations::GetGrievanceChangeTooltip(PlayerTypes target, PlayerTypes initiator) {
     return GameCore::Game::DiplomaticRelations::Edit().GetGrievanceChangeTooltip(target, initiator);
 }
 
-} // namespace GameCore::Cache::Game
-#endif
-
-namespace GameCore::Cache::Game {
 
 // Linux XP2 RVA 0x27472b0
 void DiplomaticRelations::Uninitialize() {}

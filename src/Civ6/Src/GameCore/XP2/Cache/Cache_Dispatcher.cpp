@@ -496,13 +496,12 @@ void GameCore::Cache::Dispatcher::CachingEventPlaybackComplete() {
     for (auto& manager : ms_kComponentManagers) manager->CachingEventPlaybackComplete();
 }
 
-#ifdef _MSC_VER
 
 namespace GameCore::Cache {
+// Linux XP2 RVA 0x2722f80
 void Dispatcher::Initialize() {
-    auto* logging = GameCore::Context::Globals::GetLogging();
-    logging->SetLogFileName(0x81646182u, L"CacheDispatcher.csv", 0, nullptr);
-    logging->SetTypeEnabled(0x81646182u, logging->IsEnabled(0x949cdc80u));
+    GameCore::Context::Globals::GetLogging()->SetLogFileName(0x81646182u, L"CacheDispatcher.csv", 0, nullptr);
+    GameCore::Context::Globals::GetLogging()->SetTypeEnabled(0x81646182u, GameCore::Context::Globals::GetLogging()->IsEnabled(0x949cdc80u));
     Uninitialize();
     AiGrandStrategic::EventStream::Manager::Initialize();
     CityBuildings::EventStream::Manager::Initialize();
@@ -552,4 +551,3 @@ void Dispatcher::Initialize() {
 }
 
 } // namespace GameCore::Cache
-#endif
