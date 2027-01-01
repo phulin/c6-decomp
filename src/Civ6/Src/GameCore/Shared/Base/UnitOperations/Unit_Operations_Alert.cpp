@@ -212,27 +212,33 @@ bool Alert::Deactivate(Unit::Instance * pkUnit, const Node & kNode) {
 
 // Linux XP2 RVA 0x2d95a70
 bool Alert::IsEnemyVisible(const Unit::Instance * pkUnit) const {
-    const auto * map = Context::Globals::GetMap();
-    Unit::Sight::PlotArray plots;
-    plots.reserve(0x40);
-    plots = pkUnit->GetSightPlots();
-
-    const auto * visibility = pkUnit->GetOwner() != PlayerTypes::NO_PLAYER
+    const Map::Instance * pkMap = Context::Globals::GetMap();
+    Unit::Sight::PlotArray aPlotArray;
+    aPlotArray.reserve(64);
+    aPlotArray = pkUnit->GetSightPlots();
+    const Map::Player::Visibility::Instance * pkPlayerVis = pkUnit->GetOwner() != PlayerTypes::NO_PLAYER
         ? &Context::Globals::GetPlayerVisibility(pkUnit->GetOwner())
         : nullptr;
-    const auto & player = Context::Globals::GetPlayer(pkUnit->GetOwner());
-    if (plots.size() != 0) {
-        for (auto plotIt = plots.begin(); plotIt != plots.end(); ++plotIt) {
-            if (!map->GetPlot(static_cast<int>(plotIt->m_uiIndex))) continue;
-
-            const auto & units = map->GetUnits().GetUnits(map->GetPlot(static_cast<int>(plotIt->m_uiIndex))->GetLocation(), 0u);
-            for (auto unitIt = units.begin(); unitIt != units.end(); ++unitIt) {
-                const auto * other = Unit::CManager::GetUnit(*unitIt);
-                if (!visibility || !other || !visibility->IsVisible(other) || other->IsDelayedDeath()) continue;
-                if (other->GetOwner() != pkUnit->GetOwner() && player.IsAtWarWith(other->GetOwner())) return true;
+    const Player::Instance & kPlayer = Context::Globals::GetPlayer(pkUnit->GetOwner());
+    if (aPlotArray.size() != 0) {
+        for (Unit::Sight::PlotArray::const_iterator itr = aPlotArray.begin(); itr != aPlotArray.end(); ++itr) {
+            const Map::Plot::Instance * pkPlot = pkMap->GetPlot(static_cast<int>(itr->m_uiIndex));
+            if (pkPlot) {
+                const auto & kPlotUnits = pkMap->GetUnits().GetUnits(pkPlot->GetLocation(), 0u);
+                for (auto unitItr = kPlotUnits.begin(); unitItr != kPlotUnits.end(); ++unitItr) {
+                    const Unit::Instance * pkLoopUnit = Unit::CManager::GetUnit(*unitItr);
+                    if (pkLoopUnit && pkPlayerVis) {
+                        if (pkPlayerVis->IsVisible(pkLoopUnit)) {
+                            if (!pkLoopUnit->IsDelayedDeath()) {
+                                if (pkLoopUnit->GetOwner() != pkUnit->GetOwner()) {
+                                    if (kPlayer.IsAtWarWith(pkLoopUnit->GetOwner())) return true;
+                                }
+                            }
+                        }
+                    }
+                }
             }
         }
-        return false;
     }
     return false;
 }

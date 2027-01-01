@@ -2901,8 +2901,8 @@ bool Diplomacy::IsDealItemValid(const GameCore::Diplomacy::Deal::Item::Instance&
     using GameCore::Diplomacy::Deal::Item::ActionTypes;
     using GameCore::Diplomacy::Deal::Item::Agreements;
 
-    if (kItem.GetType() == static_cast<uint>(GameCore::Diplomacy::Deal::Item::Types::AGREEMENTS) &&
-        Manager::GetInstance().IsValid(kItem.GetToPlayer())) {
+    if (kItem.GetType() == static_cast<uint>(GameCore::Diplomacy::Deal::Item::Types::AGREEMENTS)) {
+      if (Manager::GetInstance().IsValid(kItem.GetToPlayer())) {
         const Instance& recipient = Context::Globals::GetPlayer(kItem.GetToPlayer());
         const ActionTypes agreementType = static_cast<const Agreements&>(kItem).GetAgreementType();
         if (agreementType == ActionTypes::RESEARCH_AGREEMENT) {
@@ -2913,7 +2913,7 @@ bool Diplomacy::IsDealItemValid(const GameCore::Diplomacy::Deal::Item::Instance&
                 !recipient.GetTechs().HasTech(eTech) && !m_pPlayer->GetTechs().HasTech(eTech)) {
                 if (recipient.GetTechs().CanResearch(eTech) ||
                     m_pPlayer->GetTechs().CanResearch(eTech)) {
-                    for (auto* const player : Context::Globals::GetPlayerManager().EditAliveMajors()) {
+                    for (auto* const player : Context::Globals::GetPlayerManager().GetAliveMajors()) {
                         if (GetResearchAgreementTech(player->GetID()) == eTech) return false;
                     }
                     return true;
@@ -2922,10 +2922,10 @@ bool Diplomacy::IsDealItemValid(const GameCore::Diplomacy::Deal::Item::Instance&
         } else if (agreementType == ActionTypes::JOINT_WAR) {
             const PlayerTypes opponent = static_cast<PlayerTypes>(
                 static_cast<uint>(kItem.GetValueType()));
-            WarTypes warType = IsJointWarTypeAllowed(WarTypes::GOLDEN_AGE_WAR,
-                                                     recipient.GetID(), opponent)
-                ? WarTypes::GOLDEN_AGE_WAR
-                : WarTypes::FORMAL_WAR;
+            WarTypes warType = WarTypes::GOLDEN_AGE_WAR;
+            if (!IsJointWarTypeAllowed(warType, recipient.GetID(), opponent)) {
+                warType = WarTypes::FORMAL_WAR;
+            }
             if (kItem.GetParameters().FindVariant(0xc9f3bfe3u)) {
                 warType = static_cast<WarTypes>(static_cast<uint>(
                     kItem.GetParameters().GetVariant(0xc9f3bfe3u)));
@@ -2952,13 +2952,13 @@ bool Diplomacy::IsDealItemValid(const GameCore::Diplomacy::Deal::Item::Instance&
                 recipient.GetDiplomacy().CanDeclareWarOn(opponent, WarTypes::JOINT_WAR, true, false, -1, nullptr)) {
                 return true;
             }
-        } else if (ActionTypes::THIRD_PARTY_WAR == agreementType) {
+        } else if (agreementType == ActionTypes::THIRD_PARTY_WAR) {
             const PlayerTypes opponent = static_cast<PlayerTypes>(
                 static_cast<uint>(kItem.GetValueType()));
-            WarTypes warType = IsThirdPartyWarTypeAllowed(WarTypes::GOLDEN_AGE_WAR,
-                                                          recipient.GetID(), opponent)
-                ? WarTypes::GOLDEN_AGE_WAR
-                : WarTypes::FORMAL_WAR;
+            WarTypes warType = WarTypes::GOLDEN_AGE_WAR;
+            if (!IsThirdPartyWarTypeAllowed(warType, recipient.GetID(), opponent)) {
+                warType = WarTypes::FORMAL_WAR;
+            }
             if (kItem.GetParameters().FindVariant(0xc9f3bfe3u)) {
                 warType = static_cast<WarTypes>(static_cast<uint>(
                     kItem.GetParameters().GetVariant(0xc9f3bfe3u)));
@@ -2982,17 +2982,20 @@ bool Diplomacy::IsDealItemValid(const GameCore::Diplomacy::Deal::Item::Instance&
             if (!IsThirdPartyWarTypeAllowed(warType, recipient.GetID(), opponent)) {
                 return false;
             }
-            if (CanDeclareWarOn(opponent, WarTypes::JOINT_WAR, true, false, -1, nullptr) == true) {
+            if (CanDeclareWarOn(opponent, WarTypes::JOINT_WAR, true, false, -1, nullptr)) {
                 return true;
             }
         } else if (agreementType == ActionTypes::ALLIANCE) {
             if (HasAllied(recipient.GetID())) return false;
             const AllianceTypes alliance = static_cast<AllianceTypes>(
                 static_cast<uint>(kItem.GetValueType()));
-            if (!(GetPlayerWithAllianceType(alliance) != PlayerTypes::NO_PLAYER ||
-                recipient.GetDiplomacy().GetPlayerWithAllianceType(alliance) != PlayerTypes::NO_PLAYER)) return true;
-            return false;
+            if (GetPlayerWithAllianceType(alliance) != PlayerTypes::NO_PLAYER ||
+                recipient.GetDiplomacy().GetPlayerWithAllianceType(alliance) != PlayerTypes::NO_PLAYER) {
+                return false;
+            }
+            return true;
         }
+      }
     }
     return false;
 }
@@ -4106,55 +4109,76 @@ eastl::vector<PlayerTypes, eastl::allocator> Diplomacy::GetJointWarPlunderPartne
 // Linux XP2 RVA 0x2aa99f0
 bool Diplomacy::IsJointWarTypeAllowed(WarTypes warType, PlayerTypes partner,
                                       PlayerTypes opponent) const {
-    const auto* otherPlayer = Manager::GetInstance().GetValidPlayer(partner);
     const auto* enemyPlayer = Manager::GetInstance().GetValidPlayer(opponent);
+    const auto* otherPlayer = Manager::GetInstance().GetValidPlayer(partner);
     if (!enemyPlayer || !otherPlayer || !otherPlayer->IsMajor() || !enemyPlayer->IsMajor() ||
         !otherPlayer->IsAlive() || !enemyPlayer->IsAlive()) return false;
 
-    switch (warType) {
-    case WarTypes::FORMAL_WAR:
+    if (warType == WarTypes::SURPRISE_WAR) {
+        return false;
+    }
+
+    if (warType == WarTypes::FORMAL_WAR) {
         return IsDiplomaticActionValidIgnoringNotifications(AI::INDEX_DIPLOACTION_DECLARE_FORMAL_WAR, opponent, false, false, false, nullptr) ||
                otherPlayer->GetDiplomacy().IsDiplomaticActionValidIgnoringNotifications(
                    AI::INDEX_DIPLOACTION_DECLARE_FORMAL_WAR, opponent, false, false, false, nullptr);
-    case WarTypes::HOLY_WAR:
+    }
+
+    if (warType == WarTypes::HOLY_WAR) {
         return IsDiplomaticActionValidIgnoringNotifications(AI::INDEX_DIPLOACTION_DECLARE_HOLY_WAR, opponent, false, false, false, nullptr) ||
                otherPlayer->GetDiplomacy().IsDiplomaticActionValidIgnoringNotifications(
                    AI::INDEX_DIPLOACTION_DECLARE_HOLY_WAR, opponent, false, false, false, nullptr);
-    case WarTypes::COLONIAL_WAR:
+    }
+
+    if (warType == WarTypes::COLONIAL_WAR) {
         return IsDiplomaticActionValidIgnoringNotifications(AI::INDEX_DIPLOACTION_DECLARE_COLONIAL_WAR, opponent, false, false, false, nullptr) ||
                otherPlayer->GetDiplomacy().IsDiplomaticActionValidIgnoringNotifications(
                    AI::INDEX_DIPLOACTION_DECLARE_COLONIAL_WAR, opponent, false, false, false, nullptr);
-    case WarTypes::LIBERATION_WAR:
+    }
+
+    if (warType == WarTypes::LIBERATION_WAR) {
         return IsDiplomaticActionValidIgnoringNotifications(AI::INDEX_DIPLOACTION_DECLARE_LIBERATION_WAR, opponent, false, false, false, nullptr) ||
                otherPlayer->GetDiplomacy().IsDiplomaticActionValidIgnoringNotifications(
                    AI::INDEX_DIPLOACTION_DECLARE_LIBERATION_WAR, opponent, false, false, false, nullptr);
-    case WarTypes::PROTECTORATE_WAR:
+    }
+
+    if (warType == WarTypes::PROTECTORATE_WAR) {
         return IsDiplomaticActionValidIgnoringNotifications(AI::INDEX_DIPLOACTION_DECLARE_PROTECTORATE_WAR, opponent, false, false, false, nullptr) ||
                otherPlayer->GetDiplomacy().IsDiplomaticActionValidIgnoringNotifications(
                    AI::INDEX_DIPLOACTION_DECLARE_PROTECTORATE_WAR, opponent, false, false, false, nullptr);
-    case WarTypes::RECONQUEST_WAR:
+    }
+
+    if (warType == WarTypes::RECONQUEST_WAR) {
         return IsDiplomaticActionValidIgnoringNotifications(AI::INDEX_DIPLOACTION_DECLARE_RECONQUEST_WAR, opponent, false, false, false, nullptr) ||
                otherPlayer->GetDiplomacy().IsDiplomaticActionValidIgnoringNotifications(
                    AI::INDEX_DIPLOACTION_DECLARE_RECONQUEST_WAR, opponent, false, false, false, nullptr);
-    case WarTypes::TERRITORIAL_WAR:
+    }
+
+    if (warType == WarTypes::TERRITORIAL_WAR) {
         return IsDiplomaticActionValidIgnoringNotifications(AI::INDEX_DIPLOACTION_DECLARE_TERRITORIAL_WAR, opponent, false, false, false, nullptr) ||
                otherPlayer->GetDiplomacy().IsDiplomaticActionValidIgnoringNotifications(
                    AI::INDEX_DIPLOACTION_DECLARE_TERRITORIAL_WAR, opponent, false, false, false, nullptr);
-    case WarTypes::GOLDEN_AGE_WAR:
+    }
+
+    if (warType == WarTypes::GOLDEN_AGE_WAR) {
         return IsDiplomaticActionValidIgnoringNotifications(AI::INDEX_DIPLOACTION_DECLARE_GOLDEN_AGE_WAR, opponent, false, false, false, nullptr) ||
                otherPlayer->GetDiplomacy().IsDiplomaticActionValidIgnoringNotifications(
                    AI::INDEX_DIPLOACTION_DECLARE_GOLDEN_AGE_WAR, opponent, false, false, false, nullptr);
-    case WarTypes::WAR_OF_RETRIBUTION:
+    }
+
+    if (warType == WarTypes::WAR_OF_RETRIBUTION) {
         return IsDiplomaticActionValidIgnoringNotifications(AI::INDEX_DIPLOACTION_DECLARE_WAR_OF_RETRIBUTION, opponent, false, false, false, nullptr) ||
                otherPlayer->GetDiplomacy().IsDiplomaticActionValidIgnoringNotifications(
                    AI::INDEX_DIPLOACTION_DECLARE_WAR_OF_RETRIBUTION, opponent, false, false, false, nullptr);
-    case WarTypes::IDEOLOGICAL_WAR:
+    }
+
+    if (warType == WarTypes::IDEOLOGICAL_WAR) {
         return IsDiplomaticActionValidIgnoringNotifications(AI::INDEX_DIPLOACTION_DECLARE_IDEOLOGICAL_WAR, opponent, false, false, false, nullptr) ||
                otherPlayer->GetDiplomacy().IsDiplomaticActionValidIgnoringNotifications(
                    AI::INDEX_DIPLOACTION_DECLARE_IDEOLOGICAL_WAR, opponent, false, false, false, nullptr);
-    default:
-        return false;
     }
+
+    return false;
 }
 
 // Linux XP2 RVA 0x2aa9bb0

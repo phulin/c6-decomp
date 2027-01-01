@@ -178,30 +178,48 @@ int Scoring::GetCategoryScore(
 // Linux XP2 RVA 0x2b7c260
 int Scoring::GetRawScore(
     const GameCore::Definition::ScoringLineItemReference& lineItemReference) const {
-    GameCore::Context::Globals::GetGame();
-    if (lineItemReference->IsCities()) return m_pPlayer->GetStats().GetNumCities();
-    if (lineItemReference->IsCivics()) return m_pPlayer->GetCulture().GetNumCivicsCompleted(true);
-    if (lineItemReference->IsDistricts()) return m_pPlayer->GetStats().GetNumDistrictsCompleted(true, true);
-    if (lineItemReference->IsGreatPeople()) return m_pPlayer->GetStats().GetNumGreatPeopleEarned();
-    if (lineItemReference->IsPopulation()) return m_pPlayer->GetStats().GetPopulation();
-    if (lineItemReference->IsReligion()) return m_pPlayer->GetStats().GetNumBeliefsInReligion();
-    if (lineItemReference->IsTechs()) return m_pPlayer->GetTechs().GetNumTechsResearched(true);
-    if (lineItemReference->IsWonders()) return m_pPlayer->GetStats().GetNumWonders();
-    if (lineItemReference->IsTrade()) return m_pPlayer->GetTrade().GetOutgoingRouteCapacity();
-    if (lineItemReference->IsPillage()) return m_pPlayer->GetStats().GetNumtTilesPillaged();
-    if (lineItemReference->IsGoldPerTurn()) {
-        const int goldYield = m_pPlayer->GetTreasury().GetGoldYield().AsInt();
-        const int maintenance = m_pPlayer->GetTreasury().GetTotalMaintenance().AsInt();
-        return goldYield - maintenance;
+    int iRawCount = 0;
+    Game::Instance * pGame = GameCore::Context::Globals::GetGame();
+    (void)pGame;
+    const Game::Eras & currentEra = GameCore::Game::Eras::Get();
+
+    if (lineItemReference->IsCities()) {
+        iRawCount = m_pPlayer->GetStats().GetNumCities();
+    } else if (lineItemReference->IsCivics()) {
+        iRawCount = m_pPlayer->GetCulture().GetNumCivicsCompleted(true);
+    } else if (lineItemReference->IsDistricts()) {
+        iRawCount = m_pPlayer->GetStats().GetNumDistrictsCompleted(true, true);
+    } else if (lineItemReference->IsGreatPeople()) {
+        iRawCount = m_pPlayer->GetStats().GetNumGreatPeopleEarned();
+    } else if (lineItemReference->IsPopulation()) {
+        iRawCount = m_pPlayer->GetStats().GetPopulation();
+    } else if (lineItemReference->IsReligion()) {
+        iRawCount = m_pPlayer->GetStats().GetNumBeliefsInReligion();
+    } else if (lineItemReference->IsTechs()) {
+        iRawCount = m_pPlayer->GetTechs().GetNumTechsResearched(true);
+    } else if (lineItemReference->IsWonders()) {
+        iRawCount = m_pPlayer->GetStats().GetNumWonders();
+    } else if (lineItemReference->IsTrade()) {
+        iRawCount = m_pPlayer->GetTrade().GetOutgoingRouteCapacity();
+    } else if (lineItemReference->IsPillage()) {
+        iRawCount = m_pPlayer->GetStats().GetNumtTilesPillaged();
+    } else if (lineItemReference->IsGoldPerTurn()) {
+        iRawCount = m_pPlayer->GetTreasury().GetGoldYield().AsInt();
+        iRawCount -= m_pPlayer->GetTreasury().GetTotalMaintenance().AsInt();
+    } else if (lineItemReference->IsScoringScenario1()) {
+        iRawCount = m_pPlayer->GetScoringScenario1();
+    } else if (lineItemReference->IsScoringScenario2()) {
+        iRawCount = m_pPlayer->GetScoringScenario2();
+    } else if (lineItemReference->IsScoringScenario3()) {
+        iRawCount = m_pPlayer->GetScoringScenario3();
+    } else if (lineItemReference->IsEraScore() && m_pPlayer->IsMajor()) {
+        iRawCount = currentEra.GetPlayerCurrentScore(m_pPlayer->GetID());
+    } else if (lineItemReference->IsBuildings()) {
+        iRawCount = m_pPlayer->GetStats().GetNumBuildingsCompleted();
+    } else if (lineItemReference->IsConverted()) {
+        iRawCount = m_pPlayer->GetStats().GetNumForeignCitiesFollowingReligion(true);
     }
-    if (lineItemReference->IsScoringScenario1()) return m_pPlayer->GetScoringScenario1();
-    if (lineItemReference->IsScoringScenario2()) return m_pPlayer->GetScoringScenario2();
-    if (lineItemReference->IsScoringScenario3()) return m_pPlayer->GetScoringScenario3();
-    if (lineItemReference->IsEraScore() && m_pPlayer->IsMajor())
-        return GameCore::Game::Eras::Get().GetPlayerCurrentScore(m_pPlayer->GetID());
-    if (lineItemReference->IsBuildings()) return m_pPlayer->GetStats().GetNumBuildingsCompleted();
-    if (lineItemReference->IsConverted()) return m_pPlayer->GetStats().GetNumForeignCitiesFollowingReligion(true);
-    return 0;
+    return iRawCount;
 }
 
 Scoring::~Scoring() = default;

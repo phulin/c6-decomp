@@ -1813,19 +1813,20 @@ void Manager::EdgeVertexesChanged(FAutoVariableBase * desyncedVariableBase) {
 // Linux XP2 RVA 0x2c06c60
 void Manager::CleanupRemovedRoute(const CityRouteInfo & removedRoute, bool relocateTrader,
                                   RouteEndedReason reason) {
-    const Player::CityID & originCity = removedRoute.m_kOriginCity;
-    const Player::CityID & destinationCity = removedRoute.m_kDestinationCity;
-    if (!originCity.IsValid() || originCity.GetOwner() == PlayerTypes::NO_PLAYER ||
-        !destinationCity.IsValid() || destinationCity.GetOwner() == PlayerTypes::NO_PLAYER) return;
-    Player::Instance * pOwner = &Context::Globals::GetPlayer(originCity.GetOwner());
-    const PlotIndexArray * pPath = m_kGraph.GetPathToCity(originCity, destinationCity);
-    if (pPath) UpdateCitiesAlongPath(*pPath, originCity.GetOwner(), -1);
-    LogRouteEnded(reason, originCity, destinationCity, removedRoute.m_kRoute);
+    if (!removedRoute.m_kOriginCity.IsValid() || removedRoute.m_kOriginCity.GetOwner() == PlayerTypes::NO_PLAYER ||
+        !removedRoute.m_kDestinationCity.IsValid() || removedRoute.m_kDestinationCity.GetOwner() == PlayerTypes::NO_PLAYER) return;
+    Player::Instance * pOwner = &Context::Globals::GetPlayer(removedRoute.m_kOriginCity.GetOwner());
+    if (!pOwner) {
+        return;
+    }
+    const PlotIndexArray * pPath = m_kGraph.GetPathToCity(removedRoute.m_kOriginCity, removedRoute.m_kDestinationCity);
+    if (pPath) UpdateCitiesAlongPath(*pPath, removedRoute.m_kOriginCity.GetOwner(), -1);
+    LogRouteEnded(reason, removedRoute.m_kOriginCity, removedRoute.m_kDestinationCity, removedRoute.m_kRoute);
 
     Context::Globals::GetGame()->GetSignals().OnResourceTraded.Dispatch(
-        removedRoute.m_kRoute.GetResourceTypeAttached(), destinationCity, originCity);
-    const Player::UnitID traderUnit = removedRoute.m_kRoute.GetTraderUnit();
+        removedRoute.m_kRoute.GetResourceTypeAttached(), removedRoute.m_kDestinationCity, removedRoute.m_kOriginCity);
     const Map::Instance & kMap = Map::GetInstance();
+    const Player::UnitID traderUnit = removedRoute.m_kRoute.GetTraderUnit();
     PlotCoord originalTraderLocation;
     originalTraderLocation.SetInvalid();
     Unit::Instance * pTraderUnit = pOwner->GetUnits().Find(traderUnit.GetID());
@@ -1835,17 +1836,17 @@ void Manager::CleanupRemovedRoute(const CityRouteInfo & removedRoute, bool reloc
             !pTraderUnit->IsDelayedDeath()) {
             PlotCoord preferredLocation;
             preferredLocation.SetInvalid();
-            City::Instance * pOriginCity = pOwner->GetCities().Find(originCity.GetID());
+            City::Instance * pOriginCity = pOwner->GetCities().Find(removedRoute.m_kOriginCity.GetID());
             if (pOriginCity && !pOriginCity->IsDelayedDeath())
                 preferredLocation = pOriginCity->GetLocation();
             RelocateTrader(pTraderUnit, preferredLocation);
         }
     }
 
-    Player::Instance * pDestinationPlayer = &Context::Globals::GetPlayer(destinationCity.GetOwner());
+    Player::Instance * pDestinationPlayer = &Context::Globals::GetPlayer(removedRoute.m_kDestinationCity.GetOwner());
     const bool successfulCompletion = reason == RouteEndedReason::EXPIRED;
     Context::Globals::GetGame()->GetSignals().OnTradeRouteEnded.Dispatch(
-        pOwner, pDestinationPlayer, originCity, destinationCity, successfulCompletion);
+        pOwner, pDestinationPlayer, removedRoute.m_kOriginCity, removedRoute.m_kDestinationCity, successfulCompletion);
     Reporting::Event::Send(0x20f2116e, static_cast<int>(pOwner->GetID()));
     // XP2 requires the removed route to retain its path for reporting.
     for (int iPlot : *pPath) {
@@ -1859,7 +1860,7 @@ void Manager::CleanupRemovedRoute(const CityRouteInfo & removedRoute, bool reloc
         }
     }
     Reporting::Event::Send(0x67e685cau, originalTraderLocation, static_cast<int>(pOwner->GetID()));
-    Reporting::Event::Send(0x5d706996u, originCity, destinationCity);
+    Reporting::Event::Send(0x5d706996u, removedRoute.m_kOriginCity, removedRoute.m_kDestinationCity);
 }
 
 // Linux XP2 RVA 0x2c07b10

@@ -2793,11 +2793,12 @@ int Culture::GetNumCivicsCompleted(bool bIncludeRepeatedCivics) const {
 
 // Linux XP2 RVA 0x2a76710
 bool Culture::HasBoostBeenTriggered(CivicTypes eCivic) const {
+    if (eCivic == CivicTypes(-1)) return false;
     const auto& values = m_abBoostTriggered.get();
-    if (eCivic == CivicTypes(-1) || static_cast<uint>(eCivic) >= values.size()) return false;
+    if (static_cast<uint>(eCivic) >= values.size()) return false;
     const auto& game = Game::Culture::Get();
-    if (!game.HasCivic(eCivic)) return false;
-    return values[static_cast<int>(Types::GetIndex(eCivic))];
+    if (game.HasCivic(eCivic)) return values[static_cast<int>(Types::GetIndex(eCivic))];
+    return false;
 }
 
 // Linux XP2 RVA 0x2a77600
@@ -2921,42 +2922,50 @@ void Culture::GrantRandomBoostsByEra(int iNumFreeBoosts, GameCore::EraTypes eSta
 
 // Linux XP2 RVA 0x2a779e0
 void Culture::GrantRandomBoostGoodyHut(int iNumFreeBoosts, GameCore::BoostSource eSource) {
-    GameCore::Utilities::WeightedVector<GameCore::CivicTypes, 1> civics;
-    const auto& gameCivics = GameCore::Game::Culture::Get();
-    const auto& eraDefinitions = GameCore::Definitions::GetEraDefinitions();
-    const GameCore::Definition::Era* earliestEra = nullptr;
-    for (GameCore::CivicTypes eCivic : gameCivics) {
-        const auto* const civic = GameCore::Definitions::GetCivicDefinitions().Find(
-            static_cast<unsigned int>(eCivic));
-        if (!civic || HasCivic(eCivic) || HasBoostBeenTriggered(eCivic)) continue;
-        if (earliestEra && civic->GetEraReference()->GetChronologyIndex()
-            >= earliestEra->GetChronologyIndex()) continue;
-        if (!civic->GetBoostCollectionRef().GetCount()) continue;
-        earliestEra = civic->GetEraReference();
-    }
+    GameCore::Utilities::WeightedVector<GameCore::CivicTypes, 1> vCivicCandidates;
+    const auto& kEraDefinitions = GameCore::Definitions::GetEraDefinitions();
+    const GameCore::Definition::Era* kStartEraDef = nullptr;
 
-    if (earliestEra) {
-        for (auto* const& era : eraDefinitions) {
-            if (earliestEra->GetChronologyIndex() != era->GetChronologyIndex()) continue;
-            for (const auto* const& civic : era->GetCivicCollectionReference()) {
-                if (!civic || !GameCore::Boost::Manager::HasBoost(civic)) continue;
-                auto eCivic = static_cast<GameCore::CivicTypes>(
-                    civic->GetCollectionIndex());
-                if (gameCivics.HasCivic(eCivic) && !HasCivic(eCivic)
-                    && !HasBoostBeenTriggered(eCivic)) {
-                    const int weight = 1;
-                    civics.push_back(eCivic, weight);
+    const GameCore::Game::Culture& kGameCulture = GameCore::Game::Culture::Get();
+    for (GameCore::CivicTypes eCivic : kGameCulture) {
+        const auto* const pkCivic = GameCore::Definitions::GetCivicDefinitions().Find(static_cast<unsigned int>(eCivic));
+        if (pkCivic != nullptr && !HasCivic(eCivic) && !HasBoostBeenTriggered(eCivic)) {
+            if (kStartEraDef == nullptr ||
+                pkCivic->GetEraReference()->GetChronologyIndex() < kStartEraDef->GetChronologyIndex()) {
+                if (pkCivic->GetBoostCollectionRef().GetCount() != 0) {
+                    kStartEraDef = pkCivic->GetEraReference();
                 }
             }
         }
     }
 
-    auto random = fastdelegate::MakeDelegate(GameCore::Context::Globals::GetGame(),
+    if (kStartEraDef != nullptr) {
+        for (auto* const& kEraDef : kEraDefinitions) {
+            if (kEraDef->GetChronologyIndex() == kStartEraDef->GetChronologyIndex()) {
+                for (const auto* const& kCivicDef : kEraDef->GetCivicCollectionReference()) {
+                    if (kCivicDef != nullptr) {
+                        if (GameCore::Boost::Manager::HasBoost(kCivicDef)) {
+                            GameCore::CivicTypes eCivicType = static_cast<GameCore::CivicTypes>(kCivicDef->GetCollectionIndex());
+                            if (kGameCulture.HasCivic(eCivicType)) {
+                                if (!HasCivic(eCivicType) && !HasBoostBeenTriggered(eCivicType)) {
+                                    const int iWeight = 1;
+                                    vCivicCandidates.push_back(eCivicType, iWeight);
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    GameCore::Random::RandomNumberDelegate fcn = fastdelegate::MakeDelegate(GameCore::Context::Globals::GetGame(),
         &GameCore::Game::Instance::GetRandNum);
-    for (int i = 0; i < iNumFreeBoosts && civics.size() > 0; ++i) {
-        const auto eCivic = civics.RemoveAtRandom(
-            &random, "Choosing random civic boost to grant based on era");
-        if (!HasBoostBeenTriggered(eCivic)) TriggerBoost(eCivic, eSource);
+    for (int iBoostToGive = 0; iBoostToGive < iNumFreeBoosts && vCivicCandidates.size() > 0; ++iBoostToGive) {
+        GameCore::CivicTypes eCivicToBoost = vCivicCandidates.RemoveAtRandom(&fcn, "Choosing random civic boost to grant based on era");
+        if (!HasBoostBeenTriggered(eCivicToBoost)) {
+            TriggerBoost(eCivicToBoost, eSource);
+        }
     }
 }
 

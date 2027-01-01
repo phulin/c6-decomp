@@ -367,30 +367,26 @@ void SpreadReligion::Start(GameCore::Unit::Instance * pkUnit,
 // Linux XP2 RVA 0x2dad800
 GameCore::City::Instance * SpreadReligion::GetEligibleTargetCity(
     const GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot) const {
-    if (pkPlot) {
-        if (pkPlot->GetCityAttributes().IsCity()) {
-            if (pkPlot->GetOwner() == pkUnit->GetOwner()) {
-                auto * pkCity = GameCore::City::CManager::EditCityAt(pkPlot->GetLocation());
-                if (pkCity) {
-                    if (!pkUnit->GetReligion().IsNoForeignSpread() ||
-                        pkCity->GetOwner() == pkUnit->GetOwner()) return pkCity;
-                }
-            }
+    if (pkPlot != nullptr) {
+    if (pkPlot->GetCityAttributes().IsCity() && pkPlot->GetOwner() == pkUnit->GetOwner()) {
+        GameCore::City::Instance * pkCity = GameCore::City::CManager::EditCityAt(pkPlot->GetLocation());
+        if (pkCity) {
+            if (!pkUnit->GetReligion().IsNoForeignSpread() || pkCity->GetOwner() == pkUnit->GetOwner()) return pkCity;
         }
+    }
 
-        for (int iI = 0; iI < 6; ++iI) {
-            const auto * pAdjacentPlot = GameCore::Context::Globals::GetMap()->GetAdjacentPlot(
-                pkPlot->GetLocation(), static_cast<GameCore::DirectionTypes>(iI));
-            if (pAdjacentPlot) {
-                if (pAdjacentPlot->GetCityAttributes().IsCity()) {
-                    if (GameCore::City::CManager::EditCityAt(pAdjacentPlot->GetLocation())) {
-                        if (!pkUnit->GetReligion().IsNoForeignSpread() ||
-                            GameCore::City::CManager::EditCityAt(pAdjacentPlot->GetLocation())->GetOwner() == pkUnit->GetOwner()) return GameCore::City::CManager::EditCityAt(pAdjacentPlot->GetLocation());
-                    }
+    for (int iI = 0; iI < 6; ++iI) {
+        const GameCore::Map::Plot::Instance * pAdjacentPlot = GameCore::Context::Globals::GetMap()->GetAdjacentPlot(
+            pkPlot->GetLocation(), static_cast<GameCore::DirectionTypes>(iI));
+        if (pAdjacentPlot) {
+            if (pAdjacentPlot->GetCityAttributes().IsCity()) {
+                GameCore::City::Instance * pkCity = GameCore::City::CManager::EditCityAt(pAdjacentPlot->GetLocation());
+                if (pkCity) {
+                    if (!pkUnit->GetReligion().IsNoForeignSpread() || pkCity->GetOwner() == pkUnit->GetOwner()) return pkCity;
                 }
             }
         }
-        return nullptr;
+    }
     }
     return nullptr;
 }

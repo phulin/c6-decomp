@@ -284,61 +284,80 @@ void Instance::Uninitialize() {
 bool Instance::IsInEnemyZOC(GameCore::PlayerTypes player, GameCore::DomainTypes domain,
         GameCore::ReligionTypes religion, GameCore::LayeredPlotCoord location,
         const GameCore::Map::Plot::Instance* final_destination, bool will_be_stacked) {
-    const auto& visibility = GameCore::Context::Globals::GetPlayerVisibility(player);
-    const auto& map = GameCore::Map::GetInstance();
-    const auto& units = map.GetUnits();
-    auto& requesting_player = GameCore::Player::Manager::GetInstance().GetPlayer(player);
-    const auto& diplomacy = requesting_player.GetDiplomacy();
-    const auto layer = location.GetLayerID();
-    bool found_improvement = false;
+    const GameCore::Map::Player::Visibility::Instance& kPlayerVisibility = GameCore::Context::Globals::GetPlayerVisibility(player);
+    const GameCore::Map::Instance& kMap = GameCore::Map::GetInstance();
+    const GameCore::Map::UnitContainer& kMapUnits = kMap.GetUnits();
+    const GameCore::Player::Instance& kPlayer = GameCore::Player::Manager::GetInstance().GetPlayer(player);
+    const GameCore::Player::Diplomacy& kPlayerDiplomacy = kPlayer.GetDiplomacy();
+
+    bool bHasZOC = false;
+    const bool bReligiousCheck = location.GetLayerID() == 3;
+
+    const int iMapLayerIndex = kMapUnits.GetLayerIDIndex(location.hLayerID);
+
+    bool bFoundZoC = false;
     // Linux XP2 RVA 0x2beebe0
-    auto check_improvement = [&found_improvement, player, location, &diplomacy](
-            const GameCore::Map::Plot::Instance* plot) {
-        if (found_improvement || plot->GetImprovementType() == GameCore::ImprovementTypes(-1) ||
+    auto tilecheck = [&bFoundZoC, player, location, &kPlayerDiplomacy](const GameCore::Map::Plot::Instance* plot) {
+        if (bFoundZoC || plot->GetImprovementType() == GameCore::ImprovementTypes(-1) ||
             plot->GetImprovementOwner() == GameCore::PlayerTypes(-1) || plot->IsImprovementPillaged() ||
-            !diplomacy.IsAtWarWith(plot->GetImprovementOwner())) return;
+            !kPlayerDiplomacy.IsAtWarWith(plot->GetImprovementOwner())) return;
         const auto* definition = GameCore::Definitions::GetImprovementDefinitions().Find(
             static_cast<uint32_t>(plot->GetImprovementType()));
         if (!definition) return;
         if (plot->GetLocation() == static_cast<const GameCore::PlotCoord&>(location)) {
             const auto* property = definition->FindProperty(0x7d27db83u);
-            if (property && int(*property) > 0) found_improvement = true;
+            if (property && int(*property) > 0) bFoundZoC = true;
         } else {
             const auto* property = definition->FindProperty(0x8634aa0fu);
-            if (property && int(*property) > 0) found_improvement = true;
+            if (property && int(*property) > 0) bFoundZoC = true;
         }
     };
-    map.IterateNeighbors(location, 1, check_improvement);
-    if (found_improvement) return true;
-    bool found = false;
-    for (int direction = 0; direction < 6; ++direction) {
-        const auto* adjacent = map.GetAdjacentPlot(location, GameCore::DirectionTypes(direction));
-        if (!adjacent) continue;
-        const auto& attributes = adjacent->GetCityAttributes();
-        const auto* district = GameCore::City::CManager::GetDistrict(attributes.GetDistrict());
-        if (district && district->IsDefensible() && diplomacy.IsAtWarWith(adjacent->GetOwner())) {
-            found = true;
-            if (adjacent == final_destination && !will_be_stacked) return false;
-            continue;
-        }
-        if (adjacent->IsRiverCrossing(GameCore::Map::Hexspace::Direction::TurnAround(direction)) &&
-            !adjacent->IsCity()) continue;
-        const auto& occupants = units.GetUnitsByIndex(adjacent->GetX(), adjacent->GetY(), units.GetLayerIDIndex(location.hLayerID));
-        for (auto it = occupants.begin(); it != occupants.end(); ++it) {
-            if (it->GetOwner() == player) continue;
-            if (layer != 3 && !diplomacy.IsAtWarWith(it->GetOwner())) continue;
-            const auto* unit = GameCore::Unit::CManager::GetUnit(*it);
-            if (!unit || unit->IsDead() || unit->IsDelayedDeath() || unit->GetDomain() != domain) continue;
-            const bool exertsZOC = layer == 3 ? unit->GetReligion().GetReligionType() != religion : unit->ExertsZOC();
-            if (exertsZOC) {
-                if (visibility.IsVisible(unit)) {
-                    if (adjacent == final_destination && !will_be_stacked) return false;
-                    found = true;
+    kMap.IterateNeighbors(location, 1, tilecheck);
+    if (bFoundZoC) {
+        return true;
+    }
+
+    for (int iDirection = 0; iDirection < 6; ++iDirection) {
+        const GameCore::Map::Plot::Instance* pkAdjPlot = kMap.GetAdjacentPlot(location, GameCore::DirectionTypes(iDirection));
+        if (pkAdjPlot != nullptr) {
+            // An enemy district that can defend itself always exerts a zone of control.
+            const GameCore::District::Instance* pkDistrict = GameCore::City::CManager::GetDistrict(pkAdjPlot->GetCityAttributes().GetDistrict());
+            if (pkDistrict != nullptr && pkDistrict->IsDefensible() && kPlayerDiplomacy.IsAtWarWith(pkAdjPlot->GetOwner())) {
+                if (pkAdjPlot == final_destination && !will_be_stacked) {
+                    return false;
+                }
+                bHasZOC = true;
+            } else {
+                const GameCore::DirectionTypes eDirection = GameCore::DirectionTypes(GameCore::Map::Hexspace::Direction::TurnAround(iDirection));
+                if (!pkAdjPlot->IsRiverCrossing(eDirection) || pkAdjPlot->IsCity()) {
+                    const auto& kUnits = kMapUnits.GetUnitsByIndex(pkAdjPlot->GetX(), pkAdjPlot->GetY(), iMapLayerIndex);
+                    for (auto itr = kUnits.begin(); itr != kUnits.end(); ++itr) {
+                        if (itr->GetOwner() != player && (bReligiousCheck || kPlayerDiplomacy.IsAtWarWith(itr->GetOwner()))) {
+                            const GameCore::Unit::Instance* pkEnemyUnit = GameCore::Unit::CManager::GetUnit(*itr);
+                            if (pkEnemyUnit != nullptr) {
+                                if (!pkEnemyUnit->IsDead() && !pkEnemyUnit->IsDelayedDeath()) {
+                                    const GameCore::DomainTypes eEnemyDomain = pkEnemyUnit->GetDomain();
+                                    if (eEnemyDomain == domain) {
+                                        const bool bCheck = !bReligiousCheck ? pkEnemyUnit->ExertsZOC() : pkEnemyUnit->GetReligion().GetReligionType() != religion;
+                                        if (bCheck) {
+                                            if (kPlayerVisibility.IsVisible(pkEnemyUnit)) {
+                                                if (pkAdjPlot == final_destination && !will_be_stacked) {
+                                                    return false;
+                                                }
+                                                bHasZOC = true;
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
                 }
             }
         }
     }
-    return found;
+
+    return bHasZOC;
 }
 
 // Linux XP2 RVA 0x2bed340
@@ -592,35 +611,32 @@ bool Instance::CanDisembarkTo(const GameCore::Formation::Instance* formation,
 // Linux XP2 RVA 0x2bedff0
 GameCore::PlotCoord Instance::GetBestRetreatLocation(const GameCore::Unit::Instance* unit,
         GameCore::Player::CityID offlimits_city) {
-    GameCore::PlotCoord best;
-    best.SetInvalid();
-    const auto* map = GameCore::Context::Globals::GetMap();
-    if (unit) {
-        if (!map) return best;
-        const auto& player = GameCore::Context::Globals::GetPlayer(unit->GetOwner());
-        const auto& districts = player.GetDistricts().GetList();
-        int distance = 0x7fffffff;
-        for (const auto& district : districts) {
-            const auto* plot = district.GetPlot();
-            GameCore::Player::CityID city(district.GetOwner(), district.GetCityID());
-            if (plot && plot->GetOwner() == unit->GetOwner() ||
-                !(plot->GetLocation() != unit->GetLocation()) ||
-                !(city != offlimits_city)) {
-                if (unit->GetDomain() != GameCore::DomainTypes(0) && !plot->IsCity()) continue;
-                GameCore::PlotCoord location = plot->GetLocation();
-                if (GameCore::Unit::Placement::IsValidLocation(unit, location, 0, nullptr,
-                        0x7fffffff, std::function<bool(const GameCore::Map::Plot::Instance*, const GameCore::Unit::Instance*,
-                            const GameCore::Definition::Unit*)>{}) != 1) continue;
-                int candidate = map->GetPlotDistance(unit->GetLocation(), location);
-                if (candidate < distance) {
-                    best = location;
-                    distance = candidate;
+    GameCore::PlotCoord kBestLocation;
+    kBestLocation.SetInvalid();
+    const GameCore::Map::Instance* const pkMap = GameCore::Context::Globals::GetMap();
+    if (unit != nullptr && pkMap != nullptr) {
+        const GameCore::DomainTypes eDomain = unit->GetDomain();
+        int iBestDistance = INT_MAX;
+        const auto& kPlayer = GameCore::Context::Globals::GetPlayer(unit->GetOwner());
+        for (const auto& kDistrict : kPlayer.GetDistricts().GetList()) {
+            const GameCore::Map::Plot::Instance* const pkPlot = kDistrict.GetPlot();
+            GameCore::Player::CityID kDistrictOwnerCityID(kDistrict.GetOwner(), kDistrict.GetCityID());
+            if (pkPlot != nullptr && pkPlot->GetOwner() == unit->GetOwner() && pkPlot->GetLocation() != unit->GetLocation() &&
+                kDistrictOwnerCityID != offlimits_city) {
+                if (pkPlot->IsCity() || eDomain == GameCore::DomainTypes::DOMAIN_SEA) {
+                    GameCore::PlotCoord kLocation = pkPlot->GetLocation();
+                    if (GameCore::Unit::Placement::IsValidLocation(unit, kLocation, 0, nullptr, INT_MAX, nullptr) == 1) {
+                        const int iDistance = pkMap->GetPlotDistance(unit->GetLocation(), kLocation);
+                        if (iDistance < iBestDistance) {
+                            iBestDistance = iDistance;
+                            kBestLocation = kLocation;
+                        }
+                    }
                 }
             }
         }
-        return best;
     }
-    return best;
+    return kBestLocation;
 }
 
 // Linux XP2 RVA 0x2bee230

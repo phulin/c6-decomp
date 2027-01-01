@@ -427,67 +427,80 @@ int32 IGame::lGetReligion(lua_State* L) {
 
 // Linux XP2 RVA 0x2cb3270
 int32 IGame::lGetPlayers(lua_State* L) {
-    bool bIncludeMajor;
-    bool bIncludeMinor;
-    bool bIncludeHuman;
-    bool bIncludeNonHuman;
-    bool bIncludeAlive;
-    bool bIncludeDead;
+    bool bIncludeMajor = true;
+    bool bIncludeMinor = true;
+    bool bIncludeHuman = true;
+    bool bIncludeNonHuman = true;
+    bool bIncludeAlive = true;
+    bool bIncludeDead = true;
+
     if (lua_istable(L, 1)) {
-        int iIncludeMajor;
-        int iIncludeMinor;
-        int iIncludeHuman;
-        int iIncludeNonHuman;
-        int iIncludeAlive;
-        int iIncludeDead;
+        int iIncludeMajor = -1;
+        int iIncludeMinor = -1;
+        int iIncludeHuman = -1;
+        int iIncludeNonHuman = -1;
+        int iIncludeAlive = -1;
+        int iIncludeDead = -1;
+
         lua_getfield(L, 1, "Major");
-        iIncludeMajor = lua_isboolean(L, -1) ? lua_toboolean(L, -1) : -1;
+        if (lua_isboolean(L, -1)) {
+            iIncludeMajor = lua_toboolean(L, -1);
+        }
 
         lua_getfield(L, 1, "Minor");
-        iIncludeMinor = lua_isboolean(L, -1) ? lua_toboolean(L, -1) : -1;
+        if (lua_isboolean(L, -1)) {
+            iIncludeMinor = lua_toboolean(L, -1);
+        }
 
         lua_getfield(L, 1, "Human");
-        iIncludeHuman = lua_isboolean(L, -1) ? lua_toboolean(L, -1) : -1;
+        if (lua_isboolean(L, -1)) {
+            iIncludeHuman = lua_toboolean(L, -1);
+        }
 
         lua_getfield(L, 1, "Nonhuman");
-        iIncludeNonHuman = lua_isboolean(L, -1) ? lua_toboolean(L, -1) : -1;
+        if (lua_isboolean(L, -1)) {
+            iIncludeNonHuman = lua_toboolean(L, -1);
+        }
 
         lua_getfield(L, 1, "Alive");
-        iIncludeAlive = lua_isboolean(L, -1) ? lua_toboolean(L, -1) : -1;
+        if (lua_isboolean(L, -1)) {
+            iIncludeAlive = lua_toboolean(L, -1);
+        }
 
         lua_getfield(L, 1, "Dead");
-        iIncludeDead = lua_isboolean(L, -1) ? lua_toboolean(L, -1) : -1;
+        if (lua_isboolean(L, -1)) {
+            iIncludeDead = lua_toboolean(L, -1);
+        }
 
-        bIncludeMajor = (iIncludeMajor & iIncludeMinor) == -1 || iIncludeMajor == 1;
-        bIncludeMinor = (iIncludeMajor & iIncludeMinor) == -1 || iIncludeMinor == 1;
-        bIncludeHuman = (iIncludeHuman & iIncludeNonHuman) == -1 || iIncludeHuman == 1;
-        bIncludeNonHuman = (iIncludeHuman & iIncludeNonHuman) == -1 || iIncludeNonHuman == 1;
-        bIncludeAlive = (iIncludeAlive & iIncludeDead) == -1 || iIncludeAlive == 1;
-        bIncludeDead = (iIncludeAlive & iIncludeDead) == -1 || iIncludeDead == 1;
-    } else {
-        bIncludeMajor = true;
-        bIncludeMinor = true;
-        bIncludeHuman = true;
-        bIncludeNonHuman = true;
-        bIncludeAlive = true;
-        bIncludeDead = true;
+        bIncludeMajor = (iIncludeMajor == -1 && iIncludeMinor == -1) ? true : (iIncludeMajor == 1);
+        bIncludeMinor = (iIncludeMajor == -1 && iIncludeMinor == -1) ? true : (iIncludeMinor == 1);
+        bIncludeHuman = (iIncludeHuman == -1 && iIncludeNonHuman == -1) ? true : (iIncludeHuman == 1);
+        bIncludeNonHuman = (iIncludeHuman == -1 && iIncludeNonHuman == -1) ? true : (iIncludeNonHuman == 1);
+        bIncludeAlive = (iIncludeAlive == -1 && iIncludeDead == -1) ? true : (iIncludeAlive == 1);
+        bIncludeDead = (iIncludeAlive == -1 && iIncludeDead == -1) ? true : (iIncludeDead == 1);
     }
 
     Game::Instance* pGame = GetInstance(L, 1);
+
     lua_getglobal(L, "Players");
+    const int PlayersTableIndex = lua_gettop(L);
+
     lua_createtable(L, 0, 0);
+    const int ResultsTableIndex = lua_gettop(L);
+
     int i = 1;
-    const auto& players = Player::Manager::GetInstance().GetWasEverAlive();
-    for (Player::Instance* pkPlayer : players) {
-        bool bInclude = pkPlayer->IsMajor() ? bIncludeMajor : bIncludeMinor;
-        if (bInclude) bInclude = pkPlayer->IsHuman() ? bIncludeHuman : bIncludeNonHuman;
-        if (bInclude) bInclude = pkPlayer->IsAlive() ? bIncludeAlive : bIncludeDead;
+    for (Player::Instance* pkPlayer : Player::Manager::GetInstance().GetWasEverAlive()) {
+        const bool bInclude = (pkPlayer->IsMajor() ? bIncludeMajor : bIncludeMinor) &&
+            (pkPlayer->IsHuman() ? bIncludeHuman : bIncludeNonHuman) &&
+            (pkPlayer->IsAlive() ? bIncludeAlive : bIncludeDead);
+
         if (bInclude) {
-            lua_rawgeti(L, lua_gettop(L), int(pkPlayer->GetID()));
-            lua_rawseti(L, lua_gettop(L), i);
+            lua_rawgeti(L, PlayersTableIndex, int(pkPlayer->GetID()));
+            lua_rawseti(L, ResultsTableIndex, i);
             ++i;
         }
     }
+
     return 1;
 }
 

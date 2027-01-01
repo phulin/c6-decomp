@@ -31,25 +31,27 @@ int GetProperty(lua_State* L, int index, const PropertyMap& properties) {
 
 // Linux XP2 RVA 0x2c9b200
 PropertyResult SetProperty(lua_State* L, int index, PropertyMap& properties, unsigned int* outKey) {
-    unsigned int key;
+    unsigned int hKey = 0;
     if (lua_isnumber(L, index)) {
-        key = static_cast<unsigned int>(lua_tointeger(L, index));
+        hKey = static_cast<unsigned int>(lua_tointeger(L, index));
     } else if (lua_isstring(L, index)) {
-        if (!*lua_tostring(L, index)) return PropertyResult::MissingKey;
-        key = properties.EditManager()->RegisterKey(lua_tostring(L, index));
-    } else {
-        return PropertyResult::InvalidKey;
+        const char* pszString = lua_tostring(L, index);
+        if (pszString[0] != 0)
+            hKey = properties.EditManager()->RegisterKey(pszString);
+        else
+            return PropertyResult::MissingKey;
     }
 
-    if (key + 1 <= 1) return PropertyResult::InvalidKey;
-    if (outKey) *outKey = key;
-    if (lua_type(L, index + 1) <= 0)
-        return properties.RemoveVariant(key) ? PropertyResult::Removed : PropertyResult::Success;
+    if (hKey == 0 || hKey == static_cast<unsigned int>(-1)) return PropertyResult::InvalidKey;
+    if (outKey) *outKey = hKey;
 
-    Data::TypedVariant* value = properties.CreateVariant(
-        key, Data::VariantValueType::dvt_None, Data::VariantModifierType::dvt_NoModifiers);
-    auto* scriptSystem = Context::Globals::GetScriptSystem();
-    scriptSystem->ToVariantValue(L, value, properties.EditManager(), index + 1);
+    ++index;
+    if (lua_type(L, index) <= 0)
+        return properties.RemoveVariant(hKey) ? PropertyResult::Removed : PropertyResult::Success;
+
+    Data::TypedVariant* pkVariant = properties.CreateVariant(
+        hKey, Data::VariantValueType::dvt_None, Data::VariantModifierType::dvt_NoModifiers);
+    Context::Globals::GetScriptSystem()->ToVariantValue(L, pkVariant, properties.EditManager(), index);
     return PropertyResult::Updated;
 }
 

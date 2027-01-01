@@ -455,13 +455,13 @@ Localization::String Instance::BuildOperationConfirmationText(UnitOperationTypes
 // Linux XP2 RVA 0x2be73c0
 Rules::EspionageResultTypes Instance::GetEscapeResult(
     Unit::Instance* spy, Unit::Instance* counter, bool police) {
-    Utilities::WeightedVector<int, 1> weightedResults;
-    ResultsArray results = GetEscapeResultsArray(spy, counter, police);
-    for (int i = 0; i < 6; ++i) weightedResults.push_back(i, results[static_cast<uint>(i)]);
-    auto random = fastdelegate::MakeDelegate(
-        Context::Globals::GetGame(), &Game::Instance::GetRandNum);
-    return static_cast<Rules::EspionageResultTypes>(
-        weightedResults.ChooseByWeight(&random, "Rolling Espionage Result"));
+    Random::RandomNumberDelegate rndFcn = fastdelegate::MakeDelegate(Context::Globals::GetGame(), &Game::Instance::GetRandNum);
+    Utilities::WeightedVector<int, 1> aWeightedResults;
+    ResultsArray aResults = GetEscapeResultsArray(spy, counter, police);
+    for (int iI = 0; iI < 6; ++iI) {
+        aWeightedResults.push_back(iI, aResults[iI]);
+    }
+    return static_cast<Rules::EspionageResultTypes>(aWeightedResults.ChooseByWeight(&rndFcn, "Rolling Espionage Result"));
 }
 
 // Linux XP2 RVA 0x2be75c0

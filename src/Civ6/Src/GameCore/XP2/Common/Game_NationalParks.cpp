@@ -739,18 +739,18 @@ namespace GameCore::Game {
 bool NationalParks::RestoreVisibility(const ParkData * pkPark) {
     if (pkPark) {
         const Map::Player::Visibility::Manager & kVisManager = Map::GetInstance().GetPlayerVisibility();
-        if (kVisManager.AreVisibilityUpdateMessagesDisabled()) return true;
-
-        const PlayerTypes ePlayer = Context::Globals::GetLocalObserver();
-        const Map::Player::Visibility::Instance & kPlayerVis = kVisManager.GetVisibility(ePlayer);
-        for (int plotIndex : pkPark->m_aPlotIndices) {
-            const PlotCoord kLocation = Map::GetInstance().GetPlotXY(plotIndex);
-            Reporting::Event::Send(0xd5243371,
-                Reporting::Value(0xf36f4928, static_cast<int>(kPlayerVis.GetRevealedState(kLocation))),
-                Reporting::Value(0x8c468e3c, kLocation),
-                Reporting::Value(0x1c6a0a9e, pkPark->GetID()));
+        if (!kVisManager.AreVisibilityUpdateMessagesDisabled()) {
+            const NationalParkID kID = pkPark->GetID();
+            const PlayerTypes ePlayer = Context::Globals::GetLocalObserver();
+            const Map::Player::Visibility::Instance & kPlayerVis = kVisManager.GetVisibility(ePlayer);
+            for (int plotIndex : pkPark->m_aPlotIndices) {
+                PlotCoord kLocation = Map::GetInstance().GetPlotXY(plotIndex);
+                Reporting::Event::Send(0xd5243371,
+                    Reporting::Value(0xf36f4928, static_cast<int>(kPlayerVis.GetRevealedState(kLocation))),
+                    Reporting::Value(0x8c468e3c, kLocation),
+                    Reporting::Value(0x1c6a0a9e, kID));
+            }
         }
-        return true;
     }
     return true;
 }

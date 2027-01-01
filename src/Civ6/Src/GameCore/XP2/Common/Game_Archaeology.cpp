@@ -809,17 +809,19 @@ GameCore::PlayerTypes Archaeology::GetBestFakePlayer(int iPlotIndex,
 
 // Linux XP2 RVA 0x2960390
 GameCore::EraTypes Archaeology::GetRandomEra(GameCore::EraTypes eCurrentEra) const {
+    Random::RandomNumberDelegate fcn = fastdelegate::MakeDelegate(Context::Globals::GetGame(), &GameCore::Game::Instance::GetRandNum);
+
     const GameCore::Definition::EraCollection & kEras = GameCore::Definitions::GetEraDefinitions();
-    const GameCore::Definition::EraReference eraRef =
-        GameCore::Definitions::GetEraDefinitions().At(static_cast<uint32>(eCurrentEra));
+    const GameCore::Definition::EraReference eraRef = GameCore::Definitions::GetEraDefinitions().At(static_cast<uint32>(eCurrentEra));
     const int iCurrentEraIndex = eraRef->GetChronologyIndex();
+
     GameCore::Utilities::WeightedVector<int, 1> aCandidates;
     for (int iEra = 0; iEra < iCurrentEraIndex; ++iEra) {
-        for (int iI = iEra - 1; iI < iCurrentEraIndex; ++iI) aCandidates.push_back(iEra, 1);
+        for (int iI = iEra; iI <= iCurrentEraIndex; ++iI) {
+            aCandidates.push_back(iEra, 1);
+        }
     }
-    auto random = fastdelegate::MakeDelegate(
-        Context::Globals::GetGame(), &GameCore::Game::Instance::GetRandNum);
-    return static_cast<GameCore::EraTypes>(aCandidates.ChooseAtRandom(&random, "Random Era for Antiquity Site"));
+    return static_cast<GameCore::EraTypes>(aCandidates.ChooseAtRandom(&fcn, "Random Era for Antiquity Site"));
 }
 
 void Archaeology::WriteRecord(GameCore::Game::ArtifactType eType, GameCore::PlotCoord kActionPlot, GameCore::PlayerTypes eActingPlayerID, GameCore::EraTypes eActingPlayerEra) {

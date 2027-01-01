@@ -243,6 +243,7 @@ bool Upgrade::CanStart(const GameCore::Unit::Instance* pkUnit, const Command& kR
 // Linux XP2 RVA 0x2d918f0
 void Upgrade::Start(GameCore::Unit::Instance* pkUnit, const Command& kCommand) {
     GameCore::Player::Instance* player = &Context::Globals::GetPlayer(pkUnit->GetOwner());
+    GameCore::UnitTypes upgradeUnit = GameCore::Unit::Upgrade::Manager::Get().GetUpgradeUnitType(pkUnit);
 
     Reporting::Event::Send(Reporting::Event::Type(0xfc7db95eu, GetHash()), pkUnit->GetComponentID(), 0);
 
@@ -254,7 +255,9 @@ void Upgrade::Start(GameCore::Unit::Instance* pkUnit, const Command& kCommand) {
     int level = pkUnit->GetExperience().GetLevel();
     bool canPromote = pkUnit->GetExperience().CanPromote();
     GameCore::PlotCoord location = pkUnit->GetLocation();
+    bool isLevied = pkUnit->IsLevied();
     GameCore::UnitActivityTypes activity = pkUnit->GetActivityType();
+    GameCore::PlayerTypes originalOwner = pkUnit->GetOriginalOwner();
     ObjectPairing::Manager& objectPairing = ObjectPairing::Manager::GetInstance();
     const GameCore::Player::ComponentID parent = objectPairing.GetParent(pkUnit->GetComponentID());
     int upgradeCost = GameCore::Unit::Upgrade::Manager::Get().GetUpgradeCost(pkUnit);
@@ -263,13 +266,14 @@ void Upgrade::Start(GameCore::Unit::Instance* pkUnit, const Command& kCommand) {
     abilities = pkUnit->GetAbilities();
 
     GameCore::Unit::Manager::Edit().Kill(pkUnit, true, GameCore::PlayerTypes(-1));
-    GameCore::Unit::Instance* upgraded = GameCore::Unit::Manager::Edit().InitUnit(player, GameCore::Unit::Upgrade::Manager::Get().GetUpgradeUnitType(pkUnit), location);
+
+    GameCore::Unit::Instance* upgraded = GameCore::Unit::Manager::Edit().InitUnit(player, upgradeUnit, location);
     if (upgraded) {
 
         player->EditTreasury().ChangeGoldBalance(FixedPoint(-upgradeCost));
         upgraded->SetEmbarked(pkUnit->IsEmbarked());
 
-        if (*veteranName)
+        if (strlen(veteranName) > 0)
             upgraded->EditExperience().SetVeteranName(GameCore::Unit::Experience::NameString(veteranName));
         if (damage > 0)
             upgraded->SetDamage(damage);
@@ -282,8 +286,8 @@ void Upgrade::Start(GameCore::Unit::Instance* pkUnit, const Command& kCommand) {
         if (experienceModifier > FixedPoint(0))
             upgraded->EditExperience().ChangeGeneralExperienceModifier(experienceModifier.AsInt());
 
-        upgraded->SetLevied(pkUnit->IsLevied());
-        upgraded->SetOriginalOwner(pkUnit->GetOriginalOwner());
+        upgraded->SetLevied(isLevied);
+        upgraded->SetOriginalOwner(originalOwner);
         if (canPromote)
             upgraded->EditExperience().ResetCanPromote(canPromote);
 
@@ -297,15 +301,11 @@ void Upgrade::Start(GameCore::Unit::Instance* pkUnit, const Command& kCommand) {
             upgraded->EditExperience().SetPromotion(promotion);
 
         const auto& abilityDefinitions = Definitions::GetUnitAbilityDefinitions();
-        if (abilities.size() != 0) {
-            std::size_t i = 0;
-            do {
-                if (!upgraded->HasAbility(abilities[i]) &&
-                    abilityDefinitions.At(static_cast<unsigned int>(abilities[i]))->IsPermanent()) {
-                    upgraded->AddAbilityCount(abilities[i]);
-                }
-                ++i;
-            } while (i < abilities.size());
+        for (uint i = 0; i < abilities.size(); ++i) {
+            if (!upgraded->HasAbility(abilities[i]) &&
+                abilityDefinitions.At(static_cast<unsigned int>(abilities[i]))->IsPermanent()) {
+                upgraded->AddAbilityCount(abilities[i]);
+            }
         }
 
         if (parent.IsValid())

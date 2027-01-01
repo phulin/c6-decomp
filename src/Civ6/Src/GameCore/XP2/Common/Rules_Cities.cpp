@@ -990,7 +990,7 @@ void Instance::RemoveWonderFromCities(
     const GameCore::Player::CityID& kWonderCompleteCity) {
     auto* pkMap = GameCore::Context::Globals::EditMap();
     auto& kPlayerManager = GameCore::Context::Globals::GetPlayerManager();
-    for (auto* pkPlayer : kPlayerManager.GetAlive()) {
+    for (auto* pkPlayer : kPlayerManager.EditAlive()) {
         auto& kCities = pkPlayer->EditCities();
         for (auto itrCity = kCities.Begin(); itrCity != kCities.End(); ++itrCity) {
             int iPlotIndex = itrCity->GetBuildQueue().GetConstructionPlot(eWonderBuilding);
@@ -998,7 +998,7 @@ void Instance::RemoveWonderFromCities(
             if (iPlotIndex > -1) {
                 const GameCore::PlotCoord kPlotLocation = pkMap->GetPlot(iPlotIndex)->GetLocation();
                 GameCore::FixedPoint xProductionSalvage(0);
-                if (kWonderCompleteCity != itrCity->GetComponentID()) {
+                if (itrCity->GetComponentID() != kWonderCompleteCity) {
                     const GameCore::FixedPoint xHalfProduction(50);
                     const GameCore::FixedPoint xProgress(
                         itrCity->GetBuildQueue().GetProgress(eWonderBuilding));
@@ -1008,9 +1008,11 @@ void Instance::RemoveWonderFromCities(
                 }
 
                 bQueueChanged = itrCity->EditBuildQueue().RemoveBuilding(eWonderBuilding);
-                const auto* pkBuilding = GameCore::Definitions::GetBuildingDefinitions().Find(
+                const auto& buildings = GameCore::Definitions::GetBuildingDefinitions();
+                const auto* pkBuilding = buildings.Find(
                     static_cast<std::uint32_t>(eWonderBuilding));
-                const auto* pkBuildingXP2 = GameCore::Definitions::GetBuilding_XP2Definitions().Find(
+                const auto& buildingsXP2 = GameCore::Definitions::GetBuilding_XP2Definitions();
+                const auto* pkBuildingXP2 = buildingsXP2.Find(
                     pkBuilding->GetBuildingTypeHash());
                 if (pkBuildingXP2 && pkBuildingXP2->IsCanalWonder()) {
                     GameCore::DistrictTypes eCanalDistrict =
@@ -1018,16 +1020,18 @@ void Instance::RemoveWonderFromCities(
                     const auto* pkCanalDistrict = GameCore::Definitions::GetDistrictDefinitions().Find(
                         static_cast<std::uint32_t>(eCanalDistrict));
                     if (pkCanalDistrict) {
-                        for (int iDirection = 0; 6 > iDirection; ++iDirection) {
+                        for (int iDirection = 0; iDirection < 6; ++iDirection) {
                             auto* pkAdjacentPlot = pkMap->EditAdjacentPlot(
                                 kPlotLocation, static_cast<GameCore::DirectionTypes>(iDirection));
-                            if (!pkAdjacentPlot ||
-                                pkAdjacentPlot->GetCityAttributes().GetDistrictType() != eCanalDistrict ||
-                                pkAdjacentPlot->GetCityAttributes().IsDistrictComplete())
-                                continue;
-                            auto* pkDistrict = itrCity->EditDistricts().EditDistrictAt(pkAdjacentPlot->GetLocation());
-                            if (pkDistrict && !pkDistrict->IsComplete())
-                                itrCity->EditDistricts().RemoveDistrict(pkDistrict);
+                            if (pkAdjacentPlot && pkAdjacentPlot->GetCityAttributes().GetDistrictType() == eCanalDistrict &&
+                                !pkAdjacentPlot->GetCityAttributes().IsDistrictComplete()) {
+                                auto* pkDistrict = itrCity->EditDistricts().EditDistrictAt(pkAdjacentPlot->GetLocation());
+                                if (pkDistrict) {
+                                    if (!pkDistrict->IsComplete()) {
+                                        itrCity->EditDistricts().RemoveDistrict(pkDistrict);
+                                    }
+                                }
+                            }
                         }
                     }
                 }

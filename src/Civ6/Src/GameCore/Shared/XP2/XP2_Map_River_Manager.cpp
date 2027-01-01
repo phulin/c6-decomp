@@ -858,7 +858,7 @@ bool RiverDataModel::HasDistrictOnFloodplain(DistrictTypes eDistrict, NamedRiver
 
 // Linux XP2 RVA 0x2de5da0
 bool RiverDataModel::HasWonderOnFloodplain(BuildingTypes eBuilding, NamedRiverTypes eRiver,
-        bool, PlayerTypes eFilterByPlayer, PlayerTypes & eOwningPlayer) const {
+        bool bMustBeCompleted, PlayerTypes eFilterByPlayer, PlayerTypes & eOwningPlayer) const {
     const Instance * pkRiver = GetRiver(eRiver);
     if (pkRiver) {
         if (!pkRiver->IsFloodable()) return true;
@@ -1259,48 +1259,40 @@ int Manager::PopulatePossibleEvents(
     int & iClimateIncreasedWeight) {
     int iWeightAllocated = 0;
     int iGameTurn = GameCore::Context::Globals::GetGame()->GetCurrentGameTurn();
+    (void)iGameTurn;
+    (void)eRealism;
     const auto & pRandomEvents = GameCore::Definitions::GetRandomEventDefinitions();
     const auto * pkEvent = pRandomEvents.Find(static_cast<unsigned>(eEvent));
-    if (pkEvent) {
+    if (pkEvent != nullptr) {
         int iSeverity = pkEvent->GetSeverity();
-        auto & aRivers = EditRiverModel().m_aRivers;
-        auto itr = aRivers.begin();
-        const auto end = aRivers.end();
-        if (itr != end) {
-            for (; itr != end; ++itr) {
-                const auto * pkRiver = *itr;
-                if (pkRiver->IsFloodable()) {
-                    int iPreviousOccurrences = pkRiver->GetFloods(
-                        static_cast<GameCore::RandomEventSeverityTypes>(iSeverity));
-                    int iFirstTimeOccurrenceBoost =
-                        GameCore::Context::Globals::GetParameters()->
-                            RANDOM_EVENT_FIRST_TIME_OCCURRENCE_BOOST();
-                    GameCore::Game::PossibleEvent kNewEvent;
-                    kNewEvent.m_eRandomEvent = eEvent;
-                    kNewEvent.m_eRiver = pkRiver->m_eRiver;
-                    kNewEvent.m_eVolcano = GameCore::NamedVolcanoTypes(-1);
-                    kNewEvent.m_eNaturalWonderVolcano = GameCore::FeatureTypes(-1);
-                    kNewEvent.m_eSeverity =
-                        static_cast<GameCore::RandomEventSeverityTypes>(iSeverity);
-                    pkEventList->push_back(kNewEvent);
-                    int iWeight = (iPreviousOccurrences > 0 ? 100 :
-                                   iFirstTimeOccurrenceBoost + 100) * static_cast<int>(fOccurrences * 10.0f) / 100;
-                    int iThisClimateBoost = static_cast<int>(
-                        static_cast<float>(pkEvent->GetChanceIncreasePerDegree()) * static_cast<float>(iWeight) *
-                        GameCore::Game::Climate::Manager::Get().GetTemperatureChange());
-                    iThisClimateBoost /= 100;
-                    iWeight += iThisClimateBoost;
-                    GameCore::Game::PossibleEvent * pkMostRecentEvent = &pkEventList->back();
-                    const int iEventIndex = static_cast<int>(pkEventList->size()) - 1;
-                    pkWeightedList->push_back(iEventIndex, iWeight);
-                    iWeightAllocated += iWeight;
-                    iClimateIncreasedWeight += iThisClimateBoost;
-                }
+        for (const GameCore::Map::River::Instance * pkRiver : EditRiverModel().m_aRivers) {
+            if (pkRiver->IsFloodable()) {
+                int iPreviousOccurrences = pkRiver->GetFloods(static_cast<GameCore::RandomEventSeverityTypes>(iSeverity));
+                int iFirstTimeOccurrenceBoost = GameCore::Context::Globals::GetParameters()->RANDOM_EVENT_FIRST_TIME_OCCURRENCE_BOOST();
+                if (iPreviousOccurrences > 0) iFirstTimeOccurrenceBoost = 0;
+
+                GameCore::Game::PossibleEvent kNewEvent;
+                kNewEvent.m_eRandomEvent = eEvent;
+                kNewEvent.m_eRiver = pkRiver->m_eRiver;
+                kNewEvent.m_eVolcano = GameCore::NamedVolcanoTypes(-1);
+                kNewEvent.m_eNaturalWonderVolcano = GameCore::FeatureTypes(-1);
+                kNewEvent.m_eSeverity = static_cast<GameCore::RandomEventSeverityTypes>(iSeverity);
+                pkEventList->push_back(kNewEvent);
+
+                int iWeight = static_cast<int>(fOccurrences * 10.0f) * (100 + iFirstTimeOccurrenceBoost) / 100;
+                int iThisClimateBoost = static_cast<int>(static_cast<float>(iWeight) *
+                    static_cast<float>(pkEvent->GetChanceIncreasePerDegree()) * GameCore::Game::Climate::Manager::Get().GetTemperatureChange()) / 100;
+                iWeight += iThisClimateBoost;
+
+                GameCore::Game::PossibleEvent * pkMostRecentEvent = &pkEventList->back();
+                (void)pkMostRecentEvent;
+                pkWeightedList->push_back(static_cast<int>(pkEventList->size()) - 1, iWeight);
+
+                iWeightAllocated += iWeight;
+                iClimateIncreasedWeight += iThisClimateBoost;
             }
         }
     }
-    (void)eRealism;
-    (void)iGameTurn;
     return iWeightAllocated;
 }
 

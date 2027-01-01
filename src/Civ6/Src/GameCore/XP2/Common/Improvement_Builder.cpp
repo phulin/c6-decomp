@@ -790,10 +790,20 @@ bool Builder::CanHaveImprovement(const GameCore::Map::Plot::Instance* pkPlot,
 // Linux XP2 RVA 0x2a3b270
 bool Builder::CanBuildImprovement(GameCore::ImprovementTypes eImprovement, GameCore::PlayerTypes ePlayer,
                                   GameCore::UnitTypes eUnitType, bool bBuilderExistsOrBuildable) {
+#ifdef _MSC_VER
+    // The 2024 version only uses the player when its ID is in use.
+    const auto* pkPlayer = GameCore::Player::Manager::GetInstance().GetValidPlayer(ePlayer);
+#else
+    const auto* pkPlayer = &GameCore::Player::Manager::GetInstance().GetPlayer(ePlayer);
+#endif
     const auto& improvement = Definitions::GetImprovementDefinitions().Find(static_cast<unsigned int>(eImprovement));
-    const auto& player = GameCore::Player::Manager::GetInstance().GetPlayer(ePlayer);
+#ifdef _MSC_VER
+    if (pkPlayer) {
+        const auto& player = *pkPlayer;
+#else
     if (ePlayer != static_cast<GameCore::PlayerTypes>(-1)) {
         const auto& player = GameCore::Player::Manager::GetInstance().GetPlayer(ePlayer);
+#endif
         bool bFreePass = player.GetSpecialAllowedImprovement(eImprovement);
         if (!bFreePass) {
             for (const auto& city : player.GetCities().GetList()) {
@@ -807,11 +817,13 @@ bool Builder::CanBuildImprovement(GameCore::ImprovementTypes eImprovement, GameC
             const auto& config = Context::Globals::GetContext()->GetConfiguration();
             const auto civilizationType = config.GetPlayerConfiguration(static_cast<unsigned int>(ePlayer))
                                               .GetCivilizationTypeID();
-            const auto* civilization = Definitions::GetCivilizationDefinitions().Find(
+            const auto& kCivs = Definitions::GetCivilizationDefinitions();
+        const auto* civilization = kCivs.Find(
                 static_cast<unsigned int>(civilizationType));
             const auto leaderType = config.GetPlayerConfiguration(static_cast<unsigned int>(ePlayer))
                                         .GetLeaderTypeID();
-            const GameCore::Definition::LeaderReference leader = Definitions::GetLeaderDefinitions().Find(
+        const auto& kLeaders = Definitions::GetLeaderDefinitions();
+            const GameCore::Definition::LeaderReference leader = kLeaders.Find(
                 static_cast<unsigned int>(leaderType));
             if (!civilization) return false;
             if (!leader) return false;
@@ -826,9 +838,12 @@ bool Builder::CanBuildImprovement(GameCore::ImprovementTypes eImprovement, GameC
         const auto* unitInfo = row->GetUnitReference();
         if (!unitInfo) continue;
         const auto unitType = static_cast<GameCore::UnitTypes>(unitInfo->GetCollectionIndex());
-        if (eUnitType != static_cast<GameCore::UnitTypes>(-1)) return eUnitType == unitType;
-        if (player.GetUnits().CanEverTrain(unitType)) return true;
-        for (const auto& unit : player.GetUnits())
+        if (eUnitType != static_cast<GameCore::UnitTypes>(-1)) return unitType == eUnitType;
+#ifdef _MSC_VER
+        if (!pkPlayer) continue;
+#endif
+        if (pkPlayer->GetUnits().CanEverTrain(unitType)) return true;
+        for (const auto& unit : pkPlayer->GetUnits())
             if (unit.GetType() == unitType) return true;
     }
     return false;

@@ -733,31 +733,35 @@ GameCore::Unit::Placement::PLACEMENT_RESULT GameCore::Unit::Placement::IsValidLo
 const GameCore::Map::Plot::Instance* GameCore::Unit::Placement::FindAlternateLocation(
     const GameCore::Unit::Instance* unit, const GameCore::PlotCoord& center, int range,
     bool notOriginalHex, TerritoryCheckFunc check) {
-    auto* map = GameCore::Context::Globals::GetMap();
-    const auto& visibility =
-        GameCore::Context::Globals::GetPlayerVisibility(unit->GetOwner());
-    uint layer = unit->GetLocationLayer();
-    if (layer == UINT_MAX) {
-        layer = GameCore::Rules::Placement::GetInstance().GetDefaultMapLayer(unit->GetType());
+    const GameCore::Map::Instance* pMap = GameCore::Context::Globals::GetMap();
+    const GameCore::Map::Plot::Instance* pBestPlot = nullptr;
+    int iBestValue = INT_MAX;
+    const GameCore::Map::Player::Visibility::Instance& kVisibility = GameCore::Context::Globals::GetPlayerVisibility(unit->GetOwner());
+    uint uiLayerID = unit->GetLocationLayer();
+    if (uiLayerID == UINT_MAX) {
+        uiLayerID = GameCore::Rules::Placement::GetInstance().GetDefaultMapLayer(unit->GetType());
     }
-    const auto* initialPlot = map->GetPlot(center);
-    if (!initialPlot) return nullptr;
-    int favorAreaID = initialPlot->GetArea()->GetID();
-    if (unit->GetDomain() == GameCore::DomainTypes::DOMAIN_SEA && !initialPlot->IsWater()) {
-        const auto* waterPlot = map->GetPlot(map->GetTerrainBuilder().GetClosestWater(center,
-            GameCore::Map::Terrain::Builder::WaterSearchOptions::AnyWaterAnyDepthFavorOcean, -1));
-        if (waterPlot) favorAreaID = waterPlot->GetAreaID();
+
+    const GameCore::Map::Plot::Instance* pInitialPlot = pMap->GetPlot(center);
+    if (!pInitialPlot) return nullptr;
+
+    int favorAreaID = pInitialPlot->GetArea()->GetID();
+    if (unit->GetDomain() == GameCore::DomainTypes::DOMAIN_SEA && !pInitialPlot->IsWater()) {
+        GameCore::PlotCoord kClosestWater = pMap->GetTerrainBuilder().GetClosestWater(center,
+            GameCore::Map::Terrain::Builder::WaterSearchOptions::AnyWaterAnyDepthFavorOcean, -1);
+        const GameCore::Map::Plot::Instance* pkClosestWater = pMap->GetPlot(kClosestWater);
+        if (pkClosestWater) {
+            favorAreaID = pkClosestWater->GetAreaID();
+        }
     }
-    const GameCore::Map::Plot::Instance* bestPlot = nullptr;
-    int bestValue = INT_MAX;
-    for (int dx = -range; dx <= range; ++dx) {
-        for (int dy = -range; dy <= range; ++dy) {
-            const auto* plot = map->GetPlotFromDeltaWithRangeCheck(center, dx, dy, range);
-            if (plot && (!notOriginalHex || dx != 0 || dy != 0)) {
-                if (IsValidLocation(unit, plot->GetLocation(), VALIDATE_NO_DEFENSIBLE_DISTRICTS, nullptr,
-                                    INT_MAX, check) != INVALID_LOCATION) {
-                    if (visibility.IsRevealed(plot->GetLocation())) {
-                        const auto& plotUnits = map->GetUnits().GetUnits(plot->GetLocation(), layer);
+
+    for (int iDX = -range; iDX <= range; ++iDX) {
+        for (int iDY = -range; iDY <= range; ++iDY) {
+            const GameCore::Map::Plot::Instance* pLoopPlot = pMap->GetPlotFromDeltaWithRangeCheck(center, iDX, iDY, range);
+            if (pLoopPlot != nullptr && (!notOriginalHex || (iDX != 0 || iDY != 0))) {
+                if (IsValidLocation(unit, pLoopPlot->GetLocation(), VALIDATE_NO_DEFENSIBLE_DISTRICTS, nullptr, INT_MAX, check) != INVALID_LOCATION) {
+                    if (kVisibility.IsRevealed(pLoopPlot->GetLocation())) {
+                        const auto& plotUnits = pMap->GetUnits().GetUnits(pLoopPlot->GetLocation(), uiLayerID);
                         bool bIsValid = true;
                         for (const auto& plotUnitId : plotUnits) {
                             if (plotUnitId.GetOwner() != unit->GetOwner() ||
@@ -768,11 +772,14 @@ const GameCore::Map::Plot::Instance* GameCore::Unit::Placement::FindAlternateLoc
                             }
                         }
                         if (bIsValid) {
-                            int value = map->GetPlotDistance(center, plot->GetLocation());
-                            if (plot->GetArea()->GetID() != favorAreaID) value *= 3;
-                            if (value < bestValue) {
-                                bestValue = value;
-                                bestPlot = plot;
+                            int iValue = pMap->GetPlotDistance(center, pLoopPlot->GetLocation());
+                            const GameCore::Map::Plot::Instance* pTargetPlot = pLoopPlot;
+                            if (pTargetPlot->GetArea()->GetID() != favorAreaID) {
+                                iValue *= 3;
+                            }
+                            if (iValue < iBestValue) {
+                                iBestValue = iValue;
+                                pBestPlot = pLoopPlot;
                             }
                         }
                     }
@@ -780,7 +787,7 @@ const GameCore::Map::Plot::Instance* GameCore::Unit::Placement::FindAlternateLoc
             }
         }
     }
-    return bestPlot;
+    return pBestPlot;
 }
 
 // Linux XP2 RVA 0x2c43290

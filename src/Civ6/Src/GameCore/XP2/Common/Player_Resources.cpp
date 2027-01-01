@@ -1725,37 +1725,38 @@ void Resources::GetResourceStockpileCaps(::Types::Vector<int, ::Types::LinearAll
 
 // Linux XP2 RVA 0x2b6c980
 void Resources::RevealResourceOnVisibleTiles(ResourceTypes resource) {
-    GameCore::Map::Instance * const pkMap = GameCore::Context::Globals::EditMap();
+    GameCore::Map::Instance * pkMap = GameCore::Context::Globals::EditMap();
+    GameCore::Map::Player::Visibility::Manager & kPlayerVisibility = pkMap->GetPlayerVisibility();
     GameCore::Map::Resource::Builder & kResourceBuilder = pkMap->GetResourceBuilder();
-    const GameCore::PlayerTypes player = m_pPlayer->GetID();
-    const GameCore::Map::Player::Visibility::Instance & playerVis =
-        GameCore::Context::Globals::GetPlayerVisibility(player);
+
+    const GameCore::Map::Player::Visibility::Instance & playerVis = GameCore::Context::Globals::GetPlayerVisibility(m_pPlayer->GetID());
     const auto & kResources = GameCore::Definitions::GetResourceDefinitions();
-    const int iNumPlots = pkMap->GetPlotCount();
+    (void)kResources;
+    int iNumPlots = pkMap->GetPlotCount();
     for (int iI = 0; iI < iNumPlots; ++iI) {
-        const GameCore::Map::Plot::Instance * const pkPlot =
-            GameCore::Context::Globals::GetMap()->GetPlotUnchecked(iI);
-        const GameCore::ResourceTypes plotResource = pkPlot->GetResourceType();
+        const GameCore::Map::Plot::Instance * pkPlot = GameCore::Context::Globals::GetMap()->GetPlotUnchecked(iI);
+        GameCore::ResourceTypes plotResource = pkPlot->GetResourceType();
         if (plotResource != ResourceTypes(-1) && plotResource == resource) {
             kResourceBuilder.UpdateRevealedAt(pkPlot, m_pPlayer->GetID());
-            const GameCore::RevealedState eVisState = playerVis.GetRevealedState(iI);
+            GameCore::RevealedState eVisState = playerVis.GetRevealedState(iI);
             if (static_cast<int>(eVisState) != 0) {
-                pkMap->GetPlayerVisibility().RefreshVisibility(m_pPlayer->GetID(), iI, eVisState,
+                kPlayerVisibility.RefreshVisibility(m_pPlayer->GetID(), iI, eVisState,
                     GameCore::Map::Player::Visibility::VISIBILITY_MASK_RESOURCES);
-                if (GetResourceExtractableAt(pkPlot) == resource)
+                if (GetResourceExtractableAt(pkPlot) == resource) {
                     ChangeResourceAmount(resource, ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, pkPlot->GetResourceCount());
+                }
 
-                GameCore::Game::Instance * const pkGame = GameCore::Context::Globals::GetGame();
-                auto& kGameSignals = pkGame->GetSignals();
+                GameCore::Game::Instance * pkGame = GameCore::Context::Globals::GetGame();
+                GameCore::Game::Signals & kGameSignals = pkGame->GetSignals();
                 kGameSignals.OnPlayerResourcesPlotVisibilityChanged.Dispatch(m_pPlayer.edit(), resource, pkPlot);
+
                 if (m_pPlayer->GetID() == pkPlot->GetOwner()) {
-                    const auto * const resourceInfo = GameCore::Definitions::GetResourceDefinitions().At(static_cast<uint>(resource));
-                    if (resourceInfo) {
+                    const auto * const pkResourceInfo = GameCore::Definitions::GetResourceDefinitions().At(static_cast<uint>(resource));
+                    if (pkResourceInfo != nullptr) {
                         Localization::String szMessage = Localization::Lookup("LOC_NOTIFICATION_DISCOVER_RESOURCE_MESSAGE");
                         Localization::String szSummary = Localization::Lookup("LOC_NOTIFICATION_DISCOVER_RESOURCE_SUMMARY");
-                        szSummary.PushArgument(resourceInfo->GetName());
-                        GameCore::Reporting::Notification::Send(m_pPlayer->GetID(),
-                            0x36460f2d, pkPlot->GetLocation(), szMessage, szSummary);
+                        szSummary.PushArgument(pkResourceInfo->GetName());
+                        GameCore::Reporting::Notification::Send(m_pPlayer->GetID(), 0x36460f2d, pkPlot->GetLocation(), szMessage, szSummary);
                     }
                 }
             }

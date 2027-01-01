@@ -2390,11 +2390,12 @@ int Manager::GetNextStormPlot(GameCore::Game::PossibleEvent & kEvent,
     int iStormLatitude = pkMap->GetPlotLatitude(pkPlot->GetX(), pkPlot->GetY());
     const auto & pWinds = GameCore::Definitions::GetPrevailingWindDefinitions();
     for (auto * const & kWind : pWinds) {
+        const GameCore::DirectionTypes eDirection = GameCore::Definition::Utility::NameToDirectionType(
+            GameCore::Utilities::MakeHash(kWind->GetDirectionType()));
         if (kWind->GetMinimumLatitude() <= iStormLatitude &&
             kWind->GetMaximumLatitude() >= iStormLatitude) {
             const GameCore::Map::Plot::Instance * pkMoveTo =
-                pkMap->GetAdjacentPlot(pkPlot->GetLocation(), GameCore::Definition::Utility::NameToDirectionType(
-            GameCore::Utilities::MakeHash(kWind->GetDirectionType())));
+                pkMap->GetAdjacentPlot(pkPlot->GetLocation(), eDirection);
             if (pkMoveTo != nullptr) {
                 kPotentialMovePlots.push_back(pkMoveTo->GetIndex(), kWind->GetWeight());
             }

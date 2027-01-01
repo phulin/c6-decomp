@@ -167,7 +167,7 @@ Manager::~Manager() { Uninitialize(); }
 
 // Linux XP2 RVA 0x2d4d260
 bool Manager::LoadState(const ::Types::IOPath* path, bool allowRedirection,
-                        bool /*errorOnFail*/) {
+                        bool errorOnFail) {
     bool bLoaded = false;
     if (path && *path) {
         UnloadState(path);

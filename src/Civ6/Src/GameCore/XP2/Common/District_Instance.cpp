@@ -1277,97 +1277,101 @@ GameCore::FixedPoint Instance::GetBaseDefenseStrengthModifiers(GameCore::Combat:
     FixedPoint xStrength(0);
     FixedPoint xBaseStrength = GetBaseDefenseStrength();
     const auto * const pkDefinition = GetDefinition();
-    if (!pkDefinition || !pkDefinition->GetHitPoints().IsValid() || 0 >= pkDefinition->GetHitPoints().Get())
-        return xStrength;
+    if (pkDefinition) {
+        if (pkDefinition->GetHitPoints().IsValid() && pkDefinition->GetHitPoints().Get() > 0) {
 
-    auto * pkUnit = GameCore::Combat::Manager::GetBestDefender(GetLocation(), PlayerTypes::NO_PLAYER,
-        PlayerTypes::NO_PLAYER, nullptr, 0x10);
-    if (pkUnit && !bIgnoreDefensiveUnit) {
-        FixedPoint xUnitStrength(pkUnit->GetCombat(false));
-        xUnitStrength -= Rules::Combat::Get().GetStrengthReductionForDamage(
-            pkUnit->GetDamage() * 100 / Context::Globals::GetParameters()->COMBAT_MAX_HIT_POINTS(),
-            pkUnit->GetCombatModifiers().GetStrengthReductionForDamageModifier(), -1, nullptr);
-        if (xUnitStrength > xBaseStrength) {
-            xStrength = xUnitStrength - xBaseStrength;
-            if (pkResults && xStrength.Round() > 0) {
-                Localization::String szString = Localization::Lookup("LOC_COMBAT_PREVIEW_DISTRICT_GARRISONED_UNIT_BONUS");
-                szString << xStrength.Round();
-                szString << Localization::Lookup(pkUnit->GetName());
-                pkResults->AddPreviewText(::GameCore::Combat::MEMBER_DEFENDER,
-                    ::GameCore::Combat::Member::PreviewTextType(6), szString);
-            }
-        }
-    }
-
-    if (HasWalls()) {
-        const auto & kBuildingDefinitions = Definitions::GetBuildingDefinitions();
-        int iStrMod = 0;
-        for (int iI = 0; iI < static_cast<int>(kBuildingDefinitions.GetCount()); ++iI) {
-            const auto eBuilding = static_cast<BuildingTypes>(iI);
-            if (GetCity()->GetBuildings().HasBuilding(eBuilding))
-                iStrMod += kBuildingDefinitions.At(uint(eBuilding))->GetOuterDefenseStrength();
-        }
-        if (iStrMod > 0) {
-            int iOuterDefenseStrengthModifier = GetCity()->GetCombat().GetOuterDefenseStrengthModifier();
-            xStrength += FixedPoint(iStrMod + iOuterDefenseStrengthModifier);
-            if (pkResults) {
-                Localization::String szString = Localization::Lookup("LOC_COMBAT_PREVIEW_DISTRICT_WALLS_BONUS");
-                szString << iStrMod;
-                pkResults->AddPreviewText(::GameCore::Combat::MEMBER_DEFENDER,
-                    ::GameCore::Combat::Member::PreviewTextType(6), szString);
-                if (iOuterDefenseStrengthModifier > 0) {
-                    Localization::String szEnhancedWalls = Localization::Lookup("LOC_COMBAT_PREVIEW_DISTRICT_ENHANCED_WALLS_BONUS");
-                    szEnhancedWalls << iOuterDefenseStrengthModifier;
-                    pkResults->AddPreviewText(::GameCore::Combat::MEMBER_DEFENDER,
-                        ::GameCore::Combat::Member::PreviewTextType(6), szEnhancedWalls);
+            auto * pkUnit = GameCore::Combat::Manager::GetBestDefender(GetLocation(), PlayerTypes::NO_PLAYER,
+                PlayerTypes::NO_PLAYER, nullptr, 0x10);
+            if (pkUnit && !bIgnoreDefensiveUnit) {
+                FixedPoint xUnitStrength(pkUnit->GetCombat(false));
+                xUnitStrength -= Rules::Combat::Get().GetStrengthReductionForDamage(
+                    pkUnit->GetDamage() * 100 / Context::Globals::GetParameters()->COMBAT_MAX_HIT_POINTS(),
+                    pkUnit->GetCombatModifiers().GetStrengthReductionForDamageModifier(), -1, nullptr);
+                if (xUnitStrength > xBaseStrength) {
+                    xStrength = xUnitStrength - xBaseStrength;
+                    if (pkResults && xStrength.Round() > 0) {
+                        Localization::String szString = Localization::Lookup("LOC_COMBAT_PREVIEW_DISTRICT_GARRISONED_UNIT_BONUS");
+                        szString << xStrength.Round();
+                        szString << Localization::Lookup(pkUnit->GetName());
+                        pkResults->AddPreviewText(::GameCore::Combat::MEMBER_DEFENDER,
+                            ::GameCore::Combat::Member::PreviewTextType(6), szString);
+                    }
                 }
             }
-        }
-    }
 
-    FixedPoint xBonusFromDistricts(0);
-    int iBonusFromDistricts = 0;
-    const auto & kPlayerDistricts = Context::Globals::GetPlayer(GetOwner()).GetDistricts();
-    const auto & kCityDistricts = GetCity()->GetDistricts();
-    for (auto it = kCityDistricts.Begin(); it != kCityDistricts.End(); ++it) {
-        auto * pkDistrict = kPlayerDistricts.Find(*it);
-        if (!pkDistrict || !pkDistrict->IsComplete() || pkDistrict->IsPillaged()) continue;
-        const auto * pkDistrictDefinition = Definitions::GetDistrictDefinitions().Find(pkDistrict->GetTypeHash());
-        iBonusFromDistricts += pkDistrictDefinition->GetCityStrengthModifier();
-    }
-    if (iBonusFromDistricts > 0) {
-        xStrength += FixedPoint(iBonusFromDistricts);
-        if (pkResults) {
-            Localization::String szString = Localization::Lookup("LOC_COMBAT_PREVIEW_DISTRICT_STRENGTH_BONUS");
-            szString << iBonusFromDistricts;
-            pkResults->AddPreviewText(::GameCore::Combat::MEMBER_DEFENDER,
-                ::GameCore::Combat::Member::PreviewTextType(6), szString);
-        }
-    }
+            if (HasWalls()) {
+                int iStrengthFromWalls = 0;
+                const auto & kBuildingDefinitions = Definitions::GetBuildingDefinitions();
+                for (int iI = 0; iI < static_cast<int>(kBuildingDefinitions.GetCount()); ++iI) {
+                    const auto eBuilding = static_cast<BuildingTypes>(iI);
+                    if (GetCity()->GetBuildings().HasBuilding(eBuilding))
+                        iStrengthFromWalls += kBuildingDefinitions.At(uint(eBuilding))->GetOuterDefenseStrength();
+                }
+                if (iStrengthFromWalls > 0) {
+                    int iOuterDefenseStrengthModifier = GetCity()->GetCombat().GetOuterDefenseStrengthModifier();
+                    xStrength += FixedPoint(iStrengthFromWalls + iOuterDefenseStrengthModifier);
+                    if (pkResults) {
+                        Localization::String szString = Localization::Lookup("LOC_COMBAT_PREVIEW_DISTRICT_WALLS_BONUS");
+                        szString << iStrengthFromWalls;
+                        pkResults->AddPreviewText(::GameCore::Combat::MEMBER_DEFENDER,
+                            ::GameCore::Combat::Member::PreviewTextType(6), szString);
+                        if (iOuterDefenseStrengthModifier > 0) {
+                            Localization::String szEnhancedWalls = Localization::Lookup("LOC_COMBAT_PREVIEW_DISTRICT_ENHANCED_WALLS_BONUS");
+                            szEnhancedWalls << iOuterDefenseStrengthModifier;
+                            pkResults->AddPreviewText(::GameCore::Combat::MEMBER_DEFENDER,
+                                ::GameCore::Combat::Member::PreviewTextType(6), szEnhancedWalls);
+                        }
+                    }
+                }
+            }
 
-    const auto & kPlayerInfluence = Context::Globals::GetPlayer(GetOwner()).GetInfluence();
-    if (kPlayerInfluence.CanReceiveInfluence()) {
-        int iHighestEnvoyCount = kPlayerInfluence.GetMostTokensReceived();
-        if (iHighestEnvoyCount > 0) {
-            FixedPoint xStrFromInfluence = FixedPoint(iHighestEnvoyCount) *
-                FixedPoint(Context::Globals::GetParameters()->COMBAT_STRENGTH_FROM_ENVOYS());
-            xStrength += xStrFromInfluence;
-            if (pkResults && xStrFromInfluence > FixedPoint(0)) {
-                Localization::String szString = Localization::Lookup("LOC_COMBAT_PREVIEW_ENVOY_STRENGTH_BONUS");
-                szString << xStrFromInfluence.AsInt();
+            FixedPoint xBonusFromDistricts(0);
+            int iStrMod = 0;
+            const auto & kDistricts = Definitions::GetDistrictDefinitions();
+            const auto & kPlayerDistricts = Context::Globals::GetPlayer(GetOwner()).GetDistricts();
+            const auto & kCityDistricts = GetCity()->GetDistricts();
+            for (auto it = kCityDistricts.Begin(); it != kCityDistricts.End(); ++it) {
+                auto * pkDistrict = kPlayerDistricts.Find(*it);
+                if (pkDistrict && pkDistrict->IsComplete() && !pkDistrict->IsPillaged()) {
+                    const auto distRef = kDistricts.Find(pkDistrict->GetTypeHash());
+                    iStrMod += distRef->GetCityStrengthModifier();
+                }
+            }
+            if (iStrMod > 0) {
+                xStrength += FixedPoint(iStrMod);
+                if (pkResults) {
+                    Localization::String szString = Localization::Lookup("LOC_COMBAT_PREVIEW_DISTRICT_STRENGTH_BONUS");
+                    szString << iStrMod;
+                    pkResults->AddPreviewText(::GameCore::Combat::MEMBER_DEFENDER,
+                        ::GameCore::Combat::Member::PreviewTextType(6), szString);
+                }
+            }
+
+            const auto & kPlayerInfluence = Context::Globals::GetPlayer(GetOwner()).GetInfluence();
+            if (kPlayerInfluence.CanReceiveInfluence()) {
+                int iHighestEnvoyCount = kPlayerInfluence.GetMostTokensReceived();
+                if (iHighestEnvoyCount > 0) {
+                    FixedPoint xStrFromInfluence = FixedPoint(iHighestEnvoyCount) *
+                        FixedPoint(Context::Globals::GetParameters()->COMBAT_STRENGTH_FROM_ENVOYS());
+                    xStrength += xStrFromInfluence;
+                    if (pkResults && xStrFromInfluence > FixedPoint(0)) {
+                        Localization::String szString = Localization::Lookup("LOC_COMBAT_PREVIEW_ENVOY_STRENGTH_BONUS");
+                        szString << xStrFromInfluence.AsInt();
+                        pkResults->AddPreviewText(::GameCore::Combat::MEMBER_DEFENDER,
+                            ::GameCore::Combat::Member::PreviewTextType(6), szString);
+                    }
+                }
+            }
+
+            FixedPoint xDistrictBonus(GetCity()->GetCombat().GetInnerDefenseStrengthModifier());
+            xStrength += xDistrictBonus;
+            if (pkResults && xDistrictBonus.AsInt() > 0) {
+                Localization::String szString = Localization::Lookup("LOC_COMBAT_PREVIEW_DISTRICT_PALACE_BONUS");
+                szString << xDistrictBonus.AsInt();
                 pkResults->AddPreviewText(::GameCore::Combat::MEMBER_DEFENDER,
                     ::GameCore::Combat::Member::PreviewTextType(6), szString);
             }
         }
-    }
-
-    const FixedPoint xInnerDefenseStrengthModifier(GetCity()->GetCombat().GetInnerDefenseStrengthModifier());
-    xStrength += xInnerDefenseStrengthModifier;
-    if (pkResults && xInnerDefenseStrengthModifier.AsInt() > 0) {
-        Localization::String szString = Localization::Lookup("LOC_COMBAT_PREVIEW_DISTRICT_PALACE_BONUS");
-        szString << xInnerDefenseStrengthModifier.AsInt();
-        pkResults->AddPreviewText(::GameCore::Combat::MEMBER_DEFENDER,
-            ::GameCore::Combat::Member::PreviewTextType(6), szString);
     }
     return xStrength;
 }

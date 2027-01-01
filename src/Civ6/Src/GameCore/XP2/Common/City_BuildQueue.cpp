@@ -4484,37 +4484,49 @@ bool BuildQueue::OnNewFrontBuilding() {
 
 // Linux XP2 RVA 0x285b190
 bool BuildQueue::OnNewFrontDistrict() {
-    BuildQueueNode& kNode = *GetQueue().Front();
-    const auto eDirective = kNode.eDirective;
-    const auto eDistrict = kNode.GetDistrictType();
     bool bResult = false;
-    const auto* pDistrictInfo = Definitions::GetDistrictDefinitions().At(uint(eDistrict));
+    BuildQueueNode& kNode = *GetQueue().Front();
+    const DistrictTypes eDistrict = kNode.GetDistrictType();
+    const int eChangedEventObjectType = static_cast<int>(eDistrict);
+    const int eChangedEventOptionType = -1;
+    const uint eChangedEventDirective = static_cast<uint>(kNode.eDirective);
+
+    const auto* pDistrictInfo = Definitions::GetDistrictDefinitions().At(static_cast<uint>(eDistrict));
     if (pDistrictInfo) {
-        if (pDistrictInfo->IsRequiresPlacement() && !kNode.GetLocation().IsValid() && HasBeenPlaced(eDistrict)) {
-            kNode.SetLocation(Map::GetInstance().GetPlotXY(GetConstructionPlot(eDistrict)));
+        if (pDistrictInfo->IsRequiresPlacement() && !kNode.GetLocation().IsValid()) {
+            if (HasBeenPlaced(eDistrict)) {
+                kNode.SetLocation(Map::GetInstance().GetPlotXY(GetConstructionPlot(eDistrict)));
+            }
         }
 
         Requirements::Results kResults;
         if (!CanZone(eDistrict, kNode.GetLocation(), kResults, false, false, false)) {
             JustPopFront();
+            bResult = false;
         } else {
-            const auto* pkMap = Context::Globals::GetMap();
-            (void)pkMap->GetImprovementBuilder();
+            const Map::Instance* pkMap = Context::Globals::GetMap();
+            const auto& kImprovementBuilder = pkMap->GetImprovementBuilder();
+            (void)kImprovementBuilder;
             const auto& kTerrainBuilder = pkMap->GetTerrainBuilder();
             const Map::Plot::Instance* pkDistrictPlot = nullptr;
             if (kNode.GetLocation().IsValid()) {
                 pkDistrictPlot = pkMap->GetPlot(kNode.GetLocation());
-                (void)kTerrainBuilder.CanCityRemoveFeature(pkDistrictPlot, GetCity(), false);
-                (void)Map::Resource::Manager::CanCityAutoHarvestResource(pkDistrictPlot, GetCity(), false);
-                // CanZone validated the placement or matched the existing district.
-                (void)GetValidFeatureForDistrict(eDistrict, pkDistrictPlot->GetFeatureType());
+                const bool canAutomaticallyRemoveFeature = kTerrainBuilder.CanCityRemoveFeature(pkDistrictPlot, GetCity(), false);
+                const bool canAutomaticallyHarvestResource = Map::Resource::Manager::CanCityAutoHarvestResource(pkDistrictPlot, GetCity(), false);
+                const bool modifiedValidFeature = GetValidFeatureForDistrict(eDistrict, pkDistrictPlot->GetFeatureType());
+                (void)canAutomaticallyRemoveFeature;
+                (void)canAutomaticallyHarvestResource;
+                (void)modifiedValidFeature;
             }
-            if (pkDistrictPlot) bResult = PreCreateDistrict(*pDistrictInfo, pkDistrictPlot->GetLocation());
+
+            if (pkDistrictPlot != nullptr) {
+                bResult = PreCreateDistrict(*pDistrictInfo, pkDistrictPlot->GetLocation());
+            }
         }
     }
 
-    Reporting::Event::Send(0x2842ce14, GetCity().GetComponentID(),
-        int(eDirective), int(eDistrict), -1);
+    Reporting::Event::Send(0x2842ce14, GetCity().GetComponentID(), static_cast<int>(eChangedEventDirective),
+        eChangedEventObjectType, eChangedEventOptionType);
     return bResult;
 }
 

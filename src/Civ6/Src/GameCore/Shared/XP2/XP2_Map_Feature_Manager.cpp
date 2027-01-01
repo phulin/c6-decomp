@@ -2283,16 +2283,19 @@ void Manager::SendNaturalWonderNotification(GameCore::FeatureTypes eFeature,
 GameCore::Map::Feature::PlotIndexVector Manager::GetAffectedNaturalWonderPlots(
     GameCore::FeatureTypes eFeature) {
     GameCore::Map::Feature::PlotIndexVector aReturnValue;
-    const auto & iPlots = GetNaturalWonderVolcanoLocation(eFeature);
-    const int iSize = static_cast<int>(iPlots.size());
+    const GameCore::Map::Feature::PlotIndexVector & iPlots = GetNaturalWonderVolcanoLocation(eFeature);
     const GameCore::Map::Instance & kMap = GameCore::Map::GetInstance();
+    int iSize = static_cast<int>(iPlots.size());
     for (int iI = 0; iI < iSize; ++iI) {
+        GameCore::PlotCoord kLocation = kMap.GetPlotXY(iPlots[iI]);
         for (int iJ = 0; iJ < 6; ++iJ) {
             const GameCore::Map::Plot::Instance * pAdjacentPlot =
-                kMap.GetAdjacentPlot(kMap.GetPlotXY(iPlots[iI]), static_cast<GameCore::DirectionTypes>(iI));
-            if (pAdjacentPlot && !pAdjacentPlot->IsImpassable() &&
-                pAdjacentPlot->GetFeatureType() != static_cast<GameCore::FeatureTypes>(-1))
-                aReturnValue.push_back(pAdjacentPlot->GetIndex());
+                kMap.GetAdjacentPlot(kLocation, static_cast<GameCore::DirectionTypes>(iI));
+            if (pAdjacentPlot && !pAdjacentPlot->IsImpassable()) {
+                GameCore::FeatureTypes eFeature = pAdjacentPlot->GetFeatureType();
+                if (eFeature != static_cast<GameCore::FeatureTypes>(-1))
+                    aReturnValue.push_back(pAdjacentPlot->GetIndex());
+            }
         }
     }
     return aReturnValue;

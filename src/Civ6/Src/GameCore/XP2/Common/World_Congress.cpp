@@ -1478,23 +1478,23 @@ void Manager::FindDiscussionOptions(PlayerTypes sendingPlayer, PlayerTypes targe
 // Linux XP2 RVA 0x2c4c2c0
 void Manager::FindDiscussionInjections() {
     Discussion newDiscussion(PlayerTypes::NO_PLAYER, PlayerTypes::NO_PLAYER);
+    Random::RandomNumberDelegate fcn = fastdelegate::MakeDelegate(Context::Globals::GetGame(), &Game::Instance::GetRandNum);
     Utilities::WeightedVector<DiscussionTypes, 1> wvDiscussions;
-    for (auto it_ = Definitions::GetDiscussionDefinitions().begin(), e_ = Definitions::GetDiscussionDefinitions().end(); it_ != e_; ++it_) {
-        const auto& kDiscussion = *it_;
-        if (!kDiscussion->GetEmergencyType()) continue;
-        const Emergency::Instance* pEmergency = Emergency::Manager::Get().GetEmergency(
-            PlayerTypes::NO_PLAYER, Types::GetIndex(static_cast<EmergencyTypes>(kDiscussion->GetEmergencyTypeHash())));
-        if (pEmergency && pEmergency->GetTarget() == PlayerTypes::NO_PLAYER && pEmergency->iEndingTurn == -1) {
-            wvDiscussions.push_back(static_cast<DiscussionTypes>(kDiscussion->GetDiscussionTypeHash()), 1);
-            newDiscussion.vPossibleDiscussions.push_back(
-                static_cast<DiscussionTypes>(kDiscussion->GetDiscussionTypeHash()));
+    for (const auto& kDiscussion : Definitions::GetDiscussionDefinitions()) {
+        if (kDiscussion->GetEmergencyType()) {
+            const Emergency::Instance* pEmergency = Emergency::Manager::Get().GetEmergency(
+                PlayerTypes::NO_PLAYER, Types::GetIndex(static_cast<EmergencyTypes>(kDiscussion->GetEmergencyTypeHash())));
+            if (pEmergency && pEmergency->GetTarget() == PlayerTypes::NO_PLAYER && pEmergency->iEndingTurn == -1) {
+                wvDiscussions.push_back(static_cast<DiscussionTypes>(kDiscussion->GetDiscussionTypeHash()), 1);
+                newDiscussion.vPossibleDiscussions.push_back(
+                    static_cast<DiscussionTypes>(kDiscussion->GetDiscussionTypeHash()));
+            }
         }
     }
+
     if (newDiscussion.vPossibleDiscussions.size() != 0) {
-        auto random = fastdelegate::MakeDelegate(
-            Context::Globals::GetGame(), &Game::Instance::GetRandNum);
-        const auto chosen = wvDiscussions.RemoveAtRandom(&random, "World Congress Resolutions");
-        newDiscussion.eDiscussionPoint = chosen;
+        const DiscussionTypes eDiscussion = wvDiscussions.RemoveAtRandom(&fcn, "World Congress Resolutions");
+        newDiscussion.eDiscussionPoint = eDiscussion;
         m_Discussions.edit().push_back(newDiscussion);
     }
 }

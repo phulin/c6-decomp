@@ -989,55 +989,64 @@ bool Manager::AddOutgoingVisibilityBlocker(GameCore::PlayerTypes eFromPlayer,
 // Linux XP2 RVA 0x2bc4ae0
 bool Manager::RemoveOutgoingVisibilityBlocker(GameCore::PlayerTypes eFromPlayer,
                                               GameCore::PlayerTypes eToPlayer) {
-    if (!IsValid(eToPlayer) || !IsValid(eFromPlayer)) return false;
-    Instance & kToVisibility = EditVisibility(eToPlayer);
-    Instance & kFromVisibility = EditVisibility(eFromPlayer);
-    if (!kFromVisibility.RemoveOutgoingVisibilityBlocker(eToPlayer) ||
-        !kFromVisibility.HasOutgoingVisibilityTo(eToPlayer)) return false;
-    const GameCore::Player::ComponentID kNoOperator;
-    const auto & kMap = GameCore::Map::GetInstance();
-    const int iPlotCount = kMap.GetPlotCount();
-    for (int iPlotIndex = 0; iPlotIndex < iPlotCount; ++iPlotIndex) {
-        bool bRevealedChanged = false;
-        const bool bOldRevealed =
-            kToVisibility.GetRevealedState(iPlotIndex) != GameCore::RevealedState::NOT_REVEALED;
-        if (!bOldRevealed) {
-            const auto eFromRevealed = kFromVisibility.GetRevealedState(iPlotIndex);
-            if (eFromRevealed != GameCore::RevealedState::NOT_REVEALED) {
-                kToVisibility.SetGroupRevealed(COMBINED, iPlotIndex, true);
-                bRevealedChanged = true;
-            }
-        }
-        const int iFromCount = kFromVisibility.GetGroupVisibilityCount(EXPLICIT, iPlotIndex);
-        int iCurrentCount = kToVisibility.GetGroupVisibilityCount(COMBINED, iPlotIndex);
-        const bool bOldVisible = iCurrentCount > 0;
-        if (iFromCount > 0) {
-            iCurrentCount += iFromCount;
-            kToVisibility.SetGroupVisibilityCount(COMBINED, iPlotIndex, iCurrentCount);
-        }
-        if (bRevealedChanged) {
-            auto * plot = GameCore::Map::EditInstance().EditPlotUnchecked(iPlotIndex);
-            GameCore::Context::Globals::EditMap()->GetResourceBuilder().UpdateRevealedAt(plot, eToPlayer);
-        }
-        if ((iCurrentCount > 0) != bOldVisible) {
-            if (!AreVisibilityUpdateMessagesDisabled() &&
-                GameCore::Context::Globals::GetLocalObserver() == eToPlayer) {
-                PropagateVisibilityChanges(eToPlayer, iPlotIndex,
-                    GameCore::RevealedState::REVEALED_VISIBLE, VISIBILITY_MASK_ALL,
-                    !bOldRevealed, -1, 0, kNoOperator);
-            }
-            ViewPlotContents(eToPlayer, iPlotIndex, -1, !bOldRevealed,
-                GameCore::RevealedState::REVEALED_VISIBLE, kNoOperator);
-        } else if (!bRevealedChanged || bOldRevealed || iCurrentCount != 0) continue;
-        const auto eRevealedState = kToVisibility.GetRevealedState(iPlotIndex);
-        if (!AreVisibilityUpdateMessagesDisabled() &&
-            GameCore::Context::Globals::GetLocalObserver() == eToPlayer) {
-            PropagateVisibilityChanges(eToPlayer, iPlotIndex,
-                eRevealedState, VISIBILITY_MASK_ALL, false, -1, 0, kNoOperator);
-        }
-        ViewPlotContents(eToPlayer, iPlotIndex, -1, !bOldRevealed, eRevealedState, kNoOperator);
+    if (IsValid(eToPlayer) && IsValid(eFromPlayer)) {
+        Instance & kToPlayerVisibility = EditVisibility(eToPlayer);
+        Instance & kFromPlayerVisibility = EditVisibility(eFromPlayer);
 
+        if (kFromPlayerVisibility.RemoveOutgoingVisibilityBlocker(eToPlayer) && kFromPlayerVisibility.HasOutgoingVisibilityTo(eToPlayer)) {
+            int iSourceCenter = -1;
+            int iSightRange = 0;
+            GameCore::Player::ComponentID kOperator;
+
+            const GameCore::Map::Instance & kMap = GameCore::Map::GetInstance();
+            int iPlotCount = kMap.GetPlotCount();
+            for (int iPlotIndex = 0; iPlotIndex < iPlotCount; ++iPlotIndex) {
+                bool bRevealedChanged = false;
+                bool bOldRevealed = kToPlayerVisibility.GetRevealedState(iPlotIndex) != GameCore::RevealedState::NOT_REVEALED;
+
+                if (!bOldRevealed) {
+                    const GameCore::RevealedState eFromRevealed = kFromPlayerVisibility.GetRevealedState(iPlotIndex);
+                    if (eFromRevealed != GameCore::RevealedState::NOT_REVEALED) {
+                        kToPlayerVisibility.SetGroupRevealed(COMBINED, iPlotIndex, true);
+                        bRevealedChanged = true;
+                    }
+                }
+
+                int iFromVisCount = kFromPlayerVisibility.GetGroupVisibilityCount(EXPLICIT, iPlotIndex);
+                int iCurrentVisibilityCount = kToPlayerVisibility.GetGroupVisibilityCount(COMBINED, iPlotIndex);
+                bool bOldVisible = iCurrentVisibilityCount > 0;
+
+                if (iFromVisCount > 0) {
+                    iCurrentVisibilityCount += iFromVisCount;
+                    kToPlayerVisibility.SetGroupVisibilityCount(COMBINED, iPlotIndex, iCurrentVisibilityCount);
+                }
+
+                if (bRevealedChanged) {
+                    GameCore::Map::Plot::Instance * plot = GameCore::Map::EditInstance().EditPlotUnchecked(iPlotIndex);
+                    GameCore::Context::Globals::EditMap()->GetResourceBuilder().UpdateRevealedAt(plot, eToPlayer);
+                }
+
+                if (bOldVisible != (iCurrentVisibilityCount > 0)) {
+                    if (!AreVisibilityUpdateMessagesDisabled() && GameCore::Context::Globals::GetLocalObserver() == eToPlayer) {
+                        PropagateVisibilityChanges(eToPlayer, iPlotIndex, GameCore::RevealedState::REVEALED_VISIBLE, VISIBILITY_MASK_ALL,
+                            !bOldRevealed, iSourceCenter, iSightRange, kOperator);
+                    }
+                    ViewPlotContents(eToPlayer, iPlotIndex, iSourceCenter, !bOldRevealed, GameCore::RevealedState::REVEALED_VISIBLE, kOperator);
+                } else {
+                    if (bRevealedChanged && !bOldRevealed && iCurrentVisibilityCount == 0) {
+                        // The plot was only revealed, it is not currently visible.
+                        const GameCore::RevealedState eRevealedState = kToPlayerVisibility.GetRevealedState(iPlotIndex);
+                        if (!AreVisibilityUpdateMessagesDisabled() && GameCore::Context::Globals::GetLocalObserver() == eToPlayer) {
+                            PropagateVisibilityChanges(eToPlayer, iPlotIndex, eRevealedState, VISIBILITY_MASK_ALL,
+                                false, iSourceCenter, iSightRange, kOperator);
+                        }
+                        ViewPlotContents(eToPlayer, iPlotIndex, iSourceCenter, !bOldRevealed, eRevealedState, kOperator);
+                    }
+                }
+            }
+        }
     }
+
     return false;
 }
 

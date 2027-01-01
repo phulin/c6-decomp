@@ -1246,52 +1246,62 @@ void GreatPeople::GetActionUsageText(GreatPersonIndividualTypes eIndividual, Str
 void GreatPeople::GetActionEffectText(GreatPersonIndividualTypes eIndividual, String::Basic& sText,
                                       bool bIncludePastGreatWorks) const {
     sText = "";
-    if (eIndividual == static_cast<GreatPersonIndividualTypes>(-1)) return;
+    if (eIndividual != static_cast<GreatPersonIndividualTypes>(-1)) {
+        Game::Instance* const pkGame = Context::Globals::GetGame();
+        const auto* const pkIndividualInfo = Definitions::GetGreatPersonIndividualDefinitions().At(static_cast<uint>(eIndividual));
+        if (pkGame != nullptr && pkIndividualInfo != nullptr) {
+            if (pkIndividualInfo->GetActionEffectTextOverride() != nullptr) {
+                sText = Localization::Lookup(pkIndividualInfo->GetActionEffectTextOverride()).toUTF8();
+                return;
+            }
 
-    auto* game = Context::Globals::GetGame();
-    const auto* individual = Definitions::GetGreatPersonIndividualDefinitions().At(static_cast<uint>(eIndividual));
-    if (!game || !individual) return;
+            const auto* const pkClassInfo = pkIndividualInfo->GetGreatPersonClassReference();
+            if (pkClassInfo == nullptr) return;
+            const auto* const pkUnitInfo = pkClassInfo->GetUnitReference();
+            if (pkUnitInfo == nullptr) return;
+            auto* const pkGameEffects = pkGame->GetGameEffects();
+            if (pkGameEffects == nullptr) return;
 
-    if (individual->GetActionEffectTextOverride()) {
-        sText = Localization::Lookup(individual->GetActionEffectTextOverride()).toUTF8();
-        return;
-    }
-    const auto* personClass = individual->GetGreatPersonClassReference();
-    if (!personClass) return;
-    const auto* unit = personClass->GetUnitReference();
-    if (!unit) return;
-    auto* effects = game->GetGameEffects();
-    if (!effects) return;
+            if (pkUnitInfo->IsFoundReligion()) {
+                sText += Localization::Lookup("LOC_GREATPERSON_ACTION_EFFECT_FOUND_RELIGION").toUTF8();
+            }
 
-    if (unit->IsFoundReligion())
-        sText += Localization::Lookup("LOC_GREATPERSON_ACTION_EFFECT_FOUND_RELIGION").toUTF8();
+            if (pkIndividualInfo->GetGreatWorkCollection().GetCount() != 0) {
+                if (bIncludePastGreatWorks || Culture::Get().CanAddGreatWork(eIndividual)) {
+                    for (const auto* const pkGreatWorkInfo : pkIndividualInfo->GetGreatWorkCollection()) {
+                        if (pkGreatWorkInfo != nullptr) {
+                            const GreatWorkTypes eGreatWork = static_cast<GreatWorkTypes>(pkGreatWorkInfo->GetCollectionIndex());
+                            const bool bAlreadyCreated = Culture::Get().HasGreatWorkBeenCreated(eGreatWork);
+                            if (bIncludePastGreatWorks || !bAlreadyCreated) {
+                                const auto* const pkGreatWorkObjectInfo = pkGreatWorkInfo->GetGreatWorkObjectReference();
+                                if (pkGreatWorkObjectInfo == nullptr) continue;
+                                if (sText.GetLength() > 0) {
+                                    sText += "[NEWLINE]";
+                                }
+                                Localization::String sTemp = Localization::Lookup("LOC_GREATPERSON_ACTION_EFFECT_GREAT_WORK_OBJECT");
+                                sTemp << pkGreatWorkInfo->GetName();
+                                sTemp << pkGreatWorkObjectInfo->GetIconString();
+                                sTemp << pkGreatWorkObjectInfo->GetName();
+                                sText += sTemp.toUTF8();
+                            }
+                        }
+                    }
+                }
+            }
 
-    if (individual->GetGreatWorkCollection().GetCount() &&
-        (bIncludePastGreatWorks || Culture::Get().CanAddGreatWork(eIndividual))) {
-        for (const auto* work : individual->GetGreatWorkCollection()) {
-            if (!work) continue;
-            const auto type = static_cast<GreatWorkTypes>(work->GetCollectionIndex());
-            if (Culture::Get().HasGreatWorkBeenCreated(type) && !bIncludePastGreatWorks) continue;
-            const auto* object = work->GetGreatWorkObjectReference();
-            if (!object) continue;
-
-            if (sText.GetLength() > 0) sText += "[NEWLINE]";
-            auto text = Localization::Lookup("LOC_GREATPERSON_ACTION_EFFECT_GREAT_WORK_OBJECT");
-            text << work->GetName();
-            text << object->GetIconString();
-            text << object->GetName();
-            sText += text.toUTF8();
-        }
-    }
-
-    auto& provider = effects->GetTextProvider();
-    const char* query = GameEffects::DatabaseUtility::GetGreatPersonIndividualActionModifiersSql();
-    auto modifiers = effects->GetDatabaseUtility().GetModifierDefinitions(query, individual->GetGreatPersonIndividualType());
-    for (const auto& modifier : modifiers) {
-        String::Basic summary(provider.GetSummary(modifier->GetId()).toUTF8());
-        if (summary.GetLength() > 0) {
-            if (sText.GetLength()) sText += " ";
-            sText += summary;
+            const auto& kTextProvider = pkGameEffects->GetTextProvider();
+            const auto& kDatabaseUtility = pkGameEffects->GetDatabaseUtility();
+            auto modifiers = kDatabaseUtility.GetModifierDefinitions(
+                GameEffects::DatabaseUtility::GetGreatPersonIndividualActionModifiersSql(), pkIndividualInfo->GetGreatPersonIndividualType());
+            for (auto& kModifierInfo : modifiers) {
+                String::Basic sModifierText(kTextProvider.GetSummary(kModifierInfo->GetId()).toUTF8());
+                if (sModifierText.GetLength() > 0) {
+                    if (sText.GetLength() > 0) {
+                        sText += " ";
+                    }
+                    sText += sModifierText;
+                }
+            }
         }
     }
 }

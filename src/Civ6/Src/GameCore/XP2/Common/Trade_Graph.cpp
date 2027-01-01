@@ -944,8 +944,8 @@ void Edge::Initialize(int iID, const Vertex & fromVertex, const Vertex & toVerte
 void Edge::AddNewRoute(const Route & tradeRoute) {
     if (m_bHasActiveRoute.get()) return;
     m_kMostRecentRoute = tradeRoute;
-    m_iPathTraversalIndex = 0;
     m_bHasActiveRoute = true;
+    m_iPathTraversalIndex = 0;
     m_bPathTraversalGoingForward = true;
     ++m_iRoutesStarted;
 }
@@ -1142,29 +1142,28 @@ uint64 Graph::GetPlotRouteConnectivity(PlotCoord kPlot) const {
     int nPlotIndex = Context::Globals::GetMap()->GetPlotIndex(kPlot);
 
     for (Edge * pEdge : m_kEdgeMap) {
-        const PlotIndexArray & path = pEdge->m_vMostRecentPath.get();
-        for (uint iPlot = 0; iPlot < path.size(); ++iPlot) {
-            if (path[iPlot] != nPlotIndex) continue;
+        for (uint iPlot = 0; iPlot < pEdge->m_vMostRecentPath.get().size(); ++iPlot) {
+            if (pEdge->m_vMostRecentPath.get()[iPlot] != nPlotIndex) continue;
             if (pEdge->m_iRoutesCompleted == 0) {
                 if (!pEdge->m_bHasActiveRoute.get()) continue;
                 if (pEdge->m_bPathTraversalGoingForward.get() &&
                     iPlot >= static_cast<uint>(pEdge->m_iPathTraversalIndex.get())) continue;
             }
 
-            if (iPlot == 0 && path.size() != 1) {
-                PlotCoord kNextCoord = pkMap->GetPlotXY(path[iPlot + 1]);
+            if (iPlot == 0 && pEdge->m_vMostRecentPath.get().size() != 1) {
+                PlotCoord kNextCoord = pkMap->GetPlotXY(pEdge->m_vMostRecentPath.get()[iPlot + 1]);
                 const DirectionTypes eDirOut = pkMap->GetDirectionToPlot(kPlot, kNextCoord);
                 nConnectivityMask |= static_cast<uint64>((static_cast<int>(eDirOut) + 1) & 7) << 60;
                 if (pEdge->m_bHasActiveRoute.get()) nConnectivityMask |= uint64(1) << 63;
-            } else if (iPlot == path.size() - 1 && path.size() != 1) {
-                PlotCoord kNextCoord = pkMap->GetPlotXY(path[iPlot - 1]);
+            } else if (iPlot == pEdge->m_vMostRecentPath.get().size() - 1 && pEdge->m_vMostRecentPath.get().size() != 1) {
+                PlotCoord kNextCoord = pkMap->GetPlotXY(pEdge->m_vMostRecentPath.get()[iPlot - 1]);
                 const DirectionTypes eDirOut = pkMap->GetDirectionToPlot(kPlot, kNextCoord);
                 nConnectivityMask |= static_cast<uint64>((static_cast<int>(eDirOut) + 1) & 7) << 60;
                 if (pEdge->m_bHasActiveRoute.get()) nConnectivityMask |= uint64(1) << 63;
             } else {
                 // XP2 assumes a matching path contains at least two plots.
-                PlotCoord kPrevCoord = pkMap->GetPlotXY(path[iPlot - 1]);
-                PlotCoord kNextCoord = pkMap->GetPlotXY(path[iPlot + 1]);
+                PlotCoord kPrevCoord = pkMap->GetPlotXY(pEdge->m_vMostRecentPath.get()[iPlot - 1]);
+                PlotCoord kNextCoord = pkMap->GetPlotXY(pEdge->m_vMostRecentPath.get()[iPlot + 1]);
                 DirectionTypes eDirIn = pkMap->GetDirectionToPlot(kPlot, kPrevCoord);
                 DirectionTypes eDirOut = pkMap->GetDirectionToPlot(kPlot, kNextCoord);
                 const bool bPrevAdjacent = Map::IsAdjacentPlotCoord(
@@ -1188,7 +1187,8 @@ uint64 Graph::GetPlotRouteConnectivity(PlotCoord kPlot) const {
 
                 if (!bNextAdjacent) {
                     const Map::Route::Portal::Instance * pkFromPortal = kRouteManager.GetPortalAtPlot(kPlot);
-                    if (pkFromPortal && kRouteManager.GetPortalAtPlot(kNextCoord)) {
+                    const Map::Route::Portal::Instance * pkToPortal = kRouteManager.GetPortalAtPlot(kNextCoord);
+                    if (pkFromPortal && pkToPortal) {
                         const Map::Area::Instance * pkArea = kRouteManager.GetSharedArea(kPlot, kNextCoord);
                         if (pkArea) {
                             const int srcplot = kRouteManager.GetSourcePlotInArea(pkArea, pkFromPortal->GetSourcePlots());

@@ -406,49 +406,48 @@ ResourceTypes Manager::ResourceForUpgrade(const Instance* pkUnit) const {
 
 // Linux XP2 RVA 0x2c49160
 int Manager::GetUpgradeResourceCost(const Instance* pkUnit) const {
-    int iCost = 0;
-    if (pkUnit->GetDefinition()) {
-        const UnitTypes eUpgradeType = GetUpgradeUnitType(pkUnit);
-        const GameCore::Definition::Unit* pkUpgradeDefinition =
-            GameCore::Definitions::GetUnitDefinitions().At(static_cast<uint>(eUpgradeType));
-        if (!pkUpgradeDefinition) return iCost;
+    int iResourceCost = 0;
 
-        const GameCore::Definition::Resource* pkUpgradeResource =
-            pkUpgradeDefinition->GetStrategicResourceReference();
-        if (!pkUpgradeResource) return iCost;
+    const auto* pUnitInfo = pkUnit->GetDefinition();
+    if (pUnitInfo != nullptr) {
+        const UnitTypes eUpgradeUnit = GetUpgradeUnitType(pkUnit);
+        const GameCore::Definition::Unit* pUpgradeUnitInfo =
+            GameCore::Definitions::GetUnitDefinitions().At(static_cast<uint>(eUpgradeUnit));
+        if (pUpgradeUnitInfo != nullptr) {
+            const GameCore::Definition::Resource* pUpgradeStrategic = pUpgradeUnitInfo->GetStrategicResourceReference();
+            if (pUpgradeStrategic != nullptr) {
+                const ResourceTypes eUpgradeResource = static_cast<ResourceTypes>(pUpgradeStrategic->GetCollectionIndex());
+                const GameCore::Player::Instance& kPlayer = GameCore::Context::Globals::GetPlayer(pkUnit->GetOwner());
+                const GameCore::Player::Units& kPlayerUnits = kPlayer.GetUnits();
 
-        const uint iUpgradeResourceIndex = pkUpgradeResource->GetCollectionIndex();
-        GameCore::Player::Instance& kPlayer = GameCore::Context::Globals::GetPlayer(pkUnit->GetOwner());
+                int iBaseCost = 0;
+                if (pUnitInfo->GetStrategicResourceReference() == nullptr ||
+                    eUpgradeResource != static_cast<ResourceTypes>(pUnitInfo->GetStrategicResourceReference()->GetCollectionIndex())) {
+                    iBaseCost = kPlayerUnits.GetResourceCost(eUpgradeUnit, pkUnit->GetMilitaryFormation());
+                }
 
-        if (pkUnit->GetDefinition()->GetStrategicResourceReference() &&
-            iUpgradeResourceIndex != pkUnit->GetDefinition()->GetStrategicResourceReference()->GetCollectionIndex()) {
-            iCost = kPlayer.GetUnits().GetResourceCost(eUpgradeType, pkUnit->GetMilitaryFormation());
-        } else {
-            iCost = 0;
-        }
+                if (pkUnit->IsLevied()) {
+                    GameCore::FixedPoint xUpgradeCost(iBaseCost);
+                    const int iLeviedUnitUpgradeDiscountPercent = kPlayer.GetTreasury().GetLeviedUnitUpgradeDiscountPercent();
+                    xUpgradeCost -= xUpgradeCost * GameCore::FixedPoint(static_cast<float>(iLeviedUnitUpgradeDiscountPercent) / 100.0f);
 
-        if (pkUnit->IsLevied()) {
-            GameCore::FixedPoint xCost(iCost);
-            const int iDiscount = kPlayer.GetTreasury().GetLeviedUnitUpgradeDiscountPercent();
-            xCost -= xCost * GameCore::FixedPoint(static_cast<float>(iDiscount) / 100.0f);
+                    const int iMin = GameCore::Context::Globals::GetParameters()->UPGRADE_MINIMUM_COST_LEVY();
+                    if (xUpgradeCost < GameCore::FixedPoint(iMin)) {
+                        xUpgradeCost = GameCore::Rules::Economic::Get().AdjustForGameSpeed(iMin);
+                    }
+                    iBaseCost = xUpgradeCost.AsInt();
+                }
 
-            const int iMinimumCost = GameCore::Context::Globals::GetParameters()->UPGRADE_MINIMUM_COST_LEVY();
-            if (xCost < GameCore::FixedPoint(iMinimumCost)) {
-                const int iAdjustedMinimum = GameCore::Rules::Economic::Get().AdjustForGameSpeed(iMinimumCost);
-                xCost = iAdjustedMinimum;
+                if (iBaseCost > 0) {
+                    const GameCore::FixedPoint xCostDiscount = kPlayerUnits.GetUpgradeCostModifier() * GameCore::FixedPoint(iBaseCost);
+                    iBaseCost -= xCostDiscount.AsInt();
+                    if (iBaseCost < 1) iBaseCost = 1;
+                    iResourceCost = iBaseCost;
+                }
             }
-            iCost = xCost.AsInt();
         }
-
-        if (iCost <= 0) return 0;
-
-        const GameCore::FixedPoint xCostDiscount = kPlayer.GetUnits().GetUpgradeCostModifier() *
-                                                    GameCore::FixedPoint(iCost);
-        const int iFinalCost = iCost - xCostDiscount.AsInt();
-        if (iFinalCost <= 1) return 1;
-        return iFinalCost;
     }
-    return iCost;
+    return iResourceCost;
 }
 
 // Linux XP2 RVA 0x2c49380

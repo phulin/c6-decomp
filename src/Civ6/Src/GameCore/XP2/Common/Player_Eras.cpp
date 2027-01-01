@@ -310,35 +310,39 @@ void Eras::DoTurnActivate() {
 
 // Linux XP2 RVA 0x2aeead0
 GameCore::EraTypes Eras::CalculateEra() {
-    auto techEra = Rules::Era::Get().GetFirstEra();
-    if (!(m_pkPlayer != nullptr)) return techEra;
+    if (!(m_pkPlayer != nullptr)) return Rules::Era::Get().GetFirstEra();
 
-    int highestTechChronology = INT_MIN;
-    for (const auto* technology : Definitions::GetTechnologyDefinitions()) {
-        if (!technology) continue;
-        const auto technologyType = static_cast<TechTypes>(technology->GetCollectionIndex());
-        if (!m_pkPlayer->GetTechs().HasTech(technologyType)) continue;
-        const auto* era = technology->GetEraReference();
-        if (!era) continue;
-        if (era->GetChronologyIndex() <= highestTechChronology) continue;
-        highestTechChronology = era->GetChronologyIndex();
-        techEra = static_cast<EraTypes>(era->GetCollectionIndex());
+    EraTypes eTechEra = Rules::Era::Get().GetFirstEra();
+    int iTechChronology = INT_MIN;
+    for (const auto* pkTechInfo : Definitions::GetTechnologyDefinitions()) {
+        if (pkTechInfo) {
+            const TechTypes eTech = static_cast<TechTypes>(pkTechInfo->GetCollectionIndex());
+            if (m_pkPlayer->GetTechs().HasTech(eTech)) {
+                const auto* pkEraInfo = pkTechInfo->GetEraReference();
+                if (pkEraInfo && pkEraInfo->GetChronologyIndex() > iTechChronology) {
+                    iTechChronology = pkEraInfo->GetChronologyIndex();
+                    eTechEra = static_cast<EraTypes>(pkEraInfo->GetCollectionIndex());
+                }
+            }
+        }
     }
 
-    auto civicEra = Rules::Era::Get().GetFirstEra();
-    int highestCivicChronology = INT_MIN;
-    for (const auto* civic : Definitions::GetCivicDefinitions()) {
-        if (!civic) continue;
-        const auto civicType = static_cast<CivicTypes>(civic->GetCollectionIndex());
-        if (!m_pkPlayer->GetCulture().HasCivic(civicType)) continue;
-        const auto* era = civic->GetEraReference();
-        if (!era) continue;
-        if (era->GetChronologyIndex() <= highestCivicChronology) continue;
-        highestCivicChronology = era->GetChronologyIndex();
-        civicEra = static_cast<EraTypes>(era->GetCollectionIndex());
+    EraTypes eCivicEra = Rules::Era::Get().GetFirstEra();
+    int iCivicChronology = INT_MIN;
+    for (const auto* pkCivicInfo : Definitions::GetCivicDefinitions()) {
+        if (pkCivicInfo) {
+            const CivicTypes eCivic = static_cast<CivicTypes>(pkCivicInfo->GetCollectionIndex());
+            if (m_pkPlayer->GetCulture().HasCivic(eCivic)) {
+                const auto* pkEraInfo = pkCivicInfo->GetEraReference();
+                if (pkEraInfo && pkEraInfo->GetChronologyIndex() > iCivicChronology) {
+                    iCivicChronology = pkEraInfo->GetChronologyIndex();
+                    eCivicEra = static_cast<EraTypes>(pkEraInfo->GetCollectionIndex());
+                }
+            }
+        }
     }
 
-    return Rules::Era::Get().GetMaxEra(techEra, civicEra);
+    return Rules::Era::Get().GetMaxEra(eTechEra, eCivicEra);
 }
 
 } // namespace GameCore::Player

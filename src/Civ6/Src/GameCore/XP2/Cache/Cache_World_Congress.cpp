@@ -356,10 +356,9 @@ GameCore::TurnSegmentTypes Manager::GetDiscussions(::Types::Vector<GameCore::Dis
     ::Types::Vector<GameCore::PlayerTypes, ::Types::LinearAlloc::Default<1, 0>> targets;
     ::Types::Vector<GameCore::ProposalRestrictionReasons, ::Types::LinearAlloc::Default<1, 0>> alreadySuggested;
     ::Types::Vector<GameCore::VotingRestrictionReasons, ::Types::LinearAlloc::Default<1, 0>> votingRestrictions;
-    auto segment = static_cast<GameCore::TurnSegmentTypes>(-1);
     if (bWantToPropose && !GameCore::Phase::Processor::IsCurrentTurnSegment(static_cast<GameCore::TurnSegmentTypes>(0xb52a667bu))
         && !GameCore::Phase::Processor::IsCurrentTurnSegment(static_cast<GameCore::TurnSegmentTypes>(0x2c2337c1u))) {
-        const bool canPropose = GameCore::Congress::Manager::Get().GetDiscussionsToDecideOn(proposals, targets, alreadySuggested, whichPlayer);
+        bool bHaveAny = GameCore::Congress::Manager::Get().GetDiscussionsToDecideOn(proposals, targets, alreadySuggested, whichPlayer);
 
         for (uint i = 0; i < proposals.size(); ++i) {
             outputSenders.push_back(whichPlayer);
@@ -390,7 +389,7 @@ GameCore::TurnSegmentTypes Manager::GetDiscussions(::Types::Vector<GameCore::Dis
             }
         }
     }
-    return segment;
+    return static_cast<GameCore::TurnSegmentTypes>(-1);
 }
 
 // Linux XP2 RVA 0x280c210

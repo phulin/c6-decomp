@@ -2274,35 +2274,40 @@ void Eras::LogTopGlobalMoments(EraTypes eEra, const History::MomentList& vMoment
 void Eras::LogGoldenAgesAndDarkAges(EraTypes eEra, const eastl::vector<bool>& vPreviousGoldenAges,
                                     const eastl::vector<bool>& vPreviousDarkAges) {
     Interfaces::ILogFile1* pLog = Context::Globals::GetLogging()->GetLogFile(0x40c815e3u);
-    if (!pLog || !pLog->IsEnabled()) return;
-    const int iTurn = GetParent()->GetCurrentGameTurn();
-    const auto* const pkEraInfo = Definitions::GetEraDefinitions().At(static_cast<uint>(eEra));
-    if (!pkEraInfo) return;
-
-    ::String::Basic sLogString("");
-    for (const PlayerTypes ePlayer : Context::Globals::GetPlayerManager().GetAliveMajorIDs()) {
-        const int iPlayer = static_cast<int>(ePlayer);
-        if (iPlayer == -1 || static_cast<int>(vPreviousGoldenAges.size()) <= iPlayer
-            || static_cast<int>(vPreviousDarkAges.size()) <= iPlayer
-            || static_cast<int>(m_vCurrentScores.get().size()) <= iPlayer) continue;
-
-        const Player::Instance& kPlayer = Context::Globals::GetPlayer(ePlayer);
-        ::String::Basic sDarkAge(HasDarkAge(ePlayer)
-            ? vPreviousDarkAges[iPlayer] ? "DarkAge Consecutive" : "DarkAge" : "-");
-        ::String::Basic sGoldenAge(HasGoldenAge(ePlayer)
-            ? vPreviousGoldenAges[iPlayer] ? "GoldenAge Consecutive" : "GoldenAge" : "-");
-        ::String::Basic sCommemorations("");
-        const auto& kCommemorations = Definitions::GetCommemorationTypeDefinitions();
-        const auto& vActiveCommemorations = m_vCurrentChoices.get()[iPlayer].vActiveCommemorations;
-        for (const auto& eCommemoration : vActiveCommemorations) {
-            if (!sCommemorations.IsEmpty()) sCommemorations += " / ";
-            sCommemorations += kCommemorations.At(static_cast<uint>(eCommemoration))->GetCommemorationType();
+    if (pLog && pLog->IsEnabled()) {
+        const int iGameTurn = GetParent()->GetCurrentGameTurn();
+        const Definition::Era* const pkEraInfo = Definitions::GetEraDefinitions().At(static_cast<uint>(eEra));
+        if (pkEraInfo) {
+            ::String::Basic sLogString("");
+            for (PlayerTypes ePlayer : Context::Globals::GetPlayerManager().GetAliveMajorIDs()) {
+                if (ePlayer != PlayerTypes::NO_PLAYER
+                    && static_cast<int>(vPreviousGoldenAges.size()) > static_cast<int>(ePlayer)
+                    && static_cast<int>(vPreviousDarkAges.size()) > static_cast<int>(ePlayer)
+                    && static_cast<int>(m_vCurrentScores.get().size()) > static_cast<int>(ePlayer)) {
+                    const Player::Instance& kPlayer = Context::Globals::GetPlayer(ePlayer);
+                    ::String::Basic sDarkAge(HasDarkAge(ePlayer) ? (vPreviousDarkAges[static_cast<int>(ePlayer)] ? "DarkAge Consecutive" : "DarkAge") : "-");
+                    ::String::Basic sGoldenAge(HasGoldenAge(ePlayer) ? (vPreviousGoldenAges[static_cast<int>(ePlayer)] ? "GoldenAge Consecutive" : "GoldenAge") : "-");
+                    ::String::Basic sCommemoration("");
+                    const auto& commemorations = Definitions::GetCommemorationTypeDefinitions();
+                    const auto& playerChoices = m_vCurrentChoices.get()[static_cast<int>(ePlayer)];
+                    for (const CommemorationTypes& commemoration : playerChoices.vActiveCommemorations) {
+                        if (!sCommemoration.IsEmpty()) {
+                            sCommemoration += " / ";
+                        }
+                        sCommemoration += commemorations.At(static_cast<uint>(commemoration))->GetCommemorationType();
+                    }
+                    sLogString.Format("%d, %s, %s, %s, %s, %s, %d, %s", iGameTurn,
+                        pkEraInfo->GetName(),
+                        kPlayer.GetCivilizationDescription(),
+                        sDarkAge.c_str(),
+                        sGoldenAge.c_str(),
+                        sCommemoration.c_str(),
+                        m_vCurrentScores.get()[static_cast<int>(ePlayer)].GetTotalScore(),
+                        m_vCurrentScores.get()[static_cast<int>(ePlayer)].GetLogString().c_str());
+                    pLog->Message(sLogString.c_str());
+                }
+            }
         }
-        sLogString.Format("%d, %s, %s, %s, %s, %s, %d, %s", iTurn, pkEraInfo->GetName(),
-                          kPlayer.GetCivilizationDescription(), sDarkAge.c_str(), sGoldenAge.c_str(),
-                          sCommemorations.c_str(), m_vCurrentScores.get()[iPlayer].GetTotalScore(),
-                          m_vCurrentScores.get()[iPlayer].GetLogString().c_str());
-        pLog->Message(sLogString.c_str());
     }
 }
 
