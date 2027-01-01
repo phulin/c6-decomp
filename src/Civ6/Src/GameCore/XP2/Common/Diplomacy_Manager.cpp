@@ -505,33 +505,48 @@ bool Manager::FindReasonTextKey(char* output, uint size, const char* key, Player
 namespace GameCore::Diplomacy {
 
 // Linux XP2 RVA 0x2914760
-Localization::String Manager::FindReasonAgendaTextKey(PlayerTypes from, PlayerTypes to,
-                                                      AI::AiReasonTypes::Type reason, IDType detail) {
-    using ReasonType = AI::AiReasonTypes::Type;
-    Localization::String result;
-    if (reason != ReasonType::MODIFIER_KUDO && reason != ReasonType::MODIFIER_WARNING) return result;
-    const auto& speaker = Player::Manager::GetInstance().GetPlayer(from);
-    const auto& listener = Player::Manager::GetInstance().GetPlayer(to);
-    for (auto type : speaker.GetAgendas()) {
-        if (static_cast<int>(type) == -1) continue;
-        const auto* agenda = Definitions::GetAgendaDefinitions().Find(static_cast<uint>(type));
-        if (!agenda) continue;
-        for (const auto* trait : agenda->GetTraitCollection()) {
-            if (!trait) continue;
-            for (const auto* modifier : trait->GetModifierCollection()) {
-                if (!modifier || modifier->GetModifierIdHash() != detail) continue;
-                if (listener.GetDiplomacy().GetVisibilityOn(from) < speaker.GetVisibilityForAgenda(type)) return result;
-                result = Localization::Lookup(reason == ReasonType::MODIFIER_KUDO
-                    ? "LOC_DIPLO_KUDO_AGENDA_EXPLANATION" : "LOC_DIPLO_WARNING_AGENDA_EXPLANATION");
-                result << speaker.GetName();
-                result.NameArgument(result.GetArgumentCount(), "Name");
-                result << agenda->GetName();
-                result.NameArgument(result.GetArgumentCount(), "Agenda");
-                return result;
+Localization::String Manager::FindReasonAgendaTextKey(PlayerTypes eFromPlayer, PlayerTypes eToPlayer,
+                                                      AI::AiReasonTypes::Type eReason, IDType eSubReason) {
+    const Configuration::Player::Instance& kPlayerConfig =
+        Context::Globals::GetConfiguration()->GetPlayerConfiguration(static_cast<uint>(eToPlayer));
+    Localization::String agendaString;
+
+    if (eReason == AI::AiReasonTypes::Type::MODIFIER_KUDO || eReason == AI::AiReasonTypes::Type::MODIFIER_WARNING) {
+        const Player::Instance& fromPlayer = Player::Manager::GetInstance().GetPlayer(eFromPlayer);
+        const Player::Instance& toPlayer = Player::Manager::GetInstance().GetPlayer(eToPlayer);
+        for (const AgendaTypes& agenda : fromPlayer.GetAgendas()) {
+            if (agenda != AgendaTypes(-1)) {
+                const Definition::Agenda* const& agendaDef = Definitions::GetAgendaDefinitions().Find(static_cast<uint>(agenda));
+                if (agendaDef) {
+                    for (const Definition::Trait* const& agendaTrait : agendaDef->GetTraitCollection()) {
+                        if (agendaTrait) {
+                            for (const Definition::TraitModifier* const& modifier : agendaTrait->GetModifierCollection()) {
+                                if (modifier && modifier->GetModifierIdHash() == eSubReason) {
+                                    // Only explain agendas that this player can already see.
+                                    if (toPlayer.GetDiplomacy().GetVisibilityOn(eFromPlayer) >= fromPlayer.GetVisibilityForAgenda(agenda)) {
+                                        const ::String::Buffer<256, ::String::ASCII> KUDO_AGENDA_STRING = "LOC_DIPLO_KUDO_AGENDA_EXPLANATION";
+                                        const ::String::Buffer<256, ::String::ASCII> WARNING_AGENDA_STRING = "LOC_DIPLO_WARNING_AGENDA_EXPLANATION";
+                                        if (eReason == AI::AiReasonTypes::Type::MODIFIER_KUDO) {
+                                            agendaString = Localization::Lookup(KUDO_AGENDA_STRING.c_str());
+                                        } else {
+                                            agendaString = Localization::Lookup(WARNING_AGENDA_STRING.c_str());
+                                        }
+                                        agendaString << fromPlayer.GetName();
+                                        agendaString.NameArgument(agendaString.GetArgumentCount(), "Name");
+                                        agendaString << agendaDef->GetName();
+                                        agendaString.NameArgument(agendaString.GetArgumentCount(), "Agenda");
+                                    }
+                                    return agendaString;
+                                }
+                            }
+                        }
+                    }
+                }
             }
         }
     }
-    return result;
+
+    return agendaString;
 }
 
 // Linux XP2 RVA 0x2911220

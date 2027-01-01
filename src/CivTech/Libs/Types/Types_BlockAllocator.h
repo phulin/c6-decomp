@@ -1244,8 +1244,9 @@ BlockAllocator<T, BLOCK_BYTES, mem_hook, T_ALIGN>::~BlockAllocator() = default;
 // Linux XP2 RVA 0x2bfcc20
 template<class T, int Bytes, class Hook, int Align>
 T* BlockAllocator<T, Bytes, Hook, Align>::Alloc() {
-    auto* slot = CustomBlockAllocator<element_type, Bytes, Hook, Align>::AllocRaw();
-    return ::new (slot->GetVal()) T;
+    T* pVal = CustomBlockAllocator<element_type, Bytes, Hook, Align>::AllocRaw()->GetVal();
+    ::new (pVal) T;
+    return pVal;
 }
 
 // Linux XP2 RVA 0x2a4ec90

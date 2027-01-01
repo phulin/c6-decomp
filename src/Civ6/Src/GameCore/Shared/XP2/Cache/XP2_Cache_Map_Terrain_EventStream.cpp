@@ -150,17 +150,19 @@ uint Manager::Add(Type type, Command command, const GameCore::Map::Plot::Instanc
 void Manager::OnPlotTerrainSubTypeChanged(uint event, const Events::EventData1* data,
                                           const ::Data::TypedVariantMap* properties) {
     if (!properties) return;
-    Command command = Command::UPDATE;
-    const auto* removed = properties->FindVariant(0xbcf3a3cbu);
-    if (removed && static_cast<bool>(*removed) == true) {
-        command = Command::REMOVE;
+    Command eCommand;
+    const ::Data::TypedVariant* pkVariant = properties->FindVariant(0xbcf3a3cbu);
+    if (pkVariant && static_cast<bool>(*pkVariant) == true) {
+        eCommand = Command::REMOVE;
     } else {
-        const auto* added = properties->FindVariant(0x06e05ff7u);
-        if (added && static_cast<bool>(*added) == true) {
-            command = Command::ADD;
+        pkVariant = properties->FindVariant(0x06e05ff7u);
+        if (pkVariant && static_cast<bool>(*pkVariant) == true) {
+            eCommand = Command::ADD;
+        } else {
+            eCommand = Command::UPDATE;
         }
     }
-    PublishMapPlotCacheUpdate(event, command, data->kLocation);
+    PublishMapPlotCacheUpdate(event, eCommand, data->kLocation);
 }
 
 } // namespace GameCore::Cache::Map::Terrain::EventStream

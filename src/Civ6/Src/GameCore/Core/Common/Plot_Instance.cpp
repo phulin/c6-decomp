@@ -1464,7 +1464,9 @@ void Instance::UpdateCliffCrossing(GameCore::DirectionTypes eIndex) {
     if (pPlot) {
         if (pPlot->IsWater() != IsWater()) {
             switch (eIndex) {
-            case static_cast<DirectionTypes>(0): bValid = pPlot->IsNEOfCliff(); break;
+            case static_cast<DirectionTypes>(0):
+                if (pPlot && pPlot->IsNEOfCliff()) bValid = true;
+                break;
             case static_cast<DirectionTypes>(1): bValid = IsWOfCliff(); break;
             case static_cast<DirectionTypes>(2): bValid = IsNWOfCliff(); break;
             case static_cast<DirectionTypes>(3): bValid = IsNEOfCliff(); break;

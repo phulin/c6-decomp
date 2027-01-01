@@ -1046,53 +1046,47 @@ bool HeroCreated::Initialize() {
 void HeroCreated::OnSignal(GameCore::Unit::Instance* pkUnit,
                            GameCore::HeroClassTypes eHeroClass) {
     if (!pkUnit) return;
+    const Definition::HeroClass* const pkHeroInfo = Definitions::GetHeroClassDefinitions().At(static_cast<uint>(eHeroClass));
+    if (!pkHeroInfo) return;
 
-    const auto* heroClass =
-        Definitions::GetHeroClassDefinitions().At(static_cast<uint>(eHeroClass));
-    if (!heroClass) return;
+    const Player::Instance& kPlayer = Context::Globals::GetPlayer(pkUnit->GetOwner());
+    MomentTypes eMoment;
 
-    Player::Instance& player = Context::Globals::GetPlayer(pkUnit->GetOwner());
-    const Player::Stats& stats = player.GetStats();
-    const int numConstructed = stats.GetNumUnitsConstructed(
-        static_cast<UnitTypes>(heroClass->GetUnitReference()->GetCollectionIndex()));
+    const int iNumAppearances = kPlayer.GetStats().GetNumUnitsConstructed(
+        static_cast<UnitTypes>(pkHeroInfo->GetUnitReference()->GetCollectionIndex()));
+    if (iNumAppearances < 1) {
+        eMoment = !HasMoment(MomentTypes::MOMENT_HERO_CREATED_FIRST, kPlayer.GetID())
+                      ? MomentTypes::MOMENT_HERO_CREATED_FIRST
+                      : MomentTypes::MOMENT_HERO_CREATED;
+    } else {
+        eMoment = !HasMoment(static_cast<MomentTypes>(0x29e380a0), kPlayer.GetID())
+                      ? static_cast<MomentTypes>(0x29e380a0)
+                      : static_cast<MomentTypes>(0xf2084e48);
+    }
 
     {
-        MomentTypes momentType;
-        if (numConstructed > 0) {
-            const MomentTypes firstMoment = static_cast<MomentTypes>(0x29e380a0);
-            momentType = HasMoment(firstMoment, player.GetID())
-                             ? static_cast<MomentTypes>(0xf2084e48)
-                             : firstMoment;
-        } else {
-            const MomentTypes firstMoment = MomentTypes::MOMENT_HERO_CREATED_FIRST;
-            momentType = HasMoment(firstMoment, player.GetID())
-                             ? MomentTypes::MOMENT_HERO_CREATED
-                             : firstMoment;
+        Moment kMoment(eMoment, kPlayer.GetID(), pkUnit->GetLocation());
+        kMoment.SetExtraData(MomentDataTypes::MOMENT_DATA_HERO_CLASS, static_cast<int>(eHeroClass));
+        HandleMoment(kMoment);
+    }
+
+    const DomainTypes eUnitDomain = pkUnit->GetDomain();
+    if (eUnitDomain == DomainTypes::DOMAIN_SEA) {
+        MomentTypes eMoment = MomentTypes::NO_MOMENT;
+        if (!HasMoment(static_cast<MomentTypes>(0x1269d6e0), PlayerTypes::NO_PLAYER)) {
+            eMoment = static_cast<MomentTypes>(0x1269d6e0);
+        } else if (!HasMoment(static_cast<MomentTypes>(0x1269d6e0), kPlayer.GetID()) &&
+                   !HasMoment(static_cast<MomentTypes>(0x08ac7f62), kPlayer.GetID())) {
+            eMoment = static_cast<MomentTypes>(0x08ac7f62);
         }
 
-        Moment moment(momentType, player.GetID(), pkUnit->GetLocation());
-        moment.SetExtraData(MomentDataTypes::MOMENT_DATA_HERO_CLASS,
-                            static_cast<int>(eHeroClass));
-        HandleMoment(moment);
+        if (eMoment != MomentTypes::NO_MOMENT) {
+            Moment kMoment(eMoment, kPlayer.GetID(), pkUnit->GetLocation());
+            kMoment.SetExtraData(MomentDataTypes::MOMENT_DATA_UNIT, static_cast<int>(pkUnit->GetType()));
+            kMoment.SetExtraData(MomentDataTypes::MOMENT_DATA_PLAYER_ERA, static_cast<int>(kPlayer.GetEra()));
+            HandleMoment(kMoment);
+        }
     }
-
-    if (pkUnit->GetDomain() != DomainTypes::DOMAIN_SEA) return;
-
-    const MomentTypes firstSeaMoment = static_cast<MomentTypes>(0x1269d6e0);
-    MomentTypes seaMomentType = firstSeaMoment;
-    if (HasMoment(firstSeaMoment, PlayerTypes::NO_PLAYER)) {
-        if (HasMoment(firstSeaMoment, player.GetID())) return;
-
-        seaMomentType = static_cast<MomentTypes>(0x08ac7f62);
-        if (HasMoment(seaMomentType, player.GetID())) return;
-    }
-
-    Moment seaMoment(seaMomentType, player.GetID(), pkUnit->GetLocation());
-    seaMoment.SetExtraData(MomentDataTypes::MOMENT_DATA_UNIT,
-                           static_cast<int>(pkUnit->GetType()));
-    seaMoment.SetExtraData(MomentDataTypes::MOMENT_DATA_PLAYER_ERA,
-                           static_cast<int>(player.GetEra()));
-    HandleMoment(seaMoment);
 }
 
 } // namespace GameCore::Game::History

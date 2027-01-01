@@ -861,21 +861,27 @@ bool Builder::SetDistrictType(GameCore::Map::Plot::Instance* pkPlot, GameCore::D
         auto kPlotCityID = kPlotCityAttributes.GetOwningCity();
         if (kPlotCityID.GetOwner() == eBuilder) {
             auto* city = Context::Globals::GetPlayer(eBuilder).GetCities().Find(kPlotCityID.GetID());
-            if (!city) return false;
-            DestroyDistrict(pkPlot->GetLocation());
-            city->EditDistricts().Create(pkPlot->GetLocation(), eNewValue, false, false);
-            pkPlot->GetArea();
-            const auto owner = pkPlot->GetOwner();
-            if (eOldImprovement != static_cast<GameCore::ImprovementTypes>(-1)) {
-                SetImprovementPillaged(pkPlot, false, static_cast<GameCore::PlayerTypes>(-1));
-                SetImprovementType(pkPlot, static_cast<GameCore::ImprovementTypes>(-1),
-                                   eBuilder, static_cast<GameCore::DirectionTypes>(-1), false);
+            if (city) {
+                DestroyDistrict(pkPlot->GetLocation());
+                District::Instance* pDistrict = city->EditDistricts().Create(pkPlot->GetLocation(), eNewValue, false, false);
+                pkPlot->GetArea();
+                const auto owner = pkPlot->GetOwner();
+                if (eOldImprovement != static_cast<GameCore::ImprovementTypes>(-1)) {
+                    SetImprovementPillaged(pkPlot, false, static_cast<GameCore::PlayerTypes>(-1));
+                    SetImprovementType(pkPlot, static_cast<GameCore::ImprovementTypes>(-1),
+                                       eBuilder, static_cast<GameCore::DirectionTypes>(-1), false);
+                }
+                Context::Globals::EditPlayer(owner).EditDistricts().AwardDistrictCreateYield(
+                    eNewValue, eOldImprovement, pkPlot);
+            } else {
+                return false;
             }
-            Context::Globals::EditPlayer(owner).EditDistricts().AwardDistrictCreateYield(
-                eNewValue, eOldImprovement, pkPlot);
         } else {
-            if (eNewValue != static_cast<GameCore::DistrictTypes>(-1)) return false;
-            DestroyDistrict(pkPlot->GetLocation());
+            if (eNewValue == static_cast<GameCore::DistrictTypes>(-1)) {
+                DestroyDistrict(pkPlot->GetLocation());
+            } else {
+                return false;
+            }
         }
     }
     return true;

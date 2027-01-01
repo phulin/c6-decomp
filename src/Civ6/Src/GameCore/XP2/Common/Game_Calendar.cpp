@@ -118,45 +118,44 @@ int Calendar::GetStartYear(GameCore::CalendarTypes eCalendar, GameCore::EraTypes
 
 // Linux XP2 RVA 0x2964350
 void Calendar::MakeYearStr(Localization::String & strString, int iGameTurn, GameCore::CalendarTypes eCalendar, GameCore::GameSpeedTypes eSpeed, GameCore::EraTypes eStartEra, bool bSave) {
-    const auto turnYearForGame = GetTurnYearForGame(iGameTurn, eCalendar, eSpeed, eStartEra);
-    if (turnYearForGame >= 0) {
-        if (turnYearForGame != 0) {
-            if (bSave) {
-                String::Buffer<16u, (String::Encoding)0> buffer;
-                String::Buffer<16u, (String::Encoding)0> buffer2;
-                buffer.Format("%04d", turnYearForGame);
-                buffer2.Format("%04d", iGameTurn);
-                strString = Localization::Lookup("LOC_TIME_AD_SAVE");
-                (strString << buffer.c_str()) << buffer2.c_str();
-                return;
-            }
-            strString = Localization::Lookup("LOC_TIME_AD");
-            strString << turnYearForGame;
-            return;
-        }
+    const int iTurnYear = GetTurnYearForGame(iGameTurn, eCalendar, eSpeed, eStartEra);
+
+    if (iTurnYear < 0) {
         if (bSave) {
-            String::Buffer<16u, (String::Encoding)0> buffer3;
-            buffer3.Format("%04d", iGameTurn);
-            strString = Localization::Lookup("LOC_TIME_AD_SAVE");
-            (strString << "0001") << buffer3.c_str();
-            return;
+            String::Buffer<16u, (String::Encoding)0> szYearString;
+            String::Buffer<16u, (String::Encoding)0> szTurnString;
+            szYearString.Format("%04d", -iTurnYear);
+            szTurnString.Format("%04d", iGameTurn);
+            strString = Localization::Lookup("LOC_TIME_BC_SAVE");
+            strString << szYearString.c_str() << szTurnString.c_str();
+        } else {
+            strString = Localization::Lookup("LOC_TIME_BC");
+            strString << -iTurnYear;
         }
-        strString = Localization::Lookup("LOC_TIME_AD");
-        const int version = 1;
-        strString << version;
-        return;
+    } else if (iTurnYear > 0) {
+        if (bSave) {
+            String::Buffer<16u, (String::Encoding)0> szYearString;
+            String::Buffer<16u, (String::Encoding)0> szTurnString;
+            szYearString.Format("%04d", iTurnYear);
+            szTurnString.Format("%04d", iGameTurn);
+            strString = Localization::Lookup("LOC_TIME_AD_SAVE");
+            strString << szYearString.c_str() << szTurnString.c_str();
+        } else {
+            strString = Localization::Lookup("LOC_TIME_AD");
+            strString << iTurnYear;
+        }
+    } else {
+        // There is no year 0.
+        if (bSave) {
+            String::Buffer<16u, (String::Encoding)0> szTurnString;
+            szTurnString.Format("%04d", iGameTurn);
+            strString = Localization::Lookup("LOC_TIME_AD_SAVE");
+            strString << "0001" << szTurnString.c_str();
+        } else {
+            strString = Localization::Lookup("LOC_TIME_AD");
+            strString << 1;
+        }
     }
-    if (bSave) {
-        String::Buffer<16u, (String::Encoding)0> buffer4;
-        String::Buffer<16u, (String::Encoding)0> buffer5;
-        buffer4.Format("%04d", -turnYearForGame);
-        buffer5.Format("%04d", iGameTurn);
-        strString = Localization::Lookup("LOC_TIME_BC_SAVE");
-        (strString << buffer4.c_str()) << buffer5.c_str();
-        return;
-    }
-    strString = Localization::Lookup("LOC_TIME_BC");
-    strString << -turnYearForGame;
 }
 
 // Linux XP2 RVA 0x2964670
@@ -170,64 +169,73 @@ int Calendar::GetTurnYearForGame(int iGameTurn, GameCore::CalendarTypes eCalenda
 // Linux XP2 RVA 0x2964bf0
 int Calendar::GetTurnMonthForGame(int iGameTurn, GameCore::CalendarTypes eCalendar,
                                   GameCore::GameSpeedTypes eSpeed, GameCore::EraTypes eStartEra) {
-    const int iNumMonths = GameCore::Definitions::GetMonthDefinitions().GetCount();
-    const int iNumSeasons = GameCore::Definitions::GetSeasonDefinitions().GetCount();
-    const int iMonthCount = iNumMonths > 0 ? iNumMonths : 1;
-    iGameTurn -= (iGameTurn > 0);
+    int iNumMonths = Definitions::GetMonthDefinitions().GetCount();
+    int iNumSeasons = Definitions::GetSeasonDefinitions().GetCount();
+
+    iNumMonths = iNumMonths > 1 ? iNumMonths : 1;
+    iNumSeasons = iNumSeasons > 1 ? iNumSeasons : 1;
+
     int iTurnMonth = 0;
-    int iTurnCount = 0;
-    int iI = 0;
-    const GameCore::GameSpeedTypes iGameSpeedIndex = GameCore::Types::GetIndex(eSpeed);
+    int iTurnCount;
+    int iI;
+
+    // Turn 1 is the start of the calendar.
+    if (iGameTurn > 0) iGameTurn--;
+
+    eSpeed = Types::GetIndex(eSpeed);
+
     const int iStartYear = GetStartYear(eCalendar, eStartEra);
-    iTurnMonth = iStartYear * iMonthCount;
+    iTurnMonth = iStartYear * iNumMonths;
 
     switch (eCalendar) {
-    case GameCore::CalendarTypes::CALENDAR_DEFAULT:
-    case GameCore::CalendarTypes::CALENDAR_STANDARD:
-    case GameCore::CalendarTypes::CALENDAR_STANDARD_FROM_START_ERA: {
-        const GameCore::Definition::GameSpeedCollection & kSpeeds = GameCore::Definitions::GetGameSpeedDefinitions();
-        const GameCore::Definition::GameSpeedReference gameSpeedRef = kSpeeds.At(static_cast<uint>(
-            iGameSpeedIndex == GameCore::GameSpeedTypes::NO_GAMESPEED
-                ? static_cast<GameCore::GameSpeedTypes>(0) : iGameSpeedIndex));
-        const GameCore::Definition::GameSpeed_TurnReferenceCollection & kGameSpeedTurns = gameSpeedRef->GetGameSpeedTurnCollection();
+    case CalendarTypes::CALENDAR_DEFAULT:
+    case CalendarTypes::CALENDAR_STANDARD:
+    case CalendarTypes::CALENDAR_STANDARD_FROM_START_ERA: {
+        iTurnCount = 0;
+        const Definition::GameSpeedCollection& kSpeeds = Definitions::GetGameSpeedDefinitions();
+        const Definition::GameSpeedReference gameSpeedRef = kSpeeds.At(static_cast<uint>(
+            eSpeed != GameSpeedTypes::NO_GAMESPEED ? eSpeed : static_cast<GameSpeedTypes>(0)));
+        const Definition::GameSpeed_TurnReferenceCollection& kGameSpeedTurns = gameSpeedRef->GetGameSpeedTurnCollection();
+
         const int iGameSpeedNumTurnIncrements = kGameSpeedTurns.GetCount();
-        for (iI = 0; iI < iGameSpeedNumTurnIncrements; ++iI) {
-            const GameCore::Definition::GameSpeed_TurnReference gameSpeedTurnRef = kGameSpeedTurns.At(static_cast<uint>(iI));
-            const int iSegmentTurnCount = iTurnCount + gameSpeedTurnRef->GetTurnsPerIncrement();
-            const int iMonthIncrement = gameSpeedTurnRef->GetMonthIncrement();
-            if (iGameTurn <= iSegmentTurnCount) {
-                iTurnMonth += (iGameTurn - iTurnCount) * iMonthIncrement;
+
+        for (iI = 0; iI < iGameSpeedNumTurnIncrements; iI++) {
+            const Definition::GameSpeed_TurnReference gameSpeedTurnRef = kGameSpeedTurns.At(static_cast<uint>(iI));
+            if (iGameTurn > iTurnCount + gameSpeedTurnRef->GetTurnsPerIncrement()) {
+                iTurnMonth += gameSpeedTurnRef->GetMonthIncrement() * gameSpeedTurnRef->GetTurnsPerIncrement();
+                iTurnCount += gameSpeedTurnRef->GetTurnsPerIncrement();
+            } else {
+                iTurnMonth += gameSpeedTurnRef->GetMonthIncrement() * (iGameTurn - iTurnCount);
                 iTurnCount = iGameTurn;
                 break;
             }
-            iTurnMonth += gameSpeedTurnRef->GetTurnsPerIncrement() * iMonthIncrement;
-            iTurnCount += gameSpeedTurnRef->GetTurnsPerIncrement();
         }
-        iGameTurn -= iTurnCount;
-        if (iGameTurn > 0) {
-            const GameCore::Definition::GameSpeed_TurnReference gameSpeedTurnRef =
-                kGameSpeedTurns.At(static_cast<uint>(iGameSpeedNumTurnIncrements - 1));
-            iTurnMonth += iGameTurn * gameSpeedTurnRef->GetMonthIncrement();
+
+        // Turns past the end of the table keep its last increment.
+        if (iGameTurn > iTurnCount) {
+            iTurnMonth += kGameSpeedTurns.At(static_cast<uint>(iGameSpeedNumTurnIncrements - 1))->GetMonthIncrement() *
+                          (iGameTurn - iTurnCount);
         }
         break;
     }
-    case GameCore::CalendarTypes::CALENDAR_YEARS:
-        iTurnMonth += iMonthCount * iGameTurn;
+
+    case CalendarTypes::CALENDAR_BI_YEARLY:
+        iTurnMonth += iGameTurn * iNumMonths * 2;
         break;
-    case GameCore::CalendarTypes::CALENDAR_BI_YEARLY:
-        iTurnMonth += iMonthCount * iGameTurn * 2;
+
+    case CalendarTypes::CALENDAR_YEARS:
+        iTurnMonth += iGameTurn * iNumMonths;
         break;
-    case GameCore::CalendarTypes::CALENDAR_SEASONS: {
-        const int iSeasonCount = iNumSeasons > 0 ? iNumSeasons : 1;
-        iTurnMonth += (iMonthCount * iGameTurn) / iSeasonCount;
+
+    case CalendarTypes::CALENDAR_SEASONS:
+        iTurnMonth += (iGameTurn * iNumMonths) / iNumSeasons;
         break;
-    }
-    case GameCore::CalendarTypes::CALENDAR_MONTHS:
+
+    case CalendarTypes::CALENDAR_MONTHS:
         iTurnMonth += iGameTurn;
         break;
-    default:
-        break;
     }
+
     return iTurnMonth;
 }
 
@@ -252,7 +260,7 @@ int Calendar::GetTurnFromDate(GameCore::CalendarTypes eCalendar, int iYear, int 
     case GameCore::CalendarTypes::CALENDAR_STANDARD_FROM_START_ERA: {
         const GameCore::Definition::GameSpeedCollection & kSpeeds = GameCore::Definitions::GetGameSpeedDefinitions();
         const GameCore::Definition::GameSpeedReference gameSpeedRef = kSpeeds.At(static_cast<uint>(
-            eSpeed == GameSpeedTypes::NO_GAMESPEED ? static_cast<GameSpeedTypes>(0) : eSpeed));
+            eSpeed != GameSpeedTypes::NO_GAMESPEED ? eSpeed : static_cast<GameSpeedTypes>(0)));
         if (gameSpeedRef != nullptr) {
             const GameCore::Definition::GameSpeed_TurnReferenceCollection & kGameSpeedTurns = gameSpeedRef->GetGameSpeedTurnCollection();
             const int iGameSpeedNumTurnSegments = kGameSpeedTurns.GetCount();
@@ -308,56 +316,81 @@ int Calendar::GetTurnFromDate(GameCore::CalendarTypes eCalendar, int iYear, int 
 }
 
 // Linux XP2 RVA 0x29646c0
-void Calendar::MakeDateStr(Localization::String& out, int turn, CalendarTypes calendar,
-                           GameSpeedTypes speed, EraTypes era, bool save) {
-    Localization::String year;
-    MakeYearStr(year, turn, calendar, speed, era, save);
-    const auto& months = Definitions::GetMonthDefinitions();
-    const auto& seasons = Definitions::GetSeasonDefinitions();
-    const int monthCount = months.GetCount() > 0 ? months.GetCount() : 1;
-    const int seasonCount = seasons.GetCount() > 0 ? seasons.GetCount() : 1;
-    const int current = turn > 0 ? turn : 1;
-    switch (calendar) {
-    case CalendarTypes::CALENDAR_BI_YEARLY:
-    case CalendarTypes::CALENDAR_YEARS:
-        out = year;
-        break;
+void Calendar::MakeDateStr(Localization::String& strString, int iGameTurn, CalendarTypes eCalendar,
+                           GameSpeedTypes eSpeed, EraTypes eStartEra, bool bSave) {
+    Localization::String strYearBuffer;
+    Localization::String strWeekBuffer;
+
+    MakeYearStr(strYearBuffer, iGameTurn, eCalendar, eSpeed, eStartEra, bSave);
+
+    int iNumMonths = Definitions::GetMonthDefinitions().GetCount();
+    int iNumSeasons = Definitions::GetSeasonDefinitions().GetCount();
+
+    iNumMonths = iNumMonths > 1 ? iNumMonths : 1;
+    iNumSeasons = iNumSeasons > 1 ? iNumSeasons : 1;
+
+    if (iGameTurn <= 0) iGameTurn = 1;
+
+    switch (eCalendar) {
     case CalendarTypes::CALENDAR_DEFAULT:
     case CalendarTypes::CALENDAR_STANDARD:
     case CalendarTypes::CALENDAR_STANDARD_FROM_START_ERA: {
-        int start = GetTurnMonthForGame(current, calendar, speed, era);
-        int next = GetTurnMonthForGame(current + 1, calendar, speed, era);
-        if ((next - start) % monthCount == 0) {
-            out = year;
-            break;
-        }
-        const auto* month = months.At((current - 1) % monthCount);
-        if (!month) out = year.toUTF8();
-        else if (save) {
-            out = year;
-            auto name = Localization::Lookup(month->GetDescription());
-            out << name.toUTF8();
+        const int iTurnMonth = GetTurnMonthForGame(iGameTurn, eCalendar, eSpeed, eStartEra);
+        if (0 == (GetTurnMonthForGame(iGameTurn + 1, eCalendar, eSpeed, eStartEra) - iTurnMonth) % iNumMonths) {
+            strString = strYearBuffer;
         } else {
-            out = month->GetDescription();
-            out << ", " << year.toUTF8();
+            const auto month = Definitions::GetMonthDefinitions().At((iGameTurn - 1) % iNumMonths);
+            if (month) {
+                const char* Descr = month->GetDescription();
+                if (bSave) {
+                    strString = strYearBuffer;
+                    strString << Localization::Lookup(Descr).toUTF8();
+                } else {
+                    strString = Descr;
+                    strString << ", " << strYearBuffer.toUTF8();
+                }
+            } else {
+                strString = strYearBuffer.toUTF8();
+            }
         }
         break;
     }
-    case CalendarTypes::CALENDAR_MONTHS:
+
+    case CalendarTypes::CALENDAR_YEARS:
+    case CalendarTypes::CALENDAR_BI_YEARLY:
+        strString = strYearBuffer;
+        break;
+
     case CalendarTypes::CALENDAR_SEASONS: {
-        const char* key = nullptr;
-        if (calendar == CalendarTypes::CALENDAR_MONTHS) {
-            const auto* month = months.At((current - 1) % monthCount);
-            if (month) key = month->GetDescription();
+        const auto season = Definitions::GetSeasonDefinitions().At((iGameTurn - 1) % iNumSeasons);
+        if (season) {
+            const char* Descr = season->GetDescription();
+            if (bSave) {
+                strString = Localization::Lookup("LOC_TIME_MONTH_SAVE");
+                strString << strYearBuffer.toUTF8() << Localization::Lookup(Descr).toUTF8();
+            } else {
+                strString = Localization::Lookup("LOC_TIME_MONTH");
+                strString << strYearBuffer.toUTF8() << Localization::Lookup(Descr).toUTF8();
+            }
         } else {
-            const auto* season = seasons.At((current - 1) % seasonCount);
-            if (season) key = season->GetDescription();
+            strString = strYearBuffer.toUTF8();
         }
-        if (!key) out = year.toUTF8();
-        else {
-            out = Localization::Lookup(save ? "LOC_TIME_MONTH_SAVE" : "LOC_TIME_MONTH");
-            auto name = Localization::Lookup(key);
-            out << year.toUTF8() << name.toUTF8();
+        break;
+    }
+
+    case CalendarTypes::CALENDAR_MONTHS: {
+        const auto month = Definitions::GetMonthDefinitions().At((iGameTurn - 1) % iNumMonths);
+        if (month) {
+            const char* Descr = month->GetDescription();
+            if (bSave) {
+                strString = Localization::Lookup("LOC_TIME_MONTH_SAVE");
+                strString << strYearBuffer.toUTF8() << Localization::Lookup(Descr).toUTF8();
+            } else {
+                strString = Localization::Lookup("LOC_TIME_MONTH");
+                strString << strYearBuffer.toUTF8() << Localization::Lookup(Descr).toUTF8();
+            }
+        } else {
+            strString = strYearBuffer.toUTF8();
         }
         break;
     }

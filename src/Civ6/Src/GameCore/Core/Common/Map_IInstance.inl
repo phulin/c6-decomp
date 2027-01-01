@@ -72,9 +72,9 @@ inline GameCore::Map::Plot::Instance * IInstance::EditPlotFromDelta(GameCore::Pl
 }
 namespace GameCore::Map {
 inline GameCore::Map::Plot::Instance * IInstance::EditPlotFromDeltaWithRangeCheck(GameCore::PlotCoord kLoc, int iDX, int iDY, int iRange) {
-    const int dx = std::abs(iDX);
-    const int dy = std::abs(iDY);
-    const int distance = (iDX ^ iDY) >= 0 ? dx + dy : std::max(dx, dy);
+    const int distance = (iDX >= 0) == (iDY >= 0)
+        ? std::abs(iDX) + std::abs(iDY)
+        : (std::abs(iDX) >= std::abs(iDY) ? std::abs(iDX) : std::abs(iDY));
     if (distance > iRange) return nullptr;
     return EditPlotFromDelta(kLoc, iDX, iDY);
 }

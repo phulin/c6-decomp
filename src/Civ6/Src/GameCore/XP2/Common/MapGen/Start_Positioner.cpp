@@ -976,29 +976,42 @@ inline void ClearPlayerStartPositionConfig(GameCore::PlayerTypes ePlayer) {
 // Linux XP2 RVA 0x2d0f2e0
 void StartPositioner::SetStartPosition(int iPlot, const GameCore::Map::StartPosInfo& kInfo) {
     switch (kInfo.m_eType) {
+    default: {
+        // Each player, leader or civilization starts in one place only.
+        const int iPrevStartPos = GetStartPosition(kInfo);
+        if (iPrevStartPos == iPlot) {
+            return;
+        } else if (iPrevStartPos != -1) {
+            ClearStartPosition(iPrevStartPos);
+        }
+    }
     case StartPosType::RANDOM_MAJOR:
-    case StartPosType::RANDOM_MINOR:
+    case StartPosType::RANDOM_MINOR: {
+        GameCore::Map::StartPosInfo& rPlotStartPos = m_StartPositions[iPlot];
+        if (rPlotStartPos.m_eType == StartPosType::PLAYER) {
+            GameCore::Map::ClearPlayerStartPositionConfig(rPlotStartPos.m_ePlayer);
+        }
+
+        rPlotStartPos = kInfo;
+        SetPlotStartPositionState(iPlot, true);
+
+        if (kInfo.m_eType == StartPosType::PLAYER) {
+            GameCore::Map::SetPlayerStartPositionConfig(kInfo.m_ePlayer, iPlot);
+        }
         break;
+    }
     case StartPosType::NONE:
         ClearStartPosition(iPlot);
-        return;
-    default: {
-        const int existing = GetStartPosition(kInfo);
-        if (existing == iPlot) return;
-        if (existing != -1) ClearStartPosition(existing);
         break;
     }
-    }
+}
 
-    GameCore::Map::StartPosInfo& entry = m_StartPositions[iPlot];
-    if (entry.m_eType == StartPosType::PLAYER) {
-        GameCore::Map::ClearPlayerStartPositionConfig(entry.m_ePlayer);
+// Linux XP2 RVA 0x2d0f390
+int StartPositioner::GetStartPosition(const GameCore::Map::StartPosInfo& kInfo) const {
+    for (const auto& entry : m_StartPositions) {
+        if (entry.second == kInfo) return entry.first;
     }
-    entry = kInfo;
-    SetPlotStartPositionState(iPlot, true);
-    if (kInfo.m_eType == StartPosType::PLAYER) {
-        GameCore::Map::SetPlayerStartPositionConfig(kInfo.m_ePlayer, iPlot);
-    }
+    return -1;
 }
 
 // Linux XP2 RVA 0x2d0f430
@@ -1037,14 +1050,6 @@ GameCore::Map::StartPosInfo StartPositioner::GetStartPosInfo(int iPlot) const {
 GameCore::Map::StartPosType StartPositioner::GetStartPosType(int iPlot) const {
     const auto found = m_StartPositions.find(iPlot);
     return found != m_StartPositions.end() ? found->second.m_eType : StartPosType::NONE;
-}
-
-// Linux XP2 RVA 0x2d0f390
-int StartPositioner::GetStartPosition(const GameCore::Map::StartPosInfo& kInfo) const {
-    for (const auto& entry : m_StartPositions) {
-        if (entry.second == kInfo) return entry.first;
-    }
-    return -1;
 }
 
 // Linux XP2 RVA 0x2d0f610
