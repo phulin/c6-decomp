@@ -1046,76 +1046,85 @@ void GameEventHandler::OnGreatPersonActivated_AttachGameEffects(GameCore::Unit::
                                                               GameCore::GreatPersonIndividualTypes greatPerson) {
     using Target = GameCore::GreatPersonActionAttachmentTargetTypes;
     using GameCore::Context::Globals;
-    const auto person = GreatPersonIndividualReference::Create(unit, greatPerson);
-    if (!person.Unit || person.eGreatPersonIndividual == GameCore::GreatPersonIndividualTypes(-1)) return;
-    const auto* definition = GameCore::Definitions::GetGreatPersonIndividualDefinitions().At(
-        static_cast<unsigned>(person.eGreatPersonIndividual));
-    if (!definition) return;
-    auto& database = m_GameEffects.GetDatabaseUtility();
-    auto& system = m_GameEffects.GetModifierSystem();
-    const char* query = "SELECT ModifierId, AttachmentTargetType from GreatPersonIndividualActionModifiers "
+    const GreatPersonIndividualReference greatPersonIndividual = GreatPersonIndividualReference::Create(unit, greatPerson);
+    if (!greatPersonIndividual.Unit || greatPersonIndividual.eGreatPersonIndividual == GameCore::GreatPersonIndividualTypes(-1)) return;
+    const auto* greatPersonIndividualDef = GameCore::Definitions::GetGreatPersonIndividualDefinitions().At(
+        static_cast<unsigned>(greatPersonIndividual.eGreatPersonIndividual));
+    if (!greatPersonIndividualDef) return;
+    auto& databaseUtility = m_GameEffects.GetDatabaseUtility();
+    auto& modifierSystem = m_GameEffects.GetModifierSystem();
+    const char* modQuery = "SELECT ModifierId, AttachmentTargetType from GreatPersonIndividualActionModifiers "
                         "where GreatPersonIndividualType = ? AND AttachmentTargetType = ? ORDER BY ModifierId;";
     for (int i = 0; i < static_cast<int>(Target::GREAT_PERSON_ACTION_ATTACHMENT_TARGET_MAX); ++i) {
-        const auto target = static_cast<Target>(i);
-        auto modifiers = database.GetModifierDefinitions(query, definition->GetGreatPersonIndividualType(),
-            GameCore::Definition::Utility::GreatPersonActionAttachmentTargetTypeToName(target));
+        const auto attachType = static_cast<Target>(i);
+        auto modifiers = databaseUtility.GetModifierDefinitions(modQuery, greatPersonIndividualDef->GetGreatPersonIndividualType(),
+            GameCore::Definition::Utility::GreatPersonActionAttachmentTargetTypeToName(attachType));
         if (modifiers.size() > 0) {
             ModifierObjectReference object;
-            switch (target) {
+            switch (attachType) {
             case Target::GREAT_PERSON_ACTION_ATTACHMENT_TARGET_PLAYER:
             default: {
-                auto& player = Globals::EditPlayer(person.Unit->GetOwner());
+                auto& player = Globals::EditPlayer(greatPersonIndividual.Unit->GetOwner());
                 object = MakeObject(&player);
                 break;
             }
             case Target::GREAT_PERSON_ACTION_ATTACHMENT_TARGET_UNIT_GREATPERSON:
-                object = MakeObject(person.Unit);
+                object = MakeObject(greatPersonIndividual.Unit);
                 break;
             case Target::GREAT_PERSON_ACTION_ATTACHMENT_TARGET_DISTRICT_IN_TILE: {
-                const auto* required = definition->GetActionRequiresCompletedDistrictReference();
-                const auto* plot = person.Unit->GetPlot();
-                if (!required || !plot) break;
-                const auto& districts = Globals::GetPlayer(person.Unit->GetOwner()).GetDistricts();
-                const auto type = districts.GetBuildDistrict(static_cast<GameCore::DistrictTypes>(required->GetCollectionIndex()));
-                if (type != plot->GetCityAttributes().GetDistrictType()) break;
-                auto* district = GameCore::City::CManager::EditDistrict(plot->GetCityAttributes().GetDistrict());
-                if (district) object = MakeObject(district);
+                const auto* const requiredDistrictDef = greatPersonIndividualDef->GetActionRequiresCompletedDistrictReference();
+                const auto* const unitPlot = greatPersonIndividual.Unit->GetPlot();
+                if (requiredDistrictDef != nullptr && unitPlot != nullptr) {
+                    const auto& player = Globals::GetPlayer(greatPersonIndividual.Unit->GetOwner());
+                    const auto requiredDistrict = player.GetDistricts().GetBuildDistrict(static_cast<GameCore::DistrictTypes>(requiredDistrictDef->GetCollectionIndex()));
+                    if (requiredDistrict == unitPlot->GetCityAttributes().GetDistrictType()) {
+                        auto* const plotDistrict = GameCore::City::CManager::EditDistrict(unitPlot->GetCityAttributes().GetDistrict());
+                        if (plotDistrict != nullptr) {
+                            object = MakeObject(plotDistrict);
+                        }
+                    }
+                }
                 break;
             }
             case Target::GREAT_PERSON_ACTION_ATTACHMENT_TARGET_DISTRICT_WONDER_IN_TILE: {
-                const auto* plot = person.Unit->GetPlot();
-                if (!plot || plot->GetCityAttributes().IsWonderComplete()) break;
-                auto* district = GameCore::City::CManager::EditDistrict(plot->GetCityAttributes().GetDistrict());
-                // XP2 reads the district type before checking the pointer.
-                const auto index = static_cast<GameCore::DistrictTypes>(district->GetDefinition()->GetCollectionIndex());
-                const auto* wonder = GameCore::Definitions::GetDistrictDefinitions().Find(
-                    static_cast<unsigned>(GameCore::DistrictTypes::DISTRICT_WONDER));
-                if (district && index == static_cast<GameCore::DistrictTypes>(wonder->GetCollectionIndex()))
-                    object = MakeObject(district);
+                const auto* const unitPlot = greatPersonIndividual.Unit->GetPlot();
+                if (unitPlot != nullptr) {
+                    if (!unitPlot->GetCityAttributes().IsWonderComplete()) {
+                        auto* const plotDistrict = GameCore::City::CManager::EditDistrict(unitPlot->GetCityAttributes().GetDistrict());
+                        // XP2 reads the district type before checking the pointer.
+                        const auto eDistrictType = static_cast<GameCore::DistrictTypes>(plotDistrict->GetDefinition()->GetCollectionIndex());
+                        const auto pkDistrictReference = GameCore::Definitions::GetDistrictDefinitions().Find(static_cast<unsigned>(GameCore::DistrictTypes::DISTRICT_WONDER));
+                        if (plotDistrict != nullptr && eDistrictType == static_cast<GameCore::DistrictTypes>(pkDistrictReference->GetCollectionIndex())) {
+                            object = MakeObject(plotDistrict);
+                        }
+                    }
+                }
                 break;
             }
             case Target::GREAT_PERSON_ACTION_ATTACHMENT_TARGET_UNIT_DOMAIN_MILITARY_IN_TILE: {
-                const auto domain = definition->GetActionRequiresMilitaryUnitDomain()
-                    ? GameCore::Definition::Utility::NameToDomainType(definition->GetActionRequiresMilitaryUnitDomainHash())
+                const auto domain = greatPersonIndividualDef->GetActionRequiresMilitaryUnitDomain()
+                    ? GameCore::Definition::Utility::NameToDomainType(greatPersonIndividualDef->GetActionRequiresMilitaryUnitDomainHash())
                     : GameCore::DomainTypes::DOMAIN_LAND;
                 const auto* map = Globals::GetMap();
-                if (!map) break;
-                for (const auto id : map->GetUnits().GetUnits(person.Unit->GetLayeredLocation())) {
-                    const auto* candidate = GameCore::Unit::CManager::GetUnit(id);
-                    if (candidate && candidate->IsCombat() && candidate->GetDomain() == domain) {
-                        object = MakeObject(candidate);
-                        break;
+                if (map != nullptr) {
+                    for (const auto unitID : map->GetUnits().GetUnits(greatPersonIndividual.Unit->GetLayeredLocation())) {
+                        const auto* unit = GameCore::Unit::CManager::GetUnit(unitID);
+                        if (unit != nullptr && unit->IsCombat() && unit->GetDomain() == domain) {
+                            object = MakeObject(unit);
+                            break;
+                        }
                     }
                 }
                 break;
             }
             case Target::GREAT_PERSON_ACTION_ATTACHMENT_TARGET_CITY: {
-                const auto* plot = person.Unit->GetPlot();
-                if (!plot) break;
-                const auto city = plot->GetCityAttributes().GetOwningCity();
-                if (city.IsValid()) {
-                    const auto& player = Globals::GetPlayer(city.GetOwner());
-                    object = MakeObject(player.GetCities().Find(city.GetID()));
+                const auto* const unitPlot = greatPersonIndividual.Unit->GetPlot();
+                if (unitPlot != nullptr) {
+                    const auto iCityID = unitPlot->GetCityAttributes().GetOwningCity();
+                    if (iCityID.IsValid()) {
+                        const auto& kPlayer = Globals::GetPlayer(iCityID.GetOwner());
+                        object = MakeObject(kPlayer.GetCities().Find(iCityID.GetID()));
+                    }
                 }
                 break;
             }
@@ -1127,7 +1136,7 @@ void GameEventHandler::OnGreatPersonActivated_AttachGameEffects(GameCore::Unit::
                 message << "Great Person Activated - Attaching modifiers to <" << object->ToString() << ">.";
                 Logging::LogMessage(message.str());
             }
-            for (auto& modifier : modifiers) system.AttachModifier(object, modifier, true);
+            for (auto& modifier : modifiers) modifierSystem.AttachModifier(object, modifier, true);
         }
     }
 }

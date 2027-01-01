@@ -97,37 +97,48 @@ bool AllianceTradeRoutes::OnInitialize(const CollectionParameters& parameters) {
 
 // Linux XP2 RVA 0x239a620
 bool AllianceTradeRoutes::GetItems(ModifierObjectReferenceList& items) {
-    auto& players = GameCore::Player::Manager::GetInstance();
-    const auto& trade = GameCore::Trade::Manager::Get();
-    auto* owner = GetOwner()->QueryInterface<IAllianceInterface>();
-    if (!owner) return true;
-    const auto alliance = owner->GetAlliance();
-    auto* second = players.EditValidPlayer(std::get<1>(alliance));
-    auto* first = players.EditValidPlayer(std::get<0>(alliance));
-    if (!first || !first->IsAlive() || !second || !second->IsAlive()) return true;
-    unsigned int count = static_cast<unsigned int>(first->GetTrade().CountOutgoingRoutes() +
-                                                   second->GetTrade().CountOutgoingRoutes());
-    count += trade.CountTempRoutes();
-    items.reserve(count);
-    const auto& firstCities = first->GetCities();
-    for (auto city = firstCities.begin(); city != firstCities.end(); city++) {
-        city->GetTrade().IterateOutgoingRoutes(
-            // Linux XP2 RVA 0x240ba80
-            [&items](const GameCore::Trade::Route& route) { items.emplace_back(MakeObject(&route)); });
+    auto& playerManager = GameCore::Player::Manager::GetInstance();
+    const auto& tradeManager = GameCore::Trade::Manager::Get();
+
+    auto* allianceInterface = GetOwner()->QueryInterface<IAllianceInterface>();
+    if (allianceInterface != nullptr) {
+        const auto alliance = allianceInterface->GetAlliance();
+
+        auto* player1 = playerManager.EditValidPlayer(std::get<0>(alliance));
+        auto* player2 = playerManager.EditValidPlayer(std::get<1>(alliance));
+
+        unsigned int count = 0;
+
+        if (player1 != nullptr && player1->IsAlive() && player2 != nullptr && player2->IsAlive()) {
+            count += player1->GetTrade().CountOutgoingRoutes();
+            count += player2->GetTrade().CountOutgoingRoutes();
+            count += tradeManager.CountTempRoutes();
+
+            items.reserve(count);
+
+            const auto& playerCities = player1->GetCities();
+            for (auto singleCity = playerCities.begin(); singleCity != playerCities.end(); singleCity++) {
+                singleCity->GetTrade().IterateOutgoingRoutes(
+                    // Linux XP2 RVA 0x240ba80
+                    [&items](const GameCore::Trade::Route& route) { items.emplace_back(MakeObject(&route)); });
+            }
+
+            const auto& playerCities2 = player2->GetCities();
+            for (auto singleCity = playerCities2.begin(); singleCity != playerCities2.end(); singleCity++) {
+                singleCity->GetTrade().IterateOutgoingRoutes(
+                    // Linux XP2 RVA 0x240bbb0
+                    [&items](const GameCore::Trade::Route& route) { items.emplace_back(MakeObject(&route)); });
+            }
+
+            tradeManager.IterateTempRoutes(
+                // Linux XP2 RVA 0x240bce0
+                [&](const GameCore::Trade::Route& route) {
+                    const auto origin = route.GetOriginCity();
+                    if (origin.GetOwner() == player1->GetID() || origin.GetOwner() == player2->GetID())
+                        items.emplace_back(MakePotentialTradeRouteObject(route.GetOriginCity(), route.GetDestinationCity()));
+                });
+        }
     }
-    const auto& secondCities = second->GetCities();
-    for (auto city = secondCities.begin(); city != secondCities.end(); city++) {
-        city->GetTrade().IterateOutgoingRoutes(
-            // Linux XP2 RVA 0x240bbb0
-            [&items](const GameCore::Trade::Route& route) { items.emplace_back(MakeObject(&route)); });
-    }
-    trade.IterateTempRoutes(
-        // Linux XP2 RVA 0x240bce0
-        [&](const GameCore::Trade::Route& route) {
-            const auto origin = route.GetOriginCity();
-            if (origin.GetOwner() == first->GetID() || origin.GetOwner() == second->GetID())
-                items.emplace_back(MakePotentialTradeRouteObject(route.GetOriginCity(), route.GetDestinationCity()));
-        });
     return true;
 }
 

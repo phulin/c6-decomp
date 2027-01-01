@@ -178,25 +178,20 @@ const GameCore::Map::Plot::Instance * CityHexspace::GetPlotFromCenterLocation(Ga
     int iIndex) {
     if (!kCityLocation.IsValid()) return nullptr;
     const GameCore::Map::Instance & kMap = GameCore::Map::Get();
-    if ((iIndex < 0 || iIndex >= static_cast<int>(GetNumPlots()))) return nullptr;
-    const int iDeltaHexX = m_aiCityPlotX[iIndex];
-    const int iDeltaHexY = m_aiCityPlotY[iIndex];
+    int iDeltaHexX;
+    int iDeltaHexY;
+    if (static_cast<uint>(iIndex) < static_cast<uint>(GetNumPlots())) {
+        iDeltaHexX = m_aiCityPlotX[iIndex];
+        iDeltaHexY = m_aiCityPlotY[iIndex];
+    } else {
+        return nullptr;
+    }
+
     const int iCityHexX = GameCore::Map::Hexspace::PlotXToX(kCityLocation);
     const int iPlotHexX = iCityHexX + iDeltaHexX;
     const int iPlotY = kCityLocation.y + iDeltaHexY;
-    int iGridWidth;
-    int iGridHeight;
-    bool bWrapX;
-    bool bWrapY;
-    int iWrappedPlotX;
-    int iWrappedPlotY;
-    return kMap.GetPlot((iGridWidth = kMap.GetGridWidth(),
-        iGridHeight = kMap.GetGridHeight(), bWrapX = kMap.IsWrapX(), bWrapY = kMap.IsWrapY(),
-        iWrappedPlotX = GameCore::Map::CoordRange(GameCore::Map::Hexspace::XToPlotX(iPlotHexX, iPlotY), iGridWidth, bWrapX),
-        iWrappedPlotY = GameCore::Map::CoordRange(iPlotY, iGridHeight, bWrapY),
-        iWrappedPlotX < 0 || iWrappedPlotY >= iGridHeight || iWrappedPlotX >= iGridWidth || iWrappedPlotY < 0
-            ? GameCore::PlotCoord()
-            : GameCore::PlotCoord(iWrappedPlotX, iWrappedPlotY)));
+    const int iPlotX = GameCore::Map::Hexspace::XToPlotX(iPlotHexX, iPlotY);
+    return kMap.GetPlot(GameCore::Map::GetPlotCoord(iPlotX, iPlotY, kMap.GetGridWidth(), kMap.GetGridHeight(), kMap.IsWrapX(), kMap.IsWrapY()));
 }
 
 // Linux XP2 RVA 0x28c9370

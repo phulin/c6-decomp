@@ -68,48 +68,58 @@ bool CityHasResourceTypeImproved::OnInitialize(const GameEffects::RequirementPar
     m_ResourceType = static_cast<GameCore::ResourceTypes>(arguments.GetDefinitionIndex(
         "ResourceType", GameCore::Definitions::GetResourceDefinitions(), UINT32_MAX));
 
-    auto& signals = parameters.GameEffects.GetSignals();
-    m_OnPlayerResourcesChangedHandle = signals.OnPlayerResourcesChanged.Subscribe(
-        // Linux XP2 RVA 0x23fe5d0
-        [this](GameCore::Player::Instance* const& player, GameCore::ResourceTypes resource,
-               GameCore::ResourceOwnershipTypes, int) {
-            OnPlayerResourcesChanged(player, resource);
-        });
-    m_OnPlotAnnexedHandle = signals.OnPlotAnnexed.Subscribe(
-        // Linux XP2 RVA 0x23fe6d0
-        [this](GameCore::PlayerTypes, GameCore::City::Instance*, GameCore::Map::Plot::Instance* plot,
-               GameCore::Player::CityID) {
-            OnPlotChanged(plot);
-        });
-    m_OnCityBuiltHandle = signals.OnCityBuilt.Subscribe(
-        // Linux XP2 RVA 0x23fe7b0
-        [this](GameCore::City::Instance* const& city, bool) {
-            OnCityChanged(city);
-        });
-    m_OnCityDestroyedHandle = signals.OnCityDestroyed.Subscribe(
-        // Linux XP2 RVA 0x23fe890
-        [this](GameCore::City::Instance* const& city) {
-            OnCityChanged(city);
-        });
-    m_ImprovementConstructedEventHandle = signals.OnImprovementConstructed.Subscribe(
-        // Linux XP2 RVA 0x23fe970
-        [this](const GameCore::Map::Plot::Instance* plot,
-               const GameCore::ImprovementInitializationParameters& improvement) {
-            OnImprovementConstructedOrDestroyed(plot, improvement.m_eType);
-        });
-    m_ImprovementDestroyedEventHandle = signals.OnImprovementDestroyed.Subscribe(
-        // Linux XP2 RVA 0x23fea50
-        [this](const GameCore::Map::Plot::Instance* plot, GameCore::PlayerTypes,
-               GameCore::ImprovementTypes improvement, bool) {
-            OnImprovementConstructedOrDestroyed(plot, improvement);
-        });
+    // Linux XP2 RVA 0x23fe5d0
+    const auto playerResourcesListener = [this](GameCore::Player::Instance* const& player, GameCore::ResourceTypes resource,
+           GameCore::ResourceOwnershipTypes, int) {
+        OnPlayerResourcesChanged(player, resource);
+    };
+    auto& gameEvents = parameters.GameEffects.GetSignals();
+    m_OnPlayerResourcesChangedHandle = gameEvents.OnPlayerResourcesChanged.Subscribe(playerResourcesListener);
+
+    // Linux XP2 RVA 0x23fe6d0
+    const auto annexedListener = [this](GameCore::PlayerTypes, GameCore::City::Instance*, GameCore::Map::Plot::Instance* plot,
+           GameCore::Player::CityID) {
+        OnPlotChanged(plot);
+    };
+    auto& plotAnnexedEvent = parameters.GameEffects.GetSignals().OnPlotAnnexed;
+    m_OnPlotAnnexedHandle = plotAnnexedEvent.Subscribe(annexedListener);
+
+    // Linux XP2 RVA 0x23fe7b0
+    const auto builtListener = [this](GameCore::City::Instance* const& city, bool) {
+        OnCityChanged(city);
+    };
+    auto& cityBuiltEvent = parameters.GameEffects.GetSignals().OnCityBuilt;
+    m_OnCityBuiltHandle = cityBuiltEvent.Subscribe(builtListener);
+
+    // Linux XP2 RVA 0x23fe890
+    const auto destroyedListener = [this](GameCore::City::Instance* const& city) {
+        OnCityChanged(city);
+    };
+    auto& cityDestroyedEvent = parameters.GameEffects.GetSignals().OnCityDestroyed;
+    m_OnCityDestroyedHandle = cityDestroyedEvent.Subscribe(destroyedListener);
+
+    // Linux XP2 RVA 0x23fe970
+    const auto constructedListener = [this](const GameCore::Map::Plot::Instance* plot,
+           const GameCore::ImprovementInitializationParameters& improvement) {
+        OnImprovementConstructedOrDestroyed(plot, improvement.m_eType);
+    };
+
+    // Linux XP2 RVA 0x23fea50
+    const auto improvementDestroyedListener = [this](const GameCore::Map::Plot::Instance* plot, GameCore::PlayerTypes,
+           GameCore::ImprovementTypes improvement, bool) {
+        OnImprovementConstructedOrDestroyed(plot, improvement);
+    };
+
     // Linux XP2 RVA 0x23feb30
-    const auto improvementChanged = [this](GameCore::Map::Plot::Instance* plot,
+    const auto pillageRepairListener = [this](GameCore::Map::Plot::Instance* plot,
                                            GameCore::ImprovementTypes improvement) {
         OnImprovementConstructedOrDestroyed(plot, improvement);
     };
-    m_ImprovementPillagedEventHandle = signals.OnImprovementPillaged.Subscribe(improvementChanged);
-    m_ImprovementRepairedEventHandle = signals.OnImprovementRepaired.Subscribe(improvementChanged);
+
+    m_ImprovementConstructedEventHandle = gameEvents.OnImprovementConstructed.Subscribe(constructedListener);
+    m_ImprovementDestroyedEventHandle = gameEvents.OnImprovementDestroyed.Subscribe(improvementDestroyedListener);
+    m_ImprovementPillagedEventHandle = gameEvents.OnImprovementPillaged.Subscribe(pillageRepairListener);
+    m_ImprovementRepairedEventHandle = gameEvents.OnImprovementRepaired.Subscribe(pillageRepairListener);
     return true;
 }
 

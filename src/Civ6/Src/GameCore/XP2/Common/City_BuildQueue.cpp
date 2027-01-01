@@ -1082,8 +1082,8 @@ void BuildQueue::UpdateUnitProgress(const GameCore::City::BuildQueueNode * pFron
                 const GameCore::Definition::UnitReference pUnitInfo =
                     Definitions::GetUnitDefinitions().At(uint(eUnitType));
 
-                if (kPlayer.IsMajor() && !bHasProgress) {
-                    if (!CanIgnoreStrategicResourceRequirements()) {
+                if (kPlayer.IsMajor()) {
+                    if (!bHasProgress && !CanIgnoreStrategicResourceRequirements()) {
                         if (pUnitInfo) {
                             const auto strategicResource = pUnitInfo->GetStrategicResourceReference();
                             if (strategicResource) {

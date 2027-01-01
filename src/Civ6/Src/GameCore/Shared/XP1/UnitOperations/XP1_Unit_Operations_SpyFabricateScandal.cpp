@@ -388,8 +388,13 @@ void SpyFabricateScandal::ResolveOperation(Unit::Instance *pkUnit) {
 
     int iNameIndex = Context::Globals::GetPlayer(pkUnit->GetOwner())
                          .GetNameManager().GetIndexFromCitizenName(pkUnit->GetName());
+    int iLevel = pkUnit->GetExperience().GetLevel();
+    if (pkUnit->GetExperience().CanPromote()) {
+        ++iLevel;
+    }
+
     Context::Globals::EditPlayer(pkUnit->GetOwner()).EditEspionage().AddSpyMission(
-        iNameIndex, eOperation, pkCity->GetOwner(), iPlotIndex, pkCity->GetID(), eResult, (pkUnit->GetExperience().GetLevel() + pkUnit->GetExperience().CanPromote()), -1);
+        iNameIndex, eOperation, pkCity->GetOwner(), iPlotIndex, pkCity->GetID(), eResult, iLevel, -1);
 }
 
 // Linux XP2 RVA 0x2dbbe70

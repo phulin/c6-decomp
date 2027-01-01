@@ -51,26 +51,32 @@ void AllianceDistricts::GetTypeInfo(TypeInfo&) {}
 
 // Linux XP2 RVA 0x2399ad0
 bool AllianceDistricts::GetItems(ModifierObjectReferenceList& items) {
-    auto* owner = GetOwner()->QueryInterface<IAllianceInterface>();
-    auto& players = GameCore::Player::Manager::GetInstance();
-    if (!owner) return true;
-    const auto alliance = owner->GetAlliance();
-    auto* first = players.EditValidPlayer(std::get<0>(alliance));
-    auto* second = players.EditValidPlayer(std::get<1>(alliance));
-    {
-        const auto& roster = first->GetDistricts();
-        for (auto it = roster.Begin(); it != roster.End(); ++it) {
-            const auto& district = *it;
-            if (district.IsComplete() && !district.IsMarkedForDelete()) items.push_back(MakeObject(&district));
+    auto& playerManager = GameCore::Player::Manager::GetInstance();
+    auto* allianceInterface = GetOwner()->QueryInterface<IAllianceInterface>();
+
+    if (allianceInterface != nullptr) {
+        const auto alliance = allianceInterface->GetAlliance();
+
+        auto* player1 = playerManager.EditValidPlayer(std::get<0>(alliance));
+        auto* player2 = playerManager.EditValidPlayer(std::get<1>(alliance));
+
+        const auto& districts1 = player1->GetDistricts();
+        for (auto it = districts1.Begin(); it != districts1.End(); ++it) {
+            const GameCore::District::Instance* pDistrict = &*it;
+            if (pDistrict->IsComplete() && !pDistrict->IsMarkedForDelete()) {
+                items.push_back(MakeObject(pDistrict));
+            }
+        }
+
+        const auto& districts2 = player2->GetDistricts();
+        for (auto it = districts2.Begin(); it != districts2.End(); ++it) {
+            const GameCore::District::Instance* pDistrict = &*it;
+            if (pDistrict->IsComplete() && !pDistrict->IsMarkedForDelete()) {
+                items.push_back(MakeObject(pDistrict));
+            }
         }
     }
-    {
-        const auto& roster = second->GetDistricts();
-        for (auto it = roster.Begin(); it != roster.End(); ++it) {
-            const auto& district = *it;
-            if (district.IsComplete() && !district.IsMarkedForDelete()) items.push_back(MakeObject(&district));
-        }
-    }
+
     return true;
 }
 
