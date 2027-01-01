@@ -4593,16 +4593,20 @@ bool BuildQueue::PreCreateBuilding(const GameCore::Definition::Building & kBuild
         if (!HasProductionProgress(eBuilding) && GetConstructionPlot(eBuilding) == -1) {
             auto& kTerrainBuilder = pkMap->GetTerrainBuilder();
             auto& kBuilder = pkMap->GetImprovementBuilder();
+            auto& kPlayer = Context::Globals::GetPlayer(GetCity().GetOwner());
             const bool canAutomaticallyRemoveFeature =
                 kTerrainBuilder.CanCityRemoveFeature(pkWonderPlot, GetCity(), false);
             const bool canAutomaticallyHarvestResource =
                 Map::Resource::Manager::CanCityAutoHarvestResource(pkWonderPlot, GetCity(), false);
             const bool modifiedValidFeature = GetValidFeatureForWonder(pkWonderPlot->GetFeatureType());
-            const bool canHaveWonder = kBuilder.CanHaveWonder(pkWonderPlot, eBuilding, Context::Globals::GetPlayer(GetCity().GetOwner()).GetID(),
+            const bool canHaveWonder = kBuilder.CanHaveWonder(pkWonderPlot, eBuilding, kPlayer.GetID(),
                 false, canAutomaticallyRemoveFeature, canAutomaticallyHarvestResource, false,
                 modifiedValidFeature, &GetCity());
             const bool canHaveWonderWithoutRemovingFeature = kBuilder.CanHaveWonder(pkWonderPlot,
-                eBuilding, Context::Globals::GetPlayer(GetCity().GetOwner()).GetID(), false, false, canAutomaticallyHarvestResource, false,
+                eBuilding, kPlayer.GetID(), false, false, canAutomaticallyHarvestResource, false,
+                modifiedValidFeature, &GetCity());
+            const bool canHaveWonderWithoutHarvestingResource = kBuilder.CanHaveWonder(pkWonderPlot,
+                eBuilding, kPlayer.GetID(), false, canAutomaticallyRemoveFeature, false, false,
                 modifiedValidFeature, &GetCity());
 
             Rules::Cities::Get().OnPreCreateWonder(eBuilding, pkWonderPlot, EditCity());
@@ -4628,27 +4632,22 @@ bool BuildQueue::PreCreateBuilding(const GameCore::Definition::Building & kBuild
                 FeatureTypes eFeatureRemoved = pkWonderPlot->GetFeatureType();
                 (void)eFeatureRemoved;
                 Reporting::Event::Send(0x878cd252, pkWonderPlot->GetLocation(), 0);
-                auto& kTerrainBuilder = Context::Globals::EditMap()->GetTerrainBuilder();
-                auto* pkPlot = Context::Globals::EditMap()->EditPlot(pkWonderPlot->GetLocation());
-                kTerrainBuilder.SetFeatureType(pkPlot, FeatureTypes(-1), DirectionTypes(-1));
+                auto& kBuilder = Context::Globals::EditMap()->GetTerrainBuilder();
+                kBuilder.SetFeatureType(Context::Globals::EditMap()->EditPlot(pkWonderPlot->GetLocation()), FeatureTypes(-1), DirectionTypes(-1));
             }
 
-            if (canHaveWonder && !kBuilder.CanHaveWonder(pkWonderPlot,
-                eBuilding, Context::Globals::GetPlayer(GetCity().GetOwner()).GetID(), false, canAutomaticallyRemoveFeature, false, false,
-                modifiedValidFeature, &GetCity())) {
+            if (canHaveWonder && !canHaveWonderWithoutHarvestingResource) {
                 ResourceTypes eResourceHarvested = pkWonderPlot->GetResourceType();
                 (void)eResourceHarvested;
-                auto& kResourceBuilder = Context::Globals::EditMap()->GetResourceBuilder();
-                auto* pkPlot = Context::Globals::EditMap()->EditPlot(pkWonderPlot->GetLocation());
-                kResourceBuilder.SetResourceType(pkPlot, ResourceTypes(-1), 0);
+                auto& kBuilder = Context::Globals::EditMap()->GetResourceBuilder();
+                kBuilder.SetResourceType(Context::Globals::EditMap()->EditPlot(pkWonderPlot->GetLocation()), ResourceTypes(-1), 0);
 
                 const auto eImprovement = pkWonderPlot->GetImprovementType();
                 if (ImprovementTypes(-1) != eImprovement) {
                     auto& kBuilder = Context::Globals::EditMap()->GetImprovementBuilder();
                     if (!kBuilder.CanHaveImprovement(pkWonderPlot, eImprovement,
                             GetCity().GetOwner(), false)) {
-                        pkPlot = Context::Globals::EditMap()->EditPlot(pkWonderPlot->GetLocation());
-                        kBuilder.SetImprovementType(pkPlot, ImprovementTypes(-1), PlayerTypes(-1),
+                        kBuilder.SetImprovementType(Context::Globals::EditMap()->EditPlot(pkWonderPlot->GetLocation()), ImprovementTypes(-1), PlayerTypes(-1),
                             DirectionTypes(-1), false);
                     }
                 }

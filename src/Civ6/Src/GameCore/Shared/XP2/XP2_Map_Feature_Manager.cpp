@@ -1319,15 +1319,16 @@ int Manager::PopulatePossibleEvents(
     int & iClimateIncreasedWeight) {
     int iWeightAllocated = 0;
     const auto & pRandomEvents = GameCore::Definitions::GetRandomEventDefinitions();
-    if (pRandomEvents.Find(static_cast<uint>(eEvent)) && pRandomEvents.Find(static_cast<uint>(eEvent))->GetEffectOperatorTypeHash() == 0x31fbdf53u && fOccurrences > 0.0f) {
-        const int iSeverity = pRandomEvents.Find(static_cast<uint>(eEvent))->GetSeverity();
-        const auto & volcanoes = m_aVolcanoes.get();
-        for (auto it = volcanoes.begin(); it != volcanoes.end(); ++it) {
+    const auto * pkEvent = pRandomEvents.Find(static_cast<uint>(eEvent));
+    if (pkEvent && pkEvent->GetEffectOperatorTypeHash() == 0x31fbdf53u && fOccurrences > 0.0f) {
+        const int iSeverity = pkEvent->GetSeverity();
+        for (auto it = m_aVolcanoes.get().begin(); it != m_aVolcanoes.get().end(); ++it) {
             if (it->IsActive() && it->m_eVolcano != static_cast<NamedVolcanoTypes>(-1)) {
                 const int iPreviousOccurrences = it->GetEruptions(
                     static_cast<GameCore::RandomEventSeverityTypes>(iSeverity));
-                const int iFirstTimeOccurrenceBoost =
+                int iFirstTimeOccurrenceBoost =
                     GameCore::Context::Globals::GetParameters()->RANDOM_EVENT_FIRST_TIME_OCCURRENCE_BOOST();
+                if (iPreviousOccurrences > 0) iFirstTimeOccurrenceBoost = 0;
                 GameCore::Game::PossibleEvent kNewEvent;
                 kNewEvent.m_eRandomEvent = eEvent;
                 kNewEvent.m_eRiver = static_cast<GameCore::NamedRiverTypes>(-1);
@@ -1335,10 +1336,10 @@ int Manager::PopulatePossibleEvents(
                 kNewEvent.m_eNaturalWonderVolcano = static_cast<GameCore::FeatureTypes>(-1);
                 kNewEvent.m_eSeverity = static_cast<GameCore::RandomEventSeverityTypes>(iSeverity);
                 pkEventList->push_back(kNewEvent);
-                int iWeight = (iPreviousOccurrences > 0 ? 100 : iFirstTimeOccurrenceBoost + 100) *
+                int iWeight = (100 + iFirstTimeOccurrenceBoost) *
                     static_cast<int>(fOccurrences * 10.0f) / 100;
                 const int iThisClimateBoost = static_cast<int>(
-                    static_cast<float>(iWeight) * static_cast<float>(pRandomEvents.Find(static_cast<uint>(eEvent))->GetChanceIncreasePerDegree()) *
+                    static_cast<float>(iWeight) * static_cast<float>(pkEvent->GetChanceIncreasePerDegree()) *
                     GameCore::Game::Climate::Manager::Get().GetTemperatureChange()) / 100;
                 iWeight += iThisClimateBoost;
                 GameCore::Game::PossibleEvent * pkMostRecentEvent = &pkEventList->back();
@@ -2060,6 +2061,7 @@ void Manager::EruptVolcanoNaturalWonders(GameCore::FeatureTypes eFeature,
     const auto & iPlots = GetNaturalWonderVolcanoLocation(eFeature);
     const int gameTurn = GameCore::Game::GetInstance().GetCurrentGameTurn();
     const int iSize = static_cast<int>(iPlots.size());
+    const auto & kMap = GameCore::Map::GetInstance();
     GameCore::Game::PlayerRandomDamageArray allDamageDealt;
     auto & kRandEvts = GameCore::Game::RandomEvents::Edit();
     const auto & pRandomEvents = GameCore::Definitions::GetRandomEventDefinitions();
@@ -2067,18 +2069,17 @@ void Manager::EruptVolcanoNaturalWonders(GameCore::FeatureTypes eFeature,
     if (pEvent) {
         MarkEruptedNaturalWonder(eFeature, pEvent->GetSeverity(), gameTurn);
         for (int iI = 0; iI < iSize; ++iI) {
-            const GameCore::PlotCoord kLocation = GameCore::Map::GetInstance().GetPlotXY(iPlots[iI]);
+            const GameCore::PlotCoord kLocation = kMap.GetPlotXY(iPlots[iI]);
             if (kLocation.IsValid()) {
                 const auto & pEventDamages = pEvent->GetDamageCollection();
                 for (const auto * kDamage : pEventDamages) {
                     const int iPercentChance = kDamage->GetPercentage();
                     const GameCore::Map::Instance * pkMap = GameCore::Context::Globals::GetMap();
-                    for (uint iI = 0; iI < 6; ++iI) {
-                        if (!pkMap->GetAdjacentPlot(
-                            kLocation, static_cast<GameCore::DirectionTypes>(iI)) || pkMap->GetAdjacentPlot(
-                            kLocation, static_cast<GameCore::DirectionTypes>(iI))->IsImpassable()) continue;
-                        const GameCore::FeatureTypes eFeature = pkMap->GetAdjacentPlot(
-                            kLocation, static_cast<GameCore::DirectionTypes>(iI))->GetFeatureType();
+                    for (int iI = 0; iI < 6; ++iI) {
+                        const auto * pAdjacentPlot = pkMap->GetAdjacentPlot(
+                            kLocation, static_cast<GameCore::DirectionTypes>(iI));
+                        if (!pAdjacentPlot || pAdjacentPlot->IsImpassable()) continue;
+                        const GameCore::FeatureTypes eFeature = pAdjacentPlot->GetFeatureType();
                         if (eFeature != static_cast<GameCore::FeatureTypes>(-1)) {
                             const auto & pkFeatures = GameCore::Definitions::GetFeatureDefinitions();
                             const auto & pkFeaturesXP2 = GameCore::Definitions::GetFeature_XP2Definitions();
@@ -2090,8 +2091,7 @@ void Manager::EruptVolcanoNaturalWonders(GameCore::FeatureTypes eFeature,
                                 } else if (!pFeature->IsRemovable()) continue;
                             }
                         }
-                        const int iPlotIndex = pkMap->GetAdjacentPlot(
-                            kLocation, static_cast<GameCore::DirectionTypes>(iI))->GetIndex();
+                        const int iPlotIndex = pAdjacentPlot->GetIndex();
                         RemoveBonusResource(iPlotIndex);
                         const int iDiceRoll = GameCore::Context::Globals::GetGame()->GetRandNum(
                             100, "Pillage Improvement Chance");
@@ -2104,16 +2104,15 @@ void Manager::EruptVolcanoNaturalWonders(GameCore::FeatureTypes eFeature,
         }
     }
     if (iPlots.size() > 0) {
-        const auto & currentEvents = GameCore::Definitions::GetRandomEventDefinitions();
-        const auto * pCurrentEvent = currentEvents.Find(static_cast<uint>(eEvent));
-        const int iStartPlot = iPlots[0];
-        const GameCore::PlotCoord kLocation = GameCore::Map::GetInstance().GetPlotXY(iStartPlot);
+        const auto & pRandomEvents = GameCore::Definitions::GetRandomEventDefinitions();
+        const auto * pEvent = pRandomEvents.Find(static_cast<uint>(eEvent));
+        const GameCore::PlotCoord kLocation = kMap.GetPlotXY(iPlots[0]);
         // A natural wonder with plots requires a registered eruption event.
         if (kLocation.IsValid())
             GameCore::Reporting::Event::Send(
                 GameCore::Reporting::Event::Type(0xe869c8ffu, static_cast<uint>(eEvent)),
                 GameCore::Reporting::Value(0x8c468e3cu, kLocation),
-                GameCore::Reporting::Value(0x5a38d38cu, pCurrentEvent->GetSeverity()));
+                GameCore::Reporting::Value(0x5a38d38cu, pEvent->GetSeverity()));
     }
     allDamageDealt.SendSignal(eEvent);
     const auto & alivePlayers = GameCore::Player::Manager::GetInstance().GetAliveIDs();
@@ -2365,11 +2364,14 @@ void Manager::RemoveBonusResource(int iPlotIndex) {
     GameCore::Map::Instance & kMap = GameCore::Map::EditInstance();
     GameCore::Map::Plot::Instance * pkPlot = kMap.EditPlot(iPlotIndex);
     const GameCore::ResourceTypes eResource = pkPlot->GetResourceType();
-    if (eResource == static_cast<GameCore::ResourceTypes>(-1)) return;
-    const auto & kResources = GameCore::Definitions::GetResourceDefinitions();
-    const auto * resource = kResources.At(static_cast<uint>(eResource));
-    if (resource->GetResourceClassTypeHash() == 0xa3fcd07bu)
-        kMap.GetResourceBuilder().SetResourceType(pkPlot, static_cast<GameCore::ResourceTypes>(-1), 0);
+    if (eResource != static_cast<GameCore::ResourceTypes>(-1)) {
+        const auto & kResources = GameCore::Definitions::GetResourceDefinitions();
+        const auto * resource = kResources.At(static_cast<uint>(eResource));
+        if (resource->GetResourceClassTypeHash() == 0xa3fcd07bu) {
+            auto & kBuilder = kMap.GetResourceBuilder();
+            kBuilder.SetResourceType(pkPlot, static_cast<GameCore::ResourceTypes>(-1), 0);
+        }
+    }
 }
 
 // Linux XP2 RVA 0x2dd32b0

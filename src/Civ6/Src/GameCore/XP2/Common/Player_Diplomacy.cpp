@@ -5476,11 +5476,10 @@ void Diplomacy::UpdateIncursionData() {
              incursionListItr != incursionSet.end(); ++incursionListItr) {
             auto& incursionList = incursionListItr->second;
             for (int i = incursionList.size() - 1; i >= 0; --i) {
-                const int rememberedTurns = GetNumberOfTurnsIncurionIsRemembered(
-                    incursionListItr->first);
-                if (rememberedTurns >= 0 &&
-                    currentTurn - incursionList.at(i).m_TurnMade > rememberedTurns) {
-                    incursionList.erase(&incursionList.at(i));
+                auto& incursion = incursionList.at(i);
+                if (GetNumberOfTurnsIncurionIsRemembered(incursionListItr->first) >= 0 &&
+                    currentTurn - incursion.m_TurnMade > GetNumberOfTurnsIncurionIsRemembered(incursionListItr->first)) {
+                    incursionList.erase(&incursion);
                 }
             }
         }

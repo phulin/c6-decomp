@@ -1596,7 +1596,7 @@ bool Buildings::IsBuildingThemedCorrectly(GameCore::BuildingTypes eBuilding) con
     const auto* buildingInfo = Definitions::GetBuildingDefinitions().Find(static_cast<uint>(eBuilding));
     if (buildingInfo) {
         const auto eAutoThemedBuilding = Context::Globals::GetPlayer(GetCity().GetOwner()).GetCulture().GetAutoThemedBuilding();
-        if (eAutoThemedBuilding != BuildingTypes::NO_BUILDING && eAutoThemedBuilding == eBuilding) {
+        if (eAutoThemedBuilding != BuildingTypes::NO_BUILDING && eBuilding == eAutoThemedBuilding) {
             for (const auto& kBuilding : m_aGreatWorkBuildings) {
                 if (kBuilding.m_eBuilding != eBuilding) continue;
                 for (const auto& kSlot : kBuilding.m_kSlots)
@@ -1638,15 +1638,21 @@ bool Buildings::IsBuildingThemedCorrectly(GameCore::BuildingTypes eBuilding) con
         const auto& greatWorks = Definitions::GetGreatWorkDefinitions();
         const auto& gwList = Game::Culture::Get().GetGreatWorks();
         if (kBuildingGreatWorkInfo.At(0)->IsThemingUniquePerson()) {
-            for (int i = 0; i < static_cast<int>(aWorks.size()) - 1; ++i) {
-                const auto eWorkType = gwList[static_cast<uint>(aWorks[i])].m_eType;
-                if (eWorkType == GreatWorkTypes::NO_GREATWORK) continue;
-                if (!greatWorks.At(static_cast<uint>(eWorkType))->GetGreatPersonIndividualType()) continue;
-                for (int j = i + 1; j < static_cast<int>(aWorks.size()); ++j) {
-                    const auto otherType = gwList[static_cast<uint>(aWorks[j])].m_eType;
-                    if (otherType == GreatWorkTypes::NO_GREATWORK) continue;
-                    const char* otherPerson = greatWorks.At(static_cast<uint>(otherType))->GetGreatPersonIndividualType();
-                    if (otherPerson && std::strcmp(greatWorks.At(static_cast<uint>(eWorkType))->GetGreatPersonIndividualType(), otherPerson) == 0) return false;
+            for (int jJ = 0; jJ < static_cast<int>(aWorks.size()) - 1; ++jJ) {
+                const auto eWorkTypeToAvoid = gwList[static_cast<uint>(aWorks[jJ])].m_eType;
+                if (eWorkTypeToAvoid != GreatWorkTypes::NO_GREATWORK) {
+                    const char* szNameToAvoid = greatWorks.At(static_cast<uint>(eWorkTypeToAvoid))->GetGreatPersonIndividualType();
+                    if (szNameToAvoid) {
+                        for (int iI = jJ + 1; iI < static_cast<int>(aWorks.size()); ++iI) {
+                            const auto eWorkType = gwList[static_cast<uint>(aWorks[iI])].m_eType;
+                            if (eWorkType != GreatWorkTypes::NO_GREATWORK) {
+                                const char* szName = greatWorks.At(static_cast<uint>(eWorkType))->GetGreatPersonIndividualType();
+                                if (szName) {
+                                    if (std::strcmp(szNameToAvoid, szName) == 0) return false;
+                                }
+                            }
+                        }
+                    }
                 }
             }
         }
@@ -1662,27 +1668,25 @@ bool Buildings::IsBuildingThemedCorrectly(GameCore::BuildingTypes eBuilding) con
         // XP2 assumes a themed building has at least one filled slot and valid work definitions.
         if (kBuildingGreatWorkInfo.At(0)->IsThemingSameObjectType()) {
             if (gwList[uint(aWorks[0])].m_eType != GreatWorkTypes::NO_GREATWORK) {
-                for (int i = 1; i < static_cast<int>(aWorks.size()); ++i) {
-                    if (gwList[uint(aWorks[i])].m_eType == GreatWorkTypes::NO_GREATWORK ||
-                        GreatWorkObjectTypes(greatWorks.At(uint(gwList[uint(aWorks[0])].m_eType))
-                    ->GetGreatWorkObjectReference()->GetCollectionIndex()) != GreatWorkObjectTypes(greatWorks.At(uint(gwList[uint(aWorks[i])].m_eType))
+                const auto eObjectToMatch = GreatWorkObjectTypes(
+                    greatWorks.At(uint(gwList[uint(aWorks[0])].m_eType))->GetGreatWorkObjectReference()->GetCollectionIndex());
+                for (int iI = 1; iI < static_cast<int>(aWorks.size()); ++iI) {
+                    if (gwList[uint(aWorks[iI])].m_eType == GreatWorkTypes::NO_GREATWORK ||
+                        eObjectToMatch != GreatWorkObjectTypes(greatWorks.At(uint(gwList[uint(aWorks[iI])].m_eType))
                             ->GetGreatWorkObjectReference()->GetCollectionIndex()))
                         return false;
                 }
             }
         }
         if (kBuildingGreatWorkInfo.At(0)->IsThemingSameEras()) {
-            auto eEraToMatch = EraTypes(-1);
-            const auto* first = greatWorks.At(uint(gwList[uint(aWorks[0])].m_eType));
-            if (first->GetEraReference())
-                eEraToMatch = EraTypes(greatWorks.At(uint(gwList[uint(aWorks[0])].m_eType))->GetEraReference()->GetCollectionIndex());
-            for (int i = 1; i < static_cast<int>(aWorks.size()); ++i) {
-                auto eMatchingEra = EraTypes(-1);
-                if (gwList[uint(aWorks[i])].m_eType == GreatWorkTypes::NO_GREATWORK ||
-                    greatWorks.At(uint(gwList[uint(aWorks[i])].m_eType))->GetEraReference()) {
-                    eMatchingEra = EraTypes(greatWorks.At(uint(gwList[uint(aWorks[i])].m_eType))
-                        ->GetEraReference()->GetCollectionIndex());
-                }
+            const auto eEraToMatch = greatWorks.At(uint(gwList[uint(aWorks[0])].m_eType))->GetEraReference()
+                ? EraTypes(greatWorks.At(uint(gwList[uint(aWorks[0])].m_eType))->GetEraReference()->GetCollectionIndex())
+                : EraTypes(-1);
+            for (int iI = 1; iI < static_cast<int>(aWorks.size()); ++iI) {
+                const auto eMatchingEra = gwList[uint(aWorks[iI])].m_eType == GreatWorkTypes::NO_GREATWORK ||
+                        greatWorks.At(uint(gwList[uint(aWorks[iI])].m_eType))->GetEraReference()
+                    ? EraTypes(greatWorks.At(uint(gwList[uint(aWorks[iI])].m_eType))->GetEraReference()->GetCollectionIndex())
+                    : EraTypes(-1);
                 if (eEraToMatch == EraTypes(-1) || eEraToMatch != eMatchingEra) return false;
             }
         }
@@ -1807,10 +1811,10 @@ int Buildings::GetBuildingTourismFromGreatWorks(bool bReligious,
                 }
             }
             const bool bReligiousObject = Rules::Cities::Get().IsGreatWorkReligious(eGWType);
-            if (bReligiousObject != bReligious) continue;
+            if (bReligious != bReligiousObject) continue;
             int iModifier = GetCity().GetCulture().GetGreatWorkTourismModifier(eObjectType);
             const int iPlayerModifier = kPlayerCulture.GetGreatWorkObjectTourismModifier(eObjectType);
-            iModifier += iPlayerModifier;
+            if (iPlayerModifier != 0) iModifier += iPlayerModifier;
             if (IsBuildingThemedCorrectly(eBuilding)) {
                 const auto* const buildingInfo = Definitions::GetBuildingDefinitions().Find(static_cast<uint>(eBuilding));
                 if (buildingInfo) {
@@ -1819,7 +1823,8 @@ int Buildings::GetBuildingTourismFromGreatWorks(bool bReligious,
                     for (auto it = info.begin(); it != info.end(); ++it)
                         iDefinitionModifier += (*it)->GetThemingTourismMultiplier();
                     const int iPlayerReplacement = kPlayerCulture.GetAllGreatWorksTourismReplacement();
-                    iModifier += std::max(iPlayerReplacement, iDefinitionModifier);
+                    if (iDefinitionModifier >= iPlayerReplacement) iModifier += iDefinitionModifier;
+                    else iModifier += iPlayerReplacement;
                 }
             }
             if (bReligious) iModifier += GetCity().GetCulture().GetReligiousTourismModifier() - 100;

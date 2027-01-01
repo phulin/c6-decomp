@@ -1311,25 +1311,30 @@ void Manager::CheckNumBuildings(const GameCore::City::Instance* city, BuildingTy
 // Linux XP2 RVA 0x2843620
 void Manager::CheckBuildingMountain(const GameCore::City::Instance* city, BuildingTypes building,
                                     const GameCore::Definition::BoostReference& kBoost) {
-    if (!kBoost->GetBuildingReference()) return;
-    auto& player = Context::Globals::GetPlayer(city->GetOwner());
-    auto& cities = player.GetCities();
-    const auto needed = static_cast<BuildingTypes>(kBoost->GetBuildingReference()->GetCollectionIndex());
-    const auto actual = cities.GetBuildBuilding(needed);
-    if (actual == BuildingTypes(-1) || actual != building) return;
-    const auto districtInfo = kBoost->GetBuildingReference()->GetPrereqDistrictReference();
-    const auto eDistrict = static_cast<DistrictTypes>(districtInfo->GetCollectionIndex());
-    const auto district = player.GetDistricts().GetBuildDistrict(eDistrict);
-    const auto& pDistricts = Definitions::GetDistrictDefinitions();
-    (void)pDistricts;
-    const auto* instance = city->GetDistricts().GetDistrict(district, false);
-    if (!instance) return;
-    const auto* map = Context::Globals::GetMap();
-    for (int i = 0; i < 6; ++i) {
-        const auto* adjacent = map->GetAdjacentPlot(instance->GetLocation(), static_cast<DirectionTypes>(i));
-        if (adjacent && adjacent->IsMountain()) {
-            TriggerBoost(kBoost, &player);
-            return;
+    if (kBoost->GetBuildingReference()) {
+        auto& kPlayer = Context::Globals::GetPlayer(city->GetOwner());
+        const auto eNeededBuilding = kPlayer.GetCities().GetBuildBuilding(
+            static_cast<BuildingTypes>(kBoost->GetBuildingReference()->GetCollectionIndex()));
+        if (eNeededBuilding != BuildingTypes(-1) && eNeededBuilding == building) {
+            auto eDistrict = static_cast<DistrictTypes>(
+                kBoost->GetBuildingReference()->GetPrereqDistrictReference()->GetCollectionIndex());
+            eDistrict = kPlayer.GetDistricts().GetBuildDistrict(eDistrict);
+            const auto& pDistricts = Definitions::GetDistrictDefinitions();
+            (void)pDistricts;
+            const auto* pkDistrict = city->GetDistricts().GetDistrict(eDistrict, false);
+            if (pkDistrict) {
+                const GameCore::PlotCoord pPlotCood = pkDistrict->GetLocation();
+                const auto* pkMap = Context::Globals::GetMap();
+                for (int iI = 0; iI < 6; ++iI) {
+                    const auto* pAdjacentPlot = pkMap->GetAdjacentPlot(pPlotCood, static_cast<DirectionTypes>(iI));
+                    if (pAdjacentPlot != nullptr) {
+                        if (pAdjacentPlot->IsMountain()) {
+                            TriggerBoost(kBoost, &kPlayer);
+                            return;
+                        }
+                    }
+                }
+            }
         }
     }
 }
@@ -1729,14 +1734,20 @@ void Manager::TriggerFromUnit(const GameCore::Unit::Instance* unit,
 // Linux XP2 RVA 0x2844d50
 void Manager::OnUnitCreated(const GameCore::Unit::Instance* unit,
                             const GameCore::Definition::BoostReference& kBoost) {
-    if (!kBoost->GetUnit1Reference()) return;
-    auto& units = Context::Globals::GetPlayer(unit->GetOwner()).GetUnits();
-    const auto needed = static_cast<UnitTypes>(kBoost->GetUnit1Reference()->GetCollectionIndex());
-    const auto actualUnit = units.GetBuildUnit(needed);
-    if (!Rules::Units::Get().AreSameOrReplacement(
-            static_cast<UnitTypes>(kBoost->GetUnit1Reference()->GetCollectionIndex()), unit->GetType())) return;
-    if (Context::Globals::GetPlayer(unit->GetOwner()).GetUnits().GetNumUnitsOfType(actualUnit) < kBoost->GetNumItems()) return;
-    TriggerBoost(kBoost, &Context::Globals::GetPlayer(unit->GetOwner()));
+    if (kBoost->GetUnit1Reference()) {
+        auto& kPlayer = Context::Globals::GetPlayer(unit->GetOwner());
+        const auto actualUnit = kPlayer.GetUnits().GetBuildUnit(
+            static_cast<UnitTypes>(kBoost->GetUnit1Reference()->GetCollectionIndex()));
+        if (Rules::Units::Get().AreSameOrReplacement(
+                static_cast<UnitTypes>(kBoost->GetUnit1Reference()->GetCollectionIndex()), unit->GetType()) &&
+            kPlayer.GetUnits().GetNumUnitsOfType(actualUnit) >= kBoost->GetNumItems()) {
+#ifdef _MSC_VER
+            TriggerBoost(kBoost, &kPlayer);
+#else
+            TriggerBoost(kBoost, &Context::Globals::GetPlayer(unit->GetOwner()));
+#endif
+        }
+    }
 }
 
 // Linux XP2 RVA 0x2844e40

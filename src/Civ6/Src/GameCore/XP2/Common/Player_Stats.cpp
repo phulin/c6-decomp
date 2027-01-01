@@ -1429,8 +1429,10 @@ GameCore::UnitTypes Stats::GetBestUnitOfDomain(GameCore::DomainTypes eDomain) co
 
 // Linux XP2 RVA 0x2b82050
 int Stats::GetNumWMDsOfType(GameCore::WMDTypes eWMD) const {
-    (void)Definitions::GetWMDDefinitions();
-    return GetPlayer().GetWMDs().GetWMDs()[int(eWMD)];
+    const auto& kWMDDefinitions = Definitions::GetWMDDefinitions();
+    (void)kWMDDefinitions;
+    auto aWMDs = GetPlayer().GetWMDs().GetWMDs();
+    return aWMDs[int(eWMD)];
 }
 
 // Linux XP2 RVA 0x2b820a0

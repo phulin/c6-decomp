@@ -786,133 +786,131 @@ void Manager::DoTurn() {
         if (currentTurn == kEmergency.iStartingTurn + 1 && !kEmergency.bComplete) {
             if (kEmergency.m_Members.size()) {
                 const FailureTypes eFailureReason = ConfirmEmergency(&kEmergency, false);
-                if (eFailureReason == NO_FAILURE) {
+                if (eFailureReason != NO_FAILURE) {
+                    Data::TypedVariantVectorMap kDummyValues;
+                    Localization::String kMessage =
+                        Localization::Lookup("LOC_NOTIFICATION_EMERGENCY_AVERTED_MESSAGE");
+                    Localization::String kSummary;
+                    switch (eFailureReason) {
+                    case CITY_ORIGINAL_OWNER:
+                        kSummary = Localization::Lookup("LOC_NOTIFICATION_EMERGENCY_AVERTED_CITY_RETURNED_ORIGINAL");
+                        kSummary << pEmergencyDef->GetName();
+                        kSummary << Context::Globals::GetPlayer(kEmergency.eTarget).GetName();
+                        kSummary << kEmergency.GetStringData(0).c_str();
+                        break;
+                    case CITY_PREVIOUS_OWNER:
+                        kSummary = Localization::Lookup("LOC_NOTIFICATION_EMERGENCY_AVERTED_CITY_RETURNED_PREVIOUS");
+                        kSummary << pEmergencyDef->GetName();
+                        kSummary << Context::Globals::GetPlayer(kEmergency.eTarget).GetName();
+                        kSummary << kEmergency.GetStringData(0).c_str();
+                        break;
+                    case CITY_GIFTED:
+                        kSummary = Localization::Lookup("LOC_NOTIFICATION_EMERGENCY_AVERTED_CITY_GIFTED");
+                        kSummary << pEmergencyDef->GetName();
+                        kSummary << Context::Globals::GetPlayer(kEmergency.eTarget).GetName();
+                        kSummary << kEmergency.GetStringData(0).c_str();
+                        break;
+                    case CITY_DESTROYED:
+                        kSummary = Localization::Lookup("LOC_NOTIFICATION_EMERGENCY_AVERTED_CITY_DESTROYED");
+                        kSummary << pEmergencyDef->GetName();
+                        kSummary << Context::Globals::GetPlayer(kEmergency.eTarget).GetName();
+                        kSummary << kEmergency.GetStringData(0).c_str();
+                        break;
+                    case TARGET_DEFEATED:
+                        kSummary = Localization::Lookup("LOC_NOTIFICATION_EMERGENCY_AVERTED_TARGET_DEFEATED");
+                        kSummary << pEmergencyDef->GetName();
+                        kSummary << Context::Globals::GetPlayer(kEmergency.eTarget).GetName();
+                        break;
+                    default:
+                        break;
+                    }
+
+
+                    for (const PlayerTypes playerId : kEmergency.m_Members) {
+                        const Player::Instance * pkPlayer = Player::Manager::GetInstance().GetValidPlayer(playerId);
+                        if (pkPlayer && pkPlayer->IsHuman()) {
+                            Reporting::Notification::Send(playerId, 0x8c168dfc,
+                                kMessage, kSummary,
+                                Reporting::Value(0xf06a2af2, static_cast<int>(kEmergency.eTarget)),
+                                Reporting::Value(0x876d1a64, static_cast<int>(kEmergency.eEmergencyType)));
+                        }
+                    }
+                    kEmergency.bComplete = true;
+                    kEmergency.iEndingTurn = kEmergency.iStartingTurn;
+                    if (pLog && pLog->IsEnabled()) {
+                        pLog->Message("%d, %s, EMERGENCY AVERTED, N/A, %d", GetParent()->GetCurrentGameTurn(),
+                            pEmergencyDef->GetEmergencyType(), kEmergency.eTarget);
+                    }
+                } else {
                     ApplyEmergency(&kEmergency);
-                    if (pLog && pLog->IsEnabled())
+                    if (pLog && pLog->IsEnabled()) {
                         pLog->Message("%d, %s, STARTED, N/A, %d", GetParent()->GetCurrentGameTurn(),
                             pEmergencyDef->GetEmergencyType(), kEmergency.eTarget);
-                    continue;
+                    }
                 }
-
-                Data::TypedVariantVectorMap kDummyValues;
-                Localization::String kMessage =
-                    Localization::Lookup("LOC_NOTIFICATION_EMERGENCY_AVERTED_MESSAGE");
-                Localization::String kSummary;
-                switch (eFailureReason) {
-                case CITY_ORIGINAL_OWNER:
-                    kSummary = Localization::Lookup("LOC_NOTIFICATION_EMERGENCY_AVERTED_CITY_RETURNED_ORIGINAL");
-                    kSummary << pEmergencyDef->GetName();
-                    kSummary << Context::Globals::GetPlayer(kEmergency.eTarget).GetName();
-                    kSummary << kEmergency.GetStringData(0).c_str();
-                    break;
-                case CITY_PREVIOUS_OWNER:
-                    kSummary = Localization::Lookup("LOC_NOTIFICATION_EMERGENCY_AVERTED_CITY_RETURNED_PREVIOUS");
-                    kSummary << pEmergencyDef->GetName();
-                    kSummary << Context::Globals::GetPlayer(kEmergency.eTarget).GetName();
-                    kSummary << kEmergency.GetStringData(0).c_str();
-                    break;
-                case CITY_GIFTED:
-                    kSummary = Localization::Lookup("LOC_NOTIFICATION_EMERGENCY_AVERTED_CITY_GIFTED");
-                    kSummary << pEmergencyDef->GetName();
-                    kSummary << Context::Globals::GetPlayer(kEmergency.eTarget).GetName();
-                    kSummary << kEmergency.GetStringData(0).c_str();
-                    break;
-                case CITY_DESTROYED:
-                    kSummary = Localization::Lookup("LOC_NOTIFICATION_EMERGENCY_AVERTED_CITY_DESTROYED");
-                    kSummary << pEmergencyDef->GetName();
-                    kSummary << Context::Globals::GetPlayer(kEmergency.eTarget).GetName();
-                    kSummary << kEmergency.GetStringData(0).c_str();
-                    break;
-                case TARGET_DEFEATED:
-                    kSummary = Localization::Lookup("LOC_NOTIFICATION_EMERGENCY_AVERTED_TARGET_DEFEATED");
-                    kSummary << pEmergencyDef->GetName();
-                    kSummary << Context::Globals::GetPlayer(kEmergency.eTarget).GetName();
-                    break;
-                default:
-                    break;
-                }
-
-                for (const PlayerTypes playerId : kEmergency.m_Members) {
-                    if (!Player::Manager::GetInstance().GetValidPlayer(playerId) || !Player::Manager::GetInstance().GetValidPlayer(playerId)->IsHuman()) continue;
-                    Reporting::Notification::Send(playerId, 0x8c168dfc,
-                        kMessage, kSummary,
-                        Reporting::Value(0xf06a2af2, static_cast<int>(kEmergency.eTarget)),
-                        Reporting::Value(0x876d1a64, static_cast<int>(kEmergency.eEmergencyType)));
-                }
-                kEmergency.bComplete = true;
-                kEmergency.iEndingTurn = kEmergency.iStartingTurn;
-                if (pLog && pLog->IsEnabled())
-                    pLog->Message("%d, %s, EMERGENCY AVERTED, N/A, %d", GetParent()->GetCurrentGameTurn(),
-                        pEmergencyDef->GetEmergencyType(), kEmergency.eTarget);
             } else {
                 kEmergency.bComplete = true;
                 kEmergency.iEndingTurn = kEmergency.iStartingTurn;
-                if (pLog && pLog->IsEnabled())
+                if (pLog && pLog->IsEnabled()) {
                     pLog->Message("%d, %s, NO ONE JOINED EMERGENCY, N/A, %d", GetParent()->GetCurrentGameTurn(),
                         pEmergencyDef->GetEmergencyType(), kEmergency.eTarget);
+                }
             }
-            continue;
-        }
-
-        if (currentTurn >= kEmergency.iEndingTurn + pEmergencyDef->GetLockoutTime()) {
+        } else if (currentTurn >= kEmergency.iEndingTurn + pEmergencyDef->GetLockoutTime()) {
             kEmergency.bExpired = true;
-            continue;
-        }
-        if (kEmergency.bComplete) continue;
-
-        if (kEmergency.eTarget != static_cast<PlayerTypes>(-1) &&
+        } else if (!kEmergency.bComplete) {
+            if (kEmergency.eTarget != static_cast<PlayerTypes>(-1) &&
                 !Context::Globals::GetPlayerManager().IsAlive(kEmergency.eTarget)) {
-            if (pLog && pLog->IsEnabled())
-                pLog->Message("%d, %s, FINISHED BY TARGET DEATH, N/A, %d", GetParent()->GetCurrentGameTurn(),
-                    pEmergencyDef->GetEmergencyType(), kEmergency.eTarget);
-            for (uint i = 0; i < kEmergency.m_Success.size(); ++i) kEmergency.m_Success[i] = true;
-            RemoveEmergency(&kEmergency, true);
-            continue;
-        }
-
-        if (!kEmergency.GetNumMembers()) {
-            if (pLog && pLog->IsEnabled())
-                pLog->Message("%d, %s, FINISHED BY ALL MEMBERS DEAD, N/A, %d", GetParent()->GetCurrentGameTurn(),
-                    pEmergencyDef->GetEmergencyType(), kEmergency.eTarget);
-            RemoveEmergency(&kEmergency, false);
-            continue;
-        }
-
-        if (kEmergency.bForceTargetWin) {
-            if (pLog && pLog->IsEnabled())
-                pLog->Message("%d, %s, FINISHED BY FORCED TARGET WIN, N/A, %d", GetParent()->GetCurrentGameTurn(),
-                    pEmergencyDef->GetEmergencyType(), kEmergency.eTarget);
-            RemoveEmergency(&kEmergency, false);
-            continue;
-        }
-
-        uint i = 0;
-        for (auto pCityPlot = kEmergency.GetData(Instance::CITY_ID);
-             pCityPlot != kEmergency.GetDataEnd(); ++pCityPlot, ++i) {
-            const auto* pTargetCity = City::CManager::GetCityAt(*pCityPlot);
-            if (!pTargetCity || (pTargetCity->GetOwner() != kEmergency.GetTarget() &&
-                    pEmergencyDef->GetGoalTriggerHash() != 0x7088855a &&
-                    pEmergencyDef->GetGoalTriggerHash() != 0xda9861cd))
-                kEmergency.m_Success[i] = true;
-        }
-
-        if (kEmergency.IsGoalCompleted()) {
-            if (pLog && pLog->IsEnabled())
-                pLog->Message("%d, %s, FINISHED BY GOAL, N/A, %d", GetParent()->GetCurrentGameTurn(),
-                    pEmergencyDef->GetEmergencyType(), kEmergency.eTarget);
-            RemoveEmergency(&kEmergency, true);
-        } else if (currentTurn == kEmergency.iEndingTurn && !kEmergency.bComplete) {
-            if (pEmergencyDefXP2 && !pEmergencyDefXP2->IsHostile()) {
-                if (pLog && pLog->IsEnabled())
-                    pLog->Message("%d, %s, SCORED ENDED, N/A, %d", GetParent()->GetCurrentGameTurn(),
+                if (pLog && pLog->IsEnabled()) {
+                    pLog->Message("%d, %s, FINISHED BY TARGET DEATH, N/A, %d", GetParent()->GetCurrentGameTurn(),
                         pEmergencyDef->GetEmergencyType(), kEmergency.eTarget);
-                for (uint i = 0; i < kEmergency.m_Success.size(); ++i) kEmergency.m_Success[i] = true;
+                }
+                for (uint i = 0; i < kEmergency.m_Success.size(); ++i) {
+                    kEmergency.m_Success[i] = true;
+                }
                 RemoveEmergency(&kEmergency, true);
-            } else {
-                if (pLog && pLog->IsEnabled())
-                    pLog->Message("%d, %s, TIMED OUT, N/A, %d", GetParent()->GetCurrentGameTurn(),
+            } else if (kEmergency.GetNumMembers() == 0) {
+                if (pLog && pLog->IsEnabled()) {
+                    pLog->Message("%d, %s, FINISHED BY ALL MEMBERS DEAD, N/A, %d", GetParent()->GetCurrentGameTurn(),
                         pEmergencyDef->GetEmergencyType(), kEmergency.eTarget);
+                }
                 RemoveEmergency(&kEmergency, false);
+            } else if (kEmergency.bForceTargetWin) {
+                if (pLog && pLog->IsEnabled()) {
+                    pLog->Message("%d, %s, FINISHED BY FORCED TARGET WIN, N/A, %d", GetParent()->GetCurrentGameTurn(),
+                        pEmergencyDef->GetEmergencyType(), kEmergency.eTarget);
+                }
+                RemoveEmergency(&kEmergency, false);
+            } else {
+                uint i = 0;
+                for (auto pCityPlot = kEmergency.GetData(Instance::CITY_ID);
+                     pCityPlot != kEmergency.GetDataEnd(); ++pCityPlot, ++i) {
+                    const auto* pTargetCity = City::CManager::GetCityAt(*pCityPlot);
+                    if (!pTargetCity || (pTargetCity->GetOwner() != kEmergency.GetTarget() &&
+                            pEmergencyDef->GetGoalTriggerHash() != 0x7088855a &&
+                            pEmergencyDef->GetGoalTriggerHash() != 0xda9861cd))
+                        kEmergency.m_Success[i] = true;
+                }
+
+                if (kEmergency.IsGoalCompleted()) {
+                    if (pLog && pLog->IsEnabled())
+                        pLog->Message("%d, %s, FINISHED BY GOAL, N/A, %d", GetParent()->GetCurrentGameTurn(),
+                            pEmergencyDef->GetEmergencyType(), kEmergency.eTarget);
+                    RemoveEmergency(&kEmergency, true);
+                } else if (currentTurn == kEmergency.iEndingTurn && !kEmergency.bComplete) {
+                    if (pEmergencyDefXP2 && !pEmergencyDefXP2->IsHostile()) {
+                        if (pLog && pLog->IsEnabled())
+                            pLog->Message("%d, %s, SCORED ENDED, N/A, %d", GetParent()->GetCurrentGameTurn(),
+                                pEmergencyDef->GetEmergencyType(), kEmergency.eTarget);
+                        for (uint i = 0; i < kEmergency.m_Success.size(); ++i) kEmergency.m_Success[i] = true;
+                        RemoveEmergency(&kEmergency, true);
+                    } else {
+                        if (pLog && pLog->IsEnabled())
+                            pLog->Message("%d, %s, TIMED OUT, N/A, %d", GetParent()->GetCurrentGameTurn(),
+                                pEmergencyDef->GetEmergencyType(), kEmergency.eTarget);
+                        RemoveEmergency(&kEmergency, false);
+                    }
+                }
             }
         }
     }
@@ -2096,29 +2094,22 @@ void Manager::ScoreOnGoldPerTurn(PlayerTypes eSender, PlayerTypes eTarget,
 void Manager::ScoreOnGoldPerTurnReneged(PlayerTypes eSender, PlayerTypes eTarget,
         const Diplomacy::Deal::Item::Instance & dealItem,
         const Definition::EmergencyScoreSourceReference & kScoreSource) {
-    if (dealItem.GetFromPlayer() != eSender) return;
-    if (dealItem.GetToPlayer() != eTarget) return;
-    if (static_cast<uint>(Diplomacy::Deal::Item::Types::GOLD) != dealItem.GetType()) return;
-    if (dealItem.GetDuration() <= 0) return;
-    int turnsRemaining = 0;
-    const auto emergencyType = static_cast<EmergencyTypes>(Types::GetIndex(
-        static_cast<EmergencyTypes>(kScoreSource->GetEmergencyTypeHash())));
-    for (auto & kEmergency : m_Emergencies) {
-        if (kEmergency.bComplete) continue;
-        if (kEmergency.iEndingTurn == -1) continue;
-        if (kEmergency.eEmergencyType != emergencyType) continue;
-        if (!kEmergency.ContainsPlayerID(eSender)) continue;
-        if (kEmergency.eTarget == eSender) continue;
-        if (kEmergency.eTarget != eTarget) continue;
-        turnsRemaining = kEmergency.GetTurnsRemaining();
+    if (dealItem.GetFromPlayer() == eSender && dealItem.GetToPlayer() == eTarget &&
+        dealItem.GetType() == static_cast<uint>(Diplomacy::Deal::Item::Types::GOLD) && dealItem.GetDuration() > 0) {
+        int iTurnsRemaining = 0;
+        const auto eEmergencyType = Types::GetIndex(
+            static_cast<EmergencyTypes>(kScoreSource->GetEmergencyTypeHash()));
+        for (auto & kEmergency : m_Emergencies) {
+            if (!kEmergency.bComplete && kEmergency.iEndingTurn != -1 && kEmergency.eEmergencyType == eEmergencyType) {
+                if (kEmergency.ContainsPlayerID(eSender) && kEmergency.eTarget != eSender && kEmergency.eTarget == eTarget) {
+                    iTurnsRemaining = kEmergency.GetTurnsRemaining();
+                }
+            }
+        }
+        iTurnsRemaining = std::min(iTurnsRemaining, dealItem.GetDuration());
+        ChangePlayerScore(eSender, eTarget, eEmergencyType,
+            -dealItem.GetAmount() * iTurnsRemaining * kScoreSource->GetScoreAmount());
     }
-    if (dealItem.GetDuration() < turnsRemaining)
-        turnsRemaining = dealItem.GetDuration();
-    else
-        turnsRemaining = turnsRemaining;
-    turnsRemaining = -turnsRemaining;
-    ChangePlayerScore(eSender, eTarget, emergencyType,
-        turnsRemaining * kScoreSource->GetScoreAmount() * dealItem.GetAmount());
 }
 
 // Linux XP2 RVA 0x2932b20
