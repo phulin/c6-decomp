@@ -1549,7 +1549,7 @@ bool Manager::GenerateMeleeUnitVsUnitCombatResults(Results* pkCombatResults,
         iTotalDamageToAttacker = iDamageToAttacker + pkAttacker->GetDamage();
         if (iTotalDamageToDefender >= pkDefender->GetMaxDamage()) {
             const auto* combatReference = combatProposals.GetCombatInfo(handle);
-            if (combatReference->CanCaptureCombatUnits() && pkAttacker->GetDomain() == pkDefender->GetDomain()) {
+            if (combatReference->CanCaptureCombatUnits() && pkDefender->GetDomain() == pkAttacker->GetDomain()) {
                 bUnitCapture = true;
                 if (!bAbridgedResults && pkCombatResults != nullptr && !pkDefender->IsBarbarian()) {
                     const int iCaptureChance = Rules::Combat::Get().GetCaptureChance(pkDefender,
