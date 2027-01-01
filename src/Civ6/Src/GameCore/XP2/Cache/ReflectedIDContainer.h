@@ -286,7 +286,7 @@ template<class T, unsigned InstancesPerBlock, unsigned IndexBitsTotal>
 T * ReflectedIDContainer<T, InstancesPerBlock, IndexBitsTotal>::GetAtIndex(uint uiIndex) const {
     const uint uiBlock = uiIndex / InstancesPerBlock;
     if (uiBlock < m_kBlocks.size()) {
-        const uint uiSlot = uiIndex % InstancesPerBlock;
+        const uint uiSlot = uiIndex - uiBlock * InstancesPerBlock;
         return m_kBlocks[uiBlock]->m_aEntries[uiSlot].m_pObject;
     }
     return nullptr;
@@ -485,9 +485,12 @@ const T* ReflectedIDContainer<T, N, B>::BeginIndex(int* index) const {
 
 template<class T, unsigned N, unsigned B>
 const T* ReflectedIDContainer<T, N, B>::NextIndex(int* index) const {
-    while (*index <= GetLastIndex()) {
-        auto* value = GetAtIndex((*index)++);
-        if (value) return value;
+    for (; *index < GetLastIndex() + 1; ++*index) {
+        auto* value = GetAtIndex(*index);
+        if (value) {
+            ++*index;
+            return value;
+        }
     }
     return nullptr;
 }

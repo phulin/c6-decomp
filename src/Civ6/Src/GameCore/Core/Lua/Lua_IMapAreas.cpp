@@ -95,15 +95,23 @@ int32 IMapAreas::lGetArea(lua_State * L) {
 
 namespace GameCore::Lua {
 
+// Linux XP2 RVA 0x2cc56d0
 int32 IMapAreas::lMembersAux(lua_State* L) {
-    const bool next = lua_type(L, 2) > 0;
-    int index = next ? lua_tointeger(L, 2) : 0;
-    auto& collection = GameCore::Context::Globals::GetMap()->GetAreas();
-    auto* member = next ? collection.Next(&index, false) : collection.First(&index, false);
-    if (!member) return 0;
-    lua_pushinteger(L, index);
-    IMapArea::Push(L, const_cast<Map::Area::Instance*>(member));
-    return 2;
+    int it = 0;
+    const Map::Area::Instance* pkArea;
+    if (lua_type(L, 2) <= 0) {
+        pkArea = Context::Globals::GetMap()->GetAreas().First(&it, false);
+    } else {
+        it = lua_tointeger(L, 2);
+        pkArea = Context::Globals::GetMap()->GetAreas().Next(&it, false);
+    }
+
+    if (pkArea) {
+        lua_pushinteger(L, it);
+        IMapArea::Push(L, const_cast<Map::Area::Instance*>(pkArea));
+        return 2;
+    }
+    return 0;
 }
 
 } // namespace GameCore::Lua

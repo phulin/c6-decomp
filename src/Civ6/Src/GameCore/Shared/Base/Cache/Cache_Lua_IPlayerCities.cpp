@@ -112,15 +112,24 @@ int32 IPlayerCities::lMembers(lua_State * L) {
 
 namespace GameCore::Cache::Lua {
 
+// Linux XP2 RVA 0x279ee50
 int32 IPlayerCities::lMembersAux(lua_State* L) {
-    auto* collection = GetInstance(L, 1, true);
+    Player::Cities* pkInstance = GetInstance(L, 1, true);
     int index = lua_tointeger(L, 2);
-    const auto& list = collection->GetList();
-    const auto* member = index ? list.NextIndex(&index) : list.BeginIndex(&index);
-    if (!member) return 0;
-    lua_pushinteger(L, index);
-    ICity::Push(L, const_cast<City::Instance*>(member));
-    return 2;
+
+    const City::Instance* pkCity;
+    if (index == 0) {
+        pkCity = pkInstance->GetList().BeginIndex(&index);
+    } else {
+        pkCity = pkInstance->GetList().NextIndex(&index);
+    }
+
+    if (pkCity) {
+        lua_pushinteger(L, index);
+        ICity::Push(L, const_cast<City::Instance*>(pkCity));
+        return 2;
+    }
+    return 0;
 }
 
 } // namespace GameCore::Cache::Lua

@@ -75,15 +75,24 @@ int32 IPlayerDistricts::lMembers(lua_State * L) {
 
 namespace GameCore::Lua {
 
+// Linux XP2 RVA 0x2cd98d0
 int32 IPlayerDistricts::lMembersAux(lua_State* L) {
-    auto* collection = GetInstance(L, 1, true);
+    Player::Districts* pkInstance = GetInstance(L, 1, true);
     int index = lua_tointeger(L, 2);
-    const auto& list = collection->GetList();
-    const auto* member = index ? list.NextIndex(&index) : list.BeginIndex(&index);
-    if (!member) return 0;
-    lua_pushinteger(L, index);
-    IDistrict::Push(L, const_cast<District::Instance*>(member));
-    return 2;
+
+    const District::Instance* pkDistrict;
+    if (index == 0) {
+        pkDistrict = pkInstance->GetList().BeginIndex(&index);
+    } else {
+        pkDistrict = pkInstance->GetList().NextIndex(&index);
+    }
+
+    if (pkDistrict) {
+        lua_pushinteger(L, index);
+        IDistrict::Push(L, const_cast<District::Instance*>(pkDistrict));
+        return 2;
+    }
+    return 0;
 }
 
 } // namespace GameCore::Lua

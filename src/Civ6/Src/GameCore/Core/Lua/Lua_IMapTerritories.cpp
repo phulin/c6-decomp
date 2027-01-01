@@ -85,15 +85,23 @@ int32 IMapTerritories::lGetCount(lua_State * L) {
     return 1;
 }
 
+// Linux XP2 RVA 0x2cceb60
 int32 IMapTerritories::lMembersAux(lua_State* L) {
-    const bool next = lua_type(L, 2) > 0;
-    int index = next ? lua_tointeger(L, 2) : 0;
-    auto& collection = *GetInstance(L, 1);
-    auto* member = next ? collection.Next(&index, false) : collection.First(&index, false);
-    if (!member) return 0;
-    lua_pushinteger(L, index);
-    IMapTerritory::Push(L, const_cast<Map::Territory::Instance*>(member));
-    return 2;
+    int it = 0;
+    const Map::Territory::Instance* pkTerritory;
+    if (lua_type(L, 2) <= 0) {
+        pkTerritory = GetInstance(L, 1)->First(&it, false);
+    } else {
+        it = lua_tointeger(L, 2);
+        pkTerritory = GetInstance(L, 1)->Next(&it, false);
+    }
+
+    if (pkTerritory) {
+        lua_pushinteger(L, it);
+        IMapTerritory::Push(L, const_cast<Map::Territory::Instance*>(pkTerritory));
+        return 2;
+    }
+    return 0;
 }
 
 } // namespace GameCore::Lua

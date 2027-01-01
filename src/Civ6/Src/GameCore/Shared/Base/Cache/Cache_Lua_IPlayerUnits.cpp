@@ -109,15 +109,24 @@ int32 IPlayerUnits::lMembers(lua_State * L) {
 
 namespace GameCore::Cache::Lua {
 
+// Linux XP2 RVA 0x27a9aa0
 int32 IPlayerUnits::lMembersAux(lua_State* L) {
-    auto* collection = GetInstance(L, 1, true);
+    Player::Units* pkInstance = GetInstance(L, 1, true);
     int index = lua_tointeger(L, 2);
-    const auto& list = collection->GetList();
-    const auto* member = index ? list.NextIndex(&index) : list.BeginIndex(&index);
-    if (!member) return 0;
-    lua_pushinteger(L, index);
-    IUnit::Push(L, const_cast<Unit::Instance*>(member));
-    return 2;
+
+    const Unit::Instance* pkUnit;
+    if (index == 0) {
+        pkUnit = pkInstance->GetList().BeginIndex(&index);
+    } else {
+        pkUnit = pkInstance->GetList().NextIndex(&index);
+    }
+
+    if (pkUnit) {
+        lua_pushinteger(L, index);
+        IUnit::Push(L, const_cast<Unit::Instance*>(pkUnit));
+        return 2;
+    }
+    return 0;
 }
 
 } // namespace GameCore::Cache::Lua

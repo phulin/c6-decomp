@@ -432,28 +432,30 @@ GameCore::Game::Instance * SecretSocietyManager::EditParent() {
 
 bool SecretSocietyManager::IsMember(GameCore::PlayerTypes ePlayer,
                                     GameCore::SecretSocietyTypes eSociety) const {
-    if (eSociety == GameCore::SecretSocietyTypes(-1) || !IsAllowedToUse(ePlayer)) return false;
-    const GameCore::Game::SecretSociety * const pkSociety = GetSociety(eSociety);
-    if (!pkSociety) return false;
-    for (GameCore::PlayerTypes eMember : pkSociety->m_vMemberPlayers) {
-        if (eMember == ePlayer) return true;
+    if (eSociety == GameCore::SecretSocietyTypes(-1)) return false;
+    if (!IsAllowedToUse(ePlayer)) return false;
+
+    const SecretSociety * const pkSociety = GetSociety(eSociety);
+    if (pkSociety != nullptr) {
+        for (GameCore::PlayerTypes eMember : pkSociety->m_vMemberPlayers) {
+            if (eMember == ePlayer) {
+                return true;
+            }
+        }
     }
     return false;
 }
 
 GameCore::SecretSocietyTypes SecretSocietyManager::GetSocietyMembership(
     GameCore::PlayerTypes ePlayer) const {
-    const auto & vSocieties = m_vSecretSocieties.get();
-    GameCore::SecretSocietyTypes eMembership = static_cast<GameCore::SecretSocietyTypes>(-1);
-    if (!vSocieties.empty()) {
-        for (auto it = vSocieties.begin(), itEnd = vSocieties.end(); it != itEnd; ++it) {
-            if (IsMember(ePlayer, it->m_eType)) {
-                eMembership = it->m_eType;
-                break;
+    if (!m_vSecretSocieties.get().empty()) {
+        for (const SecretSociety & kSociety : m_vSecretSocieties.get()) {
+            if (IsMember(ePlayer, kSociety.m_eType)) {
+                return kSociety.m_eType;
             }
         }
     }
-    return eMembership;
+    return GameCore::SecretSocietyTypes(-1);
 }
 
 bool SecretSocietyManager::IsMemberOfAnySociety(GameCore::PlayerTypes ePlayer) const {
@@ -464,22 +466,23 @@ bool SecretSocietyManager::IsMemberOfAnySociety(GameCore::PlayerTypes ePlayer) c
 bool SecretSocietyManager::IsAware(GameCore::PlayerTypes ePlayer,
                                    GameCore::SecretSocietyTypes eSociety) const {
     if (eSociety == GameCore::SecretSocietyTypes(-1)) return false;
-    const GameCore::Game::SecretSociety * pkSociety = GetSociety(eSociety);
-    if (!pkSociety) return false;
-    const auto & vAwarePlayers = pkSociety->m_vAwarePlayers;
-    auto it = vAwarePlayers.begin();
-    const auto itEnd = vAwarePlayers.end();
-    for (; it != itEnd; ++it) {
-        if (*it == ePlayer) return true;
+    const SecretSociety * pkSociety = GetSociety(eSociety);
+    if (pkSociety != nullptr) {
+        for (GameCore::PlayerTypes eAware : pkSociety->m_vAwarePlayers) {
+            if (eAware == ePlayer) {
+                return true;
+            }
+        }
     }
     return false;
 }
 
 bool SecretSocietyManager::IsAwareOfAnySociety(GameCore::PlayerTypes ePlayer) const {
-    const auto & vSocieties = m_vSecretSocieties.get();
-    if (!vSocieties.empty()) {
-        for (auto it = vSocieties.begin(), itEnd = vSocieties.end(); it != itEnd; ++it) {
-            if (IsAware(ePlayer, it->m_eType)) return true;
+    if (!m_vSecretSocieties.get().empty()) {
+        for (const SecretSociety & kSociety : m_vSecretSocieties.get()) {
+            if (IsAware(ePlayer, kSociety.m_eType)) {
+                return true;
+            }
         }
     }
     return false;
@@ -489,10 +492,11 @@ bool SecretSocietyManager::IsAwareOfAnySociety(GameCore::PlayerTypes ePlayer) co
 const GameCore::Game::SecretSociety * SecretSocietyManager::GetSociety(
     GameCore::SecretSocietyTypes eSociety) const {
     if (eSociety == GameCore::SecretSocietyTypes(-1)) return nullptr;
-    const auto & vSocieties = m_vSecretSocieties.get();
-    if (!vSocieties.empty()) {
-        for (const GameCore::Game::SecretSociety & kSociety : vSocieties) {
-            if (kSociety.m_eType == eSociety) return &kSociety;
+    if (!m_vSecretSocieties.get().empty()) {
+        for (const SecretSociety & kSociety : m_vSecretSocieties.get()) {
+            if (kSociety.m_eType == eSociety) {
+                return &kSociety;
+            }
         }
     }
     return nullptr;
@@ -500,18 +504,22 @@ const GameCore::Game::SecretSociety * SecretSocietyManager::GetSociety(
 
 GameCore::Game::SecretSociety * SecretSocietyManager::EditSociety(
     GameCore::SecretSocietyTypes eSociety) {
-    if (eSociety == GameCore::SecretSocietyTypes(-1) || m_vSecretSocieties.get().empty()) return nullptr;
-    auto & vSocieties = m_vSecretSocieties.edit();
-    for (GameCore::Game::SecretSociety & kSociety : vSocieties) {
-        if (kSociety.m_eType == eSociety) return &kSociety;
+    if (eSociety == GameCore::SecretSocietyTypes(-1)) return nullptr;
+    if (!m_vSecretSocieties.get().empty()) {
+        for (SecretSociety & kSociety : m_vSecretSocieties.edit()) {
+            if (kSociety.m_eType == eSociety) {
+                return &kSociety;
+            }
+        }
     }
     return nullptr;
 }
 
 void SecretSocietyManager::CreateSociety(GameCore::SecretSocietyTypes eSociety,
                                          GameCore::PlotCoord kDiscoveryLocation) {
-    if (GetSociety(eSociety) || !GetParent()) return;
-    GameCore::Game::SecretSociety kSociety(eSociety);
+    if (GetSociety(eSociety)) return;
+    if (!GetParent()) return;
+    SecretSociety kSociety(eSociety);
     kSociety.m_iTurnFounded = GetParent()->GetCurrentGameTurn();
     kSociety.m_kLocationFounded = kDiscoveryLocation;
     m_vSecretSocieties.edit().push_back(kSociety);
@@ -589,15 +597,24 @@ void SecretSocietyManager::AttemptDiscoverSociety(
 void SecretSocietyManager::DiscoverSociety(GameCore::PlayerTypes ePlayer,
                                           GameCore::SecretSocietyTypes eSociety,
                                           GameCore::PlotCoord kDiscoveryLocation) {
-    if (!Player::Manager::Get().IsMajor(ePlayer) ||
-        eSociety == GameCore::SecretSocietyTypes(-1) || !IsAllowedToUse(ePlayer)) return;
-    bool bFirstDiscoveryForPlayer = !IsAwareOfAnySociety(ePlayer);
-    if (!GetSociety(eSociety)) CreateSociety(eSociety, kDiscoveryLocation);
+    if (!Player::Manager::Get().IsMajor(ePlayer)) return;
+    if (eSociety == GameCore::SecretSocietyTypes(-1)) return;
+    if (!IsAllowedToUse(ePlayer)) return;
+
+    const bool bFirstDiscoveryForPlayer = !IsAwareOfAnySociety(ePlayer);
+    if (GetSociety(eSociety) == nullptr) {
+        CreateSociety(eSociety, kDiscoveryLocation);
+    }
+
     GameCore::Game::SecretSociety * pkSociety = EditSociety(eSociety);
-    if (!pkSociety || IsAware(ePlayer, eSociety)) return;
+    if (!pkSociety) return;
+    if (IsAware(ePlayer, eSociety)) return;
     pkSociety->m_vAwarePlayers.push_back(ePlayer);
-    if (bFirstDiscoveryForPlayer)
-        Player::Governors::Edit(ePlayer).ChangeGovernorPoints(1);
+
+    if (bFirstDiscoveryForPlayer) {
+        const int iGovernorTitlesOnFirstDiscovery = 1;
+        Player::Governors::Edit(ePlayer).ChangeGovernorPoints(iGovernorTitlesOnFirstDiscovery);
+    }
 
     Reporting::Event::Send(0xeace7288u, static_cast<int>(ePlayer),
         static_cast<int>(eSociety));
@@ -759,16 +776,19 @@ void SecretSocietyManager::OnGameEraChanged(GameCore::EraTypes eOldEra,
 void SecretSocietyManager::OnFindWonder(GameCore::PlayerTypes ePlayer,
                                          GameCore::FeatureTypes eNaturalWonderFeature,
                                          GameCore::PlotCoord kLocation) {
-    if (!Player::Manager::Get().IsMajor(ePlayer) ||
-        eNaturalWonderFeature == GameCore::FeatureTypes(-1)) return;
-    for (const GameCore::Definition::SecretSociety * const pkSocietyInfo :
-         Definitions::GetSecretSocietyDefinitions()) {
-        if (!pkSocietyInfo || pkSocietyInfo->GetDiscoverAtNaturalWonderBaseChance() <= 0) continue;
-        const GameCore::SecretSocietyTypes eSociety =
-            static_cast<GameCore::SecretSocietyTypes>(pkSocietyInfo->GetCollectionIndex());
-        if (IsAware(ePlayer, eSociety)) continue;
-        AttemptDiscoverSociety(ePlayer, eSociety, kLocation,
-            pkSocietyInfo->GetDiscoverAtNaturalWonderBaseChance());
+    if (!Player::Manager::Get().IsMajor(ePlayer)) return;
+
+    if (eNaturalWonderFeature != GameCore::FeatureTypes(-1)) {
+        for (const GameCore::Definition::SecretSociety * const pkSocietyInfo :
+             Definitions::GetSecretSocietyDefinitions()) {
+            if (pkSocietyInfo != nullptr && pkSocietyInfo->GetDiscoverAtNaturalWonderBaseChance() > 0) {
+                const GameCore::SecretSocietyTypes eSociety = static_cast<GameCore::SecretSocietyTypes>(pkSocietyInfo->GetCollectionIndex());
+                if (!IsAware(ePlayer, eSociety)) {
+                    AttemptDiscoverSociety(ePlayer, eSociety, kLocation,
+                        pkSocietyInfo->GetDiscoverAtNaturalWonderBaseChance());
+                }
+            }
+        }
     }
 }
 
@@ -868,19 +888,16 @@ void SecretSocietyManager::LogEvent(SecretSocietyTypes eSociety, ::String::Basic
 
 GameCore::SecretSocietyTypes SecretSocietyManager::AreMembersOfSameSociety(
     GameCore::PlayerTypes ePlayer1, GameCore::PlayerTypes ePlayer2) const {
-    const auto & vSocieties = m_vSecretSocieties.get();
-    GameCore::SecretSocietyTypes eSociety = static_cast<GameCore::SecretSocietyTypes>(-1);
-    if (!vSocieties.empty()) {
-        for (auto it = vSocieties.begin(), itEnd = vSocieties.end(); it != itEnd; ++it) {
-            const bool bPlayer1Member = IsMember(ePlayer1, it->m_eType);
-            const bool bPlayer2Member = IsMember(ePlayer2, it->m_eType);
+    if (!m_vSecretSocieties.get().empty()) {
+        for (const SecretSociety & kSociety : m_vSecretSocieties.get()) {
+            const bool bPlayer1Member = IsMember(ePlayer1, kSociety.m_eType);
+            const bool bPlayer2Member = IsMember(ePlayer2, kSociety.m_eType);
             if (bPlayer1Member && bPlayer2Member) {
-                eSociety = it->m_eType;
-                break;
+                return kSociety.m_eType;
             }
         }
     }
-    return eSociety;
+    return GameCore::SecretSocietyTypes(-1);
 }
 
 bool SecretSocietyManager::IsKnownMemberOfDifferentSociety(
@@ -911,14 +928,23 @@ bool SecretSocietyManager::IsActive() const {
 }
 
 bool SecretSocietyManager::IsAllowedToUse(GameCore::PlayerTypes ePlayer) const {
-    if (!IsActive()) return false;
-    if (Context::Globals::GetConfiguration()->IsAnyMultiplayer()) {
-        if (!Player::Manager::Get().IsHuman(ePlayer)) return true;
-        const auto eAllowance = Capabilities::Manager::Get().GetAllowance(ePlayer, 0x3d643d2eu);
-        return eAllowance == AllowanceTypes::Full || eAllowance == AllowanceTypes::View;
+    if (IsActive()) {
+        if (Context::Globals::GetConfiguration()->IsAnyMultiplayer()) {
+            if (Player::Manager::Get().IsHuman(ePlayer)) {
+                const AllowanceTypes eAllowance = Capabilities::Manager::Get().GetAllowance(ePlayer, 0x3d643d2eu);
+                return eAllowance == AllowanceTypes::Full || eAllowance == AllowanceTypes::View;
+            }
+            return true;
+        } else {
+            const GameCore::PlayerTypes eLocalPlayer = Game::GetInstance().GetLocalPlayer();
+            if (eLocalPlayer != GameCore::PlayerTypes::NO_PLAYER) {
+                const AllowanceTypes eAllowance = Capabilities::Manager::Get().GetAllowance(ePlayer, 0x3d643d2eu);
+                return eAllowance == AllowanceTypes::Full;
+            }
+        }
+        return true;
     }
-    return Game::GetInstance().GetLocalPlayer() == GameCore::PlayerTypes(-1) ||
-        Capabilities::Manager::Get().GetAllowance(ePlayer, 0x3d643d2eu) == AllowanceTypes::Full;
+    return false;
 }
 
 } // namespace GameCore::Game
