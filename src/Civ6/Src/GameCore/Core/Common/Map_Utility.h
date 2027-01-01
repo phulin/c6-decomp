@@ -233,8 +233,10 @@ inline GameCore::PlotCoord GetPlotDelta(const GameCore::PlotCoord& a, const Game
 }
 
 inline float HexMagnitudeSq(const GameCore::PlotCoord& p) {
-    const float x = static_cast<float>(p.x) + static_cast<float>(p.y) * 0.5f;
-    return 3.0f * x * x + 2.25f * static_cast<float>(p.y) * static_cast<float>(p.y);
+    const float x = static_cast<float>(p.x);
+    const float y = static_cast<float>(p.y);
+    const float q = x + 0.5f * y;
+    return 3.0f * q * q + 2.25f * y * y;
 }
 
 inline float HexDotProduct(const GameCore::PlotCoord& a, const GameCore::PlotCoord& b) {
