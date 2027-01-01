@@ -397,6 +397,9 @@ const char * Manager::GetKeyName(uint hID) {
 } // namespace GameCore::Diplomacy
 
 #ifdef _MSC_VER
+namespace Platform {
+int strncpy_s(char*, std::size_t, const char*, std::size_t);
+}
 namespace Localization {
 // Exported by Localization_FinalRelease.dll.
 class StringDictionary {
@@ -409,66 +412,89 @@ namespace GameCore::Diplomacy {
 
 using ReasonType = AI::AiReasonTypes::Type;
 
-static bool FindDialogKey(char* output, uint size, const ::String::Basic& key,
-                          const char* token, const char* first, const char* second, const char* third) {
-    const auto& dictionary = Localization::GetStringDictionary();
-    const char* choices[] = {first, second, third};
-    for (const char* choice : choices) {
-        ::String::Basic candidate(key);
-        candidate.Replace(token, choice);
-        const uint length = static_cast<uint>(candidate.GetLength());
-        if (dictionary.HasKey(candidate.c_str(), length)) {
-            if (output) ::strncpy_s(output, size, candidate.c_str(), length);
-            return true;
-        }
+using KeyBuffer = ::String::Buffer<256, ::String::ASCII>;
+
+bool FindLeaderReasonKey(char* output, uint size, const char* key, const char* leader,
+                         ReasonType reason, IDType detail) {
+    KeyBuffer text(key);
+    if (reason == ReasonType::OPPORTUNITY) {
+        text.Replace("$(REASON)", "REASON_OPPORTUNITY");
+    } else if (reason == ReasonType::MODIFIER || reason == ReasonType::MODIFIER_KUDO ||
+               reason == ReasonType::MODIFIER_WARNING) {
+        KeyBuffer name;
+        name.Format("REASON_%s", Manager::GetKeyName(detail));
+        text.Replace("$(REASON)", name.c_str());
+    } else if (reason == ReasonType::NO_REASON) {
+        text.Replace("$(REASON)", "REASON_ANY");
+    } else if (text.GetLength() == 0) {
+        return false;
     }
-    if (output) ::strncpy_s(output, size, key.c_str(), key.GetLength());
+
+    KeyBuffer candidate(text);
+    candidate.Replace("$(LEADER)", leader);
+    if (Localization::GetStringDictionary().HasKey(candidate.c_str(), candidate.GetLength())) {
+        if (output) ::Platform::strncpy_s(output, size, candidate.c_str(), candidate.GetLength());
+        return true;
+    }
+    candidate = text;
+    candidate.Replace("$(LEADER)", "LEADER_ANY");
+    if (Localization::GetStringDictionary().HasKey(candidate.c_str(), candidate.GetLength())) {
+        if (output) ::Platform::strncpy_s(output, size, candidate.c_str(), candidate.GetLength());
+        return true;
+    }
+    candidate = text;
+    candidate.Replace("$(LEADER)", "ANY");
+    if (Localization::GetStringDictionary().HasKey(candidate.c_str(), candidate.GetLength())) {
+        if (output) ::Platform::strncpy_s(output, size, candidate.c_str(), candidate.GetLength());
+        return true;
+    }
+    if (output) ::Platform::strncpy_s(output, size, text.c_str(), text.GetLength());
+    return false;
+}
+
+bool FindLeaderTextKey(char* output, uint size, const char* key, const char* leader, MoodTypes::Type mood) {
+    KeyBuffer text(key);
+    text.Replace("$(LEADER)", leader);
+
+    KeyBuffer candidate(text);
+    candidate.Replace("$(MOOD)", Manager::GetKeyName(static_cast<uint>(mood)));
+    if (Localization::GetStringDictionary().HasKey(candidate.c_str(), candidate.GetLength())) {
+        if (output) ::Platform::strncpy_s(output, size, candidate.c_str(), candidate.GetLength());
+        return true;
+    }
+    candidate = text;
+    candidate.Replace("$(MOOD)", "ANY");
+    if (Localization::GetStringDictionary().HasKey(candidate.c_str(), candidate.GetLength())) {
+        if (output) ::Platform::strncpy_s(output, size, candidate.c_str(), candidate.GetLength());
+        return true;
+    }
+    candidate = text;
+    candidate.Replace("$(MOOD)", "NEUTRAL");
+    if (Localization::GetStringDictionary().HasKey(candidate.c_str(), candidate.GetLength())) {
+        if (output) ::Platform::strncpy_s(output, size, candidate.c_str(), candidate.GetLength());
+        return true;
+    }
+    if (output) ::Platform::strncpy_s(output, size, text.c_str(), text.GetLength());
     return false;
 }
 
 bool Manager::FindTextKey(char* output, uint size, const char* key, PlayerTypes player,
                           MoodTypes::Type mood, PlayerTypes) {
+    KeyBuffer text(key);
     const auto& config = Context::Globals::GetConfiguration()->GetPlayerConfiguration(static_cast<uint>(player));
-    const char* leaders[] = {config.GetLeaderTypeName(false), "LEADER_ANY", "ANY"};
-    for (const char* leader : leaders) {
-        ::String::Basic text(key);
-        text.Replace("$(LEADER)", leader);
-        if (FindDialogKey(output, size, text, "$(MOOD)", GetKeyName(static_cast<uint>(mood)), "ANY", "NEUTRAL"))
-            return true;
+    if (!FindLeaderTextKey(output, size, text.c_str(), config.GetLeaderTypeName(false), mood)) {
+        if (!FindLeaderTextKey(output, size, text.c_str(), "LEADER_ANY", mood))
+            return FindLeaderTextKey(output, size, text.c_str(), "ANY", mood);
     }
-    return false;
-}
-
-static bool FindLeaderReasonKey(char* output, uint size, const char* key, const char* leader,
-                                ReasonType reason, IDType detail) {
-    ::String::Basic text(key);
-    switch (reason) {
-    case ReasonType::MODIFIER:
-    case ReasonType::MODIFIER_KUDO:
-    case ReasonType::MODIFIER_WARNING: {
-        ::String::Buffer<256, ::String::ASCII> name;
-        name.Format("REASON_%s", Manager::GetKeyName(detail));
-        text.Replace("$(REASON)", name.c_str());
-        break;
-    }
-    case ReasonType::NO_REASON:
-        text.Replace("$(REASON)", "REASON_ANY");
-        break;
-    case ReasonType::OPPORTUNITY:
-        text.Replace("$(REASON)", "REASON_OPPORTUNITY");
-        break;
-    default:
-        if (text.IsEmpty()) return false;
-        break;
-    }
-    return FindDialogKey(output, size, text, "$(LEADER)", leader, "LEADER_ANY", "ANY");
+    return true;
 }
 
 bool Manager::FindReasonTextKey(char* output, uint size, const char* key, PlayerTypes player,
                                 ReasonType reason, IDType detail) {
     const auto& config = Context::Globals::GetConfiguration()->GetPlayerConfiguration(static_cast<uint>(player));
-    return FindLeaderReasonKey(output, size, key, config.GetLeaderTypeName(false), reason, detail) ||
-           FindLeaderReasonKey(output, size, key, config.GetLeaderTypeName(false), ReasonType::NO_REASON, detail);
+    if (!FindLeaderReasonKey(output, size, key, config.GetLeaderTypeName(false), reason, detail))
+        return FindLeaderReasonKey(output, size, key, config.GetLeaderTypeName(false), ReasonType::NO_REASON, detail);
+    return true;
 }
 
 } // namespace GameCore::Diplomacy

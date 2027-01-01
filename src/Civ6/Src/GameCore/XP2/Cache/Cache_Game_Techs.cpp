@@ -53,7 +53,13 @@ void Techs::Update(const GameCore::Game::Techs* pkGame, bool, bool bSyncCheck) {
 
 // Linux XP2 RVA 0x276a070
 bool Techs::HasTech(GameCore::TechTypes eTech) const {
-    return GetTechNode(eTech);
+    if (eTech != static_cast<GameCore::TechTypes>(-1)) {
+        const int iIndex = static_cast<int>(GameCore::Types::GetIndex(eTech));
+        if (iIndex >= 0 && iIndex < static_cast<int>(m_kValues.m_vActiveTechNodes.size())) {
+            if (m_kValues.m_vActiveTechNodes.at(static_cast<unsigned int>(iIndex)).m_eType == eTech) return true;
+        }
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x2769f10

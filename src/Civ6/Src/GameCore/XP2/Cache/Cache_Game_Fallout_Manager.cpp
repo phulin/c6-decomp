@@ -168,20 +168,18 @@ const GameCore::Cache::Game::Fallout::NuclearReactors * Manager::GetReactorByInd
 
 namespace GameCore::Cache::Game::Fallout {
 
-static int ReactorLocation(const City::Instance* city) {
-    if (!city) return -1;
-    const auto& buildings = city->GetBuildings();
-    for (const auto* building : Definitions::GetBuildingDefinitions()) {
-        const auto* xp2 = Definitions::GetBuilding_XP2Definitions().Find(building->GetTypeHash());
-        if (xp2 && xp2->IsNuclearReactor())
-            return buildings.GetBuildingLocation(static_cast<BuildingTypes>(building->GetCollectionIndex()));
-    }
-    return -1;
-}
-
 int Manager::GetReactorAge(const City::Instance* city) {
-    const int plot = ReactorLocation(city);
-    return plot >= 0 ? GetReactorAge(plot) : 0;
+    if (city) {
+        const auto& buildings = city->GetBuildings();
+        for (const auto* const& building : Definitions::GetBuildingDefinitions()) {
+            const auto* xp2 = Definitions::GetBuilding_XP2Definitions().Find(building->GetTypeHash());
+            if (xp2 && xp2->IsNuclearReactor()) {
+                const int plot = buildings.GetBuildingLocation(static_cast<BuildingTypes>(building->GetCollectionIndex()));
+                if (plot >= 0) return GetReactorAge(plot);
+            }
+        }
+    }
+    return 0;
 }
 
 int Manager::GetReactorAccidentThreshold(const City::Instance* city) {

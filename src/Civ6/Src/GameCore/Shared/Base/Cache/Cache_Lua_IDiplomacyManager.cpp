@@ -208,7 +208,7 @@ int32 IDiplomacyManager::lGetSessionInfo(lua_State* L) {
     return 1;
 }
 
-static int DiplomacyAction(lua_State* L, bool test) {
+int32 IDiplomacyManager::lSendAction(lua_State* L) {
     const auto from = static_cast<PlayerTypes>(lua_tointeger(L, 1));
     const auto to = static_cast<PlayerTypes>(lua_tointeger(L, 2));
     using ActionType = GameCore::Diplomacy::Action::Types::Type;
@@ -217,18 +217,25 @@ static int DiplomacyAction(lua_State* L, bool test) {
     else if (lua_isstring(L, 3)) type = static_cast<ActionType>(Utilities::MakeHash(lua_tostring(L, 3)));
     ::Data::TypedVariantMap params;
     if (lua_gettop(L) >= 4) ::Lua::Details::TableToTypedVariantMap(L, 4, &params);
-    if (!test) {
-        lua_pushboolean(L, Diplomacy::Manager::SendAction(from, to, type, &params));
-        return 1;
-    }
+    const bool bResult = Diplomacy::Manager::SendAction(from, to, type, &params);
+    lua_pushboolean(L, bResult ? 1 : 0);
+    return 1;
+}
+
+int32 IDiplomacyManager::lTestAction(lua_State* L) {
+    const auto from = static_cast<PlayerTypes>(lua_tointeger(L, 1));
+    const auto to = static_cast<PlayerTypes>(lua_tointeger(L, 2));
+    using ActionType = GameCore::Diplomacy::Action::Types::Type;
+    auto type = static_cast<ActionType>(-1);
+    if (lua_isnumber(L, 3)) type = static_cast<ActionType>(lua_tointeger(L, 3));
+    else if (lua_isstring(L, 3)) type = static_cast<ActionType>(Utilities::MakeHash(lua_tostring(L, 3)));
+    ::Data::TypedVariantMap params;
+    if (lua_gettop(L) >= 4) ::Lua::Details::TableToTypedVariantMap(L, 4, &params);
     ::Data::TypedVariantMap results;
-    lua_pushboolean(L, Diplomacy::Manager::TestAction(from, to, type, &params, &results));
+    const bool bResult = Diplomacy::Manager::TestAction(from, to, type, &params, &results);
+    lua_pushboolean(L, bResult ? 1 : 0);
     GameCore::Context::Globals::GetScriptSystem()->PushDataVariantMapOrNil(L, results, true);
     return 2;
 }
-
-int32 IDiplomacyManager::lSendAction(lua_State* L) { return DiplomacyAction(L, false); }
-
-int32 IDiplomacyManager::lTestAction(lua_State* L) { return DiplomacyAction(L, true); }
 
 } // namespace GameCore::Cache::Lua

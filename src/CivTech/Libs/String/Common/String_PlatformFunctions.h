@@ -86,6 +86,7 @@ static int CompareNoCase(const char16_t * left, const char16_t * right) {
 // Linux XP2 RVA 0x2d73a10 (World Builder)
 static bool Equals(const char* left, const char* right) { return Platform::strcmp(left, right) == 0; }
 
+const bool Replace(char* buffer, std::size_t size, const char* oldText, const char* newText);
 std::size_t GetFormatedLength(const char* format, va_list arguments);
 void FormatBufferV(char* buffer, std::size_t size, const char* format, va_list arguments);
 

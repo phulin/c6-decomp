@@ -342,6 +342,14 @@ const bool Buffer<N, E>::Assign(const CharType* text) {
     return true;
 }
 
+// Linux XP2 RVA 0x2915850
+template<unsigned N, Encoding E>
+const bool Buffer<N, E>::Replace(const CharType* oldText, const CharType* newText) {
+    const bool result = ::String::Replace(m_szBuffer, N, oldText, newText);
+    m_uiLength = static_cast<uint32>(Length(m_szBuffer));
+    return result;
+}
+
 // Linux XP2 RVA 0x2694a50
 template<unsigned N, Encoding E>
 const bool Buffer<N, E>::Assign(const CharType* text, size_t length) {
