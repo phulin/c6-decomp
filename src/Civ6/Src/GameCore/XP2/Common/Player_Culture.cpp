@@ -1763,7 +1763,7 @@ bool Culture::CanChangeGovernmentAtAll() const {
 }
 
 // Linux XP2 RVA 0x2a74500
-GameCore::Player::GovernmentSlot Culture::GetAppropriatePreviousGovernmentPolicy(
+__forceinline GameCore::Player::GovernmentSlot Culture::GetAppropriatePreviousGovernmentPolicy(
         GameCore::GovernmentSlotTypes eDesiredGovSlotType) {
     GameCore::Player::GovernmentSlot kSlot;
     kSlot.m_eSlotType = eDesiredGovSlotType;
@@ -2045,19 +2045,17 @@ bool Culture::CanFillAllPolicySlots() const {
     for (; fillInfo != fillInfoEnd; ++fillInfo) {
         auto& currentInfo = *fillInfo;
         if (currentInfo.bAllowsAnyPolicy || currentInfo.iNumSlots <= 0) continue;
-        int iNumToAssign = currentInfo.iNumSlots;
-        if (currentInfo.iNumUnlocked < iNumToAssign)
-            iNumToAssign = currentInfo.iNumUnlocked;
+ 
+        const int iNumToAssign = currentInfo.iNumUnlocked < currentInfo.iNumSlots ? currentInfo.iNumUnlocked : currentInfo.iNumSlots;
         currentInfo.iNumUnlocked -= iNumToAssign;
-        currentInfo.iNumSlots -= iNumToAssign;
-    }
+        currentInfo.iNumSlots -= iNumToAssign;   }
     for (auto& fillInfo : fillInfos) {
         if (!fillInfo.bAllowsAnyPolicy || fillInfo.iNumSlots <= 0) continue;
         for (auto& availableInfo : fillInfos) {
-            const int iNumToAssign = std::min(fillInfo.iNumSlots, availableInfo.iNumUnlocked);
+ 
+            const int iNumToAssign = availableInfo.iNumUnlocked < fillInfo.iNumSlots ? availableInfo.iNumUnlocked : fillInfo.iNumSlots;
             availableInfo.iNumUnlocked -= iNumToAssign;
-            fillInfo.iNumSlots -= iNumToAssign;
-            if (fillInfo.iNumSlots == 0) break;
+            fillInfo.iNumSlots -= iNumToAssign;           if (fillInfo.iNumSlots == 0) break;
         }
     }
     for (const auto& fillInfo : fillInfos)
@@ -2349,15 +2347,12 @@ int Culture::GetNumPoliciesUnlocked() const {
 }
 
 // Linux XP2 RVA 0x2a756f0
-int Culture::GetNumPoliciesUnlockedOfType(GovernmentSlotTypes eGovernmentSlot) const {
+__forceinline int Culture::GetNumPoliciesUnlockedOfType(GovernmentSlotTypes eGovernmentSlot) const {
     int count = 0;
-    const auto& policies = Definitions::GetPolicyDefinitions();
-    auto it = policies.begin();
-    const auto end = policies.end();
-    for (; it != end; ++it) {
-        if (!IsPolicyUnlocked(PolicyTypes((*it)->GetCollectionIndex()))) continue;
-        if ((*it)->GetSlotReference() &&
-            GovernmentSlotTypes((*it)->GetSlotReference()->GetCollectionIndex()) == eGovernmentSlot) ++count;
+    for (const auto& policy : Definitions::GetPolicyDefinitions()) {
+        if (!IsPolicyUnlocked(PolicyTypes(policy->GetCollectionIndex()))) continue;
+        if (policy->GetSlotReference() &&
+            GovernmentSlotTypes(policy->GetSlotReference()->GetCollectionIndex()) == eGovernmentSlot) ++count;
     }
     return count;
 }
