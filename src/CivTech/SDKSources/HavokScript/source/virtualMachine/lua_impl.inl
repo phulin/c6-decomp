@@ -138,12 +138,9 @@ __forceinline bool LookUpForType(lua_State* L, int index, HksObject*& object) {
         } else {
             if (index >= 0) return false;
             HksObject* const slot = L->m_apistack.top + index;
-            if (slot >= L->m_apistack.base) {
-                object = slot;
-            } else {
-                object = nullptr;
-                return false;
-            }
+            if (slot >= L->m_apistack.base) object = slot;
+            else object = nullptr;
+            if (slot < L->m_apistack.base) return false;
         }
     } else {
         object = GetPseudoObject(L, index);

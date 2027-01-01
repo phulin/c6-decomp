@@ -13,26 +13,23 @@ void IGameDiplomacy::PushMethods(lua_State* L, int t) {
     lua_setfield(L, t, "GetAllianceBenefitsString");
 }
 
-} // namespace GameCore::Cache::Lua::XP1
 
-#ifdef _MSC_VER
+// Linux XP2 RVA 0x280e880
+int32 IGameDiplomacy::lGetAllianceBenefitsString(lua_State * L) {
+    auto* pkInstance = GetInstance(L, 1, true);
+    AllianceTypes eAlliance = static_cast<AllianceTypes>(lua_tointeger(L, 2));
+    int iLevel = lua_tointeger(L, 3);
+    bool bIncludePrevious = lua_toboolean(L, 4);
 
-namespace GameCore::Cache::Lua::XP1 {
+    if (eAlliance == AllianceTypes::NO_ALLIANCE || iLevel < 1) {
+        lua_pushstring(L, "");
+    } else {
+        lua_pushstring(L, pkInstance->GetAllianceBenefitsString(eAlliance, iLevel, bIncludePrevious).c_str());
+    }
 
-int32 IGameDiplomacy::lGetAllianceBenefitsString(lua_State* L) {
-    auto* relations = GetInstance(L, 1, true);
-    const auto type = static_cast<AllianceTypes>(lua_tointeger(L, 2));
-    const int level = lua_tointeger(L, 3);
-    const bool show = lua_toboolean(L, 4) != 0;
-    if (static_cast<int>(type) == -1 || level <= 0) lua_pushstring(L, "");
-    else lua_pushstring(L, relations->GetAllianceBenefitsString(type, level, show).c_str());
     return 1;
 }
 
-} // namespace GameCore::Cache::Lua::XP1
-#endif
-
-namespace GameCore::Cache::Lua::XP1 {
 
 void IGameDiplomacy::Register(lua_State* L) {
     if (!ms_pkInitializer) {

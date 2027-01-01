@@ -4,6 +4,7 @@
 
 #ifdef _MSC_VER
 #include "CivTech/Libs/Platform/Common/Platform_IO.h"
+#include "CivTech/Libs/Platform/Windows/Platform_Math.h"
 
 namespace Platform {
 void* memcpy(void*, const void*, std::size_t);
@@ -52,21 +53,22 @@ void MemoryIStream::Read(const ReadRequest& request, Platform::MemoryBuffer& res
     if (start == static_cast<std::size_t>(ReadRequest::START_AT_CURRENT_OFFSET))
         start = m_kBuffer.m_nOffset;
     if (start < m_kBuffer.m_nCapacity) {
-        const auto size = std::min(request.m_uiSize, m_kBuffer.m_nCapacity - start);
-        auto* source = m_kBuffer.m_pBytes + start;
+        auto size = request.m_uiSize;
+        if (start + size > m_kBuffer.m_nCapacity) size = m_kBuffer.m_nCapacity - start;
         const auto alignment = request.m_uiAlignment;
         // A read can borrow the source only when no destination was supplied.
         if (!copy && !result.m_pBytes &&
-            (!alignment || reinterpret_cast<uintptr_t>(source) % alignment == 0)) {
-            result.m_pBytes = source;
+            (!alignment || reinterpret_cast<uintptr_t>(m_kBuffer.m_pBytes + start) % alignment == 0)) {
+            auto* source = m_kBuffer.m_pBytes + start;
             result.m_nCapacity = size;
+            result.m_pBytes = source;
             result.m_pAlloc = nullptr;
             result.m_nOffset = size;
         } else if (result.GrowToFit(size, alignment)) {
-            if (size) Platform::memcpy(result.m_pBytes, source, size);
+            Platform::memcpy(result.m_pBytes, m_kBuffer.m_pBytes + start, size);
             result.m_nOffset = size;
         }
-        m_kBuffer.m_nOffset = std::max(m_kBuffer.m_nOffset, start + size);
+        m_kBuffer.m_nOffset = Platform::Max(m_kBuffer.m_nOffset, start + size);
     }
     if (!request.m_Callback.empty()) request.m_Callback(result);
 }
@@ -81,21 +83,21 @@ std::size_t MemoryOStream::GetOffset() const { return m_kBuffer.m_nOffset; }
 void MemoryOStream::SetOffset(std::size_t offset) { m_kBuffer.m_nOffset = offset; }
 
 // The game doubles capacity unless the write itself needs more.
-static inline bool ReserveWrite(Platform::MemoryBuffer& dest, std::size_t size) {
-    if (size > SIZE_MAX - dest.m_nOffset) return false;
-    const auto end = dest.m_nOffset + size;
-    return end <= dest.m_nCapacity || dest.GrowToFit(std::max(2 * dest.m_nCapacity, end));
-}
-
 int MemoryOStream::Write(const void* bytes, std::size_t size) {
-    if (!ReserveWrite(m_kBuffer, size)) return Platform::IO_FAILED;
+    const auto end = m_kBuffer.m_nOffset + size;
+    if (m_kBuffer.m_nCapacity < end) {
+        if (!m_kBuffer.GrowToFit(Platform::Max(end, m_kBuffer.m_nCapacity * 2))) return Platform::IO_FAILED;
+    }
     m_kBuffer.Append(bytes, size);
     return Platform::IO_OK;
 }
 
 int MemoryOStream::Write(const Platform::MemoryBuffer& source) {
     const auto size = source.m_nOffset;
-    if (!ReserveWrite(m_kBuffer, size)) return Platform::IO_FAILED;
+    const auto end = m_kBuffer.m_nOffset + size;
+    if (m_kBuffer.m_nCapacity < end) {
+        if (!m_kBuffer.GrowToFit(Platform::Max(end, m_kBuffer.m_nCapacity * 2))) return Platform::IO_FAILED;
+    }
     m_kBuffer.Append(source.m_pBytes, size);
     return Platform::IO_OK;
 }

@@ -58,11 +58,6 @@ int32 IPlayer::lGetFavorPerTurn(lua_State * L) {
     return 0;
 }
 
-} // namespace GameCore::Cache::Lua::XP2
-
-#ifdef _MSC_VER
-
-namespace GameCore::Cache::Lua::XP2 {
 
 int32 IPlayer::lGetFavorPerTurnToolTip(lua_State* L) {
     auto* player = GetPlayerInstance(L);
@@ -73,36 +68,35 @@ int32 IPlayer::lGetFavorPerTurnToolTip(lua_State* L) {
     return 0;
 }
 
-} // namespace GameCore::Cache::Lua::XP2
-#endif
 
-#ifdef _MSC_VER
+// Linux XP2 RVA 0x28131c0
+int32 IPlayer::lGetAgendasAndVisibilities(lua_State * L) {
+    const auto* pkInstance = GetPlayerInstance(L);
+    const auto kAgendas = pkInstance->GetAgendas();
+    const auto kVisibilities = pkInstance->GetAgendaVisibilities();
+    if (kAgendas.size() != kVisibilities.size()) {
+        return 0;
+    } else {
+        lua_createtable(L, kAgendas.size(), 0);
+        int i = 1;
+        auto& kManager = Player::Manager::GetInstance();
+        for (uint j = 0; j < kAgendas.size(); ++j) {
+            if (kAgendas[j] != AgendaTypes::NO_AGENDUM) {
+                lua_createtable(L, 0, 2);
+                lua_pushinteger(L, static_cast<int>(kAgendas[j]));
+                lua_setfield(L, -2, "Agenda");
 
-namespace GameCore::Cache::Lua::XP2 {
-
-int32 IPlayer::lGetAgendasAndVisibilities(lua_State* L) {
-    auto* player = GetPlayerInstance(L);
-    const auto& agendas = player->GetAgendas();
-    const auto& visibility = player->GetAgendaVisibilities();
-    if (agendas.size() != visibility.size()) return 0;
-    lua_createtable(L, agendas.size(), 0);
-    int next = 1;
-    for (uint i = 0; i < agendas.size(); ++i) {
-        if (static_cast<int>(agendas[i]) == -1) continue;
-        lua_createtable(L, 0, 2);
-        lua_pushinteger(L, static_cast<int>(agendas[i]));
-        lua_setfield(L, -2, "Agenda");
-        lua_pushinteger(L, static_cast<int>(visibility[i]));
-        lua_setfield(L, -2, "Visibility");
-        lua_rawseti(L, -2, next++);
+                lua_pushinteger(L, static_cast<int>(kVisibilities[j]));
+                lua_setfield(L, -2, "Visibility");
+                lua_rawseti(L, -2, i++);
+            }
+        }
     }
     return 1;
 }
 
 } // namespace GameCore::Cache::Lua::XP2
-#endif
 
-#ifdef _MSC_VER
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
 namespace GameCore::Cache::Lua::XP2 {
 
@@ -115,4 +109,3 @@ void IPlayer::Register(lua_State* L) {
 }
 
 } // namespace GameCore::Cache::Lua::XP2
-#endif

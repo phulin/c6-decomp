@@ -5,6 +5,8 @@
 #include "Civ6/Src/GameCore/Shared/XP2/Lua/XP2_Lua_IGameDiplomacy.h"
 #include "CivTech/Libs/Platform/Common/Platform_Memory.h"
 #include "CivTech/SDKSources/HavokScript/source/lua.h"
+#include "CivTech/Libs/Lua/Lua_Types.h"
+#include "CivTech/Libs/Localization/include/Localization.h"
 #include "Civ6/Src/GameCore/Shared/Lua_ScopedVirtualInstance.h"
 
 namespace GameCore::Lua::XP2 {
@@ -41,13 +43,40 @@ int32 IGameDiplomacy::lGetGrievanceChangePerTurn(lua_State * L) {
     return 1;
 }
 
-} // namespace GameCore::Lua::XP2
 
-#ifdef _MSC_VER
-namespace GameCore::Lua::XP2 {
+// Linux XP2 RVA 0x2ceb230
+int32 IGameDiplomacy::lGetGrievanceLogEntries(lua_State * L) {
+    auto* pkInstance = GetInstance(L, 1, true);
+    PlayerTypes eTarget = static_cast<PlayerTypes>(lua_tointeger(L, 2));
+    PlayerTypes eInitiator = static_cast<PlayerTypes>(lua_tointeger(L, 3));
 
-int32 IGameDiplomacy::lGetGrievanceLogEntries(lua_State* L) {
-    return GameCore::Lua::PushGrievanceLog(L, GetInstance(L, 1, true));
+    ::Lua::Table tAllGrievances = ::Lua::Table::Create(L, pkInstance->GetNumGrievanceLogEntries(), 0);
+    uint tIndex = 0;
+    int iCurrentRecord = 0;
+    while (iCurrentRecord < pkInstance->GetNumGrievanceLogEntries()) {
+        const auto* pkItem = pkInstance->GetGrievanceLogEntryByIndex(iCurrentRecord);
+        if ((pkItem->m_eTarget == eTarget && pkItem->m_eInitiator == eInitiator) ||
+            (pkItem->m_eTarget == eInitiator && pkItem->m_eInitiator == eTarget)) {
+            ::Lua::Table tEvent = ::Lua::Table::Create(L, 0, 6);
+            tAllGrievances[tIndex] = tEvent;
+            tIndex++;
+
+            tEvent["Target"] = static_cast<int>(pkItem->m_eTarget);
+            tEvent["Initiator"] = static_cast<int>(pkItem->m_eInitiator);
+            tEvent["Amount"] = pkItem->m_iAmount;
+            tEvent["Turn"] = pkItem->m_iGameTurn;
+
+            Localization::String szString = Localization::Lookup(pkItem->m_szDescriptionKey.c_str());
+            if (!pkItem->m_szDescArgKey.IsEmpty()) {
+                szString << pkItem->m_szDescArgKey.c_str();
+            }
+            tEvent["Description"] = szString.toUTF8();
+        }
+        iCurrentRecord++;
+    }
+
+    tAllGrievances.Push();
+    return 1;
 }
 
 int32 IGameDiplomacy::lGetGrievanceChangeTooltip(lua_State* L) {
@@ -59,4 +88,3 @@ int32 IGameDiplomacy::lGetGrievanceChangeTooltip(lua_State* L) {
 }
 
 } // namespace GameCore::Lua::XP2
-#endif
