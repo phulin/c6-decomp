@@ -74,30 +74,37 @@ bool VictoryManager::IsVictoryEnabled(GameCore::VictoryTypes eVictoryType) const
 namespace GameCore::Cache::Game {
 
 GameEffects::RequirementSetReference VictoryManager::GetDefeatRequirements(DefeatTypes type, PlayerTypes owner) const {
-    const auto index = GameCore::Types::GetIndex(type);
-    if (index == DefeatTypes(-1)) return {};
-    return GameCore::Game::GetInstance().GetVictoryManager().GetDefeatRequirements(index, owner);
+    const auto eIndex = GameCore::Types::GetIndex(type);
+    if (eIndex != DefeatTypes(-1)) {
+        return GameCore::Game::GetInstance().GetVictoryManager().GetDefeatRequirements(eIndex, owner);
+    }
+    return nullptr;
 }
 
 GameEffects::RequirementSetReference VictoryManager::GetVictoryRequirements(VictoryTypes type, TeamTypes owner) const {
-    const auto index = GameCore::Types::GetIndex(type);
-    if (index == VictoryTypes(-1)) return {};
-    return GameCore::Game::GetInstance().GetVictoryManager().GetVictoryRequirements(index, owner);
+    const auto eIndex = GameCore::Types::GetIndex(type);
+    if (eIndex != VictoryTypes(-1)) {
+        return GameCore::Game::GetInstance().GetVictoryManager().GetVictoryRequirements(eIndex, owner);
+    }
+    return nullptr;
 }
 
 bool VictoryManager::GetVictoryProgress(TeamTypes team, VictoryTypes type, int& current, int& total) const {
-    const auto index = GameCore::Types::GetIndex(type);
-    if (index == VictoryTypes(-1)) return false;
-    if (GameCore::Context::Globals::GetEngineUtility()->TryGameCoreLock()) {
-        const bool result = GameCore::Game::GetInstance().GetVictoryManager().GetVictoryProgress(team, index, current, total);
-        GameCore::Context::Globals::GetEngineUtility()->ReleaseGameCoreLock();
-        return result;
-    }
-    for (const auto& item : m_kValues.m_aTeamVictoryProgress) {
-        if (std::get<0>(item) != team || std::get<1>(item) != index) continue;
-        current = std::get<2>(item);
-        total = std::get<3>(item);
-        return true;
+    const auto eIndex = GameCore::Types::GetIndex(type);
+    if (eIndex != VictoryTypes(-1)) {
+        if (GameCore::Context::Globals::GetEngineUtility()->TryGameCoreLock()) {
+            const bool bResult = GameCore::Game::GetInstance().GetVictoryManager().GetVictoryProgress(team, eIndex, current, total);
+            GameCore::Context::Globals::GetEngineUtility()->ReleaseGameCoreLock();
+            return bResult;
+        } else {
+            for (const auto& cache : m_kValues.m_aTeamVictoryProgress) {
+                if (std::get<0>(cache) == team && std::get<1>(cache) == eIndex) {
+                    current = std::get<2>(cache);
+                    total = std::get<3>(cache);
+                    return true;
+                }
+            }
+        }
     }
     return false;
 }

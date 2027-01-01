@@ -204,20 +204,6 @@ int32 IGame::lGetPhaseSound(lua_State * L) {
     return 0;
 }
 
-// Linux XP2 RVA 0x2788550
-const GameCore::Cache::City::Instance * IGame::GetCityCenterAtPlot(const GameCore::PlotCoord & kLocation) {
-    if (kLocation.IsValid()) {
-        auto district = GameCore::Cache::Context::GetMap().GetCities().GetDistrict(kLocation);
-        if (district.IsValid()) {
-            auto* district2 = GameCore::Cache::City::Manager::GetDistrict(district);
-            if (district2 && district2->IsCityCenter()) return GameCore::Cache::City::Manager::GetCity(district2->GetCityID());
-            return nullptr;
-        }
-        return nullptr;
-    }
-    return nullptr;
-}
-
 // Linux XP2 RVA 0x2786ad0
 GameCore::IntRange IGame::GetRandNum(GameCore::IntRange iNum, const char * pszLog) {
     return static_cast<GameCore::IntRange>(ms_Random.Rand() % iNum);
@@ -621,38 +607,64 @@ int32 IGame::lGetVictoryProgressForTeam(lua_State* L) {
 }
 
 int32 IGame::lGetPlayers(lua_State* L) {
-    auto option = [L](const char* key) {
-        lua_getfield(L, 1, key);
-        const int value = lua_isboolean(L, -1) ? lua_toboolean(L, -1) : -1;
-        lua_pop(L, 1);
-        return value;
-    };
-    bool major = true, minor = true, human = true, nonhuman = true, alive = true, dead = true;
-    auto filter = [&](const char* first, const char* second, bool& a, bool& b) {
-        const int x = option(first);
-        const int y = option(second);
-        if (x != -1 || y != -1) {
-            a = x == 1;
-            b = y == 1;
-        }
-    };
+    bool bIncludeMajor = true;
+    bool bIncludeMinor = true;
+    bool bIncludeHuman = true;
+    bool bIncludeNonHuman = true;
+    bool bIncludeAlive = true;
+    bool bIncludeDead = true;
     if (lua_istable(L, 1)) {
-        filter("Major", "Minor", major, minor);
-        filter("Human", "Nonhuman", human, nonhuman);
-        filter("Alive", "Dead", alive, dead);
+        int iIncludeMajor = -1;
+        int iIncludeMinor = -1;
+        int iIncludeHuman = -1;
+        int iIncludeNonHuman = -1;
+        int iIncludeAlive = -1;
+        int iIncludeDead = -1;
+
+        lua_getfield(L, 1, "Major");
+        if (lua_isboolean(L, -1)) iIncludeMajor = lua_toboolean(L, -1);
+
+        lua_getfield(L, 1, "Minor");
+        if (lua_isboolean(L, -1)) iIncludeMinor = lua_toboolean(L, -1);
+
+        lua_getfield(L, 1, "Human");
+        if (lua_isboolean(L, -1)) iIncludeHuman = lua_toboolean(L, -1);
+
+        lua_getfield(L, 1, "Nonhuman");
+        if (lua_isboolean(L, -1)) iIncludeNonHuman = lua_toboolean(L, -1);
+
+        lua_getfield(L, 1, "Alive");
+        if (lua_isboolean(L, -1)) iIncludeAlive = lua_toboolean(L, -1);
+
+        lua_getfield(L, 1, "Dead");
+        if (lua_isboolean(L, -1)) iIncludeDead = lua_toboolean(L, -1);
+
+        bIncludeMajor = (iIncludeMajor == -1 && iIncludeMinor == -1) ? true : iIncludeMajor == 1;
+        bIncludeMinor = (iIncludeMajor == -1 && iIncludeMinor == -1) ? true : iIncludeMinor == 1;
+        bIncludeHuman = (iIncludeHuman == -1 && iIncludeNonHuman == -1) ? true : iIncludeHuman == 1;
+        bIncludeNonHuman = (iIncludeHuman == -1 && iIncludeNonHuman == -1) ? true : iIncludeNonHuman == 1;
+        bIncludeAlive = (iIncludeAlive == -1 && iIncludeDead == -1) ? true : iIncludeAlive == 1;
+        bIncludeDead = (iIncludeAlive == -1 && iIncludeDead == -1) ? true : iIncludeDead == 1;
     }
-    GetInstance(L, 1);
+
+    auto* pGame = GetInstance(L, 1);
+
     lua_getglobal(L, "Players");
-    const int players = lua_gettop(L);
+    const int PlayersTableIndex = lua_gettop(L);
+
     lua_createtable(L, 0, 0);
-    const int result = lua_gettop(L);
-    int index = 1;
-    for (auto* player : Player::Manager::GetInstance().GetWasEverAlive()) {
-        if (!(player->IsMajor() ? major : minor)) continue;
-        if (!(player->IsHuman() ? human : nonhuman)) continue;
-        if (!(player->IsAlive() ? alive : dead)) continue;
-        lua_rawgeti(L, players, static_cast<int>(player->GetID()));
-        lua_rawseti(L, result, index++);
+    const int ResultsTableIndex = lua_gettop(L);
+
+    int i = 1;
+    for (auto* pkPlayer : Player::Manager::GetInstance().GetWasEverAlive()) {
+        const bool bInclude = (pkPlayer->IsMajor() ? bIncludeMajor : bIncludeMinor) &&
+                              (pkPlayer->IsHuman() ? bIncludeHuman : bIncludeNonHuman) &&
+                              (pkPlayer->IsAlive() ? bIncludeAlive : bIncludeDead);
+        if (bInclude) {
+            lua_rawgeti(L, PlayersTableIndex, static_cast<int>(pkPlayer->GetID()));
+            lua_rawseti(L, ResultsTableIndex, i);
+            i++;
+        }
     }
     return 1;
 }
@@ -702,22 +714,28 @@ int32 IGame::lGetArtifactAtPlot(lua_State* L) {
 namespace GameCore::Cache::Lua {
 
 int32 IGame::lGenerateUnitName(lua_State* L) {
-    auto* unit = IUnit::GetInstance(L, 1, true);
-    const auto prefix = luaL_checkinteger(L, 2);
-    const auto suffix = luaL_checkinteger(L, 3);
-    std::string result;
-    if (unit && unit->GetOwner() != static_cast<PlayerTypes>(-1)) {
-        GameCore::Context::Globals::GetEngineUtility()->GetGameCoreLock();
-        auto& units = GameCore::Context::Globals::GetPlayer(unit->GetOwner()).GetUnits();
-        if (auto* live = units.Find(unit->GetID())) {
-            LocalizationString name;
-            if (GameCore::Game::NameManager::Edit().GenerateUnitName(*live, prefix, suffix, name,
-                                                                    Random::RandomNumberDelegate(GetRandNum)))
-                result = name.c_str();
+    auto* pCacheUnit = IUnit::GetInstance(L, 1, true);
+    const uint prefix = luaL_checkinteger(L, 2);
+    const uint suffix = luaL_checkinteger(L, 3);
+    std::string unitName;
+    if (pCacheUnit) {
+        const auto eOwner = pCacheUnit->GetOwner();
+        const auto eId = pCacheUnit->GetID();
+        if (eOwner != static_cast<PlayerTypes>(-1)) {
+            GameCore::Context::Globals::GetEngineUtility()->GetGameCoreLock();
+
+            const auto& player = GameCore::Context::Globals::GetPlayer(eOwner);
+            auto* const pUnit = player.GetUnits().Find(eId);
+            if (pUnit) {
+                LocalizationString result;
+                if (GameCore::Game::NameManager::Edit().GenerateUnitName(*pUnit, prefix, suffix, result, Random::RandomNumberDelegate(GetRandNum))) {
+                    unitName = result.c_str();
+                }
+            }
+            GameCore::Context::Globals::GetEngineUtility()->ReleaseGameCoreLock();
         }
-        GameCore::Context::Globals::GetEngineUtility()->ReleaseGameCoreLock();
     }
-    lua_pushstring(L, result.c_str());
+    lua_pushstring(L, unitName.c_str());
     return 1;
 }
 
@@ -736,66 +754,105 @@ extern GreatWorkObjectTypes GREATWORKOBJECT_PRODUCT;
 namespace GameCore::Cache::Lua {
 
 int32 IGame::lGetUnits(lua_State* L) {
-    bool nearCity = false;
+    bool bAll = true;
+    bool bNearCity = false;
     if (lua_istable(L, 1)) {
+        int iInCity = -1;
         lua_getfield(L, 1, "NearCity");
-        nearCity = lua_isboolean(L, -1) && lua_toboolean(L, -1);
-        lua_pop(L, 1);
+        if (lua_isboolean(L, -1)) iInCity = lua_toboolean(L, -1);
+        bNearCity = iInCity == 1;
+        if (iInCity == 1) bAll = false;
     }
-    const auto& map = GetInstance(L, 1)->GetMap();
-    int width = map.GetGridWidth(), height = map.GetGridHeight();
-    bool wrapX = map.IsWrapX(), wrapY = map.IsWrapY();
+
+    const auto* pGame = GetInstance(L, 1);
+    const auto& kMap = pGame->GetMap();
+
+    const uint iMapWidth = kMap.GetGridWidth();
+    const uint iMapHeight = kMap.GetGridHeight();
+    const bool bWrapX = kMap.IsWrapX();
+    const bool bWrapY = kMap.IsWrapY();
+
     lua_createtable(L, 0, 0);
-    int index = 1;
-    for (auto* player : Player::Manager::GetInstance().GetAlive()) {
-        for (const auto& unit : player->GetUnits()) {
-            if (nearCity) {
-                const auto& loc = unit.GetLocation();
-                if (!loc.IsValid()) continue;
-                if (!GetCityCenterAtPlot(loc) &&
-                    !GetCityCenterAtPlot(Map::GetAdjacentPlotCoord(loc, DirectionTypes(1), width, height, wrapX, wrapY)) &&
-                    !GetCityCenterAtPlot(Map::GetAdjacentPlotCoord(loc, DirectionTypes(4), width, height, wrapX, wrapY)))
-                    continue;
+    const int ResultsTableIndex = lua_gettop(L);
+
+    int i = 1;
+    for (const auto* pkPlayer : Player::Manager::GetInstance().GetAlive()) {
+        const auto& kUnits = pkPlayer->GetUnits();
+        for (const auto& kUnit : kUnits) {
+            bool bInclude = bAll;
+            if (bNearCity && !bInclude && kUnit.GetLocation().IsValid()) {
+                const auto* pkCity = GetCityCenterAtPlot(kUnit.GetLocation());
+                const auto* pkCityEast = GetCityCenterAtPlot(Map::GetAdjacentPlotCoord(kUnit.GetLocation(), DirectionTypes(1), iMapWidth, iMapHeight, bWrapX, bWrapY));
+                const auto* pkCityWest = GetCityCenterAtPlot(Map::GetAdjacentPlotCoord(kUnit.GetLocation(), DirectionTypes(4), iMapWidth, iMapHeight, bWrapX, bWrapY));
+                if (pkCity || pkCityEast || pkCityWest) {
+                    bInclude = true;
+                }
             }
-            lua_createtable(L, 2, 0);
-            lua_pushinteger(L, static_cast<int>(player->GetID()));
-            lua_rawseti(L, -2, 1);
-            lua_pushinteger(L, unit.GetID());
-            lua_rawseti(L, -2, 2);
-            lua_rawseti(L, -2, index++);
+
+            if (bInclude) {
+                lua_createtable(L, 2, 0);
+                const int UnitIDTable = lua_gettop(L);
+
+                lua_pushinteger(L, static_cast<int>(pkPlayer->GetID()));
+                lua_rawseti(L, UnitIDTable, 1);
+
+                lua_pushinteger(L, kUnit.GetID());
+                lua_rawseti(L, UnitIDTable, 2);
+
+                lua_rawseti(L, ResultsTableIndex, i);
+                i++;
+            }
         }
     }
     return 1;
 }
 
+// Linux XP2 RVA 0x2788550
+const GameCore::Cache::City::Instance * IGame::GetCityCenterAtPlot(const GameCore::PlotCoord & kLocation) {
+    const GameCore::Cache::City::Instance * pkCity = nullptr;
+    if (kLocation.IsValid()) {
+        const auto& kEntry = GameCore::Cache::Context::GetMap().GetCities().GetDistrict(kLocation);
+        if (kEntry.IsValid()) {
+            const auto* district = GameCore::Cache::City::Manager::GetDistrict(kEntry);
+            if (district && district->IsCityCenter()) {
+                pkCity = GameCore::Cache::City::Manager::GetCity(district->GetCityID());
+            }
+        }
+    }
+    return pkCity;
+}
+
 int32 IGame::lGetGreatWorkDataFromIndex(lua_State* L) {
-    const auto& works = GameCore::Game::Culture::Get().GetGreatWorks();
-    const unsigned index = lua_tointeger(L, 1);
-    if (index >= works.size()) return 0;
-    const auto& work = works[index];
+    const int iIndex = lua_tointeger(L, 1);
+    const auto& work = GameCore::Game::Culture::Get().GetGreatWorks()[iIndex];
+
     lua_createtable(L, 0, 3);
     lua_pushinteger(L, work.m_iTurnCreated);
     lua_setfield(L, -2, "TurnCreated");
     lua_pushinteger(L, static_cast<int>(work.m_eType));
     lua_setfield(L, -2, "GreatWorkType");
-    const auto* definition = Definitions::GetGreatWorkDefinitions().At(static_cast<uint>(work.m_eType));
-    if (!definition) return 1;
-    auto object = GreatWorkObjectTypes(definition->GetGreatWorkObjectReference()->GetCollectionIndex());
-    if (object == GREATWORKOBJECT_ARTIFACT || object == GREATWORKOBJECT_HERO) {
+
+    const auto objectType = static_cast<GreatWorkObjectTypes>(Definitions::GetGreatWorkDefinitions().At(static_cast<uint>(work.m_eType))->GetGreatWorkObjectReference()->GetCollectionIndex());
+    if (objectType == GREATWORKOBJECT_ARTIFACT || objectType == GREATWORKOBJECT_HERO) {
         lua_pushstring(L, GameCore::Context::Globals::GetPlayer(work.m_ePlayer).GetName());
-    } else if (object == GREATWORKOBJECT_PRODUCT) {
-        auto* improvement = Definitions::GetGreatWork_ImprovementTypeDefinitions().Find(definition->GetTypeHash());
-        if (!improvement) return 1;
-        auto* resource = Definitions::GetResourceDefinitions().Find(improvement->GetResourceTypeHash());
-        if (!resource) return 1;
-        auto name = GameCore::Game::Economic::Manager::Get().GetCorporationName(
-            work.m_ePlayer, ResourceTypes(resource->GetCollectionIndex()));
-        if (!name.GetLength()) {
-            auto fallback = Localization::Lookup("LOC_IMPROVEMENT_CORPORATION_TYPE_NAME");
-            fallback << resource->GetName();
-            name = fallback.toUTF8();
+    } else if (objectType == GREATWORKOBJECT_PRODUCT) {
+        const auto eWork = work.m_eType;
+        const auto* gwInfo = Definitions::GetGreatWorkDefinitions().At(static_cast<uint>(eWork));
+        if (gwInfo) {
+            const auto* gwImprovementType = Definitions::GetGreatWork_ImprovementTypeDefinitions().Find(gwInfo->GetTypeHash());
+            if (gwImprovementType) {
+                const auto* resourceInfo = Definitions::GetResourceDefinitions().Find(gwImprovementType->GetResourceTypeHash());
+                if (resourceInfo) {
+                    auto corpName = GameCore::Game::Economic::Manager::Get().GetCorporationName(work.m_ePlayer, static_cast<ResourceTypes>(resourceInfo->GetCollectionIndex()));
+                    if (!(corpName.GetLength() > 0)) {
+                        Localization::String genericName = Localization::Lookup("LOC_IMPROVEMENT_CORPORATION_TYPE_NAME");
+                        genericName << resourceInfo->GetName();
+                        corpName = genericName.toUTF8();
+                    }
+                    lua_pushstring(L, corpName.c_str());
+                }
+            }
         }
-        lua_pushstring(L, name.c_str());
     } else {
         lua_pushstring(L, work.m_szGreatPersonName.c_str());
     }
