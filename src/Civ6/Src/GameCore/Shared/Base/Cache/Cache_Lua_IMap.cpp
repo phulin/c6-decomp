@@ -88,14 +88,22 @@ void IMap::Register(lua_State* L) {
 
 // Linux XP2 RVA 0x2797e40
 int32 IMap::lGetPlotXY(lua_State* L) {
-    const bool relative = lua_gettop(L) != 2;
-    const int x = lua_tointeger(L, 1);
-    const int y = lua_tointeger(L, 2);
-    const int dx = relative ? lua_tointeger(L, 3) : x;
-    const int dy = relative ? lua_tointeger(L, 4) : y;
-    const PlotCoord origin(relative ? x : 0, relative ? y : 0);
-    const auto* plot = Context::GetMap().GetPlotFromDelta(origin, dx, dy);
-    GameCore::Lua::IMapPlot::Push(L, (GameCore::Map::Plot::Instance*)plot);
+    int x, y, dx, dy;
+    const int count = lua_gettop(L);
+    if (count == 2) {
+        x = 0;
+        y = 0;
+        dx = lua_tointeger(L, 1);
+        dy = lua_tointeger(L, 2);
+    } else {
+        x = lua_tointeger(L, 1);
+        y = lua_tointeger(L, 2);
+        dx = lua_tointeger(L, 3);
+        dy = lua_tointeger(L, 4);
+    }
+    PlotCoord kLoc(x, y);
+    const auto* pkPlot = Context::GetMap().GetPlotFromDelta(kLoc, dx, dy);
+    GameCore::Lua::IMapPlot::Push(L, (GameCore::Map::Plot::Instance*)pkPlot);
     return 1;
 }
 
@@ -225,8 +233,18 @@ int32 IMap::lGetMapSize(lua_State * L) {
 }
 
 // Linux XP2 RVA 0x2797fe0
-int32 IMap::lIsPlot(lua_State * L) {
-    lua_pushboolean(L, (lua_gettop(L) == 1 ? GameCore::Cache::Context::GetMap().IsPlot(lua_tointeger(L, 1)) : GameCore::Cache::Context::GetMap().IsPlot(lua_tointeger(L, 1), lua_tointeger(L, 2))));
+int32 IMap::lIsPlot(lua_State* L) {
+    bool bResult;
+    if (lua_gettop(L) == 1) {
+        bResult = Context::GetMap().IsPlot(lua_tointeger(L, 1));
+    } else {
+        const int x = lua_tointeger(L, 1);
+        const int y = lua_tointeger(L, 2);
+
+        bResult = Context::GetMap().IsPlot(x, y);
+    }
+
+    lua_pushboolean(L, bResult);
     return 1;
 }
 
@@ -301,55 +319,36 @@ int32 IMap::lGetAdjacentPlots(lua_State * L) {
 }
 
 // Linux XP2 RVA 0x2798430
-int32 IMap::lGetContinentsInUse(lua_State * L) {
-    int result;
-    const auto count = GameCore::Definitions::GetContinentDefinitions().GetCount();
-    lua_createtable(L, count, 0);
-    const auto plotCount = GameCore::Cache::Context::GetMap().GetPlotCount();
-    if (count > 0) {
-        int i2 = 0;
-        int i3 = 1;
-        do {
-            if (plotCount > 0) {
-                int i4 = i3;
-                int i5 = 0;
-                do {
-                    auto& map = GameCore::Cache::Context::GetMap();
-                    const auto continentType = map.GetPlotByIndex(i5)->GetContinentType();
-                    if (static_cast<int>(continentType) == static_cast<int>(i2)) {
-                        lua_pushinteger(L, i2);
-                        lua_rawseti(L, -2, i4);
-                    }
-                    i4 = (static_cast<int>(continentType) == static_cast<int>(i2) ? i4 + 1 : i4);
-                    i5 = (static_cast<int>(continentType) == static_cast<int>(i2) ? plotCount : i5) + 1;
-                } while (i5 < plotCount);
-                result = i4;
-            } else {
-                result = i3;
+int32 IMap::lGetContinentsInUse(lua_State* L) {
+    const int iNumContinentsInDB = GameCore::Definitions::GetContinentDefinitions().GetCount();
+
+    lua_createtable(L, iNumContinentsInDB, 0);
+    int i = 1;
+    const int iNumPlots = Context::GetMap().GetPlotCount();
+    for (int iContinent = 0; iContinent < iNumContinentsInDB; ++iContinent) {
+        for (int iPlotIndex = 0; iPlotIndex < iNumPlots; ++iPlotIndex) {
+            if (static_cast<int>(Context::GetMap().GetPlotByIndex(iPlotIndex)->GetContinentType()) == iContinent) {
+                lua_pushinteger(L, iContinent);
+                lua_rawseti(L, -2, i++);
+                break;
             }
-            ++i2;
-            i3 = result;
-        } while (i2 != count);
+        }
     }
     return 1;
 }
 
 // Linux XP2 RVA 0x2798500
-int32 IMap::lGetContinentPlots(lua_State * L) {
-    const auto value = lua_tointeger(L, 1);
-    const auto plotCount = GameCore::Cache::Context::GetMap().GetPlotCount();
-    lua_createtable(L, plotCount, 0);
-    int i2 = 1;
-    int i3 = 0;
-    while (plotCount != i3) {
-        auto& map = GameCore::Cache::Context::GetMap();
-        const auto continentType = map.GetPlotByIndex(i3)->GetContinentType();
-        if (static_cast<int>(continentType) == static_cast<int>(value)) {
-            lua_pushinteger(L, i3);
-            lua_rawseti(L, -2, i2);
+int32 IMap::lGetContinentPlots(lua_State* L) {
+    const int eContinent = lua_tointeger(L, 1);
+    const int iTotalPlots = Context::GetMap().GetPlotCount();
+
+    lua_createtable(L, iTotalPlots, 0);
+    int i = 1;
+    for (int iPlotIndex = 0; iPlotIndex < iTotalPlots; ++iPlotIndex) {
+        if (static_cast<int>(Context::GetMap().GetPlotByIndex(iPlotIndex)->GetContinentType()) == eContinent) {
+            lua_pushinteger(L, iPlotIndex);
+            lua_rawseti(L, -2, i++);
         }
-        i2 = (static_cast<int>(continentType) == static_cast<int>(value) ? i2 + 1 : i2);
-        ++i3;
     }
     return 1;
 }

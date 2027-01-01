@@ -69,19 +69,25 @@ namespace GameCore::Cache::Lua::XP2 {
 
 // Linux XP2 RVA 0x28123e0
 int32 IGameFalloutManager::lGetReactorByIndex(lua_State* L) {
-    auto* manager = GetInstance(L, 1, true);
-    const auto& map = Map::GetInstance();
-    const auto* reactor = manager->GetReactorByIndex(lua_tointeger(L, 2));
-    if (!reactor) return 0;
-    auto table = ::Lua::Table::Create(L, 0, 5);
-    table["PlotIndex"] = reactor->iPlotIndex;
-    table["Owner"] = static_cast<int>(reactor->eBuildingOwner);
-    const auto* plot = map.GetPlot(reactor->iPlotIndex);
-    table["CityID"] = plot ? static_cast<int>(plot->GetCityAttributes().GetOwningCity().GetID()) : -1;
-    table["Age"] = reactor->iBuildingAge;
-    table["LastAccidentTurn"] = reactor->iLastAccidentTurn;
-    table.Push();
-    return 1;
+    auto* pkInstance = GetInstance(L, 1, true);
+    const auto& kMap = Map::GetInstance();
+    const int iIndex = int(lua_tointeger(L, 2));
+    const auto* pkReactor = pkInstance->GetReactorByIndex(iIndex);
+    if (pkReactor) {
+        ::Lua::Table t = ::Lua::Table::Create(L, 0, 5);
+        t["PlotIndex"] = pkReactor->iPlotIndex;
+        t["Owner"] = int(pkReactor->eBuildingOwner);
+        const Map::Plot::Instance* const pkPlot = kMap.GetPlot(pkReactor->iPlotIndex);
+        if (pkPlot)
+            t["CityID"] = int(pkPlot->GetCityAttributes().GetOwningCity().GetID());
+        else
+            t["CityID"] = -1;
+        t["Age"] = pkReactor->iBuildingAge;
+        t["LastAccidentTurn"] = pkReactor->iLastAccidentTurn;
+        t.Push();
+        return 1;
+    }
+    return 0;
 }
 
 } // namespace GameCore::Cache::Lua::XP2

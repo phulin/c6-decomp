@@ -550,20 +550,20 @@ void Instance::Fill(const GameCore::Map::Plot::Instance * pkPlot, GameCore::Map:
     pkData->m_eRiverSWFlowDirection = pkPlot->m_kConstants.m_eRiverSWFlowDirection;
     pkData->m_iRiverCrossingCount = pkPlot->m_kConstants.m_iRiverCrossingCount;
     pkData->m_cRiverCrossing = pkPlot->m_kConstants.m_cRiverCrossing;
-    pkData->m_bWOfCliff = (pkData->m_bWOfCliff & true) | pkPlot->m_kVariants.m_bIsFeatureVolatile;
-    pkData->m_bWOfCliff = (((pkData->m_bWOfCliff & true) | pkPlot->m_kVariants.m_bIsFeatureVolatile) & true) | (pkPlot->m_kVariants.m_bIsFeatureVolatile & true);
-    pkData->m_bWOfCliff = (((((pkData->m_bWOfCliff & true) | pkPlot->m_kVariants.m_bIsFeatureVolatile) & true) | (pkPlot->m_kVariants.m_bIsFeatureVolatile & true)) & true) + pkPlot->m_kConstants.m_bNEOfCliff * 4;
-    pkData->m_bWOfCliff = (((((((pkData->m_bWOfCliff & true) | pkPlot->m_kVariants.m_bIsFeatureVolatile) & true) | (pkPlot->m_kVariants.m_bIsFeatureVolatile & true)) & true) + pkPlot->m_kConstants.m_bNEOfCliff * 4) & -9) | ((pkPlot->m_kConstants.m_bNEOfCliff >> true) & true);
-    pkData->m_bWOfCliff = (((((((((pkData->m_bWOfCliff & true) | pkPlot->m_kVariants.m_bIsFeatureVolatile) & true) | (pkPlot->m_kVariants.m_bIsFeatureVolatile & true)) & true) + pkPlot->m_kConstants.m_bNEOfCliff * 4) & -9) | ((pkPlot->m_kConstants.m_bNEOfCliff >> true) & true)) & -17) | ((pkPlot->m_kConstants.m_bNEOfCliff >> true) & true);
-    pkData->m_bWOfCliff = (((((((((((pkData->m_bWOfCliff & true) | pkPlot->m_kVariants.m_bIsFeatureVolatile) & true) | (pkPlot->m_kVariants.m_bIsFeatureVolatile & true)) & true) + pkPlot->m_kConstants.m_bNEOfCliff * 4) & -9) | ((pkPlot->m_kConstants.m_bNEOfCliff >> true) & true)) & -17) | ((pkPlot->m_kConstants.m_bNEOfCliff >> true) & true)) & -33) | ((pkPlot->m_kConstants.m_bNEOfCliff >> true) & true);
-    pkData->m_bWOfCliff = (((((((((((((pkData->m_bWOfCliff & true) | pkPlot->m_kVariants.m_bIsFeatureVolatile) & true) | (pkPlot->m_kVariants.m_bIsFeatureVolatile & true)) & true) + pkPlot->m_kConstants.m_bNEOfCliff * 4) & -9) | ((pkPlot->m_kConstants.m_bNEOfCliff >> true) & true)) & -17) | ((pkPlot->m_kConstants.m_bNEOfCliff >> true) & true)) & -33) | ((pkPlot->m_kConstants.m_bNEOfCliff >> true) & true)) & -65) | ((pkPlot->m_kConstants.m_bNEOfCliff >> true) & true);
-    pkData->m_bWOfCliff = (((((((((((((((pkData->m_bWOfCliff & true) | pkPlot->m_kVariants.m_bIsFeatureVolatile) & true) | (pkPlot->m_kVariants.m_bIsFeatureVolatile & true)) & true) + pkPlot->m_kConstants.m_bNEOfCliff * 4) & -9) | ((pkPlot->m_kConstants.m_bNEOfCliff >> true) & true)) & -17) | ((pkPlot->m_kConstants.m_bNEOfCliff >> true) & true)) & -33) | ((pkPlot->m_kConstants.m_bNEOfCliff >> true) & true)) & -65) | ((pkPlot->m_kConstants.m_bNEOfCliff >> true) & true)) & -129) | ((pkPlot->m_kConstants.m_bNEOfCliff >> true) & true);
-    pkData->m_bWOfCliff = (((((((((((((((((pkData->m_bWOfCliff & true) | pkPlot->m_kVariants.m_bIsFeatureVolatile) & true) | (pkPlot->m_kVariants.m_bIsFeatureVolatile & true)) & true) + pkPlot->m_kConstants.m_bNEOfCliff * 4) & -9) | ((pkPlot->m_kConstants.m_bNEOfCliff >> true) & true)) & -17) | ((pkPlot->m_kConstants.m_bNEOfCliff >> true) & true)) & -33) | ((pkPlot->m_kConstants.m_bNEOfCliff >> true) & true)) & -65) | ((pkPlot->m_kConstants.m_bNEOfCliff >> true) & true)) & -129) | ((pkPlot->m_kConstants.m_bNEOfCliff >> true) & true)) & -257) | ((pkPlot->m_kConstants.m_bNEOfCliff >> true) & false);
-    pkData->m_bWOfCliff = (((((((((((((((((((pkData->m_bWOfCliff & true) | pkPlot->m_kVariants.m_bIsFeatureVolatile) & true) | (pkPlot->m_kVariants.m_bIsFeatureVolatile & true)) & true) + pkPlot->m_kConstants.m_bNEOfCliff * 4) & -9) | ((pkPlot->m_kConstants.m_bNEOfCliff >> true) & true)) & -17) | ((pkPlot->m_kConstants.m_bNEOfCliff >> true) & true)) & -33) | ((pkPlot->m_kConstants.m_bNEOfCliff >> true) & true)) & -65) | ((pkPlot->m_kConstants.m_bNEOfCliff >> true) & true)) & -129) | ((pkPlot->m_kConstants.m_bNEOfCliff >> true) & true)) & -257) | ((pkPlot->m_kConstants.m_bNEOfCliff >> true) & false)) & -513) | ((pkPlot->m_kConstants.m_bNEOfCliff & true) << true);
-    pkData->m_bWOfCliff = (((((((((((((((((((((pkData->m_bWOfCliff & true) | pkPlot->m_kVariants.m_bIsFeatureVolatile) & true) | (pkPlot->m_kVariants.m_bIsFeatureVolatile & true)) & true) + pkPlot->m_kConstants.m_bNEOfCliff * 4) & -9) | ((pkPlot->m_kConstants.m_bNEOfCliff >> true) & true)) & -17) | ((pkPlot->m_kConstants.m_bNEOfCliff >> true) & true)) & -33) | ((pkPlot->m_kConstants.m_bNEOfCliff >> true) & true)) & -65) | ((pkPlot->m_kConstants.m_bNEOfCliff >> true) & true)) & -129) | ((pkPlot->m_kConstants.m_bNEOfCliff >> true) & true)) & -257) | ((pkPlot->m_kConstants.m_bNEOfCliff >> true) & false)) & -513) | ((pkPlot->m_kConstants.m_bNEOfCliff & true) << true)) & -1025) | ((pkPlot->m_kConstants.m_bNEOfCliff & true) << true);
-    pkData->m_bWOfCliff = (((((((((((((((((((((((pkData->m_bWOfCliff & true) | pkPlot->m_kVariants.m_bIsFeatureVolatile) & true) | (pkPlot->m_kVariants.m_bIsFeatureVolatile & true)) & true) + pkPlot->m_kConstants.m_bNEOfCliff * 4) & -9) | ((pkPlot->m_kConstants.m_bNEOfCliff >> true) & true)) & -17) | ((pkPlot->m_kConstants.m_bNEOfCliff >> true) & true)) & -33) | ((pkPlot->m_kConstants.m_bNEOfCliff >> true) & true)) & -65) | ((pkPlot->m_kConstants.m_bNEOfCliff >> true) & true)) & -129) | ((pkPlot->m_kConstants.m_bNEOfCliff >> true) & true)) & -257) | ((pkPlot->m_kConstants.m_bNEOfCliff >> true) & false)) & -513) | ((pkPlot->m_kConstants.m_bNEOfCliff & true) << true)) & -1025) | ((pkPlot->m_kConstants.m_bNEOfCliff & true) << true)) & -2049) | ((pkPlot->m_kConstants.m_bNEOfCliff & true) << true);
-    pkData->m_bWOfCliff = (((((((((((((((((((((((((pkData->m_bWOfCliff & true) | pkPlot->m_kVariants.m_bIsFeatureVolatile) & true) | (pkPlot->m_kVariants.m_bIsFeatureVolatile & true)) & true) + pkPlot->m_kConstants.m_bNEOfCliff * 4) & -9) | ((pkPlot->m_kConstants.m_bNEOfCliff >> true) & true)) & -17) | ((pkPlot->m_kConstants.m_bNEOfCliff >> true) & true)) & -33) | ((pkPlot->m_kConstants.m_bNEOfCliff >> true) & true)) & -65) | ((pkPlot->m_kConstants.m_bNEOfCliff >> true) & true)) & -129) | ((pkPlot->m_kConstants.m_bNEOfCliff >> true) & true)) & -257) | ((pkPlot->m_kConstants.m_bNEOfCliff >> true) & false)) & -513) | ((pkPlot->m_kConstants.m_bNEOfCliff & true) << true)) & -1025) | ((pkPlot->m_kConstants.m_bNEOfCliff & true) << true)) & -2049) | ((pkPlot->m_kConstants.m_bNEOfCliff & true) << true)) & -4097) | ((pkPlot->m_kVariants.m_bIsFeatureVolatile >> true) << true);
-    pkData->m_bWOfCliff = (((((((((((((((((((((((((((pkData->m_bWOfCliff & true) | pkPlot->m_kVariants.m_bIsFeatureVolatile) & true) | (pkPlot->m_kVariants.m_bIsFeatureVolatile & true)) & true) + pkPlot->m_kConstants.m_bNEOfCliff * 4) & -9) | ((pkPlot->m_kConstants.m_bNEOfCliff >> true) & true)) & -17) | ((pkPlot->m_kConstants.m_bNEOfCliff >> true) & true)) & -33) | ((pkPlot->m_kConstants.m_bNEOfCliff >> true) & true)) & -65) | ((pkPlot->m_kConstants.m_bNEOfCliff >> true) & true)) & -129) | ((pkPlot->m_kConstants.m_bNEOfCliff >> true) & true)) & -257) | ((pkPlot->m_kConstants.m_bNEOfCliff >> true) & false)) & -513) | ((pkPlot->m_kConstants.m_bNEOfCliff & true) << true)) & -1025) | ((pkPlot->m_kConstants.m_bNEOfCliff & true) << true)) & -2049) | ((pkPlot->m_kConstants.m_bNEOfCliff & true) << true)) & -4097) | ((pkPlot->m_kVariants.m_bIsFeatureVolatile >> true) << true)) & -8193) | ((pkPlot->m_kVariants.m_bIsFeatureVolatile >> true) << true);
+    pkData->m_bImprovementPillaged = pkPlot->m_kVariants.m_bImprovementPillaged;
+    pkData->m_bRoutePillaged = pkPlot->m_kVariants.m_bRoutePillaged;
+    pkData->m_bHills = pkPlot->m_kConstants.m_bHills;
+    pkData->m_bNEOfRiver = pkPlot->m_kConstants.m_bNEOfRiver;
+    pkData->m_bWOfRiver = pkPlot->m_kConstants.m_bWOfRiver;
+    pkData->m_bNWOfRiver = pkPlot->m_kConstants.m_bNWOfRiver;
+    pkData->m_bNEOfCliff = pkPlot->m_kConstants.m_bNEOfCliff;
+    pkData->m_bWOfCliff = pkPlot->m_kConstants.m_bWOfCliff;
+    pkData->m_bNWOfCliff = pkPlot->m_kConstants.m_bNWOfCliff;
+    pkData->m_bRoughFeature = pkPlot->m_kConstants.m_bRoughFeature;
+    pkData->m_bIsAdjacentToLand = pkPlot->m_kConstants.m_bIsAdjacentToLand;
+    pkData->m_bIsImpassable = pkPlot->m_kConstants.m_bIsImpassable;
+    pkData->m_bFeatureAdded = pkPlot->m_kVariants.m_bFeatureAdded;
+    pkData->m_bIsFeatureVolatile = pkPlot->m_kVariants.m_bIsFeatureVolatile;
 }
 
 // Linux XP2 RVA 0x27f7f40
@@ -577,16 +577,16 @@ void Instance::Fill(const GameCore::Map::Plot::Instance * pkPlot, GameCore::Map:
     pkData->m_eRiverSWFlowDirection = pkPlot->m_kConstants.m_eRiverSWFlowDirection;
     pkData->m_iRiverCrossingCount = pkPlot->m_kConstants.m_iRiverCrossingCount;
     pkData->m_cRiverCrossing = pkPlot->m_kConstants.m_cRiverCrossing;
-    pkData->m_bNEOfCliff = (pkData->m_bNEOfCliff & true) | (pkPlot->m_kConstants.m_bNEOfCliff & true);
-    pkData->m_bNEOfCliff = (((pkData->m_bNEOfCliff & true) | (pkPlot->m_kConstants.m_bNEOfCliff & true)) & true) | (pkPlot->m_kConstants.m_bNEOfCliff & true);
-    pkData->m_bNEOfCliff = (((((pkData->m_bNEOfCliff & true) | (pkPlot->m_kConstants.m_bNEOfCliff & true)) & true) | (pkPlot->m_kConstants.m_bNEOfCliff & true)) & true) | (pkPlot->m_kConstants.m_bNEOfCliff & true);
-    pkData->m_bNEOfCliff = (((((((pkData->m_bNEOfCliff & true) | (pkPlot->m_kConstants.m_bNEOfCliff & true)) & true) | (pkPlot->m_kConstants.m_bNEOfCliff & true)) & true) | (pkPlot->m_kConstants.m_bNEOfCliff & true)) & true) | (pkPlot->m_kConstants.m_bNEOfCliff & true);
-    pkData->m_bNEOfCliff = (((((((((pkData->m_bNEOfCliff & true) | (pkPlot->m_kConstants.m_bNEOfCliff & true)) & true) | (pkPlot->m_kConstants.m_bNEOfCliff & true)) & true) | (pkPlot->m_kConstants.m_bNEOfCliff & true)) & true) | (pkPlot->m_kConstants.m_bNEOfCliff & true)) & true) | (pkPlot->m_kConstants.m_bNEOfCliff & false);
-    pkData->m_bNEOfCliff = (((((((((((pkData->m_bNEOfCliff & true) | (pkPlot->m_kConstants.m_bNEOfCliff & true)) & true) | (pkPlot->m_kConstants.m_bNEOfCliff & true)) & true) | (pkPlot->m_kConstants.m_bNEOfCliff & true)) & true) | (pkPlot->m_kConstants.m_bNEOfCliff & true)) & true) | (pkPlot->m_kConstants.m_bNEOfCliff & false)) & true) | (pkPlot->m_kConstants.m_bNEOfCliff & false);
-    pkData->m_bNEOfCliff = (((((((((((((pkData->m_bNEOfCliff & true) | (pkPlot->m_kConstants.m_bNEOfCliff & true)) & true) | (pkPlot->m_kConstants.m_bNEOfCliff & true)) & true) | (pkPlot->m_kConstants.m_bNEOfCliff & true)) & true) | (pkPlot->m_kConstants.m_bNEOfCliff & true)) & true) | (pkPlot->m_kConstants.m_bNEOfCliff & false)) & true) | (pkPlot->m_kConstants.m_bNEOfCliff & false)) & true) | pkPlot->m_kConstants.m_bNEOfCliff;
-    pkData->m_bNEOfCliff = (((((((((((((((pkData->m_bNEOfCliff & true) | (pkPlot->m_kConstants.m_bNEOfCliff & true)) & true) | (pkPlot->m_kConstants.m_bNEOfCliff & true)) & true) | (pkPlot->m_kConstants.m_bNEOfCliff & true)) & true) | (pkPlot->m_kConstants.m_bNEOfCliff & true)) & true) | (pkPlot->m_kConstants.m_bNEOfCliff & false)) & true) | (pkPlot->m_kConstants.m_bNEOfCliff & false)) & true) | pkPlot->m_kConstants.m_bNEOfCliff) & true) | (pkPlot->m_kConstants.m_bNEOfCliff & true);
-    pkData->m_bNEOfCliff = (((((((((((((((((pkData->m_bNEOfCliff & true) | (pkPlot->m_kConstants.m_bNEOfCliff & true)) & true) | (pkPlot->m_kConstants.m_bNEOfCliff & true)) & true) | (pkPlot->m_kConstants.m_bNEOfCliff & true)) & true) | (pkPlot->m_kConstants.m_bNEOfCliff & true)) & true) | (pkPlot->m_kConstants.m_bNEOfCliff & false)) & true) | (pkPlot->m_kConstants.m_bNEOfCliff & false)) & true) | pkPlot->m_kConstants.m_bNEOfCliff) & true) | (pkPlot->m_kConstants.m_bNEOfCliff & true)) & true) | (pkPlot->m_kConstants.m_bNEOfCliff & true);
-    pkData->m_bNEOfCliff = (((((((((((((((((((pkData->m_bNEOfCliff & true) | (pkPlot->m_kConstants.m_bNEOfCliff & true)) & true) | (pkPlot->m_kConstants.m_bNEOfCliff & true)) & true) | (pkPlot->m_kConstants.m_bNEOfCliff & true)) & true) | (pkPlot->m_kConstants.m_bNEOfCliff & true)) & true) | (pkPlot->m_kConstants.m_bNEOfCliff & false)) & true) | (pkPlot->m_kConstants.m_bNEOfCliff & false)) & true) | pkPlot->m_kConstants.m_bNEOfCliff) & true) | (pkPlot->m_kConstants.m_bNEOfCliff & true)) & true) | (pkPlot->m_kConstants.m_bNEOfCliff & true)) & true) | (pkPlot->m_kConstants.m_bNEOfCliff & true);
+    pkData->m_bNEOfRiver = pkPlot->m_kConstants.m_bNEOfRiver;
+    pkData->m_bWOfRiver = pkPlot->m_kConstants.m_bWOfRiver;
+    pkData->m_bNWOfRiver = pkPlot->m_kConstants.m_bNWOfRiver;
+    pkData->m_bNEOfCliff = pkPlot->m_kConstants.m_bNEOfCliff;
+    pkData->m_bWOfCliff = pkPlot->m_kConstants.m_bWOfCliff;
+    pkData->m_bNWOfCliff = pkPlot->m_kConstants.m_bNWOfCliff;
+    pkData->m_bHills = pkPlot->m_kConstants.m_bHills;
+    pkData->m_bRoughFeature = pkPlot->m_kConstants.m_bRoughFeature;
+    pkData->m_bIsAdjacentToLand = pkPlot->m_kConstants.m_bIsAdjacentToLand;
+    pkData->m_bIsImpassable = pkPlot->m_kConstants.m_bIsImpassable;
 }
 
 // Linux XP2 RVA 0x27f8040
@@ -601,12 +601,12 @@ void Instance::Fill(const GameCore::Map::Plot::Instance * pkPlot, GameCore::Map:
     pkData->m_eRouteType = pkPlot->m_kVariants.m_eRouteType;
     pkData->m_eRouteEra = pkPlot->m_kVariants.m_eRouteEra;
     pkData->m_iPlotAppeal = pkPlot->m_kVariants.m_iPlotAppeal;
-    pkData->m_bIsFeatureVolatile = (pkData->m_bIsFeatureVolatile & true) | pkPlot->m_kVariants.m_bIsFeatureVolatile;
-    pkData->m_bIsFeatureVolatile = (((pkData->m_bIsFeatureVolatile & true) | pkPlot->m_kVariants.m_bIsFeatureVolatile) & true) | (pkPlot->m_kVariants.m_bIsFeatureVolatile & true);
-    pkData->m_bIsFeatureVolatile = (((((pkData->m_bIsFeatureVolatile & true) | pkPlot->m_kVariants.m_bIsFeatureVolatile) & true) | (pkPlot->m_kVariants.m_bIsFeatureVolatile & true)) & true) | (pkPlot->m_kVariants.m_bIsFeatureVolatile & true);
-    pkData->m_bIsFeatureVolatile = (((((((pkData->m_bIsFeatureVolatile & true) | pkPlot->m_kVariants.m_bIsFeatureVolatile) & true) | (pkPlot->m_kVariants.m_bIsFeatureVolatile & true)) & true) | (pkPlot->m_kVariants.m_bIsFeatureVolatile & true)) & true) | (pkPlot->m_kVariants.m_bIsFeatureVolatile & true);
-    pkData->m_bIsFeatureVolatile = (((((((((pkData->m_bIsFeatureVolatile & true) | pkPlot->m_kVariants.m_bIsFeatureVolatile) & true) | (pkPlot->m_kVariants.m_bIsFeatureVolatile & true)) & true) | (pkPlot->m_kVariants.m_bIsFeatureVolatile & true)) & true) | (pkPlot->m_kVariants.m_bIsFeatureVolatile & true)) & true) | (pkPlot->m_kVariants.m_bIsFeatureVolatile & true);
-    pkData->m_bIsFeatureVolatile = (((((((((((pkData->m_bIsFeatureVolatile & true) | pkPlot->m_kVariants.m_bIsFeatureVolatile) & true) | (pkPlot->m_kVariants.m_bIsFeatureVolatile & true)) & true) | (pkPlot->m_kVariants.m_bIsFeatureVolatile & true)) & true) | (pkPlot->m_kVariants.m_bIsFeatureVolatile & true)) & true) | (pkPlot->m_kVariants.m_bIsFeatureVolatile & true)) & true) | (pkPlot->m_kVariants.m_bIsFeatureVolatile & true);
+    pkData->m_bImprovementPillaged = pkPlot->m_kVariants.m_bImprovementPillaged;
+    pkData->m_bRoutePillaged = pkPlot->m_kVariants.m_bRoutePillaged;
+    pkData->m_bRouteIsBridgey = pkPlot->m_kVariants.m_bRouteIsBridgey;
+    pkData->m_bStartingPlot = pkPlot->m_kVariants.m_bStartingPlot;
+    pkData->m_bFeatureAdded = pkPlot->m_kVariants.m_bFeatureAdded;
+    pkData->m_bIsFeatureVolatile = pkPlot->m_kVariants.m_bIsFeatureVolatile;
     pkData->m_iPlotAppeal = pkPlot->GetAppeal();
 }
 
@@ -648,20 +648,20 @@ void Instance::Fill(GameCore::Map::Plot::Reflection::TerrainVis1 * pkData) const
     pkData->m_eRiverSWFlowDirection = m_kConstants.m_eRiverSWFlowDirection;
     pkData->m_iRiverCrossingCount = m_kConstants.m_iRiverCrossingCount;
     pkData->m_cRiverCrossing = m_kConstants.m_cRiverCrossing;
-    pkData->m_bWOfCliff = (pkData->m_bWOfCliff & true) | m_kVariants.m_bIsFeatureVolatile;
-    pkData->m_bWOfCliff = (((pkData->m_bWOfCliff & true) | m_kVariants.m_bIsFeatureVolatile) & true) | (m_kVariants.m_bIsFeatureVolatile & true);
-    pkData->m_bWOfCliff = (((((pkData->m_bWOfCliff & true) | m_kVariants.m_bIsFeatureVolatile) & true) | (m_kVariants.m_bIsFeatureVolatile & true)) & true) + m_kConstants.m_bNEOfCliff * 4;
-    pkData->m_bWOfCliff = (((((((pkData->m_bWOfCliff & true) | m_kVariants.m_bIsFeatureVolatile) & true) | (m_kVariants.m_bIsFeatureVolatile & true)) & true) + m_kConstants.m_bNEOfCliff * 4) & -9) | ((m_kConstants.m_bNEOfCliff >> true) & true);
-    pkData->m_bWOfCliff = (((((((((pkData->m_bWOfCliff & true) | m_kVariants.m_bIsFeatureVolatile) & true) | (m_kVariants.m_bIsFeatureVolatile & true)) & true) + m_kConstants.m_bNEOfCliff * 4) & -9) | ((m_kConstants.m_bNEOfCliff >> true) & true)) & -17) | ((m_kConstants.m_bNEOfCliff >> true) & true);
-    pkData->m_bWOfCliff = (((((((((((pkData->m_bWOfCliff & true) | m_kVariants.m_bIsFeatureVolatile) & true) | (m_kVariants.m_bIsFeatureVolatile & true)) & true) + m_kConstants.m_bNEOfCliff * 4) & -9) | ((m_kConstants.m_bNEOfCliff >> true) & true)) & -17) | ((m_kConstants.m_bNEOfCliff >> true) & true)) & -33) | ((m_kConstants.m_bNEOfCliff >> true) & true);
-    pkData->m_bWOfCliff = (((((((((((((pkData->m_bWOfCliff & true) | m_kVariants.m_bIsFeatureVolatile) & true) | (m_kVariants.m_bIsFeatureVolatile & true)) & true) + m_kConstants.m_bNEOfCliff * 4) & -9) | ((m_kConstants.m_bNEOfCliff >> true) & true)) & -17) | ((m_kConstants.m_bNEOfCliff >> true) & true)) & -33) | ((m_kConstants.m_bNEOfCliff >> true) & true)) & -65) | ((m_kConstants.m_bNEOfCliff >> true) & true);
-    pkData->m_bWOfCliff = (((((((((((((((pkData->m_bWOfCliff & true) | m_kVariants.m_bIsFeatureVolatile) & true) | (m_kVariants.m_bIsFeatureVolatile & true)) & true) + m_kConstants.m_bNEOfCliff * 4) & -9) | ((m_kConstants.m_bNEOfCliff >> true) & true)) & -17) | ((m_kConstants.m_bNEOfCliff >> true) & true)) & -33) | ((m_kConstants.m_bNEOfCliff >> true) & true)) & -65) | ((m_kConstants.m_bNEOfCliff >> true) & true)) & -129) | ((m_kConstants.m_bNEOfCliff >> true) & true);
-    pkData->m_bWOfCliff = (((((((((((((((((pkData->m_bWOfCliff & true) | m_kVariants.m_bIsFeatureVolatile) & true) | (m_kVariants.m_bIsFeatureVolatile & true)) & true) + m_kConstants.m_bNEOfCliff * 4) & -9) | ((m_kConstants.m_bNEOfCliff >> true) & true)) & -17) | ((m_kConstants.m_bNEOfCliff >> true) & true)) & -33) | ((m_kConstants.m_bNEOfCliff >> true) & true)) & -65) | ((m_kConstants.m_bNEOfCliff >> true) & true)) & -129) | ((m_kConstants.m_bNEOfCliff >> true) & true)) & -257) | ((m_kConstants.m_bNEOfCliff >> true) & false);
-    pkData->m_bWOfCliff = (((((((((((((((((((pkData->m_bWOfCliff & true) | m_kVariants.m_bIsFeatureVolatile) & true) | (m_kVariants.m_bIsFeatureVolatile & true)) & true) + m_kConstants.m_bNEOfCliff * 4) & -9) | ((m_kConstants.m_bNEOfCliff >> true) & true)) & -17) | ((m_kConstants.m_bNEOfCliff >> true) & true)) & -33) | ((m_kConstants.m_bNEOfCliff >> true) & true)) & -65) | ((m_kConstants.m_bNEOfCliff >> true) & true)) & -129) | ((m_kConstants.m_bNEOfCliff >> true) & true)) & -257) | ((m_kConstants.m_bNEOfCliff >> true) & false)) & -513) | ((m_kConstants.m_bNEOfCliff & true) << true);
-    pkData->m_bWOfCliff = (((((((((((((((((((((pkData->m_bWOfCliff & true) | m_kVariants.m_bIsFeatureVolatile) & true) | (m_kVariants.m_bIsFeatureVolatile & true)) & true) + m_kConstants.m_bNEOfCliff * 4) & -9) | ((m_kConstants.m_bNEOfCliff >> true) & true)) & -17) | ((m_kConstants.m_bNEOfCliff >> true) & true)) & -33) | ((m_kConstants.m_bNEOfCliff >> true) & true)) & -65) | ((m_kConstants.m_bNEOfCliff >> true) & true)) & -129) | ((m_kConstants.m_bNEOfCliff >> true) & true)) & -257) | ((m_kConstants.m_bNEOfCliff >> true) & false)) & -513) | ((m_kConstants.m_bNEOfCliff & true) << true)) & -1025) | ((m_kConstants.m_bNEOfCliff & true) << true);
-    pkData->m_bWOfCliff = (((((((((((((((((((((((pkData->m_bWOfCliff & true) | m_kVariants.m_bIsFeatureVolatile) & true) | (m_kVariants.m_bIsFeatureVolatile & true)) & true) + m_kConstants.m_bNEOfCliff * 4) & -9) | ((m_kConstants.m_bNEOfCliff >> true) & true)) & -17) | ((m_kConstants.m_bNEOfCliff >> true) & true)) & -33) | ((m_kConstants.m_bNEOfCliff >> true) & true)) & -65) | ((m_kConstants.m_bNEOfCliff >> true) & true)) & -129) | ((m_kConstants.m_bNEOfCliff >> true) & true)) & -257) | ((m_kConstants.m_bNEOfCliff >> true) & false)) & -513) | ((m_kConstants.m_bNEOfCliff & true) << true)) & -1025) | ((m_kConstants.m_bNEOfCliff & true) << true)) & -2049) | ((m_kConstants.m_bNEOfCliff & true) << true);
-    pkData->m_bWOfCliff = (((((((((((((((((((((((((pkData->m_bWOfCliff & true) | m_kVariants.m_bIsFeatureVolatile) & true) | (m_kVariants.m_bIsFeatureVolatile & true)) & true) + m_kConstants.m_bNEOfCliff * 4) & -9) | ((m_kConstants.m_bNEOfCliff >> true) & true)) & -17) | ((m_kConstants.m_bNEOfCliff >> true) & true)) & -33) | ((m_kConstants.m_bNEOfCliff >> true) & true)) & -65) | ((m_kConstants.m_bNEOfCliff >> true) & true)) & -129) | ((m_kConstants.m_bNEOfCliff >> true) & true)) & -257) | ((m_kConstants.m_bNEOfCliff >> true) & false)) & -513) | ((m_kConstants.m_bNEOfCliff & true) << true)) & -1025) | ((m_kConstants.m_bNEOfCliff & true) << true)) & -2049) | ((m_kConstants.m_bNEOfCliff & true) << true)) & -4097) | ((m_kVariants.m_bIsFeatureVolatile >> true) << true);
-    pkData->m_bWOfCliff = (((((((((((((((((((((((((((pkData->m_bWOfCliff & true) | m_kVariants.m_bIsFeatureVolatile) & true) | (m_kVariants.m_bIsFeatureVolatile & true)) & true) + m_kConstants.m_bNEOfCliff * 4) & -9) | ((m_kConstants.m_bNEOfCliff >> true) & true)) & -17) | ((m_kConstants.m_bNEOfCliff >> true) & true)) & -33) | ((m_kConstants.m_bNEOfCliff >> true) & true)) & -65) | ((m_kConstants.m_bNEOfCliff >> true) & true)) & -129) | ((m_kConstants.m_bNEOfCliff >> true) & true)) & -257) | ((m_kConstants.m_bNEOfCliff >> true) & false)) & -513) | ((m_kConstants.m_bNEOfCliff & true) << true)) & -1025) | ((m_kConstants.m_bNEOfCliff & true) << true)) & -2049) | ((m_kConstants.m_bNEOfCliff & true) << true)) & -4097) | ((m_kVariants.m_bIsFeatureVolatile >> true) << true)) & -8193) | ((m_kVariants.m_bIsFeatureVolatile >> true) << true);
+    pkData->m_bImprovementPillaged = m_kVariants.m_bImprovementPillaged;
+    pkData->m_bRoutePillaged = m_kVariants.m_bRoutePillaged;
+    pkData->m_bHills = m_kConstants.m_bHills;
+    pkData->m_bNEOfRiver = m_kConstants.m_bNEOfRiver;
+    pkData->m_bWOfRiver = m_kConstants.m_bWOfRiver;
+    pkData->m_bNWOfRiver = m_kConstants.m_bNWOfRiver;
+    pkData->m_bNEOfCliff = m_kConstants.m_bNEOfCliff;
+    pkData->m_bWOfCliff = m_kConstants.m_bWOfCliff;
+    pkData->m_bNWOfCliff = m_kConstants.m_bNWOfCliff;
+    pkData->m_bRoughFeature = m_kConstants.m_bRoughFeature;
+    pkData->m_bIsAdjacentToLand = m_kConstants.m_bIsAdjacentToLand;
+    pkData->m_bIsImpassable = m_kConstants.m_bIsImpassable;
+    pkData->m_bFeatureAdded = m_kVariants.m_bFeatureAdded;
+    pkData->m_bIsFeatureVolatile = m_kVariants.m_bIsFeatureVolatile;
 }
 
 // Linux XP2 RVA 0x27f8890
@@ -675,16 +675,16 @@ void Instance::Fill(GameCore::Map::Plot::Reflection::Constants1 * pkData) const 
     pkData->m_eRiverSWFlowDirection = m_kConstants.m_eRiverSWFlowDirection;
     pkData->m_iRiverCrossingCount = m_kConstants.m_iRiverCrossingCount;
     pkData->m_cRiverCrossing = m_kConstants.m_cRiverCrossing;
-    pkData->m_bNEOfCliff = (pkData->m_bNEOfCliff & true) | (m_kConstants.m_bNEOfCliff & true);
-    pkData->m_bNEOfCliff = (((pkData->m_bNEOfCliff & true) | (m_kConstants.m_bNEOfCliff & true)) & true) | (m_kConstants.m_bNEOfCliff & true);
-    pkData->m_bNEOfCliff = (((((pkData->m_bNEOfCliff & true) | (m_kConstants.m_bNEOfCliff & true)) & true) | (m_kConstants.m_bNEOfCliff & true)) & true) | (m_kConstants.m_bNEOfCliff & true);
-    pkData->m_bNEOfCliff = (((((((pkData->m_bNEOfCliff & true) | (m_kConstants.m_bNEOfCliff & true)) & true) | (m_kConstants.m_bNEOfCliff & true)) & true) | (m_kConstants.m_bNEOfCliff & true)) & true) | (m_kConstants.m_bNEOfCliff & true);
-    pkData->m_bNEOfCliff = (((((((((pkData->m_bNEOfCliff & true) | (m_kConstants.m_bNEOfCliff & true)) & true) | (m_kConstants.m_bNEOfCliff & true)) & true) | (m_kConstants.m_bNEOfCliff & true)) & true) | (m_kConstants.m_bNEOfCliff & true)) & true) | (m_kConstants.m_bNEOfCliff & false);
-    pkData->m_bNEOfCliff = (((((((((((pkData->m_bNEOfCliff & true) | (m_kConstants.m_bNEOfCliff & true)) & true) | (m_kConstants.m_bNEOfCliff & true)) & true) | (m_kConstants.m_bNEOfCliff & true)) & true) | (m_kConstants.m_bNEOfCliff & true)) & true) | (m_kConstants.m_bNEOfCliff & false)) & true) | (m_kConstants.m_bNEOfCliff & false);
-    pkData->m_bNEOfCliff = (((((((((((((pkData->m_bNEOfCliff & true) | (m_kConstants.m_bNEOfCliff & true)) & true) | (m_kConstants.m_bNEOfCliff & true)) & true) | (m_kConstants.m_bNEOfCliff & true)) & true) | (m_kConstants.m_bNEOfCliff & true)) & true) | (m_kConstants.m_bNEOfCliff & false)) & true) | (m_kConstants.m_bNEOfCliff & false)) & true) | m_kConstants.m_bNEOfCliff;
-    pkData->m_bNEOfCliff = (((((((((((((((pkData->m_bNEOfCliff & true) | (m_kConstants.m_bNEOfCliff & true)) & true) | (m_kConstants.m_bNEOfCliff & true)) & true) | (m_kConstants.m_bNEOfCliff & true)) & true) | (m_kConstants.m_bNEOfCliff & true)) & true) | (m_kConstants.m_bNEOfCliff & false)) & true) | (m_kConstants.m_bNEOfCliff & false)) & true) | m_kConstants.m_bNEOfCliff) & true) | (m_kConstants.m_bNEOfCliff & true);
-    pkData->m_bNEOfCliff = (((((((((((((((((pkData->m_bNEOfCliff & true) | (m_kConstants.m_bNEOfCliff & true)) & true) | (m_kConstants.m_bNEOfCliff & true)) & true) | (m_kConstants.m_bNEOfCliff & true)) & true) | (m_kConstants.m_bNEOfCliff & true)) & true) | (m_kConstants.m_bNEOfCliff & false)) & true) | (m_kConstants.m_bNEOfCliff & false)) & true) | m_kConstants.m_bNEOfCliff) & true) | (m_kConstants.m_bNEOfCliff & true)) & true) | (m_kConstants.m_bNEOfCliff & true);
-    pkData->m_bNEOfCliff = (((((((((((((((((((pkData->m_bNEOfCliff & true) | (m_kConstants.m_bNEOfCliff & true)) & true) | (m_kConstants.m_bNEOfCliff & true)) & true) | (m_kConstants.m_bNEOfCliff & true)) & true) | (m_kConstants.m_bNEOfCliff & true)) & true) | (m_kConstants.m_bNEOfCliff & false)) & true) | (m_kConstants.m_bNEOfCliff & false)) & true) | m_kConstants.m_bNEOfCliff) & true) | (m_kConstants.m_bNEOfCliff & true)) & true) | (m_kConstants.m_bNEOfCliff & true)) & true) | (m_kConstants.m_bNEOfCliff & true);
+    pkData->m_bNEOfRiver = m_kConstants.m_bNEOfRiver;
+    pkData->m_bWOfRiver = m_kConstants.m_bWOfRiver;
+    pkData->m_bNWOfRiver = m_kConstants.m_bNWOfRiver;
+    pkData->m_bNEOfCliff = m_kConstants.m_bNEOfCliff;
+    pkData->m_bWOfCliff = m_kConstants.m_bWOfCliff;
+    pkData->m_bNWOfCliff = m_kConstants.m_bNWOfCliff;
+    pkData->m_bHills = m_kConstants.m_bHills;
+    pkData->m_bRoughFeature = m_kConstants.m_bRoughFeature;
+    pkData->m_bIsAdjacentToLand = m_kConstants.m_bIsAdjacentToLand;
+    pkData->m_bIsImpassable = m_kConstants.m_bIsImpassable;
 }
 
 // Linux XP2 RVA 0x27f8990
@@ -699,29 +699,24 @@ void Instance::Fill(GameCore::Map::Plot::Reflection::Variants1 * pkData, bool bO
     pkData->m_eRouteType = m_kVariants.m_eRouteType;
     pkData->m_eRouteEra = m_kVariants.m_eRouteEra;
     pkData->m_iPlotAppeal = m_kVariants.m_iPlotAppeal;
-    pkData->m_bIsFeatureVolatile = (pkData->m_bIsFeatureVolatile & true) | m_kVariants.m_bIsFeatureVolatile;
-    pkData->m_bIsFeatureVolatile = (((pkData->m_bIsFeatureVolatile & true) | m_kVariants.m_bIsFeatureVolatile) & true) | (m_kVariants.m_bIsFeatureVolatile & true);
-    pkData->m_bIsFeatureVolatile = (((((pkData->m_bIsFeatureVolatile & true) | m_kVariants.m_bIsFeatureVolatile) & true) | (m_kVariants.m_bIsFeatureVolatile & true)) & true) | (m_kVariants.m_bIsFeatureVolatile & true);
-    pkData->m_bIsFeatureVolatile = (((((((pkData->m_bIsFeatureVolatile & true) | m_kVariants.m_bIsFeatureVolatile) & true) | (m_kVariants.m_bIsFeatureVolatile & true)) & true) | (m_kVariants.m_bIsFeatureVolatile & true)) & true) | (m_kVariants.m_bIsFeatureVolatile & true);
-    pkData->m_bIsFeatureVolatile = (((((((((pkData->m_bIsFeatureVolatile & true) | m_kVariants.m_bIsFeatureVolatile) & true) | (m_kVariants.m_bIsFeatureVolatile & true)) & true) | (m_kVariants.m_bIsFeatureVolatile & true)) & true) | (m_kVariants.m_bIsFeatureVolatile & true)) & true) | (m_kVariants.m_bIsFeatureVolatile & true);
-    pkData->m_bIsFeatureVolatile = (((((((((((pkData->m_bIsFeatureVolatile & true) | m_kVariants.m_bIsFeatureVolatile) & true) | (m_kVariants.m_bIsFeatureVolatile & true)) & true) | (m_kVariants.m_bIsFeatureVolatile & true)) & true) | (m_kVariants.m_bIsFeatureVolatile & true)) & true) | (m_kVariants.m_bIsFeatureVolatile & true)) & true) | (m_kVariants.m_bIsFeatureVolatile & true);
+    pkData->m_bImprovementPillaged = m_kVariants.m_bImprovementPillaged;
+    pkData->m_bRoutePillaged = m_kVariants.m_bRoutePillaged;
+    pkData->m_bRouteIsBridgey = m_kVariants.m_bRouteIsBridgey;
+    pkData->m_bStartingPlot = m_kVariants.m_bStartingPlot;
+    pkData->m_bFeatureAdded = m_kVariants.m_bFeatureAdded;
+    pkData->m_bIsFeatureVolatile = m_kVariants.m_bIsFeatureVolatile;
     pkData->m_iPlotAppeal = GetAppeal();
 }
 
 // Linux XP2 RVA 0x27f8a60
 void Instance::Fill(GameCore::Map::Plot::Reflection::CacheVariants1 * pkData) const {
     pkData->m_iMovementCost = GetMovementCost();
-    if (GetRegion()) {
-        auto* region = GetRegion();
-        const auto chokepoint = region->IsChokepoint(GetLocation());
-        pkData->m_bWorkedOverride = (pkData->m_bWorkedOverride & true) | (chokepoint + chokepoint);
-    } else {
-        pkData->m_bWorkedOverride &= true;
-    }
+    pkData->m_bChokepoint = GetRegion() != nullptr && GetRegion()->IsChokepoint(GetLocation());
     pkData->m_cWorkerCount = GetWorkerCount();
     pkData->m_iDefenseModifier = GetDefenseModifier();
-    pkData->m_bWorkedOverride = (pkData->m_bWorkedOverride & true) | (GameCore::City::Placement::IsValidFoundLocation(static_cast<GameCore::PlayerTypes>(-1), GetX(), GetY()) == static_cast<GameCore::City::Placement::PLACEMENT_RESULT>(1));
-    pkData->m_bWorkedOverride = (pkData->m_bWorkedOverride & true) | (IsForcedWorkedState() << true);
+    pkData->m_bValidFoundLocation = GameCore::City::Placement::IsValidFoundLocation(static_cast<GameCore::PlayerTypes>(-1),
+        GetX(), GetY()) == static_cast<GameCore::City::Placement::PLACEMENT_RESULT>(1);
+    pkData->m_bWorkedOverride = IsForcedWorkedState();
 }
 
 // Linux XP2 RVA 0x27f8b30

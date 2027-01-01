@@ -99,16 +99,16 @@ int32 ICityBuildings::lSetBuildingLocation(lua_State * L) {
 }
 
 // Linux XP2 RVA 0x2ca4030
-int32 ICityBuildings::lGetBuildingNameOverride(lua_State * L) {
-    auto* instance = GetInstance(L, 1, true);
-    if (instance) {
-        const auto value = lua_tointeger(L, 2);
-        Localization::String string;
-        if (instance->GetBuildingNameOverride(static_cast<GameCore::BuildingTypes>(value), string)) {
-            lua_pushstring(L, string.toUTF8());
+int32 ICityBuildings::lGetBuildingNameOverride(lua_State* L) {
+    auto* buildings = GetInstance(L, 1, true);
+    if (buildings) {
+        const auto building = static_cast<BuildingTypes>(lua_tointeger(L, 2));
+        Localization::String name;
+        if (buildings->GetBuildingNameOverride(building, name)) {
+            const char* text = name.toUTF8();
+            lua_pushstring(L, text);
             return 1;
         }
-        return 0;
     }
     return 0;
 }

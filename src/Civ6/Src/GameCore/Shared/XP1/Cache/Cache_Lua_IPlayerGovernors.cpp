@@ -161,14 +161,15 @@ int32 IPlayerGovernors::lGetAssignedCity(lua_State * L) {
 }
 
 // Linux XP2 RVA 0x27a4060
-int32 IPlayerGovernors::lGetGovernorList(lua_State * L) {
-    auto* instance = GetInstance(L, 1, true);
-    eastl::vector<const GameCore::Cache::Governor::Instance*> governors;
-    lua_pushboolean(L, instance->GetGovernorList(&governors));
-    lua_createtable(L, governors.size(), 0);
+int32 IPlayerGovernors::lGetGovernorList(lua_State* L) {
+    auto* pkInstance = GetInstance(L, 1, true);
+    eastl::vector<const Governor::Instance*> kGovernors;
+    bool bResult = pkInstance->GetGovernorList(&kGovernors);
+    lua_pushboolean(L, bResult);
+    lua_createtable(L, kGovernors.size(), 0);
     int i = 1;
-    for (auto* governor : governors) {
-        GameCore::Cache::Lua::IGovernor::Push(L, const_cast<GameCore::Cache::Governor::Instance*>(governor));
+    for (auto itr = kGovernors.begin(); itr != kGovernors.end(); ++itr) {
+        IGovernor::Push(L, const_cast<Governor::Instance*>(*itr));
         lua_rawseti(L, -2, i++);
     }
     return 2;

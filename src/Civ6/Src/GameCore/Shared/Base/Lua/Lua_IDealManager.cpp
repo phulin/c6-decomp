@@ -129,17 +129,17 @@ int32 IDealManager::lGetWorkingDeal(lua_State * L) {
 }
 
 // Linux XP2 RVA 0x2cab180
-int32 IDealManager::lSendWorkingDeal(lua_State * L) {
-    int result;
-    const auto value = lua_tointeger(L, 1);
-    auto* playerInstance = GameCore::Lua::IPlayer::GetPlayerInstance(L, 2);
-    auto* playerInstance2 = GameCore::Lua::IPlayer::GetPlayerInstance(L, 3);
-    if (playerInstance) {
-        result = static_cast<int>((playerInstance2 ? GameCore::Diplomacy::Deal::Manager::SendWorkingDeal(static_cast<GameCore::Diplomacy::Deal::ProposalAction>(value), playerInstance->GetID(), playerInstance2->GetID(), static_cast<GameCore::Diplomacy::Deal::ProposalAction>(0), nullptr) : static_cast<GameCore::Diplomacy::Deal::ValidationResult>(0)));
+int32 IDealManager::lSendWorkingDeal(lua_State* L) {
+    const auto eAction = static_cast<Diplomacy::Deal::ProposalAction>(lua_tointeger(L, 1));
+    const Player::Instance* pkThisPlayer = IPlayer::GetPlayerInstance(L, 2);
+    const Player::Instance* pkOtherPlayer = IPlayer::GetPlayerInstance(L, 3);
+    if (pkThisPlayer && pkOtherPlayer) {
+        const auto eResult = Diplomacy::Deal::Manager::SendWorkingDeal(eAction, pkThisPlayer->GetID(),
+            pkOtherPlayer->GetID(), static_cast<Diplomacy::Deal::ProposalAction>(0), nullptr);
+        lua_pushinteger(L, static_cast<int>(eResult));
     } else {
-        result = 0;
+        lua_pushinteger(L, 0);
     }
-    lua_pushinteger(L, result);
     return 1;
 }
 
@@ -177,22 +177,25 @@ int32 IDealManager::lCopyIncomingToOutgoingWorkingDeal(lua_State * L) {
 }
 
 // Linux XP2 RVA 0x2cab2f0
-int32 IDealManager::lAreWorkingDealsEqual(lua_State * L) {
-    int result;
-    auto* playerInstance = GameCore::Lua::IPlayer::GetPlayerInstance(L, 1);
-    auto* playerInstance2 = GameCore::Lua::IPlayer::GetPlayerInstance(L, 2);
-    if (playerInstance) {
-        result = playerInstance2 && GameCore::Diplomacy::Deal::Manager::AreWorkingDealsEqual(playerInstance->GetID(), playerInstance2->GetID());
+int32 IDealManager::lAreWorkingDealsEqual(lua_State* L) {
+    const Player::Instance* pkThisPlayer = IPlayer::GetPlayerInstance(L, 1);
+    const Player::Instance* pkOtherPlayer = IPlayer::GetPlayerInstance(L, 2);
+    if (pkThisPlayer && pkOtherPlayer) {
+        lua_pushboolean(L, Diplomacy::Deal::Manager::AreWorkingDealsEqual(pkThisPlayer->GetID(), pkOtherPlayer->GetID()));
     } else {
-        result = 0;
+        lua_pushboolean(L, false);
     }
-    lua_pushboolean(L, result);
     return 1;
 }
 
 // Linux XP2 RVA 0x2cab3c0
-int32 IDealManager::lHasPendingDeal(lua_State * L) {
-    lua_pushboolean(L, GameCore::Diplomacy::Deal::Manager::HasPendingDeal(static_cast<GameCore::PlayerTypes>(lua_tointeger(L, 1)), static_cast<GameCore::PlayerTypes>((lua_gettop(L) >= 2 ? lua_tointeger(L, 2) : -1))));
+int32 IDealManager::lHasPendingDeal(lua_State* L) {
+    const PlayerTypes eFromPlayer = static_cast<PlayerTypes>(lua_tointeger(L, 1));
+    PlayerTypes eToPlayer = PlayerTypes::NO_PLAYER;
+    if (lua_gettop(L) >= 2)
+        eToPlayer = static_cast<PlayerTypes>(lua_tointeger(L, 2));
+
+    lua_pushboolean(L, Diplomacy::Deal::Manager::HasPendingDeal(eFromPlayer, eToPlayer));
     return 1;
 }
 
@@ -210,46 +213,68 @@ int32 IDealManager::lEnactWorkingDeal(lua_State * L) {
 
 // Linux XP2 RVA 0x2cab630
 int32 IDealManager::lGetPlayerDeals(lua_State* L) {
-    auto* player = IPlayer::GetPlayerInstance(L, 1);
-    auto* other = IPlayer::GetPlayerInstance(L, 2);
-    if (!player || !other) return 0;
-    const auto& deals = Diplomacy::Deal::Manager::GetPlayerDeals(player->GetID());
-    if (deals.empty()) return 0;
-    lua_createtable(L, deals.size(), 0);
-    int index = 1;
-    for (auto* deal : deals) {
-        if (other->GetID() == deal->GetOtherPlayer(player->GetID())) {
-            IDeal::Push(L, deal);
-            lua_rawseti(L, -2, index++);
+    Diplomacy::Deal::ItemArray kItems;
+
+    const Player::Instance* pkThisPlayer = IPlayer::GetPlayerInstance(L, 1);
+    const Player::Instance* pkOtherPlayer = IPlayer::GetPlayerInstance(L, 2);
+    if (pkThisPlayer && pkOtherPlayer) {
+        const auto& kDeals = Diplomacy::Deal::Manager::GetPlayerDeals(pkThisPlayer->GetID());
+        if (kDeals.size() > 0) {
+            lua_createtable(L, kDeals.size(), 0);
+            int i = 1;
+            for (Diplomacy::Deal::Instance* pkDeal : kDeals) {
+                if (pkOtherPlayer->GetID() == pkDeal->GetOtherPlayer(pkThisPlayer->GetID())) {
+                    IDeal::Push(L, pkDeal);
+                    lua_rawseti(L, -2, i++);
+                }
+            }
+            return 1;
         }
     }
-    return 1;
+    return 0;
 }
 
 // Linux XP2 RVA 0x2cab420
 int32 IDealManager::lGetPossibleDealItems(lua_State* L) {
-    auto* player = IPlayer::GetPlayerInstance(L, 1);
-    auto* other = IPlayer::GetPlayerInstance(L, 2);
-    auto type = IDealItem::GetItemType(L, 3);
-    uint subType = 0;
-    const Diplomacy::Deal::Instance* deal = nullptr;
-    for (int i = 4; i <= 5 && i <= lua_gettop(L); ++i) {
-        if (lua_istable(L, i)) deal = IDeal::GetInstance(L, i, false);
-        else if (!lua_isnil(L, i)) subType = lua_tointeger(L, i);
+    Diplomacy::Deal::ItemArray kItems;
+
+    int iParamIndex = 1;
+    const Player::Instance* pkThisPlayer = IPlayer::GetPlayerInstance(L, iParamIndex++);
+    const Player::Instance* pkOtherPlayer = IPlayer::GetPlayerInstance(L, iParamIndex++);
+    const auto eType = IDealItem::GetItemType(L, iParamIndex++);
+    const Diplomacy::Deal::Instance* pkForDeal = nullptr;
+    // The sub type and the deal may come in either order.
+    uint uiSubType = 0;
+
+    for (int i = 0; i < 2; ++i) {
+        if (lua_gettop(L) >= iParamIndex) {
+            if (lua_istable(L, iParamIndex)) {
+                pkForDeal = IDeal::GetInstance(L, iParamIndex, false);
+            } else if (!lua_isnil(L, iParamIndex)) {
+                uiSubType = lua_tointeger(L, iParamIndex);
+            }
+            ++iParamIndex;
+        }
     }
-    if (!player || !other) return 0;
-    auto ai = PlayerTypes::NO_PLAYER;
-    if (player->IsAI() != other->IsAI()) ai = player->IsAI() ? player->GetID() : other->GetID();
-    Diplomacy::Deal::ItemArray items;
-    Diplomacy::Deal::Manager::GetPossibleDealItems(deal, player->GetID(), other->GetID(), type, subType, items);
-    lua_createtable(L, items.size(), 0);
-    int index = 1;
-    for (auto& item : items) {
-        lua_createtable(L, 0, 4);
-        item->SetPossibleTableItems(L, ai);
-        lua_rawseti(L, -2, index++);
+
+    if (pkThisPlayer && pkOtherPlayer) {
+        const PlayerTypes aiPlayer = pkThisPlayer->IsAI() != pkOtherPlayer->IsAI() ?
+            (pkThisPlayer->IsAI() ? pkThisPlayer->GetID() : pkOtherPlayer->GetID()) : PlayerTypes::NO_PLAYER;
+        Diplomacy::Deal::Manager::GetPossibleDealItems(pkForDeal, pkThisPlayer->GetID(), pkOtherPlayer->GetID(),
+            eType, uiSubType, kItems);
+
+        lua_createtable(L, kItems.size(), 0);
+        int i = 1;
+        for (auto& kItem : kItems) {
+            lua_createtable(L, 0, 4);
+
+            kItem->SetPossibleTableItems(L, aiPlayer);
+
+            lua_rawseti(L, -2, i++);
+        }
+        return 1;
     }
-    return 1;
+    return 0;
 }
 
 } // namespace GameCore::Lua

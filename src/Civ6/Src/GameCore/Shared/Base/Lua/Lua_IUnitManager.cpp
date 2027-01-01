@@ -401,24 +401,23 @@ int32 IUnitManager::lKill(lua_State* L) {
 }
 
 // Linux XP2 RVA 0x2ce5110
-int32 IUnitManager::lGetUnit(lua_State * L) {
-    const auto value = lua_gettop(L);
-    if (value > 0) {
-        GameCore::Player::ComponentID componentID;
-        const auto value2 = ::Lua::Details::Get(L, &componentID, 1);
-        if (value == 2 && !value2) {
-            componentID.SetPlayer(static_cast<GameCore::PlayerTypes>(lua_tointeger(L, 1)));
-            componentID.SetID(lua_tointeger(L, 2));
+int32 IUnitManager::lGetUnit(lua_State* L) {
+    const int iParamCount = lua_gettop(L);
+    if (iParamCount > 0) {
+        Player::ComponentID kID;
+        if (!::Lua::Details::Get(L, &kID, 1)) {
+            if (iParamCount == 2) {
+                kID.SetPlayer(static_cast<PlayerTypes>(lua_tointeger(L, 1)));
+                kID.SetID(lua_tointeger(L, 2));
+            }
         }
-        if (componentID.IsValid()) {
-            auto* unit = GameCore::Unit::CManager::EditUnit(componentID);
-            if (unit) {
-                GameCore::Lua::IUnit::Push(L, unit);
+        if (kID.IsValid()) {
+            auto* pkUnit = Unit::CManager::EditUnit(kID);
+            if (pkUnit) {
+                IUnit::Push(L, pkUnit);
                 return 1;
             }
-            return 0;
         }
-        return 0;
     }
     return 0;
 }
