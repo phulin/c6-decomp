@@ -172,17 +172,23 @@ inline const int Direction::Y(DirectionTypes eDirection) {
 }
 namespace GameCore::Map::Hexspace {
 inline DirectionTypes Direction::TurnRight(int i) {
-    return static_cast<unsigned>(i) < 6 ? ms_eTurnRightDirection[i] : DirectionTypes::NO_DIRECTION;
+    if (i >= 0 && i < 6) {
+        return ms_eTurnRightDirection[i];
+    }
+    return DirectionTypes::NO_DIRECTION;
 }
 }
 namespace GameCore::Map::Hexspace {
 inline DirectionTypes Direction::TurnLeft(int i) {
-    return static_cast<unsigned>(i) < 6 ? ms_eTurnLeftDirection[i] : DirectionTypes::NO_DIRECTION;
+    if (i >= 0 && i < 6) {
+        return ms_eTurnLeftDirection[i];
+    }
+    return DirectionTypes::NO_DIRECTION;
 }
 }
 namespace GameCore::Map::Hexspace {
 inline DirectionTypes Direction::TurnAround(int iFacingDirection) {
-    if (static_cast<unsigned>(iFacingDirection) <= 5) {
+    if (iFacingDirection >= 0 && iFacingDirection < 6) {
         return static_cast<DirectionTypes>((iFacingDirection + 3) % 6);
     }
     return DirectionTypes::NO_DIRECTION;

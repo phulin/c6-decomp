@@ -36,39 +36,26 @@ void UnitTransferCityAsGiftAndApplyModifier::GetTypeInfo(GameEffects::TypeInfo &
 
 // Linux XP2 RVA 0x2372220
 bool UnitTransferCityAsGiftAndApplyModifier::Apply(GameEffects::UnitReference object) {
-    if (object == nullptr) {
+    if (object != nullptr && object->GetPlot() != nullptr) {
+        GameCore::Player::Instance & pOwnerPlayer = GameCore::Player::Manager::GetInstance().EditPlayer(object->GetOwner());
+        GameCore::Player::Instance & pCityPlayer = GameCore::Player::Manager::GetInstance().EditPlayer(object->GetPlot()->GetOwner());
+        if (pCityPlayer.IsValid() && pOwnerPlayer.IsValid() && pCityPlayer.IsMinor() && pOwnerPlayer.IsMajor()) {
+            GameCore::City::Instance * pCity = GameCore::City::CManager::EditCity(object->GetPlot()->GetCityAttributes().GetOwningCity());
+            if (pCity != nullptr) {
+                GameCore::City::Instance * newCity = GameCore::City::Manager::Transfer(pCity, pOwnerPlayer.GetID(), GameCore::CityTransferTypes::BY_GIFT);
+                if (newCity != nullptr) {
+                    if (!m_ModifierId.empty() && m_pGameEffects != nullptr) {
+                        const GameEffects::AttachModifierResult result =
+                            m_pGameEffects->GetModifierSystem().AttachModifier(GameEffects::MakeObject(newCity), m_ModifierId, true);
+                        static_cast<void>(result);
+                    }
+                    return true;
+                }
+            }
+        }
         return false;
     }
-
-    if (object->GetPlot() == nullptr) {
-        return false;
-    }
-
-    GameCore::Player::Instance & recipient =
-        GameCore::Player::Manager::GetInstance().EditPlayer(object->GetOwner());
-    GameCore::Player::Instance & currentOwner =
-        GameCore::Player::Manager::GetInstance().EditPlayer(object->GetPlot()->GetOwner());
-    if (!currentOwner.IsValid() || !recipient.IsValid() || !currentOwner.IsMinor() || !recipient.IsMajor()) {
-        return false;
-    }
-
-    GameCore::City::Instance * city = GameCore::City::CManager::EditCity(
-        object->GetPlot()->GetCityAttributes().GetOwningCity());
-    if (city == nullptr) {
-        return false;
-    }
-
-    city = GameCore::City::Manager::Transfer(city, recipient.GetID(), GameCore::CityTransferTypes::BY_GIFT);
-    if (city == nullptr) {
-        return false;
-    }
-
-    if (!m_ModifierId.empty() && m_pGameEffects != nullptr) {
-        const GameEffects::AttachModifierResult result =
-            m_pGameEffects->GetModifierSystem().AttachModifier(GameEffects::MakeObject(city), m_ModifierId, true);
-        static_cast<void>(result);
-    }
-    return true;
+    return false;
 }
 
 // Linux XP2 RVA 0x2372120

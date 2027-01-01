@@ -104,22 +104,24 @@ RequirementState TeamDiplomaticVictory::Test() {
 
 // Linux XP2 RVA 0x23f4230
 void TeamDiplomaticVictory::PushTextArguments(LocalizedString& str) const {
-    if (m_Team == GameCore::TeamTypes::NO_TEAM) return;
-    const auto* members = GameCore::Context::Globals::GetPlayerManager().GetTeamPlayers(m_Team);
-    if (!members) return;
+    if (m_Team != GameCore::TeamTypes::NO_TEAM) {
+        const auto* team_players = GameCore::Context::Globals::GetPlayerManager().GetTeamPlayers(m_Team);
+        if (team_players) {
+            int current = 0;
+            int total = GameCore::Context::Globals::GetGame()->GetParameters().DIPLOMATIC_VICTORY_POINTS_REQUIRED();
+            for (auto* const& player : *team_players) {
+                if (player && player->IsAlive()) {
+                    int have = player->GetStats().GetDiplomaticVictoryPoints().Value().AsInt();
+                    current = Platform::Max(current, have);
+                }
+            }
 
-    int current = 0;
-    const int total = GameCore::Context::Globals::GetGame()->GetParameters().DIPLOMATIC_VICTORY_POINTS_REQUIRED();
-    for (auto player = members->begin(), end = members->end(); player != end; ++player) {
-        if (*player && (*player)->IsAlive()) {
-            const int playerPoints = (*player)->GetStats().GetDiplomaticVictoryPoints().Value().AsInt();
-            current = Platform::Max(current, playerPoints);
+            str.PushArgument(current);
+            str.NameArgument(str.GetArgumentCount(), "NumDiplomaticPoints");
+            str.PushArgument(total);
+            str.NameArgument(str.GetArgumentCount(), "TotalDiplomaticPoints");
         }
     }
-    str.PushArgument(current);
-    str.NameArgument(str.GetArgumentCount(), "NumDiplomaticPoints");
-    str.PushArgument(total);
-    str.NameArgument(str.GetArgumentCount(), "TotalDiplomaticPoints");
 }
 
 } // namespace GameEffects::Requirements

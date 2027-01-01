@@ -53,38 +53,32 @@ bool AdjustCityAllMilitaryUnitsProduction::Initialize(const GameEffects::EffectP
 bool AdjustCityAllMilitaryUnitsProduction::Apply(GameEffects::CityReference city) {
     auto & cityBuildQueue = city->EditBuildQueue();
     const auto & Eras = GameCore::Definitions::GetEraDefinitions();
-    const int endEraIndex = Eras.GetCount() ? Eras.GetCount() - 1 : 0;
-    const int startChronologyIndex =
-        (m_StartEra == -1 ? Eras.At(0) : Eras.Find(m_StartEra))->GetChronologyIndex();
-    const int endChronologyIndex =
-        (m_EndEra == -1 ? Eras.At(endEraIndex) : Eras.Find(m_EndEra))->GetChronologyIndex();
+    const int endEraIndex = (Eras.GetCount() > 0) ? Eras.GetCount() - 1 : 0;
+    const int startChronologyIndex = (m_StartEra != -1) ? Eras.Find(m_StartEra)->GetChronologyIndex() : Eras.At(0)->GetChronologyIndex();
+    const int endChronologyIndex = (m_EndEra != -1) ? Eras.Find(m_EndEra)->GetChronologyIndex() : Eras.At(endEraIndex)->GetChronologyIndex();
 
     const auto & units = GameCore::Definitions::GetUnitDefinitions();
     for (auto & unitInfo : units) {
         GameCore::UnitTypes eUnit = static_cast<GameCore::UnitTypes>(unitInfo->GetCollectionIndex());
         const char * szFormationClass = unitInfo->GetFormationClass();
-        if (!szFormationClass || GameCore::Definition::Utility::NameToFormationClassType(
-                GameCore::Utilities::MakeHash(szFormationClass)) == GameCore::FormationClassTypes::FORMATION_CLASS_CIVILIAN)
-            continue;
-
-        bool bIsValid = true;
-        if (unitInfo->GetPrereqCivicReference()) {
-            int iCivicEra = unitInfo->GetPrereqCivicReference()->GetEraReference()->GetChronologyIndex();
-            if (startChronologyIndex > iCivicEra || endChronologyIndex < iCivicEra) bIsValid = false;
-        }
-
-        if (unitInfo->GetPrereqTechReference()) {
-            int iTechEra = unitInfo->GetPrereqTechReference()->GetEraReference()->GetChronologyIndex();
-            if (startChronologyIndex > iTechEra || endChronologyIndex < iTechEra) bIsValid = false;
-        }
-
-        if (unitInfo->GetPromotionClass()) {
-            if (std::strcmp(m_PromotionClass.c_str(), "XXX_NO_PROMOTION_CLASS_GIVEN_XXX") != 0) {
-                const char * szPromotionClass = unitInfo->GetPromotionClass();
-                if (std::strcmp(m_PromotionClass.c_str(), szPromotionClass) != 0) bIsValid = false;
+        if (szFormationClass != nullptr) {
+            if (GameCore::Definition::Utility::NameToFormationClassType(GameCore::Utilities::MakeHash(szFormationClass)) != GameCore::FormationClassTypes::FORMATION_CLASS_CIVILIAN) {
+                bool bIsValid = true;
+                if (unitInfo->GetPrereqCivicReference() != nullptr) {
+                    const int iCivicEra = unitInfo->GetPrereqCivicReference()->GetEraReference()->GetChronologyIndex();
+                    if (startChronologyIndex > iCivicEra || endChronologyIndex < iCivicEra) bIsValid = false;
+                }
+                if (unitInfo->GetPrereqTechReference() != nullptr) {
+                    const int iTechEra = unitInfo->GetPrereqTechReference()->GetEraReference()->GetChronologyIndex();
+                    if (startChronologyIndex > iTechEra || endChronologyIndex < iTechEra) bIsValid = false;
+                }
+                if (unitInfo->GetPromotionClass() != nullptr && std::strcmp(m_PromotionClass.c_str(), NO_PROMOTION_CLASS) != 0) {
+                    const char * szPromotionClass = unitInfo->GetPromotionClass();
+                    if (std::strcmp(m_PromotionClass.c_str(), szPromotionClass) != 0) bIsValid = false;
+                }
+                if (bIsValid) cityBuildQueue.ChangeProductionModifier(eUnit, m_Amount);
             }
         }
-        if (bIsValid) cityBuildQueue.ChangeProductionModifier(eUnit, m_Amount);
     }
     return true;
 }
@@ -93,39 +87,33 @@ bool AdjustCityAllMilitaryUnitsProduction::Apply(GameEffects::CityReference city
 bool AdjustCityAllMilitaryUnitsProduction::Remove(GameEffects::CityReference city) {
     auto & cityBuildQueue = city->EditBuildQueue();
     const auto & Eras = GameCore::Definitions::GetEraDefinitions();
-    const int endEraIndex = Eras.GetCount() ? Eras.GetCount() - 1 : 0;
-    const int startChronologyIndex =
-        (m_StartEra == -1 ? Eras.At(0) : Eras.Find(m_StartEra))->GetChronologyIndex();
-    const int endChronologyIndex =
-        (m_EndEra == -1 ? Eras.At(endEraIndex) : Eras.Find(m_EndEra))->GetChronologyIndex();
+    const int endEraIndex = (Eras.GetCount() > 0) ? Eras.GetCount() - 1 : 0;
+    const int startChronologyIndex = (m_StartEra != -1) ? Eras.Find(m_StartEra)->GetChronologyIndex() : Eras.At(0)->GetChronologyIndex();
+    const int endChronologyIndex = (m_EndEra != -1) ? Eras.Find(m_EndEra)->GetChronologyIndex() : Eras.At(endEraIndex)->GetChronologyIndex();
 
     const auto & units = GameCore::Definitions::GetUnitDefinitions();
     for (auto & unitInfo : units) {
         GameCore::UnitTypes eUnit = static_cast<GameCore::UnitTypes>(unitInfo->GetCollectionIndex());
         const char * szFormationClass = unitInfo->GetFormationClass();
-        if (!szFormationClass || GameCore::Definition::Utility::NameToFormationClassType(
-                GameCore::Utilities::MakeHash(szFormationClass)) == GameCore::FormationClassTypes::FORMATION_CLASS_CIVILIAN)
-            continue;
-
-        bool bIsValid = true;
-        if (unitInfo->GetPrereqCivicReference()) {
-            int iCivicEra = unitInfo->GetPrereqCivicReference()->GetEraReference()->GetChronologyIndex();
-            if (startChronologyIndex > iCivicEra || endChronologyIndex < iCivicEra) bIsValid = false;
-        }
-
-        if (unitInfo->GetPrereqTechReference()) {
-            int iTechEra = unitInfo->GetPrereqTechReference()->GetEraReference()->GetChronologyIndex();
-            if (startChronologyIndex > iTechEra || endChronologyIndex < iTechEra) bIsValid = false;
-        }
-
-        if (unitInfo->GetPromotionClass()) {
-            if (std::strcmp(m_PromotionClass.c_str(), "XXX_NO_PROMOTION_CLASS_GIVEN_XXX") != 0) {
-                const char * szPromotionClass = unitInfo->GetPromotionClass();
-                if (std::strcmp(m_PromotionClass.c_str(), szPromotionClass) != 0) bIsValid = false;
+        if (szFormationClass != nullptr) {
+            if (GameCore::Definition::Utility::NameToFormationClassType(GameCore::Utilities::MakeHash(szFormationClass)) != GameCore::FormationClassTypes::FORMATION_CLASS_CIVILIAN) {
+                bool bIsValid = true;
+                if (unitInfo->GetPrereqCivicReference() != nullptr) {
+                    const int iCivicEra = unitInfo->GetPrereqCivicReference()->GetEraReference()->GetChronologyIndex();
+                    if (startChronologyIndex > iCivicEra || endChronologyIndex < iCivicEra) bIsValid = false;
+                }
+                if (unitInfo->GetPrereqTechReference() != nullptr) {
+                    const int iTechEra = unitInfo->GetPrereqTechReference()->GetEraReference()->GetChronologyIndex();
+                    if (startChronologyIndex > iTechEra || endChronologyIndex < iTechEra) bIsValid = false;
+                }
+                if (unitInfo->GetPromotionClass() != nullptr && std::strcmp(m_PromotionClass.c_str(), NO_PROMOTION_CLASS) != 0) {
+                    const char * szPromotionClass = unitInfo->GetPromotionClass();
+                    if (std::strcmp(m_PromotionClass.c_str(), szPromotionClass) != 0) bIsValid = false;
+                }
+                if (bIsValid) cityBuildQueue.ChangeProductionModifier(eUnit,
+            static_cast<int>(0u - static_cast<unsigned int>(m_Amount)));
             }
         }
-        if (bIsValid) cityBuildQueue.ChangeProductionModifier(eUnit,
-            static_cast<int>(0u - static_cast<unsigned int>(m_Amount)));
     }
     return true;
 }

@@ -157,11 +157,11 @@ namespace GameEffects {
 
 // Linux XP2 RVA 0x23292e0
 const char * SubRequirementStateIcon(GameEffects::SubRequirementState curState) noexcept {
-    switch (static_cast<unsigned>(curState)) {
-        case 0: return "[ICON_Bolt]";
-        case 1: return "[ICON_Checkmark]";
-        case 2: return "[ICON_CheckSuccess]";
-        case 3: return "[ICON_CheckFail]";
+    switch (curState) {
+        case SubRequirementState::InProgress: return "[ICON_Bolt]";
+        case SubRequirementState::Tied: return "[ICON_Checkmark]";
+        case SubRequirementState::Completed: return "[ICON_CheckSuccess]";
+        case SubRequirementState::Failed: return "[ICON_CheckFail]";
         default: return nullptr;
     }
 }

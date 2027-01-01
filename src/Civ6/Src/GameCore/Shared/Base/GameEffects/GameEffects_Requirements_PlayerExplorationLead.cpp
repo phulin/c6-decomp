@@ -59,8 +59,13 @@ void PlayerExplorationLead::OnPlayerTurnStart(const GameEffects::PlayerReference
 RequirementState PlayerExplorationLead::Test() {
     auto* context = GetContext()->QueryInterface<IPlayerInterface>()->EditPlayer();
     auto* subject = GetSubject()->QueryInterface<IPlayerInterface>()->EditPlayer();
+#ifdef _WIN32
+    const auto a = context->GetVisibility().GetNumRevealedHexes();
+    const auto b = subject->GetVisibility().GetNumRevealedHexes();
+#else
     const auto a = context->EditVisibility().GetNumRevealedHexes();
     const auto b = subject->EditVisibility().GetNumRevealedHexes();
+#endif
     if ((a > 0 || b > 0) && std::abs(static_cast<std::int64_t>(a) - static_cast<std::int64_t>(b)) >= m_MinimumDelta) {
         if (m_ExplorationRatio > 0) {
             if (b >= a * m_ExplorationRatio) return RequirementState::Met;

@@ -37,7 +37,11 @@ protected:
     virtual const char * GetEffectNameTextKey(GameCore::PlayerTypes other) const;
 private:
     // XP2 declaration 0x23605b0
+#ifdef _MSC_VER
+    GameCore::FixedPoint GetIslandPercentage(const GameCore::Player::Instance * object);
+#else
     GameCore::FixedPoint GetIslandPercentage(const GameEffects::PlayerReference & object);
+#endif
     // XP2 declaration 0x2360120
     virtual bool DiplomacySimpleEffect_Initialize(const GameEffects::EffectParameters & parameters);
 };

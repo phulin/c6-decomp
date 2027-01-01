@@ -53,14 +53,14 @@
 static GameCore::PlotCoord GetAdjacentPlotAtDistance(
     int iX, int iY, GameCore::DirectionTypes eDirection, int iDistance,
     int iMapWidth, int iMapHeight, bool bWrapX, bool bWrapY) {
-    const int iHexX = GameCore::Map::Hexspace::PlotXToX(iX, iY) +
-        GameCore::Map::Hexspace::Direction::X(eDirection) * iDistance;
-    const int iHexY = iY +
-        GameCore::Map::Hexspace::Direction::Y(eDirection) * iDistance;
-    const int iPlotX = GameCore::Map::Hexspace::XToPlotX(iHexX, iHexY);
-    return GameCore::PlotCoord(
-        GameCore::Map::CoordRange(iPlotX, iMapWidth, bWrapX),
-        GameCore::Map::CoordRange(iHexY, iMapHeight, bWrapY));
+    iX = GameCore::Map::Hexspace::PlotXToX(iX, iY);
+    iX += (GameCore::Map::Hexspace::Direction::X(eDirection) * iDistance);
+    iY += (GameCore::Map::Hexspace::Direction::Y(eDirection) * iDistance);
+
+    iX = GameCore::Map::Hexspace::XToPlotX(iX, iY);
+    iX = GameCore::Map::CoordRange(iX, iMapWidth, bWrapX);
+    iY = GameCore::Map::CoordRange(iY, iMapHeight, bWrapY);
+    return GameCore::PlotCoord(iX, iY);
 }
 
 namespace GameEffects::Effects {
@@ -82,50 +82,44 @@ bool MapRemoveCliffsInDirection::Initialize(const GameEffects::EffectParameters 
 // Linux XP2 RVA 0x236f9f0
 bool MapRemoveCliffsInDirection::Apply(const GameEffects::ModifierObjectReference & object, int) {
     auto * plotInterface = object->QueryInterface<GameEffects::IPlotInterface>();
-    if (plotInterface == nullptr) return true;
-
-    auto * sourcePlot = plotInterface->GetPlot();
-    if (sourcePlot == nullptr) return true;
-
-    GameCore::Map::Instance & map = GameCore::Map::EditInstance();
-    const GameCore::PlotCoord location = sourcePlot->GetLocation();
-    GameCore::Map::Terrain::Builder & terrain = map.GetTerrainBuilder();
-    const int mapWidth = map.GetGridWidth();
-    const int mapHeight = map.GetGridHeight();
-    const bool wrapX = map.IsWrapX();
-    const bool wrapY = map.IsWrapY();
-    const uint directionMask = m_uiDirectionMask;
-    const int radius = m_iRadius;
-
-    for (int direction = 0; direction < 6; ++direction) {
-        if (((directionMask >> direction) & 1u) == 0) continue;
-
-        const GameCore::DirectionTypes oppositeDirection =
-            GameCore::Map::Hexspace::Direction::TurnAround(direction);
-        int forward = 0;
-        while (forward < radius) {
-            ++forward;
-            GameCore::PlotCoord adjacentLocation = GetAdjacentPlotAtDistance(
-                location.x, location.y, static_cast<GameCore::DirectionTypes>(direction),
-                forward, mapWidth, mapHeight, wrapX, wrapY);
-            auto * adjacentPlot = map.EditPlot(adjacentLocation);
-            if (adjacentPlot == nullptr) break;
-            if (!adjacentPlot->IsWater()) {
-                if (adjacentPlot->IsCliffCrossing(oppositeDirection)) {
-                    int backward = 0;
-                    while (backward < radius) {
-                        ++backward;
-                        GameCore::PlotCoord searchLocation = GetAdjacentPlotAtDistance(
-                            location.x, location.y, oppositeDirection, backward,
-                            mapWidth, mapHeight, wrapX, wrapY);
-                        auto * searchPlot = map.EditPlot(searchLocation);
-                        if (searchPlot == nullptr) break;
-                        if (searchPlot->IsWater()) continue;
-                        terrain.SetCliffOnEdge(adjacentPlot, oppositeDirection, false);
-                        break;
+    if (plotInterface) {
+        GameCore::Map::Plot::Instance * const ownerPlot = plotInterface->GetPlot();
+        if (ownerPlot) {
+            GameCore::Map::Instance & map = GameCore::Map::EditInstance();
+            const GameCore::PlotCoord center = ownerPlot->GetLocation();
+            GameCore::Map::Terrain::Builder & terrain = map.GetTerrainBuilder();
+            const int mapWidth = map.GetGridWidth();
+            const int mapHeight = map.GetGridHeight();
+            const bool wrapX = map.IsWrapX();
+            const bool wrapY = map.IsWrapY();
+            const uint directionMask = m_uiDirectionMask;
+            const int maxRadius = m_iRadius;
+            for (int direction = 0; direction < 6; ++direction) {
+                if ((directionMask & (1 << direction)) != 0) {
+                    const GameCore::DirectionTypes oppositeDirection =
+                        GameCore::Map::Hexspace::Direction::TurnAround(direction);
+                    for (int forward = 1; forward <= maxRadius; ++forward) {
+                        const GameCore::PlotCoord forwardLocation = GetAdjacentPlotAtDistance(center.x, center.y,
+                            static_cast<GameCore::DirectionTypes>(direction), forward, mapWidth, mapHeight, wrapX, wrapY);
+                        GameCore::Map::Plot::Instance * forwardPlot = map.EditPlot(forwardLocation);
+                        if (forwardPlot == nullptr) break;
+                        if (!forwardPlot->IsWater()) {
+                            if (forwardPlot->IsCliffCrossing(oppositeDirection)) {
+                                for (int backward = 1; backward <= maxRadius; ++backward) {
+                                    const GameCore::PlotCoord backwardLocation = GetAdjacentPlotAtDistance(center.x, center.y,
+                                        oppositeDirection, backward, mapWidth, mapHeight, wrapX, wrapY);
+                                    GameCore::Map::Plot::Instance * backwardPlot = map.EditPlot(backwardLocation);
+                                    if (backwardPlot == nullptr) break;
+                                    if (!backwardPlot->IsWater()) {
+                                        terrain.SetCliffOnEdge(forwardPlot, oppositeDirection, false);
+                                        break;
+                                    }
+                                }
+                            }
+                            break;
+                        }
                     }
                 }
-                break;
             }
         }
     }

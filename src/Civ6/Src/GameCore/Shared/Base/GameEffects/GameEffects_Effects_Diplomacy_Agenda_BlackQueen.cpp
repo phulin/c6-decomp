@@ -65,8 +65,8 @@ bool DiplomacyAgendaBlackQueen::Apply(const GameEffects::PlayerReference & objec
                 ++numMajors;
                 if (GetEspionageStrength(major->GetID()) > espionageStrength) {
                     ++playersWithGreaterStrength;
-                } else {
-                    playersWithEqualStrength += GetEspionageStrength(major->GetID()) == espionageStrength;
+                } else if (GetEspionageStrength(major->GetID()) == espionageStrength) {
+                    ++playersWithEqualStrength;
                 }
             }
         }

@@ -135,7 +135,7 @@ OStream& operator<<(OStream& stream, const GameCore::Map::Player::Visibility::In
     stream << value.m_uiCachedNumRevealedHexes;
     stream << value.m_bCachedNumRevealedHexesOld;
 #else
-    stream << const_cast<GameCore::Map::Player::Visibility::Instance &>(value).GetNumRevealedHexes();
+    stream << value.GetNumRevealedHexes();
     stream << false;
 #endif
     WriteArray(stream, &value.m_pbPlayerRevealed.get().front(), value.m_pbPlayerRevealed.get().size());
@@ -512,7 +512,7 @@ uint Instance::GetNumRevealedHexes() {
     return m_uiCachedNumRevealedHexes.get();
 }
 #else
-uint Instance::GetNumRevealedHexes() {
+uint Instance::GetNumRevealedHexes() const {
     uint count = 0;
     for (const auto & revealed : GetGroupRevealedStateArray(COMBINED)) {
         if (revealed) ++count;

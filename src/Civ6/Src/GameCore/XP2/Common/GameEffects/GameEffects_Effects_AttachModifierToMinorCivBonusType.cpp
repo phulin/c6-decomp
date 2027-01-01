@@ -44,23 +44,19 @@ bool AttachModifierToMinorCivBonusType::Apply(const GameEffects::ModifierObjectR
     }
 
     bool succeeded = true;
-    for (const auto * player : GameCore::Player::Manager::GetInstance().GetWasEverAliveMinors()) {
-        if (player == nullptr || player->GetMinorCivBonus() != m_MinorCivBonusType) {
-            continue;
-        }
-
-        const GameEffects::ModifierObjectReference target = GameEffects::MakeObject(player);
-        if (!target) {
-            succeeded = false;
-            continue;
-        }
-
-        const GameEffects::AttachModifierResult result =
-            m_pGameEffects->GetModifierSystem().AttachModifier(target, m_ModifierId, true);
-        if (result.Code != GameEffects::AttachModifierResultCode::Success) {
-            succeeded = false;
+    for (GameCore::Player::Instance * pkMinorCivPlayer : GameCore::Player::Manager::GetInstance().GetWasEverAliveMinors()) {
+        if (pkMinorCivPlayer != nullptr && pkMinorCivPlayer->GetMinorCivBonus() == m_MinorCivBonusType) {
+            const GameEffects::ModifierObjectReference playerObject = GameEffects::MakeObject(pkMinorCivPlayer);
+            if (playerObject) {
+                const GameEffects::AttachModifierResult result =
+                    m_pGameEffects->GetModifierSystem().AttachModifier(playerObject, m_ModifierId, true);
+                if (result.Code != GameEffects::AttachModifierResultCode::Success) succeeded = false;
+            } else {
+                succeeded = false;
+            }
         }
     }
+
     return succeeded;
 }
 

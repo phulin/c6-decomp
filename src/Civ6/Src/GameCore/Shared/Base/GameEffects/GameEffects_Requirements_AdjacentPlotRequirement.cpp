@@ -24,7 +24,7 @@ bool AdjacentPlotRequirement::PlotRequirement_OnInitialize(const RequirementPara
 GameEffects::RequirementState AdjacentPlotRequirement::TestPlot(
     const GameCore::Map::Plot::Instance* center) {
     const auto* map = GameCore::Context::Globals::GetMap();
-    if (!map || !center) return GameEffects::RequirementState::NotMet;
+    if (!center || !map) return GameEffects::RequirementState::NotMet;
 
     bool any = false;
     if (IsFixedPlot()) {

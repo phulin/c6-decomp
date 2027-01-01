@@ -67,22 +67,23 @@ bool CityConverted::OnInitialize(const RequirementParameters& parameters) {
 void CityConverted::OnCityConverted(const GameCore::Player::Instance* pkConvertingPlayer,
                                     const GameCore::Player::Instance* pkConvertedPlayer,
                                     const GameCore::City::Instance& city) {
-    const auto* context = GetContext()->QueryInterface<IPlayerInterface>();
-    const auto* owner = context->GetPlayer();
-    const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>();
-    const auto* player = subject->GetPlayer();
-    if (player && player->GetID() == pkConvertingPlayer->GetID() && owner &&
-        owner->GetID() == city.GetOwner() && !pkConvertingPlayer->IsAtWarWith(pkConvertedPlayer->GetID())) {
-        const auto emergencies = GameCore::Emergency::Manager::Get().GetPlayersEmergencies(
-            owner->GetID(), GameCore::EmergencyTypes::NO_EMERGENCY);
-        auto it = emergencies.begin();
-        const auto end = emergencies.end();
-        for (; it != end; ++it) {
-            const auto* emergency = *it;
-            const auto data = emergency->GetData(GameCore::Emergency::Instance::CITY_ID);
-            if (data && *data == city.GetID()) return;
+    const auto* ownerPlayer = GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    const auto* opponentPlayer = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    if (opponentPlayer && opponentPlayer->GetID() == pkConvertingPlayer->GetID() && ownerPlayer &&
+        ownerPlayer->GetID() == city.GetOwner()) {
+        if (!pkConvertingPlayer->IsAtWarWith(pkConvertedPlayer->GetID())) {
+            const auto& emergencyManager = GameCore::Emergency::Manager::Get();
+            const auto religiousEmergencies = emergencyManager.GetPlayersEmergencies(ownerPlayer->GetID(), GameCore::EmergencyTypes::NO_EMERGENCY);
+            bool isEmergencyTarget = false;
+            for (const auto* const& emergency : religiousEmergencies) {
+                const auto* const cityTarget = emergency->GetData(GameCore::Emergency::Instance::CITY_ID);
+                if (cityTarget != nullptr && *cityTarget == city.GetID()) {
+                    isEmergencyTarget = true;
+                    break;
+                }
+            }
+            if (!isEmergencyTarget) Invalidate();
         }
-        Invalidate();
     }
 }
 

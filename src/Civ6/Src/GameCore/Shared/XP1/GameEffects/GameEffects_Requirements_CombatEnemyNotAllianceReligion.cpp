@@ -37,32 +37,39 @@ void AllianceNotCombatTargetReligion::GetTypeInfo(GameEffects::TypeInfo &) {}
 // Linux XP2 RVA 0x23b4910
 bool AllianceNotCombatTargetReligion::OnInitialize(const RequirementParameters&) {
     auto state = RequirementState::NeverMet;
-    if (const auto* alliance = GetContext()->QueryInterface<IAllianceInterface>()) {
-        const auto  c6b35 = alliance->GetAlliance(); auto& first = std::get<0>(c6b35); (void)first; auto& second = std::get<1>(c6b35); (void)second; auto& type = std::get<2>(c6b35); (void)type;
-        auto* subject = GetSubject()->QueryInterface<IProposedCombatInterface>();
-        const auto& players = GameCore::Context::Globals::GetPlayerManager();
-        if (subject) {
-            const auto* combat = subject->EditCombat();
-            if (combat->CombatType == GameCore::CombatTypes::COMBAT_RELIGIOUS && combat->AttackingUnit) {
-                const auto attacker = combat->AttackingUnit->GetOwner();
-                const auto* target = combat->AttackingUnit;
-                if (attacker == first || attacker == second) {
-                    target = combat->DefendingUnit;
-                    if (target) {
-                        const auto defender = target->GetOwner();
-                        target = defender == first || defender == second ? nullptr : combat->DefendingUnit;
+    const auto* allianceInterface = GetContext()->QueryInterface<IAllianceInterface>();
+    if (allianceInterface) {
+        const auto alliance = allianceInterface->GetAlliance();
+        const GameCore::PlayerTypes playera = std::get<0>(alliance);
+        const GameCore::PlayerTypes playerb = std::get<1>(alliance);
+        auto* combatInterface = GetSubject()->QueryInterface<IProposedCombatInterface>();
+        const auto& playerManager = GameCore::Context::Globals::GetPlayerManager();
+        if (combatInterface) {
+            auto* combatInstance = combatInterface->EditCombat();
+            if (combatInstance->CombatType == GameCore::CombatTypes::COMBAT_RELIGIOUS) {
+                const GameCore::Unit::Instance* unitToTest = nullptr;
+                if (combatInstance->AttackingUnit != nullptr) {
+                    const GameCore::PlayerTypes attackerOwner = combatInstance->AttackingUnit->GetOwner();
+                    if (attackerOwner == playera || attackerOwner == playerb) {
+                        if (combatInstance->DefendingUnit != nullptr) {
+                            const GameCore::PlayerTypes defenderOwner = combatInstance->DefendingUnit->GetOwner();
+                            if (defenderOwner != playera && defenderOwner != playerb) unitToTest = combatInstance->DefendingUnit;
+                        }
+                    } else {
+                        unitToTest = combatInstance->AttackingUnit;
                     }
                 }
-                if (target) {
-                    const auto religion = target->GetReligion().GetReligionType();
-                    const auto* a = players.GetValidPlayer(first);
-                    const auto* b = players.GetValidPlayer(second);
-                    if (a && b) {
-                        const auto& firstReligion = a->GetReligion();
-                        const auto& secondReligion = b->GetReligion();
-                        const auto firstType = firstReligion.GetReligionTypeCreated();
-                        const auto secondType = secondReligion.GetReligionTypeCreated();
-                        if (religion != firstType && religion != secondType) state = RequirementState::Met;
+                if (unitToTest != nullptr) {
+                    const auto enemyReligion = unitToTest->GetReligion().GetReligionType();
+                    const auto* pPlayera = playerManager.GetValidPlayer(playera);
+                    const auto* pPlayerb = playerManager.GetValidPlayer(playerb);
+                    if (pPlayera && pPlayerb) {
+                        const auto& playeraReligion = pPlayera->GetReligion();
+                        const auto& playerbReligion = pPlayerb->GetReligion();
+                        bool hasPlayerReligion = false;
+                        hasPlayerReligion |= enemyReligion == playeraReligion.GetReligionTypeCreated();
+                        hasPlayerReligion |= enemyReligion == playerbReligion.GetReligionTypeCreated();
+                        if (!hasPlayerReligion) state = RequirementState::Met;
                     }
                 }
             }

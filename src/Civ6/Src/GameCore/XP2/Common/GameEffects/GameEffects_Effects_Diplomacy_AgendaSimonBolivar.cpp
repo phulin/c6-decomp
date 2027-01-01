@@ -34,12 +34,10 @@ bool DiplomacyAgendaSimonBolivar::Apply(const GameEffects::PlayerReference & obj
             for (const auto & unit : object->GetUnits()) {
                 if (unit.GetExperience().GetLevel() > 1) ++otherPlayerNumPromotedUnits;
             }
-            const int percentageDiffPerStep = (m_PercentageDiffPerStep * mainPlayerNumPromotedUnits).Round();
-            if (percentageDiffPerStep > 0) {
-                const int unitDelta = otherPlayerNumPromotedUnits - mainPlayerNumPromotedUnits;
-                int numSteps = std::max(
-                    unitDelta / percentageDiffPerStep, -static_cast<int>(m_NumSteps));
-                if (numSteps > static_cast<int>(m_NumSteps)) numSteps = static_cast<int>(m_NumSteps);
+            const int unitDelta = (m_PercentageDiffPerStep * mainPlayerNumPromotedUnits).Round();
+            if (unitDelta >= 1) {
+                int numSteps = (otherPlayerNumPromotedUnits - mainPlayerNumPromotedUnits) / unitDelta;
+                numSteps = std::min(static_cast<int>(m_NumSteps), std::max(-static_cast<int>(m_NumSteps), numSteps));
                 diploAdjustment = numSteps * m_ScorePerStep;
             }
         }

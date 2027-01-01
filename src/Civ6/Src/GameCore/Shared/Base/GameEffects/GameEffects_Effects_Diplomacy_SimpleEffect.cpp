@@ -73,8 +73,10 @@ bool DiplomacySimpleEffect::CanSendStatement(GameCore::PlayerTypes otherPlayer, 
         modifierId, MESSAGE_SENT_TURN, static_cast<int>(otherPlayer));
     if (!GetOwner()->IsHuman() && GetOwner()->IsAlive() && GetOwner()->GetDiplomacy().HasMet(otherPlayer) &&
         (!messageSentTurn || currentTurn - static_cast<int>(messageSentTurn) > m_MessageThrottleTurns)) {
-        if (GetCurrentValue(otherPlayer) > m_MessageThreshold && m_MessageThreshold >= 0) return true;
-        if (GetCurrentValue(otherPlayer) < m_MessageThreshold && m_MessageThreshold <= 0) return true;
+        if ((GetCurrentValue(otherPlayer) > m_MessageThreshold && m_MessageThreshold >= 0) ||
+            (GetCurrentValue(otherPlayer) < m_MessageThreshold && m_MessageThreshold <= 0)) {
+            return true;
+        }
     }
     return false;
 }

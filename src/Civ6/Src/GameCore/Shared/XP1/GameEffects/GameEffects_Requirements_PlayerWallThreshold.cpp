@@ -104,41 +104,39 @@ GameEffects::RequirementState PlayerWallThreshold::Test() {
             pBuildingDef->GetOuterDefenseHitPoints().Get() <= 0)
             continue;
 
+        ++iPossibleWallLevels;
+
         bool bHasTechAndCivic = true;
         if (pBuildingDef->GetPrereqCivicReference()) {
-            const auto & culture = playerOwner->GetCulture();
-            const auto * civic = pBuildingDef->GetPrereqCivicReference();
-            bHasTechAndCivic = culture.HasCivic(
-                static_cast<GameCore::CivicTypes>(civic->GetCollectionIndex()));
+            if (!playerOwner->GetCulture().HasCivic(
+                    static_cast<GameCore::CivicTypes>(pBuildingDef->GetPrereqCivicReference()->GetCollectionIndex())))
+                bHasTechAndCivic = false;
         }
-        if (bHasTechAndCivic && pBuildingDef->GetPrereqTechReference()) {
-            const auto & techs = playerOwner->GetTechs();
-            const auto * technology = pBuildingDef->GetPrereqTechReference();
-            bHasTechAndCivic = techs.HasTech(
-                static_cast<GameCore::TechTypes>(technology->GetCollectionIndex()));
+        if (bHasTechAndCivic) {
+            if (pBuildingDef->GetPrereqTechReference()) {
+                if (!playerOwner->GetTechs().HasTech(
+                        static_cast<GameCore::TechTypes>(pBuildingDef->GetPrereqTechReference()->GetCollectionIndex())))
+                    bHasTechAndCivic = false;
+            }
         }
-
+        if (bHasTechAndCivic) ++iLevelsOwnerCanBuild;
         const GameCore::BuildingTypes eBuilding =
             static_cast<GameCore::BuildingTypes>(pBuildingDef->GetCollectionIndex());
         for (const auto & kCity : playerOpponent->GetCities())
             if (kCity.GetBuildings().HasBuilding(eBuilding)) ++iOpponentWallLevels;
 
-        ++iPossibleWallLevels;
-        iLevelsOwnerCanBuild += bHasTechAndCivic;
     }
 
-    if (iOpponentCities <= 0) return GameEffects::RequirementState::NotMet;
     if (iPossibleWallLevels <= 0) return GameEffects::RequirementState::NotMet;
+    if (iOpponentCities <= 0) return GameEffects::RequirementState::NotMet;
     if (iLevelsOwnerCanBuild <= 0) return GameEffects::RequirementState::NotMet;
     if (m_bAboveThreshold) {
-        const float level = static_cast<float>(iPossibleWallLevels * iOpponentWallLevels) /
-            static_cast<float>(iLevelsOwnerCanBuild * iOpponentCities);
-        if (level > m_fAverageWallLevelThreshold)
+        if (static_cast<float>(iPossibleWallLevels * iOpponentWallLevels) /
+            static_cast<float>(iLevelsOwnerCanBuild * iOpponentCities) > m_fAverageWallLevelThreshold)
             return GameEffects::RequirementState::Met;
     } else {
-        const float level = static_cast<float>(iPossibleWallLevels * iOpponentWallLevels) /
-            static_cast<float>(iLevelsOwnerCanBuild * iOpponentCities);
-        if (level < m_fAverageWallLevelThreshold) return GameEffects::RequirementState::Met;
+        if (static_cast<float>(iPossibleWallLevels * iOpponentWallLevels) /
+            static_cast<float>(iLevelsOwnerCanBuild * iOpponentCities) < m_fAverageWallLevelThreshold) return GameEffects::RequirementState::Met;
     }
     return GameEffects::RequirementState::NotMet;
 }

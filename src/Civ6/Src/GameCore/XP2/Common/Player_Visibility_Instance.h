@@ -232,7 +232,11 @@ public:
     // XP2 declaration 0x2bc54c0
     uint GetLayerIDIndex(uint uiLayerID) const;
     // XP2 declaration 0x2bbbb30
+#ifdef _WIN32
+    uint GetNumRevealedHexes() const;
+#else
     uint GetNumRevealedHexes();
+#endif
     // XP2 declaration 0x2bba740
     AutoVariableString toString() const;
 protected:

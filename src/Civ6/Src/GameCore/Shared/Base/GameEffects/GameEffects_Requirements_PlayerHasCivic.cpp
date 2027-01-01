@@ -91,8 +91,8 @@ bool PlayerHasCivic::GetProgress(int & current, int & total) const {
         return false;
     total = 0;
     current = 0;
-    const auto & player = GameCore::Context::Globals::GetPlayerManager().GetPlayer(m_PlayerId);
-    const auto & culture = player.GetCulture();
+    auto & players = GameCore::Context::Globals::GetPlayerManager();
+    const auto & culture = players.GetPlayer(m_PlayerId).GetCulture();
     CivicTypesSet seen;
     std::function<void(GameCore::CivicTypes)> visit =
     // Linux XP2 RVA 0x2401410

@@ -76,10 +76,8 @@ bool DiplomacyAgendaBushido::Apply(const GameEffects::PlayerReference & object, 
 
 // Linux XP2 RVA 0x2361440
 int DiplomacyAgendaBushido::GetFaithCultureStrength(GameCore::PlayerTypes ePlayer) {
-    const auto& player = GameCore::Context::Globals::GetPlayer(ePlayer);
-    const int faith = player.GetYieldRate(GameCore::YIELD_FAITH).AsInt();
-    const int culture = player.GetYieldRate(GameCore::YIELD_CULTURE).AsInt();
-    return std::max(1, int(unsigned(faith) + unsigned(culture)));
+    const auto& kPlayer = GameCore::Context::Globals::GetPlayer(ePlayer);
+    return std::max(1, kPlayer.GetYieldRate(GameCore::YIELD_FAITH).AsInt() + kPlayer.GetYieldRate(GameCore::YIELD_CULTURE).AsInt());
 }
 
 // Linux XP2 RVA 0x23614d0

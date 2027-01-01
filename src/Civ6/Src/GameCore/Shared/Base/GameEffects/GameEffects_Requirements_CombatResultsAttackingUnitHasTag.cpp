@@ -26,9 +26,9 @@ bool CombatResultsAttackingUnitHasTag::OnInitialize(const GameEffects::Requireme
     if (const auto * combatResults = GetSubject()->QueryInterface<GameEffects::ICombatResultsInterface>()) {
         if (const auto * attackingUnit = combatResults->GetCombatResults()->GetUnit(GameCore::Combat::MEMBER_ATTACKER)) {
             const auto unitTypeHash = GameCore::Types::GetHash(attackingUnit->GetType());
-            state = GameCore::Context::Globals::GetTags()->HasTag(unitTypeHash, tag.c_str())
-                ? GameEffects::RequirementState::AlwaysMet
-                : GameEffects::RequirementState::NeverMet;
+            const auto * tags = GameCore::Context::Globals::GetTags();
+            if (tags->HasTag(unitTypeHash, tag.c_str()))
+ state = GameEffects::RequirementState::AlwaysMet;
         }
     }
     SetState(state);

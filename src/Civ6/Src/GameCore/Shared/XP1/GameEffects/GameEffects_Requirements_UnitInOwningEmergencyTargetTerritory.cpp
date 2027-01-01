@@ -67,21 +67,27 @@ bool UnitInEmergencyTargetTerritory::OnInitialize(const RequirementParameters& p
 
 // Linux XP2 RVA 0x23ca000
 RequirementState UnitInEmergencyTargetTerritory::Test() {
-    auto& manager = GameCore::Emergency::Manager::Edit();
-    ModifierObjectReferenceList objects;
-    const auto* context = GetContext()->QueryInterface<IEmergencyInterface>();
-    if (!context) return RequirementState::NeverMet;
-    const auto* emergency = manager.EditEmergency(context->GetEmergency());
-    if (!emergency) return RequirementState::NeverMet;
-    const auto* view = GetSubject()->TryQueryInterface<IUnitInterface>();
-    if (!view) return RequirementState::NotMet;
-    const auto* unit = view->GetUnit();
-    const auto* plot = GameCore::Context::Globals::GetMap()->GetPlot(unit->GetLocation());
-    if (!plot) return RequirementState::NotMet;
-    const auto owner = unit->GetOwner();
-    if (owner == plot->GetOwner()) return RequirementState::NotMet;
-    const auto territory = plot->GetOwner();
-    return territory == emergency->GetTarget() ? RequirementState::Met : RequirementState::NotMet;
+    auto& emergencyManager = GameCore::Emergency::Manager::Edit();
+    ModifierObjectReferenceList list;
+    if (const auto* emergencyInterface = GetContext()->QueryInterface<IEmergencyInterface>()) {
+        const auto& emergencyRef = emergencyInterface->GetEmergency();
+        auto* pInstance = emergencyManager.EditEmergency(emergencyRef);
+        if (pInstance != nullptr) {
+            const auto* subjectUnitInterface = GetSubject()->TryQueryInterface<IUnitInterface>();
+            if (subjectUnitInterface != nullptr) {
+                const auto* pkUnit = subjectUnitInterface->GetUnit();
+                const auto* map = GameCore::Context::Globals::GetMap();
+                const auto* pkPlot = map->GetPlot(pkUnit->GetLocation());
+                if (pkPlot != nullptr) {
+                    if (pkUnit->GetOwner() == pkPlot->GetOwner()) return RequirementState::NotMet;
+                    if (pkPlot->GetOwner() == pInstance->GetTarget()) return RequirementState::Met;
+                    return RequirementState::NotMet;
+                }
+            }
+            return RequirementState::NotMet;
+        }
+    }
+    return RequirementState::NeverMet;
 }
 
 } // namespace GameEffects::Requirements

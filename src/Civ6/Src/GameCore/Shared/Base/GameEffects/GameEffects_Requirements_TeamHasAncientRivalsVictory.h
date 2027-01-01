@@ -32,7 +32,11 @@ private:
     void OnGameTurnStarted();
     void OnUnitCreatedOrDestroyed(GameCore::Unit::Instance *);
     // XP2 declaration 0x23928b0
+#ifdef _WIN32
+    static int GetNumRevealedHexes(const GameCore::Player::Instance * p);
+#else
     static int GetNumRevealedHexes(GameCore::Player::Instance * p);
+#endif
     // XP2 declaration 0x23928c0
     static int GetNumTilesPillaged(const GameCore::Player::Instance * p);
     // XP2 declaration 0x23928d0

@@ -39,34 +39,34 @@ bool GrantRouteInRadius::Initialize(const GameEffects::EffectParameters & parame
 
 // Linux XP2 RVA 0x23dd250
 bool GrantRouteInRadius::Apply(const GameEffects::ModifierObjectReference & object, int modifierId) {
-    const auto * route = GameCore::Definitions::GetRouteDefinitions().Find(static_cast<unsigned int>(m_eRoute));
-    if (!route) return true;
-    const int placementValue = route->GetPlacementValue();
-
-    auto * plotInterface = object->QueryInterface<GameEffects::IPlotInterface>();
-    if (!plotInterface) return true;
-    auto * plot = plotInterface->GetPlot();
-    if (!plot) return true;
-
-    GameCore::Map::Instance * map = GameCore::Context::Globals::EditMap();
-    const GameCore::PlotCoord location = plot->GetLocation();
-    for (int deltaY = -m_iRadius; deltaY <= m_iRadius; ++deltaY) {
-        for (int deltaX = -m_iRadius; deltaX <= m_iRadius; ++deltaX) {
-            auto * candidate = map->EditPlotFromDeltaWithRangeCheck(location, deltaX, deltaY, m_iRadius);
-            if (!candidate || candidate->IsImpassable()) continue;
-            if (candidate->IsWater() &&
-                (!candidate->HasCityAttributes() ||
-                 !candidate->GetCityAttributes().IsDomainValid(GameCore::DomainMask::DOMAIN_MASK_LAND)))
-                continue;
-
-            if (candidate->GetRouteType() != GameCore::RouteTypes(-1)) {
-                const auto * currentRoute =
-                    GameCore::Definitions::GetRouteDefinitions().Find(
-                        static_cast<unsigned int>(candidate->GetRouteType()));
-                if (currentRoute->GetPlacementValue() >= placementValue) continue;
+    const GameCore::Definition::Route * const route = GameCore::Definitions::GetRouteDefinitions().Find(static_cast<unsigned int>(m_eRoute));
+    if (route) {
+        const int placementValue = route->GetPlacementValue();
+        auto * plotInterface = object->QueryInterface<GameEffects::IPlotInterface>();
+        if (plotInterface) {
+            GameCore::Map::Plot::Instance * const plot = plotInterface->GetPlot();
+            if (plot) {
+                GameCore::Map::Instance * map = GameCore::Context::Globals::EditMap();
+                const GameCore::PlotCoord location = plot->GetLocation();
+                for (int iY = -m_iRadius; iY <= m_iRadius; ++iY) {
+                    for (int iX = -m_iRadius; iX <= m_iRadius; ++iX) {
+                        GameCore::Map::Plot::Instance * pPlot = map->EditPlotFromDeltaWithRangeCheck(location, iX, iY, m_iRadius);
+                        if (pPlot) {
+                            if (!pPlot->IsImpassable()) {
+                                if (!pPlot->IsWater() || (pPlot->HasCityAttributes() &&
+                                    pPlot->GetCityAttributes().IsDomainValid(GameCore::DomainMask::DOMAIN_MASK_LAND))) {
+                                    if (pPlot->GetRouteType() != GameCore::RouteTypes(-1)) {
+                                        const int iExistingPlacementValue = GameCore::Definitions::GetRouteDefinitions().Find(
+                                            static_cast<unsigned int>(pPlot->GetRouteType()))->GetPlacementValue();
+                                        if (iExistingPlacementValue >= placementValue) continue;
+                                    }
+                                    map->GetRouteBuilder().SetRouteType(pPlot, m_eRoute, plot->GetOwner());
+                                }
+                            }
+                        }
+                    }
+                }
             }
-
-            map->GetRouteBuilder().SetRouteType(candidate, m_eRoute, plot->GetOwner());
         }
     }
     return true;

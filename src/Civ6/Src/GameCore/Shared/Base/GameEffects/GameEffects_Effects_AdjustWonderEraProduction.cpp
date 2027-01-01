@@ -50,9 +50,8 @@ bool AdjustWonderEraProduction::Apply(GameEffects::CityReference city) {
     const auto & eras = GameCore::Definitions::GetEraDefinitions();
 
     const int lastEra = (eras.GetCount() > 0) ? eras.GetCount() - 1 : 0;
-    const int startChronology = (m_StartEra != -1 ? eras.Find(m_StartEra) : eras.At(0))->GetChronologyIndex();
-    const int endChronology = m_EndEra != -1 ? eras.Find(m_EndEra)->GetChronologyIndex()
-        : eras.At(lastEra)->GetChronologyIndex();
+    const int startChronology = (m_StartEra != -1) ? eras.Find(m_StartEra)->GetChronologyIndex() : eras.At(0)->GetChronologyIndex();
+    const int endChronology = (m_EndEra != -1) ? eras.Find(m_EndEra)->GetChronologyIndex() : eras.At(lastEra)->GetChronologyIndex();
 
     for (auto * const & building : buildings) {
         bool isValid = true;
@@ -91,9 +90,8 @@ bool AdjustWonderEraProduction::Remove(GameEffects::CityReference city) {
     const auto & eras = GameCore::Definitions::GetEraDefinitions();
 
     const int lastEra = (eras.GetCount() > 0) ? eras.GetCount() - 1 : 0;
-    const int startChronology = (m_StartEra != -1 ? eras.Find(m_StartEra) : eras.At(0))->GetChronologyIndex();
-    const int endChronology = m_EndEra != -1 ? eras.Find(m_EndEra)->GetChronologyIndex()
-        : eras.At(lastEra)->GetChronologyIndex();
+    const int startChronology = (m_StartEra != -1) ? eras.Find(m_StartEra)->GetChronologyIndex() : eras.At(0)->GetChronologyIndex();
+    const int endChronology = (m_EndEra != -1) ? eras.Find(m_EndEra)->GetChronologyIndex() : eras.At(lastEra)->GetChronologyIndex();
 
     for (auto * const & building : buildings) {
         bool isValid = true;

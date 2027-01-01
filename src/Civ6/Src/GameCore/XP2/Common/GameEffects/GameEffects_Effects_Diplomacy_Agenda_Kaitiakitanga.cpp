@@ -19,10 +19,13 @@ void DiplomacyAgendaKaitiakitanga::GetTypeInfo(GameEffects::TypeInfo &) {}
 // Linux XP2 RVA 0x23dae50
 bool DiplomacyAgendaKaitiakitanga::Apply(const GameEffects::PlayerReference & object, int modifierId) {
     int diploAdjustment = 0;
+    int iTotalForestsAdded = 0;
+    int iTotalParksAdded = 0;
+    int iTotalCO2 = 0;
     if (object->IsMajor()) {
+        int numActivePlayers = 1;
         const int otherPlayerFeaturesRemoved =
             GetOwner()->GetStats().GetMetOtherPlayerPlotFeatureRemovedCount(object->GetID());
-        int numActivePlayers = 1;
         int removalRanking = 1;
         bool isActive = otherPlayerFeaturesRemoved > 0;
         for (GameCore::Player::Instance * pkPlayer : GameCore::Player::Manager::GetInstance().GetAliveMajors()) {
@@ -35,69 +38,56 @@ bool DiplomacyAgendaKaitiakitanga::Apply(const GameEffects::PlayerReference & ob
             }
         }
 
-        const int subjectForestsAdded =
-            GetOwner()->GetStats().GetMetOtherPlayerPlacedForestCount(object->GetID());
-        int iTotalForestsAdded = subjectForestsAdded;
+        const int otherPlayerFeaturesAdded = GetOwner()->GetStats().GetMetOtherPlayerPlacedForestCount(object->GetID());
+        iTotalForestsAdded = otherPlayerFeaturesAdded;
         int addedRanking = 1;
         for (GameCore::Player::Instance * pkPlayer : GameCore::Player::Manager::GetInstance().GetAliveMajors()) {
             if (pkPlayer->GetID() != object->GetID() && pkPlayer->IsMajor()) {
-                const int otherPlayerFeaturesAdded =
-                    GetOwner()->GetStats().GetMetOtherPlayerPlacedForestCount(pkPlayer->GetID());
-                if (otherPlayerFeaturesAdded > subjectForestsAdded) ++addedRanking;
-                iTotalForestsAdded +=
-                    GetOwner()->GetStats().GetMetOtherPlayerPlacedForestCount(pkPlayer->GetID());
+                if (GetOwner()->GetStats().GetMetOtherPlayerPlacedForestCount(pkPlayer->GetID()) > otherPlayerFeaturesAdded) ++addedRanking;
+                iTotalForestsAdded += GetOwner()->GetStats().GetMetOtherPlayerPlacedForestCount(pkPlayer->GetID());
             }
         }
-        isActive = isActive || iTotalForestsAdded > 0;
+        isActive |= (iTotalForestsAdded > 0);
 
-        const int subjectParksAdded =
-            GetOwner()->GetStats().GetMetOtherPlayerParkConstructedCount(object->GetID());
-        int iTotalParksAdded = subjectParksAdded;
+        const int otherPlayerParksAdded = GetOwner()->GetStats().GetMetOtherPlayerParkConstructedCount(object->GetID());
+        iTotalParksAdded = otherPlayerParksAdded;
         int parksRanking = 1;
         for (GameCore::Player::Instance * pkPlayer : GameCore::Player::Manager::GetInstance().GetAliveMajors()) {
             if (pkPlayer->GetID() != object->GetID() && pkPlayer->IsMajor()) {
-                const int otherPlayerParksAdded =
-                    GetOwner()->GetStats().GetMetOtherPlayerParkConstructedCount(pkPlayer->GetID());
-                if (otherPlayerParksAdded > subjectParksAdded) ++parksRanking;
-                iTotalParksAdded +=
-                    GetOwner()->GetStats().GetMetOtherPlayerParkConstructedCount(pkPlayer->GetID());
+                if (GetOwner()->GetStats().GetMetOtherPlayerParkConstructedCount(pkPlayer->GetID()) > otherPlayerParksAdded) ++parksRanking;
+                iTotalParksAdded += GetOwner()->GetStats().GetMetOtherPlayerParkConstructedCount(pkPlayer->GetID());
             }
         }
-        isActive = isActive || iTotalParksAdded > 0;
+        isActive |= (iTotalParksAdded > 0);
 
-        const int subjectCO2Emissions =
-            GameCore::Game::Climate::Manager::Get().GetPlayerCO2Footprint(object->GetID(), false);
-        int iTotalCO2 = subjectCO2Emissions;
+        const int otherCO2Emissions = GameCore::Game::Climate::Manager::Get().GetPlayerCO2Footprint(object->GetID(), false);
+        iTotalCO2 = otherCO2Emissions;
         int co2Ranking = 1;
         for (GameCore::Player::Instance * pkPlayer : GameCore::Player::Manager::GetInstance().GetAliveMajors()) {
             if (pkPlayer->GetID() != object->GetID() && pkPlayer->IsMajor()) {
-                const int otherCO2Emissions =
-                    GameCore::Game::Climate::Manager::Get().GetPlayerCO2Footprint(pkPlayer->GetID(), false);
-                if (otherCO2Emissions <= subjectCO2Emissions) ++co2Ranking;
-                iTotalCO2 +=
-                    GameCore::Game::Climate::Manager::Get().GetPlayerCO2Footprint(pkPlayer->GetID(), false);
+                if (GameCore::Game::Climate::Manager::Get().GetPlayerCO2Footprint(pkPlayer->GetID(), false) <= otherCO2Emissions) ++co2Ranking;
+                iTotalCO2 += GameCore::Game::Climate::Manager::Get().GetPlayerCO2Footprint(pkPlayer->GetID(), false);
             }
         }
-        isActive = isActive || iTotalCO2 > 0;
+        isActive |= (iTotalCO2 > 0);
 
-        if (numActivePlayers > 1 && isActive) {
+        if (numActivePlayers >= 2 && isActive) {
             int iFactors = 1;
             int iSummedRanks = removalRanking;
             if (iTotalForestsAdded > 0) {
-                ++iFactors;
                 iSummedRanks += addedRanking;
+                ++iFactors;
             }
             if (iTotalParksAdded > 0) {
-                ++iFactors;
                 iSummedRanks += parksRanking;
+                ++iFactors;
             }
             if (iTotalCO2 > 0) {
-                ++iFactors;
                 iSummedRanks += co2Ranking;
+                ++iFactors;
             }
             const int ranking = iSummedRanks / iFactors;
-            const int topCutoff = std::max(1, static_cast<int>((1.0f - m_TopPercentage) * numActivePlayers));
-            if (ranking <= topCutoff) {
+            if (ranking <= std::max(1, static_cast<int>((1.0f - m_TopPercentage) * numActivePlayers))) {
                 diploAdjustment = m_TopRankingDiploMod;
             } else if (static_cast<float>(ranking) >= (1.0f - m_BottomPercentage) * numActivePlayers) {
                 diploAdjustment = m_BottomRankingDiploMod;

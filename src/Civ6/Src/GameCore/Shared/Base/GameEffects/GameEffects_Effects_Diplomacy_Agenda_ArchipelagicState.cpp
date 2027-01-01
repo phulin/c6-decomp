@@ -55,7 +55,7 @@ bool DiplomacyAgendaArchipelagicState::Apply(const GameEffects::PlayerReference 
                      GameCore::Player::Manager::GetInstance().GetAliveMajors()) {
                     if (pkPlayer->GetID() != object->GetID() && pkPlayer->IsMajor()) {
                         ++numActivePlayers;
-                        ranking += GetIslandPercentage(pkPlayer) > fScore;
+                        if (GetIslandPercentage(pkPlayer) > fScore) ++ranking;
                     }
                 }
                 if (fScore == GameCore::FixedPoint(0)) ranking = numActivePlayers;
@@ -71,7 +71,11 @@ bool DiplomacyAgendaArchipelagicState::Apply(const GameEffects::PlayerReference 
 
 // Linux XP2 RVA 0x23605b0
 GameCore::FixedPoint DiplomacyAgendaArchipelagicState::GetIslandPercentage(
+#ifdef _MSC_VER
+    const GameCore::Player::Instance * object) {
+#else
     const GameEffects::PlayerReference & object) {
+#endif
     const int iNumCities = object->GetStats().GetNumCities();
     if (!iNumCities) return 0;
 

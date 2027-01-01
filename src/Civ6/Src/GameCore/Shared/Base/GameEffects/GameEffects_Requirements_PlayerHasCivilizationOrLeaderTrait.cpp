@@ -55,8 +55,12 @@ RequirementState PlayerHasCivilizationOrLeaderTrait::Test() {
             const auto& kTraits = GameCore::Definitions::GetTraitDefinitions();
             const auto* trait = kTraits.Find(uiTraitHash);
             if (trait) {
-                if (civ) civ->GetTraitCollection().Contains(trait);
-                if (leader) leader->GetTraitCollection().Contains(trait);
+                if (civ) {
+                    if (civ->GetTraitCollection().Contains(trait)) static_cast<void>(RequirementState::Met);
+                }
+                if (leader) {
+                    if (leader->GetTraitCollection().Contains(trait)) static_cast<void>(RequirementState::Met);
+                }
             }
         }
     }
