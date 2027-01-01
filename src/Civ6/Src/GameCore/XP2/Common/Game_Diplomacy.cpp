@@ -976,12 +976,19 @@ void DiplomaticRelations::DoTurn() {
     GameCore::Player::Manager & kPlayerManager = GameCore::Player::Manager::GetInstance();
     for (const GameCore::PlayerTypes & a : kPlayerManager.GetAliveMajorIDs()) {
         for (const GameCore::PlayerTypes & b : kPlayerManager.GetAliveMajorIDs()) {
-            if (a >= b || !IsAllied(a, b))
-                continue;
+            if (a >= b) continue;
+            if (!IsAllied(a, b)) continue;
+#ifdef _MSC_VER
+            GameCore::Player::Instance & aPlayer =
+                kPlayerManager.GetPlayer(a);
+            GameCore::Player::Instance & bPlayer =
+                kPlayerManager.GetPlayer(b);
+#else
             GameCore::Player::Instance & aPlayer =
                 GameCore::Player::Manager::GetInstance().GetPlayer(a);
             GameCore::Player::Instance & bPlayer =
                 GameCore::Player::Manager::GetInstance().GetPlayer(b);
+#endif
             const int points = GetAlliancePointsPerTurn(a, b, nullptr);
             const int initialLevelA = aPlayer.GetDiplomacy().GetAllianceLevelWithPlayer(b);
             aPlayer.EditDiplomacy().ChangeAlliancePointsWithPlayer(b, points);
@@ -992,22 +999,38 @@ void DiplomaticRelations::DoTurn() {
                     aPlayer, bPlayer, iNewLevelA);
                 Localization::String szSummary;
                 szSummary = Localization::Lookup("LOC_NOTIFICATION_ALLIANCE_LEVELED_SUMMARY");
+#ifdef _MSC_VER
+                szSummary << aPlayer.GetName();
+#else
                 szSummary << GameCore::Player::Manager::GetInstance().GetPlayer(a).GetName();
+#endif
                 Localization::String szMessage;
                 szMessage = Localization::Lookup("LOC_NOTIFICATION_ALLIANCE_LEVELED_MESSAGE");
 
                 GameCore::Reporting::Notification::Send(
                     b, 0x26f5feec,
                     GameCore::City::CManager::GetLocation(
+#ifdef _MSC_VER
+                        aPlayer.GetCities().GetCapitalCity()),
+#else
                         kPlayerManager.GetPlayer(a).GetCities().GetCapitalCity()),
+#endif
                     szMessage, szSummary);
 
                 szSummary = Localization::Lookup("LOC_NOTIFICATION_ALLIANCE_LEVELED_SUMMARY");
+#ifdef _MSC_VER
+                szSummary << bPlayer.GetName();
+#else
                 szSummary << GameCore::Player::Manager::GetInstance().GetPlayer(b).GetName();
+#endif
                 GameCore::Reporting::Notification::Send(
                     a, 0x26f5feec,
                     GameCore::City::CManager::GetLocation(
+#ifdef _MSC_VER
+                        bPlayer.GetCities().GetCapitalCity()),
+#else
                         kPlayerManager.GetPlayer(b).GetCities().GetCapitalCity()),
+#endif
                     szMessage, szSummary);
             }
         }
@@ -1030,7 +1053,11 @@ void DiplomaticRelations::DoTurn() {
                     SetHasDeclaredFriendship(a, b, false);
                     Localization::String szSummary;
                     szSummary = Localization::Lookup("LOC_NOTIFICATION_DIPLO_FRIENDSHIP_EXPIRED_SUMMARY");
+#ifdef _MSC_VER
+                    szSummary << kPlayerManager.GetPlayer(a).GetName();
+#else
                     szSummary << GameCore::Player::Manager::GetInstance().GetPlayer(a).GetName();
+#endif
                     Localization::String szMessage;
                     szMessage = Localization::Lookup("LOC_NOTIFICATION_DIPLO_FRIENDSHIP_EXPIRED_MESSAGE");
                     GameCore::Reporting::Notification::Send(
@@ -1039,7 +1066,11 @@ void DiplomaticRelations::DoTurn() {
                             kPlayerManager.GetPlayer(a).GetCities().GetCapitalCity()),
                         szMessage, szSummary);
                     szSummary = Localization::Lookup("LOC_NOTIFICATION_DIPLO_FRIENDSHIP_EXPIRED_SUMMARY");
+#ifdef _MSC_VER
+                    szSummary << kPlayerManager.GetPlayer(b).GetName();
+#else
                     szSummary << GameCore::Player::Manager::GetInstance().GetPlayer(b).GetName();
+#endif
                     GameCore::Reporting::Notification::Send(
                         a, 0x8090125a,
                         GameCore::City::CManager::GetLocation(
@@ -1055,7 +1086,11 @@ void DiplomaticRelations::DoTurn() {
                         SetHasDeclaredFriendship(a, b, false);
                     Localization::String szSummary;
                     szSummary = Localization::Lookup("LOC_NOTIFICATION_DIPLO_ALLIANCE_EXPIRED_SUMMARY");
+#ifdef _MSC_VER
+                    szSummary << kPlayerManager.GetPlayer(a).GetName();
+#else
                     szSummary << GameCore::Player::Manager::GetInstance().GetPlayer(a).GetName();
+#endif
                     Localization::String szMessage;
                     szMessage = Localization::Lookup("LOC_NOTIFICATION_DIPLO_ALLIANCE_EXPIRED_MESSAGE");
                     GameCore::Reporting::Notification::Send(
@@ -1064,7 +1099,11 @@ void DiplomaticRelations::DoTurn() {
                             kPlayerManager.GetPlayer(a).GetCities().GetCapitalCity()),
                         szMessage, szSummary);
                     szSummary = Localization::Lookup("LOC_NOTIFICATION_DIPLO_ALLIANCE_EXPIRED_SUMMARY");
+#ifdef _MSC_VER
+                    szSummary << kPlayerManager.GetPlayer(b).GetName();
+#else
                     szSummary << GameCore::Player::Manager::GetInstance().GetPlayer(b).GetName();
+#endif
                     GameCore::Reporting::Notification::Send(
                         a, 0xff0932c7,
                         GameCore::City::CManager::GetLocation(
@@ -1132,14 +1171,26 @@ void DiplomaticRelations::SetHasDeclaredFriendship(GameCore::PlayerTypes a,
     relationship.Value = friendship;
     relationship.GameTurn = GameCore::Context::Globals::GetGame()->GetCurrentGameTurn();
     if (friendship) {
+#ifdef _MSC_VER
+        GameCore::Context::Globals::GetGame()->GetSignals().OnFriendshipDeclared.Dispatch(
+            GameCore::Player::Manager::GetInstance().EditValidPlayer(a),
+            GameCore::Player::Manager::GetInstance().EditValidPlayer(b));
+#else
         GameCore::Context::Globals::GetGame()->GetSignals().OnFriendshipDeclared.Dispatch(
             &GameCore::Player::Manager::GetInstance().GetPlayer(a),
             &GameCore::Player::Manager::GetInstance().GetPlayer(b));
+#endif
         LogDiplomaticEvent(a, b, "Declared Friends", "");
     } else {
+#ifdef _MSC_VER
+        GameCore::Context::Globals::GetGame()->GetSignals().OnFriendshipEnded.Dispatch(
+            GameCore::Player::Manager::GetInstance().EditValidPlayer(a),
+            GameCore::Player::Manager::GetInstance().EditValidPlayer(b));
+#else
         GameCore::Context::Globals::GetGame()->GetSignals().OnFriendshipEnded.Dispatch(
             &GameCore::Player::Manager::GetInstance().GetPlayer(a),
             &GameCore::Player::Manager::GetInstance().GetPlayer(b));
+#endif
         LogDiplomaticEvent(a, b, "Friendship Ends", "");
     }
     GameCore::Reporting::Event::Send(
@@ -1412,13 +1463,13 @@ GameCore::AllianceTypes DiplomaticRelations::GetAllianceType(GameCore::PlayerTyp
 }
 
 // Linux XP2 RVA 0x2983190
-int DiplomaticRelations::GetAlliancePointsPerTurn(GameCore::PlayerTypes a, GameCore::PlayerTypes b,
+__declspec(noinline) int DiplomaticRelations::GetAlliancePointsPerTurn(GameCore::PlayerTypes a, GameCore::PlayerTypes b,
                                                   ::String::Basic * TooltipString) const {
     const GameCore::Game::GlobalParameters * const & globals =
         GameCore::Context::Globals::GetParameters();
     const GameCore::Player::Instance & player1 = GameCore::Player::Manager::GetInstance().GetPlayer(a);
-    const GameCore::Player::Instance & player2 = GameCore::Player::Manager::GetInstance().GetPlayer(b);
     const GameCore::Player::Diplomacy & pDiplomacy1 = player1.GetDiplomacy();
+    const GameCore::Player::Instance & player2 = GameCore::Player::Manager::GetInstance().GetPlayer(b);
     const GameCore::Player::Diplomacy & pDiplomacy2 = player2.GetDiplomacy();
     int multiplier = globals->ALLIANCE_POINTS_MULTIPLIER();
     int points = globals->ALLIANCE_POINTS_MULTIPLIER();
@@ -1460,7 +1511,11 @@ int DiplomaticRelations::GetAlliancePointsPerTurn(GameCore::PlayerTypes a, GameC
     int warPoints = pDiplomacy1.GetAlliancePointsForCommonEnemyModifier() +
                     pDiplomacy2.GetAlliancePointsForCommonEnemyModifier();
     int pointsFromWar = 0;
+#ifdef _MSC_VER
+    if (warPoints != 0) {
+#else
     if (warPoints == true) {
+#endif
         for (GameCore::PlayerTypes otherPlayer :
              GameCore::Player::Manager::GetInstance().GetAliveMajorIDs()) {
             if (player1.IsAtWarWith(otherPlayer) && player2.IsAtWarWith(otherPlayer)) {
