@@ -1811,20 +1811,17 @@ int Instance::GetCombat(bool bIgnoreEmbarked) const {
 // Linux XP2 RVA 0x2c287f0
 int Instance::GetRangedCombat() const {
     const auto& kPlayer = Context::Globals::GetPlayer(GetOwner());
-    const GameCore::Definition::Unit* pkDefinition = GetDefinition();
-    int iModifier = GetCombatModifiers().GetRangedStrengthModifier();
     int iRangedStrength = 0;
+    const GameCore::Definition::Unit* pkDefinition = GetDefinition();
     if (pkDefinition) iRangedStrength = pkDefinition->GetRangedCombat();
-    if (iModifier < 0) iModifier = 0;
-    iRangedStrength += iModifier;
+    const int iModifier = GetCombatModifiers().GetRangedStrengthModifier();
+    if (iModifier > 0) iRangedStrength += iModifier;
     if (iRangedStrength > 0) {
         if (GetMilitaryFormation() == MilitaryFormationTypes::CORPS_MILITARY_FORMATION) {
-            int iCorpsModifier = Context::Globals::GetParameters()->COMBAT_CORPS_STRENGTH_MODIFIER();
-            iCorpsModifier += kPlayer.GetUnits().GetModifiedArmyCorpsStrength(GetDomain() != DomainTypes::DOMAIN_SEA, true);
+            const int iCorpsModifier = Context::Globals::GetParameters()->COMBAT_CORPS_STRENGTH_MODIFIER() + kPlayer.GetUnits().GetModifiedArmyCorpsStrength(GetDomain() != DomainTypes::DOMAIN_SEA, true);
             iRangedStrength += iCorpsModifier;
         } else if (GetMilitaryFormation() == MilitaryFormationTypes::ARMY_MILITARY_FORMATION) {
-            int iArmyModifier = Context::Globals::GetParameters()->COMBAT_ARMY_STRENGTH_MODIFIER();
-            iArmyModifier += kPlayer.GetUnits().GetModifiedArmyCorpsStrength(GetDomain() != DomainTypes::DOMAIN_SEA, false);
+            const int iArmyModifier = Context::Globals::GetParameters()->COMBAT_ARMY_STRENGTH_MODIFIER() + kPlayer.GetUnits().GetModifiedArmyCorpsStrength(GetDomain() != DomainTypes::DOMAIN_SEA, false);
             iRangedStrength += iArmyModifier;
         }
     }
@@ -1877,9 +1874,9 @@ int Instance::GetAntiAirCombat() const {
         if (iModifier > 0) {
             iAntiAirStrength += iModifier;
         }
-    }
-    if (iAntiAirStrength > 0) {
-        iAntiAirStrength += GetEraStrengthModifier();
+        if (iAntiAirStrength > 0) {
+            iAntiAirStrength += GetEraStrengthModifier();
+        }
     }
     return iAntiAirStrength;
 }

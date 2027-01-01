@@ -4532,8 +4532,9 @@ bool Manager::TestPriorityTargetAttackInto(const Unit::Instance* pkAttacker, con
     if (pkAttacker->GetAttacksRemaining() <= 0) return false;
     auto* district = GetEnemyDistrict(kLocation, pkAttacker->GetOwner());
     if (district && district->IsDefensible()) return false;
-    auto* defender = GetBestDefender(kLocation, PlayerTypes::NO_PLAYER, pkAttacker->GetOwner(), pkAttacker, ((!Rules::Combat::Get().CanAttackDomain(pkAttacker, DomainTypes::DOMAIN_AIR, 0) << 4) |
-                         MUST_BE_AT_WAR | CAN_BE_NON_COMBAT | BYPASS_COMBAT_UNIT));
+    uint uiFlags = MUST_BE_AT_WAR | CAN_BE_NON_COMBAT | BYPASS_COMBAT_UNIT;
+    if (!Rules::Combat::Get().CanAttackDomain(pkAttacker, DomainTypes::DOMAIN_AIR, 0)) uiFlags |= 0x10;
+    auto* defender = GetBestDefender(kLocation, PlayerTypes::NO_PLAYER, pkAttacker->GetOwner(), pkAttacker, uiFlags);
     if (!defender || defender->IsCombat()) return false;
     return Rules::Combat::Get().CanAttackTarget(pkAttacker, defender, GetCombatType(pkAttacker, defender));
 }

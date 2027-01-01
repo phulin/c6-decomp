@@ -1203,7 +1203,7 @@ int Stats::GetNumDifferentTerrainTypesForCities() const {
         }
     }
     for (int i = 0; i < iTerrainClassCount; ++i) {
-        if (aTerrainClasses[static_cast<size_t>(i)]) ++iReturnValue;
+        if (aTerrainClasses[static_cast<size_t>(i)] == true) ++iReturnValue;
     }
     return iReturnValue;
 }

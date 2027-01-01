@@ -108,7 +108,7 @@ int32 IPlayerVisibility::lIsVisible(lua_State* L) {
         int iPlotIndex;
         int iNextParamIndex;
         if (Utility::GetPlotIndex(L, &iPlotIndex, 2, 0, &iNextParamIndex)) {
-            lua_pushboolean(L, pkInstance->IsValid(iPlotIndex) && pkInstance->IsVisible(iPlotIndex));
+            lua_pushboolean(L, pkInstance->IsValid(iPlotIndex) ? pkInstance->IsVisible(iPlotIndex) : false);
             return 1;
         }
     }

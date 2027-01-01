@@ -1,11 +1,11 @@
 struct lua_State;
-__declspec(dllexport) int lua_equal(lua_State*, int, int);
+__declspec(dllexport) inline int lua_equal(lua_State*, int, int);
+__declspec(dllexport) inline int hksi_lua_equal(lua_State*, int, int);
 __declspec(dllexport) inline void hksi_lua_insert(lua_State*, int);
 
 #include "CivTech/SDKSources/HavokScript/source/lua.h"
 
 // XP2 supplies these stack operations. HavokScript handles the underlying objects.
-int hks_obj_equal(lua_State*, const HksObject*, const HksObject*);
 int hks_obj_lessthan(lua_State*, const HksObject*, const HksObject*);
 int hks_obj_rawequal(lua_State*, const HksObject*, const HksObject*);
 void hks_obj_getfenv(lua_State*, const HksObject*, HksObject*);
@@ -17,34 +17,6 @@ void hks_obj_rawset_array(lua_State*, const HksObject*, int, const HksObject*);
 std::size_t hks_obj_rawlength(lua_State*, const HksObject*);
 void hks_obj_gc_write_barrier(lua_State*, hks::ChunkHeader*, const HksObject*);
 int hksi_lua_error(lua_State*);
-
-// Clear the result for all invalid indices, including zero. Comparison
-// evaluates both lookups before deciding whether to call the host.
-static __forceinline HksObject* CheckedSlot(lua_State* L, int index, int& missing) {
-    if (index > LUA_REGISTRYINDEX) {
-        if (index > 0) {
-            HksObject* slot = L->m_apistack.base + index - 1;
-            if (slot < L->m_apistack.top) {
-                missing = 0;
-                return slot;
-            }
-            missing = 1;
-            return nullptr;
-        } else if (index < 0) {
-            HksObject* slot = L->m_apistack.top + index;
-            if (slot >= L->m_apistack.base) {
-                missing = 0;
-                return slot;
-            }
-            missing = 1;
-            return nullptr;
-        }
-        missing = 1;
-        return nullptr;
-    }
-    missing = 0;
-    return GetPseudoObject(L, index);
-}
 
 static __forceinline bool LookupSlot(lua_State* L, int index, HksObject*& obj) {
     int missing;
@@ -78,19 +50,6 @@ const void* hks_obj_topointer(const HksObject* obj) {
     default:
         return nullptr;
     }
-}
-
-template<int (*compare)(lua_State*, const HksObject*, const HksObject*)>
-static __forceinline int CompareObjects(lua_State* L, int left, int right) {
-    int missingLeft, missingRight;
-    auto* a = CheckedSlot(L, left, missingLeft);
-    auto* b = CheckedSlot(L, right, missingRight);
-    if (missingLeft || missingRight) return 0;
-    return compare(L, a, b);
-}
-
-__declspec(dllexport) int hksi_lua_equal(lua_State* L, int left, int right) {
-    return CompareObjects<hks_obj_equal>(L, left, right);
 }
 
 __declspec(dllexport) int hksi_lua_lessthan(lua_State* L, int left, int right) {
@@ -235,7 +194,6 @@ __declspec(dllexport) int hksi_lua_pushthread(lua_State* L) {
 }
 
 __declspec(dllexport) int hks_isstruct(lua_State* L, int i) { return hksi_hks_isstruct(L, i); }
-__declspec(dllexport) int lua_equal(lua_State* L, int a, int b) { return hksi_lua_equal(L, a, b); }
 __declspec(dllexport) void lua_getfenv(lua_State* L, int i) { hksi_lua_getfenv(L, i); }
 __declspec(dllexport) int lua_getmetatable(lua_State* L, int i) { return hksi_lua_getmetatable(L, i); }
 __declspec(dllexport) void lua_gettable(lua_State* L, int i) { hksi_lua_gettable(L, i); }

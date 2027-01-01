@@ -468,7 +468,7 @@ inline uint RegionSplitter::MarkContinentListTiles(
                 m_pMap->GetPlotUnchecked(i2Curr.i, i2Curr.j);
             const GameCore::ContinentTypes eCurrType = pPlot->GetContinentType();
             for (uint8 i = 0;
-                 i < (aContinentIndices.size() <= 253 ? aContinentIndices.size() : 253);
+                 i < (aContinentIndices.size() > 253 ? 253 : aContinentIndices.size());
                  ++i) {
                 if (eCurrType != aContinentIndices[i]) continue;
                 kPlotData.mMark = i;

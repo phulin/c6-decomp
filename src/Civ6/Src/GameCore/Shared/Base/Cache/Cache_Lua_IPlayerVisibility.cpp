@@ -80,12 +80,19 @@ int32 IPlayerVisibility::lIsRevealed(lua_State* L) {
 }
 
 int32 IPlayerVisibility::lIsVisible(lua_State* L) {
-    const auto visibility = GetVisibilityInstance(GetInstance(L, 1, true)->m_id);
-    if (!visibility) return 0;
-    PlotCoord plot;
-    if (!Utility::GetPlotLocation(L, &plot, 2, 0, nullptr)) return 0;
-    lua_pushboolean(L, plot.IsValid() && visibility->IsVisible(plot));
-    return 1;
+    const auto* pkInstance = GetVisibilityInstance(GetInstance(L, 1, true)->m_id);
+    if (pkInstance) {
+        PlotCoord kLocation;
+        if (Utility::GetPlotLocation(L, &kLocation, 2, 0, nullptr)) {
+#ifdef _MSC_VER
+            lua_pushboolean(L, (kLocation.IsValid() && pkInstance->IsValid(kLocation)) ? pkInstance->IsVisible(kLocation) : false);
+#else
+            lua_pushboolean(L, (kLocation.IsValid()) ? pkInstance->IsVisible(kLocation) : false);
+#endif
+            return 1;
+        }
+    }
+    return 0;
 }
 
 int32 IPlayerVisibility::lIsUnitVisible(lua_State* L) {

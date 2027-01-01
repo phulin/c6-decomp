@@ -1154,7 +1154,7 @@ void Initializer::InitializePlayerRandomAgendas(
                     assignedAgendas[static_cast<int>(agenda->GetCollectionIndex())] >= randomAgenda->GetGameLimit())
                     addAgenda = false;
                 if (randomAgenda->GetGameLimit() < 0 &&
-                    assignedAgendas[static_cast<int>(agenda->GetCollectionIndex())] > 1)
+                    assignedAgendas[static_cast<int>(agenda->GetCollectionIndex())] >= 2)
                     addAgenda = false;
 
                 const auto startEra = GameCore::Types::GetIndex(
@@ -1208,7 +1208,7 @@ void Initializer::InitializePlayerRandomAgendas(
                 }
             }
 
-            if (totalBias > 99) {
+            if (totalBias >= 100) {
                 GameCore::Utilities::WeightedVector<int, 1> favoredAgendas;
                 favoredAgendas.reserve(GameCore::Definitions::GetRandomAgendaDefinitions().GetCount());
                 for (const GameCore::Definition::AgendaPreferredLeader* const& preferredAgenda :

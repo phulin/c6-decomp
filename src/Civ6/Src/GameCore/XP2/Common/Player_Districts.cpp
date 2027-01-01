@@ -550,7 +550,10 @@ GameCore::District::Instance * Districts::Create(GameCore::PlotCoord kLocation, 
 
 // Linux XP2 RVA 0x2ae20b0
 bool Districts::GetFreeBuildingWhenSpecialtyDistrictConstructedExcept(GameCore::DistrictTypes eDistrict) {
-    return eDistrict != DistrictTypes::NO_DISTRICT && m_aFreeBuildingWhenSpecialtyDistrictConstructedExcept.get()[static_cast<size_t>(eDistrict)] > 0;
+    if (eDistrict != DistrictTypes::NO_DISTRICT) {
+        return m_aFreeBuildingWhenSpecialtyDistrictConstructedExcept.get()[static_cast<size_t>(eDistrict)] > 0;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x2ae20e0
@@ -1033,13 +1036,13 @@ void Districts::OnDistrictConstructed(GameCore::District::Instance* pkDistrict,
     if (!pkDistrict->GetDefinition()) return;
     if (pkDistrict->GetOwner() != GetPlayer().GetID()) return;
     if (pkDistrict->GetDefinition()->IsInternalOnly()) return;
-    if (!originalConstruction) return;
+    if (originalConstruction != true) return;
 
     CreateDistrictAndBuildingsCreateUnitWithAbilityByClass(pkDistrict->GetType(), pkDistrict->EditCity());
     if (GetPlayer().GetStats().GetNumDistrictsOfType(pkDistrict->GetType(), false, true, true) > 1) return;
 
     if (pkDistrict->IsSpecialty()) {
-        if (!GetFreeBuildingWhenSpecialtyDistrictConstructedExcept(pkDistrict->GetType()) &&
+        if (GetFreeBuildingWhenSpecialtyDistrictConstructedExcept(pkDistrict->GetType()) == false &&
             GetFreeBuildingWhenSpecialtyDistrictConstructed()) {
             GameCore::BuildingTypes eBuilding = static_cast<GameCore::BuildingTypes>(-1);
             int iCheapest = 0x7fffffff;

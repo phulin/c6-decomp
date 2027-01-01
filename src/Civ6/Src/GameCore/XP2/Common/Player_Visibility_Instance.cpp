@@ -435,23 +435,26 @@ Instance::Layer * Instance::FindLayer(VisibilityGroup eGroup, uint uiLayerID) {
 
 // Linux XP2 RVA 0x2bbb800
 const Instance::Layer * Instance::FindLayer(VisibilityGroup eGroup, uint uiLayerID) const {
-    if (eGroup != EXPLICIT) {
-        if (eGroup != COMBINED) return nullptr;
-        const auto& layers = m_aCombinedLayers.get();
-        for (auto it = layers.begin(); it != layers.end(); ++it)
+    if (eGroup == COMBINED) {
+        for (auto it = m_aCombinedLayers.get().begin(); it != m_aCombinedLayers.get().end(); ++it) {
             if (it->m_id == uiLayerID) return it;
-        return nullptr;
+        }
+    } else {
+        if (eGroup == EXPLICIT) {
+            for (auto it = m_aExplicitLayers.get().begin(); it != m_aExplicitLayers.get().end(); ++it) {
+                if (it->m_id == uiLayerID) return it;
+            }
+        }
     }
-    const auto& layers = m_aExplicitLayers.get();
-    for (auto it = layers.begin(); it != layers.end(); ++it)
-        if (it->m_id == uiLayerID) return it;
     return nullptr;
 }
 
 // Linux XP2 RVA 0x2bbb7d0
 bool Instance::IsGroupLayerVisible(VisibilityGroup eGroup, uint uiPlotIndex, uint uiLayerID) const {
-    const auto* layer = FindLayer(eGroup, uiLayerID);
-    return layer && layer->GetCount(uiPlotIndex) > 0;
+    const auto* pkLayer = FindLayer(eGroup, uiLayerID);
+    if (pkLayer)
+        return pkLayer->GetCount(uiPlotIndex) > 0;
+    return false;
 }
 
 // Linux XP2 RVA 0x2bbb950
@@ -700,8 +703,11 @@ Instance::LayerArray & Instance::EditGroupLayerArray(VisibilityGroup eGroup) {
 
 // Linux XP2 RVA 0x2bbb890
 bool Instance::IsGroupLayerIndexVisible(VisibilityGroup eGroup, uint uiPlotIndex, uint uiLayerIndex) const {
-    const auto* layer = GetLayerIndex(eGroup, uiLayerIndex);
-    return layer && layer->GetCount(uiPlotIndex) > 0;
+    const auto* pkLayer = GetLayerIndex(eGroup, uiLayerIndex);
+    if (pkLayer) {
+        return pkLayer->GetCount(uiPlotIndex) > 0;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x2bbb8c0

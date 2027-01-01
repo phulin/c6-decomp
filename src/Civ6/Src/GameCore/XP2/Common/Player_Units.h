@@ -508,12 +508,10 @@ inline void Units::ChangeEnableWallAttackWholeGamePromotionClass(UnitPromotionCl
 }
 namespace GameCore::Player {
 inline void Units::ChangeExtraBuildCharges(UnitTypes eUnit, int iChange) {
-    const auto& charges = m_aiExtraBuildCharges.get();
-    const int size = static_cast<int>(charges.size());
-    const int index = static_cast<int>(eUnit);
-    if (index < 0 || index >= size) return;
-    const int next = charges[index] + iChange;
-    m_aiExtraBuildCharges.edit()[index] = next < 0 ? 0 : next;
+    if (static_cast<int>(eUnit) < static_cast<int>(m_aiExtraBuildCharges.get().size()) && static_cast<int>(eUnit) >= 0) {
+        const int iNewValue = m_aiExtraBuildCharges.get()[static_cast<int>(eUnit)] + iChange;
+        m_aiExtraBuildCharges.edit()[static_cast<int>(eUnit)] = iNewValue >= 0 ? iNewValue : 0;
+    }
 }
 }
 namespace GameCore::Player {

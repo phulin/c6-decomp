@@ -380,15 +380,10 @@ int Instance::GetUpgradeCost(GameCore::UnitTypes eCurrentUnit, GameCore::UnitTyp
 
     int iProductionCostCurrentUnit = pkPlayer->GetUnits().GetCost(eCurrentUnit);
     int iProductionCostUpgradeUnit = pkPlayer->GetUnits().GetCost(eUpgradeUnit);
-    int iNetProduction = (iProductionCostUpgradeUnit - iProductionCostCurrentUnit) *
-        GameCore::Context::Globals::GetParameters()->UPGRADE_NET_PRODUCTION_PERCENT_COST();
-    if (iNetProduction >= -99)
-        iNetProduction /= 100;
-    else
-        iNetProduction = 0;
-    const int iGoldEquivalent = iNetProduction *
-        GameCore::Context::Globals::GetParameters()->GOLD_EQUIVALENT_OTHER_YIELDS();
-    xUpgradeCost += GameCore::FixedPoint(iGoldEquivalent);
+    int iNetProduction = iProductionCostUpgradeUnit - iProductionCostCurrentUnit;
+    iNetProduction = (iNetProduction * GameCore::Context::Globals::GetParameters()->UPGRADE_NET_PRODUCTION_PERCENT_COST()) / 100;
+    iNetProduction = iNetProduction >= 0 ? iNetProduction : 0;
+    xUpgradeCost += GameCore::FixedPoint(iNetProduction * GameCore::Context::Globals::GetParameters()->GOLD_EQUIVALENT_OTHER_YIELDS());
     xUpgradeCost -= GameCore::FixedPoint(iDiscount);
 
     if (eMilitaryFormation == static_cast<GameCore::MilitaryFormationTypes>(1)) {
@@ -406,7 +401,7 @@ int Instance::GetUpgradeCost(GameCore::UnitTypes eCurrentUnit, GameCore::UnitTyp
     if (xUpgradeCost < GameCore::FixedPoint(iMin))
         xUpgradeCost = GameCore::Rules::Economic::Get().AdjustForGameSpeed(iMin);
 
-    if (pkReferenceUnit && pkReferenceUnit->IsLevied()) {
+    if (pkReferenceUnit != nullptr && pkReferenceUnit->IsLevied() == true) {
         int iLeviedUnitUpgradeDiscountPercent =
             pkPlayer->GetTreasury().GetLeviedUnitUpgradeDiscountPercent();
         xUpgradeCost -= xUpgradeCost * GameCore::FixedPoint(

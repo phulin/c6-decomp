@@ -61,8 +61,10 @@ void UnitExperience::FillCache(GameCore::UnitExperience::Reflection::Variants1 *
 
 // Linux XP2 RVA 0x2c94040
 void UnitExperience::GetPromotionList(bool * pkBuffer, uint uiBufferSize) {
-    const auto promotionListSize = GetPromotionListSize();
-    if ((promotionListSize > uiBufferSize ? uiBufferSize : promotionListSize) != 0) memcpy(pkBuffer, &m_pkExperience->m_abPromotionsEarned.front(), (promotionListSize > uiBufferSize ? uiBufferSize : promotionListSize));
+    const uint uiCopySize = std::min(UnitExperience::GetPromotionListSize(), uiBufferSize);
+    if (uiCopySize > 0) {
+        memcpy(pkBuffer, &m_pkExperience->m_abPromotionsEarned.front(), uiCopySize);
+    }
 }
 
 // Linux XP2 RVA 0x2c94030

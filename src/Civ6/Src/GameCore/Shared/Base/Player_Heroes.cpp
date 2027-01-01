@@ -373,24 +373,23 @@ void Heroes::RegisterClaimData(GameCore::HeroClassTypes eHeroClassType) {
 }
 
 bool Heroes::CanAIClaimHeroNow(GameCore::HeroClassTypes eHeroClassType) const {
-    if (!m_pkParent->IsAI()) return true;
-
-    const auto& claims = m_aeHeroClaims.get();
-    if (claims.size() == 0) return true;
-
-    const GameCore::Player::HeroClaimData& kLastClaimData = claims.back();
-    const GameCore::EraTypes eCurrentEra = GetCurrentEra();
-    if (kLastClaimData.m_eClaimEra != eCurrentEra) {
-        FixedPoint xMinTurns(
-            Context::Globals::GetParameters()->HERO_AI_CLAIM_MIN_TURN_INTERVAL_STANDARD() < 0
-                ? 0
-                : Context::Globals::GetParameters()->HERO_AI_CLAIM_MIN_TURN_INTERVAL_STANDARD());
-        xMinTurns = Rules::Economic::Get().AdjustForGameSpeed(xMinTurns);
-
-        const int iCurrentGameTurn = Context::Globals::GetGame()->GetCurrentGameTurn();
-        if (iCurrentGameTurn - kLastClaimData.m_iClaimTurn >= xMinTurns.AsInt()) return true;
+    if (!m_pkParent->IsAI()) {
+        return true;
     }
-    return false;
+    if (m_aeHeroClaims.get().size() > 0) {
+        const GameCore::Player::HeroClaimData& kLastClaimData = m_aeHeroClaims.get().back();
+        const GameCore::EraTypes eCurrentEra = GetCurrentEra();
+        if (kLastClaimData.m_eClaimEra == eCurrentEra) {
+            return false;
+        }
+        FixedPoint xMinTurns(Context::Globals::GetParameters()->HERO_AI_CLAIM_MIN_TURN_INTERVAL_STANDARD() < 0 ? 0 : Context::Globals::GetParameters()->HERO_AI_CLAIM_MIN_TURN_INTERVAL_STANDARD());
+        xMinTurns = Rules::Economic::Get().AdjustForGameSpeed(xMinTurns);
+        const int iCurrentGameTurn = Context::Globals::GetGame()->GetCurrentGameTurn();
+        if (iCurrentGameTurn - kLastClaimData.m_iClaimTurn < xMinTurns.AsInt()) {
+            return false;
+        }
+    }
+    return true;
 }
 
 void Heroes::SetHeroLastAppearanceEra(GameCore::HeroClassTypes eHeroClassType,

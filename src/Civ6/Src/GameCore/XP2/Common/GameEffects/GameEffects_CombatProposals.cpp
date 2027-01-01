@@ -337,20 +337,23 @@ GameCore::CombatVersusTypes GameEffects::ProposedCombat::GetVersusType() const {
     if (AttackingUnit != nullptr) {
         if (DefendingDistrict != nullptr) {
             return GameCore::CombatVersusTypes::COMBAT_UNIT_VS_DISTRICT;
+        } else if (DefendingUnit != nullptr) {
+            return GameCore::CombatVersusTypes::COMBAT_UNIT_VS_UNIT;
+        } else {
+            return GameCore::CombatVersusTypes::COMBAT_UNIT_VS_LOCATION;
         }
-        return DefendingUnit != nullptr
-                   ? GameCore::CombatVersusTypes::COMBAT_UNIT_VS_UNIT
-                   : GameCore::CombatVersusTypes::COMBAT_UNIT_VS_LOCATION;
+    } else {
+        if (AttackingDistrict != nullptr) {
+            if (DefendingDistrict != nullptr) {
+                return GameCore::CombatVersusTypes::COMBAT_DISTRICT_VS_DISTRICT;
+            } else if (DefendingUnit != nullptr) {
+                return GameCore::CombatVersusTypes::COMBAT_DISTRICT_VS_UNIT;
+            } else {
+                return GameCore::CombatVersusTypes::COMBAT_DISTRICT_VS_LOCATION;
+            }
+        }
     }
-    if (AttackingDistrict == nullptr) {
-        return GameCore::CombatVersusTypes::COMBAT_VS_UNKNOWN;
-    }
-    if (DefendingDistrict != nullptr) {
-        return GameCore::CombatVersusTypes::COMBAT_DISTRICT_VS_DISTRICT;
-    }
-    return DefendingUnit != nullptr
-               ? GameCore::CombatVersusTypes::COMBAT_DISTRICT_VS_UNIT
-               : GameCore::CombatVersusTypes::COMBAT_DISTRICT_VS_LOCATION;
+    return GameCore::CombatVersusTypes::COMBAT_VS_UNKNOWN;
 }
 
 const GameEffects::ModifierObjectReferenceList & GameEffects::CombatProposals::GetCollection() const { return m_Objects; }

@@ -22,6 +22,7 @@ int hks_obj_isnumber(lua_State*, const HksObject*);
 lua_Number hks_obj_tonumber(lua_State*, const HksObject*);
 const char* hks_obj_tolstring(lua_State*, HksObject*, std::size_t*);
 std::size_t hks_obj_objlen(lua_State*, const HksObject*);
+int hks_obj_equal(lua_State*, const HksObject*, const HksObject*);
 
 inline void hksi_lua_setfield(lua_State* L, int index, const char* name);
 inline void hksi_lua_pushstring(lua_State* L, const char* text);
@@ -69,6 +70,7 @@ inline int hksi_lua_isboolean(lua_State* L, int index);
 inline int hks_obj_isboolean(const HksObject*);
 inline void hksi_lua_rawgeti(lua_State* L, int index, int position);
 inline std::size_t hksi_lua_objlen(lua_State* L, int index);
+inline int hksi_lua_equal(lua_State* L, int left, int right);
 inline lua_Number hksi_lua_tonumber(lua_State* L, int index);
 inline int hksi_lua_isfunction(lua_State* L, int index);
 inline int hks_obj_isfunction(const HksObject*);
@@ -499,6 +501,47 @@ inline std::size_t hksi_lua_objlen(lua_State* L, int index) {
     return hks_obj_objlen(L, object);
 }
 
+// Clear the result for all invalid indices, including zero. Comparison
+// evaluates both lookups before deciding whether to call the host.
+__forceinline HksObject* CheckedSlot(lua_State* L, int index, int& missing) {
+    if (index > LUA_REGISTRYINDEX) {
+        if (index > 0) {
+            HksObject* slot = L->m_apistack.base + index - 1;
+            if (slot < L->m_apistack.top) {
+                missing = 0;
+                return slot;
+            }
+            missing = 1;
+            return nullptr;
+        } else if (index < 0) {
+            HksObject* slot = L->m_apistack.top + index;
+            if (slot >= L->m_apistack.base) {
+                missing = 0;
+                return slot;
+            }
+            missing = 1;
+            return nullptr;
+        }
+        missing = 1;
+        return nullptr;
+    }
+    missing = 0;
+    return GetPseudoObject(L, index);
+}
+
+template<int (*compare)(lua_State*, const HksObject*, const HksObject*)>
+__forceinline int CompareObjects(lua_State* L, int left, int right) {
+    int missingLeft, missingRight;
+    auto* a = CheckedSlot(L, left, missingLeft);
+    auto* b = CheckedSlot(L, right, missingRight);
+    if (missingLeft || missingRight) return 0;
+    return compare(L, a, b);
+}
+
+inline int hksi_lua_equal(lua_State* L, int left, int right) {
+    return CompareObjects<hks_obj_equal>(L, left, right);
+}
+
 // Linux XP2 RVA 0x27a19d0
 inline lua_Number hksi_lua_tonumber(lua_State* L, int index) {
     HksObject* object;
@@ -677,6 +720,10 @@ inline void lua_rawgeti(lua_State* L, int index, int position) {
 // Linux XP2 RVA 0x279b5b0
 inline std::size_t lua_objlen(lua_State* L, int index) {
     return hksi_lua_objlen(L, index);
+}
+
+inline int lua_equal(lua_State* L, int left, int right) {
+    return hksi_lua_equal(L, left, right);
 }
 
 // Linux XP2 RVA 0x27a19c0

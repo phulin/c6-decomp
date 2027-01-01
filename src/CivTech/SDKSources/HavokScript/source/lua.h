@@ -65,7 +65,7 @@ HKS_FORCEINLINE void lua_pushlstring_forceinlined(lua_State* L, const char* text
 #define lua_pushliteral(L, text) lua_pushlstring_forceinlined(L, "" text, sizeof(text) - 1)
 int luaL_ref(lua_State* L, int table);
 void luaL_unref(lua_State* L, int table, int reference);
-int lua_equal(lua_State* L, int left, int right);
+inline int lua_equal(lua_State* L, int left, int right);
 int lua_pcall(lua_State* L, int arguments, int results, int handler);
 int lua_cpcall(lua_State* L, lua_CFunction function, void* data);
 

@@ -241,8 +241,7 @@ inline bool Instance::IsRevealed(const GameCore::PlotCoord & kCoord) const {
 
 // Linux XP2 RVA 0x2c918d0
 inline bool Instance::IsValid(int iX, int iY) const {
-    if (m_uiGridWidth > iX) return m_uiGridHeight > iY;
-    return false;
+    return static_cast<uint>(iX) < m_uiGridWidth && static_cast<uint>(iY) < m_uiGridHeight;
 }
 
 // Linux XP2 RVA 0x2c91900

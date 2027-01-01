@@ -20,15 +20,17 @@ void CombatResultsAttackingUnitHasTag::GetTypeInfo(GameEffects::TypeInfo &) {}
 
 // Linux XP2 RVA 0x2377ed0
 bool CombatResultsAttackingUnitHasTag::OnInitialize(const GameEffects::RequirementParameters & parameters) {
-    const GameEffects::ArgumentProcessor arguments(parameters);
-    const auto tag = arguments.GetStringValue("Tag", "");
+    GameEffects::ArgumentProcessor args(parameters);
+    const auto & pTagString = args.GetStringValue("Tag", "");
     GameEffects::RequirementState state = GameEffects::RequirementState::NeverMet;
-    if (const auto * combatResults = GetSubject()->QueryInterface<GameEffects::ICombatResultsInterface>()) {
-        if (const auto * attackingUnit = combatResults->GetCombatResults()->GetUnit(GameCore::Combat::MEMBER_ATTACKER)) {
-            const auto unitTypeHash = GameCore::Types::GetHash(attackingUnit->GetType());
+    auto * combatInterface = GetSubject()->QueryInterface<GameEffects::ICombatResultsInterface>();
+    if (combatInterface) {
+        const auto * combat = combatInterface->GetCombatResults();
+        const auto * pAttack = combat->GetUnit(GameCore::Combat::MEMBER_ATTACKER);
+        if (pAttack) {
+            const auto unitType = GameCore::Types::GetHash(pAttack->GetType());
             const auto * tags = GameCore::Context::Globals::GetTags();
-            if (tags->HasTag(unitTypeHash, tag.c_str()))
- state = GameEffects::RequirementState::AlwaysMet;
+            if (tags->HasTag(unitType, pTagString.c_str())) state = GameEffects::RequirementState::AlwaysMet;
         }
     }
     SetState(state);

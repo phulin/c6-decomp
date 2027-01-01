@@ -973,11 +973,12 @@ void GameCore::Barbarian::ClansManager::InitializePostLoad() {
 
 // Linux XP2 RVA 0x2638ba0
 void GameCore::Barbarian::ClansManager::RefreshAllTribeConversionValidity() {
-    const int iCandidatesRemaining = CountConversionCandidatesAvailable();
+    const bool bCandidatesRemaining = CountConversionCandidatesAvailable() > 0;
     for (auto& kTribe : m_pBarbarianManager->EditTribes()) {
-        bool bThisTribeCanConvert = false;
-        if (iCandidatesRemaining > 0)
+        bool bThisTribeCanConvert = bCandidatesRemaining;
+        if (bCandidatesRemaining) {
             bThisTribeCanConvert = CanTribeConvertToMinorCivNow(&kTribe);
+        }
         kTribe.SetConversionEnabled(bThisTribeCanConvert);
     }
 }

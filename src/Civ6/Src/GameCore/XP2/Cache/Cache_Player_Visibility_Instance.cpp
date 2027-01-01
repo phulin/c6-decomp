@@ -195,13 +195,24 @@ namespace GameCore::Cache::Map::Player::Visibility {
 
 // Linux XP2 RVA 0x27f4f60
 bool Instance::IsVisible(const GameCore::Cache::Unit::Instance* unit) const {
-    if (!unit || !unit->GetLocation().IsValid() || !IsVisible(unit->GetLocation())) return false;
-    const auto& manager = Manager::GetInstance();
-    if (unit->GetOwner() != m_eOwner && unit->HasHiddenVisibility()) {
-        const uint layer = manager.GetHiddenVisibilityLayerIndex(HiddenVisibilityTypes::HIDDEN_VISIBILITY_1);
-        if (!IsLayerIndexVisible(unit->GetLocation(), layer)) return false;
+    if (unit != nullptr) {
+        if (unit->GetLocation().IsValid()) {
+            if (IsVisible(unit->GetLocation())) {
+                const auto& kManager = Manager::GetInstance();
+                if (unit->GetOwner() == m_eOwner || (!unit->HasHiddenVisibility() ||
+                    IsLayerIndexVisible(unit->GetLocation(), kManager.GetHiddenVisibilityLayerIndex(HiddenVisibilityTypes::HIDDEN_VISIBILITY_1)))) {
+                    if (unit->GetDefinition()->IsTeamVisibility()) {
+                        if (unit->GetOwner() == m_eOwner) {
+                            return true;
+                        }
+                    } else {
+                        return true;
+                    }
+                }
+            }
+        }
     }
-    return !unit->GetDefinition()->IsTeamVisibility() || unit->GetOwner() == m_eOwner;
+    return false;
 }
 
 } // namespace GameCore::Cache::Map::Player::Visibility
@@ -209,7 +220,10 @@ bool Instance::IsVisible(const GameCore::Cache::Unit::Instance* unit) const {
 namespace GameCore::Cache::Map::Player::Visibility {
 
 bool Instance::IsLayerIndexVisible(uint index, uint layer) const {
-    return layer < m_aLayers.size() && m_aLayers[layer].GetCount(index) > 0;
+    if (layer < m_aLayers.size()) {
+        return m_aLayers[layer].GetCount(index) > 0;
+    }
+    return false;
 }
 
 bool Instance::IsLayerIndexVisible(const PlotCoord& coord, uint layer) const {

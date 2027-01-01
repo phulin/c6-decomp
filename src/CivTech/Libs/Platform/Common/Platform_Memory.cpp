@@ -241,15 +241,14 @@ template void StaticTempAllocator<5, 0>::StaticFree(void*);
 } // namespace Platform
 
 void* Platform::MallocAligned(std::size_t bytes, std::size_t alignment, const char*, int, int, int) {
+#ifdef _WIN32
+    return _aligned_malloc((bytes + 15) & ~static_cast<std::size_t>(15), alignment > 16 ? alignment : 16);
+#else
     void* data;
     alignment = std::max(alignment, sizeof(void*));
-#ifdef _WIN32
-    data = _aligned_malloc(bytes, alignment);
-    if (!data) throw std::bad_alloc();
-#else
     if (posix_memalign(&data, alignment, bytes) != 0) throw std::bad_alloc();
-#endif
     return data;
+#endif
 }
 
 void Platform::FreeAligned(void* data) noexcept {

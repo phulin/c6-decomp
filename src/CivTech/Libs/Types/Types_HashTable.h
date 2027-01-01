@@ -4,6 +4,7 @@
 #include <memory>
 
 #include "CivTech/Libs/Platform/Windows/Platform_BaseTypes.h"
+#include "CivTech/Libs/Platform/Windows/Platform_Math.h"
 
 namespace Types::HashTable_Internal {
 
@@ -433,11 +434,11 @@ inline uint32 ProbeLength(uint32 index, uint32 slot, uint32 nCapacity) {
 inline uint32 CalculateNecessaryCapacity(uint32 nElements, float fLoadFactor) {
     if (!nElements) return 0;
     const float fElements = static_cast<float>(nElements);
-    uint32 nCapacity = static_cast<uint32>(floorf(1.0f / fLoadFactor * fElements)) - 2;
-    do ++nCapacity;
-    while (fElements / nCapacity > fLoadFactor);
-    const uint32 nMinimum = nElements + 1;
-    return std::max(nMinimum > nCapacity ? nMinimum : nCapacity, 4u);
+    uint32 nCapacity = static_cast<uint32>(floorf(1.0f / fLoadFactor * fElements)) - 1;
+    while (fElements / nCapacity > fLoadFactor) ++nCapacity;
+
+    nCapacity = nElements + 1 > nCapacity ? nElements + 1 : nCapacity;
+    return nCapacity > 4 ? nCapacity : 4;
 }
 
 // Linux XP2 RVA 0x28e92d0
