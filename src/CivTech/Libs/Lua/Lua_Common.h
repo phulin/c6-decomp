@@ -269,7 +269,9 @@ bool CallWithErrorHandling(lua_State* L, unsigned int arguments, unsigned int re
 
 // Makes room for values the caller is about to push.
 __forceinline void CheckStack(lua_State* L, int count) {
-    if (L->m_apistack.top + count > L->m_apistack.alloc_top) L->m_callStack.growApiStack(L, count);
+    if (count > 0 && L->m_apistack.top + count > L->m_apistack.alloc_top) {
+        L->m_callStack.growApiStack(L, count);
+    }
 }
 
 } // namespace Lua

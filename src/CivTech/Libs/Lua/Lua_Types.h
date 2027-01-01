@@ -412,8 +412,14 @@ void Table::SetField(int index, T value) {
         if (L->m_apistack.top + 1 > L->m_apistack.alloc_top)
             L->m_callStack.growApiStack(L, 1);
         Details::PushConverted(L, converted, std::is_enum<Analog>());
+#ifdef _MSC_VER
+        // The Windows build drops the value and the table in one step.
+        hks_obj_rawseti(L, L->m_apistack.top - 2, index, L->m_apistack.top - 1);
+        lua_pop(L, 2);
+#else
         lua_rawseti(L, -2, index);
         lua_pop(L, 1);
+#endif
     }
     Details::UnlockAccess();
 }

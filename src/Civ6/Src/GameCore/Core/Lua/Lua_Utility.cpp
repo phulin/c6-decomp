@@ -348,6 +348,8 @@
 
 #include "CivTech/Libs/Platform/Common/Platform_JobManager.h"
 
+#include "Civ6/Src/GameCore/Core/Lua/Lua_TableUtility.h"
+
 namespace Platform {
 
  int _stricmp(const char*, const char*);
@@ -676,16 +678,42 @@ GameCore::PlayerTypes GetPlayerID(lua_State * L, int iParamIndex) {
 }
 
 // Linux XP2 RVA 0x2ce82f0
-int GetNumberOrHash(lua_State* L, int index) {
-    if (lua_gettop(L) < index) return -1;
-    if (!lua_isnumber(L, index)) {
-        if (lua_isstring(L, index)) {
-            const char* name = lua_tostring(L, index);
-            return *name ? static_cast<int>(GameCore::Utilities::MakeHash(name)) : -1;
+int GetNumberOrHash(lua_State* L, int iParamIndex) {
+    uint hKey = -1;
+    const int t = lua_gettop(L);
+    if (t >= iParamIndex) {
+        if (lua_isnumber(L, iParamIndex)) {
+            hKey = lua_tointeger(L, iParamIndex);
+        } else {
+            if (lua_isstring(L, iParamIndex)) {
+                const char* pszString = lua_tostring(L, iParamIndex);
+                if (*pszString) {
+                    hKey = Utilities::MakeHash(pszString);
+                } else {
+                    return -1;
+                }
+            } else {
+                return -1;
+            }
         }
-        return -1;
     }
-    return lua_tointeger(L, index);
+    return hKey;
+}
+
+// Linux XP2 RVA 0x2ce8360
+int GetNumberOrHash(::Lua::Table::Field& kField) {
+    uint hKey = -1;
+    if (kField.GetType() == ::Lua::Type(3)) {
+        hKey = kField;
+    } else {
+        if (kField.GetType() == ::Lua::Type(4)) {
+            const char* pszString = kField;
+            if (*pszString) {
+                hKey = Utilities::MakeHash(pszString);
+            }
+        }
+    }
+    return hKey;
 }
 
 // Linux XP2 RVA 0x2ce83b0

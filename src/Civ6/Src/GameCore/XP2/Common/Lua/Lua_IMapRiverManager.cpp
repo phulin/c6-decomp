@@ -135,21 +135,21 @@ void IMapRiverManager::RegisterMembers(lua_State * L) {
     RegisterMethod(L, lGetRiverByID, "GetRiverByID");
 }
 
-static const Map::River::IRiverDataModel & GetRiverModel(lua_State * L) {
+static const Map::River::IRiverDataModel & GetSharedData(lua_State * L) {
     if (Scripting::Manager::GetInstance().IsGameCoreState(L)) return Map::River::Manager::Get().GetRiverModel();
     return Cache::Map::River::Manager::Get().GetRiverModel();
 }
 
 // Linux XP2 RVA 0x2ccb040
 int32 IMapRiverManager::lGetNumRivers(lua_State * L) {
-    lua_pushinteger(L, GetRiverModel(L).GetNumRivers());
+    lua_pushinteger(L, GetSharedData(L).GetNumRivers());
     return 1;
 }
 
 // Linux XP2 RVA 0x2ccb070
 int32 IMapRiverManager::lGetRiverTypeAtIndex(lua_State * L) {
     const auto value = lua_tointeger(L, 1);
-    auto& riverModel = GetRiverModel(L);
+    auto& riverModel = GetSharedData(L);
     lua_pushinteger(L, static_cast<int>(riverModel.GetRiverTypeAtIndex(value)));
     return 1;
 }
@@ -157,7 +157,7 @@ int32 IMapRiverManager::lGetRiverTypeAtIndex(lua_State * L) {
 // Linux XP2 RVA 0x2ccb0b0
 int32 IMapRiverManager::lGetRiverIDAtIndex(lua_State * L) {
     const auto value = lua_tointeger(L, 1);
-    auto& riverModel = GetRiverModel(L);
+    auto& riverModel = GetSharedData(L);
     lua_pushinteger(L, static_cast<int>(riverModel.GetRiverIDAtIndex(value)));
     return 1;
 }
@@ -165,7 +165,7 @@ int32 IMapRiverManager::lGetRiverIDAtIndex(lua_State * L) {
 // Linux XP2 RVA 0x2ccb0f0
 int32 IMapRiverManager::lGetRiverIndexByID(lua_State * L) {
     const auto value = lua_tointeger(L, 1);
-    auto& riverModel = GetRiverModel(L);
+    auto& riverModel = GetSharedData(L);
     lua_pushinteger(L, riverModel.GetRiverIndexByID(static_cast<GameCore::Map::River::RiverID>(value)));
     return 1;
 }
@@ -174,7 +174,7 @@ int32 IMapRiverManager::lGetRiverIndexByID(lua_State * L) {
 int32 IMapRiverManager::lGetRiverName(lua_State * L) {
     int intValue;
     if (GameCore::Lua::Utility::GetPlotIndex(L, &intValue, 1, 0, nullptr)) {
-        auto& riverModel = GetRiverModel(L);
+        auto& riverModel = GetSharedData(L);
         auto riverNameString = riverModel.GetRiverNameString(intValue);
         if (riverNameString.IsEmpty()) return 0;
         lua_pushstring(L, riverNameString.toUTF8());
@@ -186,7 +186,7 @@ int32 IMapRiverManager::lGetRiverName(lua_State * L) {
 // Linux XP2 RVA 0x2ccb440
 int32 IMapRiverManager::lGetRiverNameByType(lua_State * L) {
     const auto value = lua_tointeger(L, 1);
-    auto& riverModel = GetRiverModel(L);
+    auto& riverModel = GetSharedData(L);
     auto riverName = riverModel.GetRiverName(static_cast<GameCore::NamedRiverTypes>(value));
     if (!riverName.IsEmpty()) {
         lua_pushstring(L, riverName.toUTF8());
@@ -198,7 +198,7 @@ int32 IMapRiverManager::lGetRiverNameByType(lua_State * L) {
 // Linux XP2 RVA 0x2ccb4d0
 int32 IMapRiverManager::lGetFloodplainLocation(lua_State * L) {
     const auto value = lua_tointeger(L, 1);
-    auto& riverModel = GetRiverModel(L);
+    auto& riverModel = GetSharedData(L);
     auto floodplainLocation = riverModel.GetFloodplainLocation(static_cast<GameCore::NamedRiverTypes>(value));
     if (floodplainLocation.IsValid()) {
         lua_pushinteger(L, floodplainLocation.x);
@@ -210,13 +210,13 @@ int32 IMapRiverManager::lGetFloodplainLocation(lua_State * L) {
 
 // Linux XP2 RVA 0x2ccb620
 int32 IMapRiverManager::lGetNumFloodableRivers(lua_State * L) {
-    lua_pushinteger(L, GetRiverModel(L).GetNumFloodableRivers());
+    lua_pushinteger(L, GetSharedData(L).GetNumFloodableRivers());
     return 1;
 }
 
 // Linux XP2 RVA 0x2ccb650
 int32 IMapRiverManager::lGetNumFloods(lua_State * L) {
-    lua_pushinteger(L, GetRiverModel(L).GetNumFloods());
+    lua_pushinteger(L, GetSharedData(L).GetNumFloods());
     return 1;
 }
 
@@ -224,7 +224,7 @@ int32 IMapRiverManager::lGetNumFloods(lua_State * L) {
 int32 IMapRiverManager::lGetRiverForFloodplain(lua_State * L) {
     int intValue;
     if (GameCore::Lua::Utility::GetPlotIndex(L, &intValue, 1, 0, nullptr)) {
-        auto& riverModel = GetRiverModel(L);
+        auto& riverModel = GetSharedData(L);
         lua_pushinteger(L, static_cast<int>(riverModel.GetRiverForFloodplain(intValue)));
         return 1;
     }
@@ -236,116 +236,188 @@ int32 IMapRiverManager::lCanBeFlooded(lua_State * L) {
     int intValue;
     bool result = false;
     if (GameCore::Lua::Utility::GetPlotIndex(L, &intValue, 1, 0, nullptr)) {
-        result = GetRiverModel(L).CanBeFlooded(intValue);
+        result = GetSharedData(L).CanBeFlooded(intValue);
     }
     lua_pushboolean(L, result);
     return 1;
 }
 
-static ::Lua::Table RiverPlots(lua_State* L, Map::River::PlotIndexVectorPtr plots) {
-    auto table = ::Lua::Table::Create(L, plots->size(), 0);
-    int index = 1;
-    for (int plot : *plots) table.SetField<int>(index++, plot);
-    return table;
-}
-
-static ::Lua::Table RiverEdges(lua_State* L, Map::River::PlotIndexPairVectorPtr edges) {
-    auto table = ::Lua::Table::Create(L, edges->size(), 0);
-    int index = 1;
-    for (const auto& edge : *edges) {
-        auto pair = ::Lua::Table::Create(L, 2, 0);
-        pair.SetField<int>(1, edge.x);
-        pair.SetField<int>(2, edge.y);
-        table.SetField<::Lua::Table>(index++, pair);
-    }
-    return table;
-}
-
 // Linux XP2 RVA 0x2ccb740
 int32 IMapRiverManager::lEnumerateRivers(lua_State* L) {
-    const auto& model = GetRiverModel(L);
-    ::Lua::Table table;
-    int next = 1;
-    auto append = [&](NamedRiverTypes type) {
-        if (static_cast<int>(type) == -1) return;
-        auto edges = model.GetRiverEdges(type);
-        auto name = model.GetRiverName(type);
-        if (!edges || edges->empty()) return;
-        auto pairs = RiverEdges(L, edges);
-        auto river = ::Lua::Table::Create(L, 0, 4);
-        river["Name"] = name.toUTF8();
-        river["TypeID"] = static_cast<int>(type);
-        river["Edges"] = pairs;
-        table.SetField<::Lua::Table>(next++, river);
+    const Map::River::IRiverDataModel& kRiverData = GetSharedData(L);
+
+    ::Lua::Table kResult;
+    int iLuaTableIndex = 1;
+    auto PushRiver = [&](const NamedRiverTypes eRiver) {
+        if (eRiver != NamedRiverTypes(-1)) {
+            const Map::River::PlotIndexPairVectorPtr pEdgeList = kRiverData.GetRiverEdges(eRiver);
+            Localization::String szRiverName = kRiverData.GetRiverName(eRiver);
+
+            if (pEdgeList != nullptr && pEdgeList->size() > 0) {
+                const uint nEdges = pEdgeList->size();
+                ::Lua::Table kEdgeTable = ::Lua::Table::Create(L, nEdges, 0);
+
+                int iLuaEdgeIndex = 1;
+                for (PlotCoord kEdge : *pEdgeList) {
+                    ::Lua::Table kEdgeEntry = ::Lua::Table::Create(L, 2, 0);
+                    kEdgeEntry.SetField(1, kEdge.x);
+                    kEdgeEntry.SetField(2, kEdge.y);
+                    kEdgeTable.SetField(iLuaEdgeIndex++, kEdgeEntry);
+                }
+
+                ::Lua::Table kRiverEntry = ::Lua::Table::Create(L, 0, 4);
+                kRiverEntry["Name"] = szRiverName.toUTF8();
+                kRiverEntry["TypeID"] = static_cast<int>(eRiver);
+                kRiverEntry["Edges"] = kEdgeTable;
+                kResult.SetField(iLuaTableIndex++, kRiverEntry);
+            }
+        }
     };
-    int plot;
-    if (Utility::GetPlotIndex(L, &plot, 1, 0, nullptr)) {
-        auto types = model.GetRiverTypes(plot);
-        if (types.empty()) {
+
+    int iPlotIndex = -1;
+    if (Utility::GetPlotIndex(L, &iPlotIndex, 1, 0, nullptr)) {
+        eastl::vector<NamedRiverTypes, eastl::allocator> aRivers = kRiverData.GetRiverTypes(iPlotIndex);
+        if (aRivers.size() == 0) {
             lua_pushnil(L);
             return 1;
         }
-        table = ::Lua::Table::Create(L, types.size(), 0);
-        for (auto type : types) append(type);
+
+        const uint nRivers = aRivers.size();
+        kResult = ::Lua::Table::Create(L, nRivers, 0);
+        for (uint i = 0; i < nRivers; ++i) {
+            const NamedRiverTypes eRiver = aRivers[i];
+            PushRiver(eRiver);
+        }
     } else {
-        const uint count = model.GetNumRivers();
-        table = ::Lua::Table::Create(L, count, 0);
-        for (uint i = 0; i < count; ++i) append(model.GetRiverTypeAtIndex(i));
+        const uint nRivers = kRiverData.GetNumRivers();
+        kResult = ::Lua::Table::Create(L, nRivers, 0);
+        for (uint i = 0; i < nRivers; ++i) {
+            const NamedRiverTypes eRiver = kRiverData.GetRiverTypeAtIndex(i);
+            PushRiver(eRiver);
+        }
     }
-    table.Push();
+
+    kResult.Push();
     return 1;
 }
 
-static int PushRiverInfo(lua_State* L, uint index) {
-    const auto& model = GetRiverModel(L);
-    const auto count = model.GetNumRivers();
-    const bool edges = Utility::AnyStringParamEquals(L, 2, "edges", false);
-    const bool plots = Utility::AnyStringParamEquals(L, 2, "plots", false);
-    const bool floodplain = Utility::AnyStringParamEquals(L, 2, "floodplain", false);
-    if (index >= count) return 0;
-    auto river = ::Lua::Table::Create(L, 0, 3);
-    const auto type = model.GetRiverTypeAtIndex(index);
-    auto name = model.GetRiverName(type);
-    river["ID"] = static_cast<int>(model.GetRiverIDAtIndex(index));
-    river["Name"] = name.toUTF8();
-    river["TypeID"] = static_cast<int>(type);
-    const auto pairs = model.GetRiverEdgesAtIndex(index);
-    if (edges && pairs) river["Edges"] = RiverEdges(L, pairs);
-    const auto path = model.GetRiverPlotsAtIndex(index);
-    if (plots && path) river["Plots"] = RiverPlots(L, path);
-    const auto flood = model.GetFloodplainPlotsAtIndex(index);
-    if (floodplain && flood) river["Floodplain"] = RiverPlots(L, flood);
-    river.Push();
-    return 1;
+// Linux XP2 RVA 0x2ccbd40
+static int PushRiverInfo(lua_State* L, uint nWantRiver) {
+    const Map::River::IRiverDataModel& kRiverData = GetSharedData(L);
+
+    const uint nRivers = kRiverData.GetNumRivers();
+    bool bReturnEdges = Utility::AnyStringParamEquals(L, 2, "edges", false);
+    bool bReturnPlots = Utility::AnyStringParamEquals(L, 2, "plots", false);
+    bool bReturnFloodplain = Utility::AnyStringParamEquals(L, 2, "floodplain", false);
+
+    if (nWantRiver < nRivers) {
+        ::Lua::Table kResult = ::Lua::Table::Create(L, 0, 3);
+        NamedRiverTypes eRiver = kRiverData.GetRiverTypeAtIndex(nWantRiver);
+        Localization::String szRiverName = kRiverData.GetRiverName(eRiver);
+
+        kResult["ID"] = static_cast<int>(kRiverData.GetRiverIDAtIndex(nWantRiver));
+        kResult["Name"] = szRiverName.toUTF8();
+        kResult["TypeID"] = static_cast<int>(eRiver);
+
+        {
+            const Map::River::PlotIndexPairVectorPtr pEdgeList = kRiverData.GetRiverEdgesAtIndex(nWantRiver);
+            if (bReturnEdges && pEdgeList != nullptr && pEdgeList->size() > 0) {
+                const uint nEdges = pEdgeList->size();
+                ::Lua::Table kEdgeTable = ::Lua::Table::Create(L, nEdges, 0);
+
+                int iLuaEdgeIndex = 1;
+                for (PlotCoord kEdge : *pEdgeList) {
+                    ::Lua::Table kEdgeEntry = ::Lua::Table::Create(L, 2, 0);
+                    kEdgeEntry.SetField(1, kEdge.x);
+                    kEdgeEntry.SetField(2, kEdge.y);
+                    kEdgeTable.SetField(iLuaEdgeIndex++, kEdgeEntry);
+                }
+
+                kResult["Edges"] = kEdgeTable;
+            }
+        }
+
+        {
+            const Map::River::PlotIndexVectorPtr pPlotList = kRiverData.GetRiverPlotsAtIndex(nWantRiver);
+            if (bReturnPlots && pPlotList != nullptr && pPlotList->size() > 0) {
+                const uint nPlots = pPlotList->size();
+                ::Lua::Table kPlotTable = ::Lua::Table::Create(L, nPlots, 0);
+
+                int iLuaPlotIndex = 1;
+                for (int kPlotIndex : *pPlotList) {
+                    kPlotTable.SetField(iLuaPlotIndex++, kPlotIndex);
+                }
+
+                kResult["Plots"] = kPlotTable;
+            }
+        }
+
+        {
+            const Map::River::PlotIndexVectorPtr pPlotList = kRiverData.GetFloodplainPlotsAtIndex(nWantRiver);
+            if (bReturnFloodplain && pPlotList != nullptr && pPlotList->size() > 0) {
+                const uint nPlots = pPlotList->size();
+                ::Lua::Table kPlotTable = ::Lua::Table::Create(L, nPlots, 0);
+
+                int iLuaPlotIndex = 1;
+                for (int kPlotIndex : *pPlotList) {
+                    kPlotTable.SetField(iLuaPlotIndex++, kPlotIndex);
+                }
+
+                kResult["Floodplain"] = kPlotTable;
+            }
+        }
+
+        kResult.Push();
+        return 1;
+    }
+
+    return 0;
 }
 
 // Linux XP2 RVA 0x2ccb970
 int32 IMapRiverManager::lGetRiverByID(lua_State* L) {
-    const auto& model = GetRiverModel(L);
-    const auto count = static_cast<int>(model.GetNumRivers());
-    const int index = model.GetRiverIndexByID(static_cast<Map::River::RiverID>(lua_tointeger(L, 1)));
-    return index < count ? PushRiverInfo(L, index) : 0;
+    const Map::River::IRiverDataModel& kRiverData = GetSharedData(L);
+
+    const uint nRivers = kRiverData.GetNumRivers();
+    int nWantRiver = lua_tointeger(L, 1);
+
+    nWantRiver = kRiverData.GetRiverIndexByID(static_cast<Map::River::RiverID>(nWantRiver));
+    if (nWantRiver < static_cast<int>(nRivers)) {
+        return PushRiverInfo(L, nWantRiver);
+    }
+
+    return 0;
 }
 
 int32 IMapRiverManager::lGetRiverByIndex(lua_State* L) {
     // XP2 selects the state-specific manager before reading the index.
-    GetRiverModel(L);
+    GetSharedData(L);
     return PushRiverInfo(L, lua_tointeger(L, 1));
 }
 
 // Linux XP2 RVA 0x2ccb540
 int32 IMapRiverManager::lGetFloodplainPlots(lua_State* L) {
-    const auto type = static_cast<NamedRiverTypes>(lua_tointeger(L, 1));
-    auto plots = GetRiverModel(L).GetFloodplainPlots(type);
-    if (plots && !plots->empty()) RiverPlots(L, plots).Push();
-    else lua_pushnil(L);
+    NamedRiverTypes eType = static_cast<NamedRiverTypes>(lua_tointeger(L, 1));
+    const Map::River::PlotIndexVectorPtr pPlots = GetSharedData(L).GetFloodplainPlots(eType);
+    if (pPlots && pPlots->size() > 0) {
+        const uint nPlots = pPlots->size();
+        ::Lua::Table kResult = ::Lua::Table::Create(L, nPlots, 0);
+        int iLuaTableIndex = 1;
+        for (int iPlot : *pPlots) {
+            kResult.SetField(iLuaTableIndex++, iPlot);
+        }
+
+        kResult.Push();
+    } else {
+        lua_pushnil(L);
+    }
     return 1;
 }
 
 int32 IMapRiverManager::lGetRiverType(lua_State* L) {
     int plot;
     if (Utility::GetPlotIndex(L, &plot, 1, 0, nullptr)) {
-        auto types = GetRiverModel(L).GetRiverTypes(plot);
+        auto types = GetSharedData(L).GetRiverTypes(plot);
         if (!types.empty()) {
             lua_pushinteger(L, static_cast<int>(types.front()));
             return 1;
@@ -357,23 +429,27 @@ int32 IMapRiverManager::lGetRiverType(lua_State* L) {
 
 // Linux XP2 RVA 0x2ccb290
 int32 IMapRiverManager::lGetRiverTypes(lua_State* L) {
-    int plot;
-    if (!Utility::GetPlotIndex(L, &plot, 1, 0, nullptr)) return 0;
-    auto types = GetRiverModel(L).GetRiverTypes(plot);
-    if (types.empty()) return 0;
-    lua_createtable(L, types.size(), 0);
-    int index = 1;
-    for (auto type : types) {
-        lua_pushinteger(L, static_cast<int>(type));
-        lua_rawseti(L, -2, index++);
+    int iPlotIndex;
+    if (Utility::GetPlotIndex(L, &iPlotIndex, 1, 0, nullptr)) {
+        eastl::vector<NamedRiverTypes, eastl::allocator> aRivers = GetSharedData(L).GetRiverTypes(iPlotIndex);
+        if (!aRivers.empty()) {
+            lua_createtable(L, aRivers.size(), 0);
+            int i = 1;
+            for (NamedRiverTypes eRiver : aRivers) {
+                lua_pushinteger(L, static_cast<int>(eRiver));
+                lua_rawseti(L, -2, i++);
+            }
+            return 1;
+        }
     }
-    return 1;
+
+    return 0;
 }
 
 int32 IMapRiverManager::lIsFlooded(lua_State* L) {
     int plot;
     Map::River::FloodInfo info;
-    if (Utility::GetPlotIndex(L, &plot, 1, 0, nullptr) && GetRiverModel(L).IsFlooded(plot, &info)) {
+    if (Utility::GetPlotIndex(L, &plot, 1, 0, nullptr) && GetSharedData(L).IsFlooded(plot, &info)) {
         lua_pushboolean(L, 1);
         lua_pushinteger(L, static_cast<int>(info.m_eSeverity));
         const int turn = Scripting::Manager::GetInstance().IsGameCoreState(L)

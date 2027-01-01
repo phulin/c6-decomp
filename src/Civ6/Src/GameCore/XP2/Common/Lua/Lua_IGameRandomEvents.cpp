@@ -48,6 +48,8 @@
 
 #include "Civ6/Src/GameCore/Core/Lua/Lua_DynamicPropertiesHelpers.h"
 
+#include "Civ6/Src/GameCore/Core/Lua/Lua_TableUtility.h"
+
 namespace GameCore::Lua {
 
 // Linux XP2 RVA 0x2cbe0c0
@@ -86,25 +88,29 @@ int32 IGameRandomEvents::lGetCurrentAffectedCities(lua_State * L) {
     return 1;
 }
 
-static int PushEvent(lua_State* L, const Game::HistoricalEvent* event) {
-    if (!event) return 0;
-    auto table = ::Lua::Table::Create(L, 0, 4);
-    table["RandomEvent"] = static_cast<int>(event->m_eRandomEvent);
-    table["River"] = static_cast<int>(event->m_eRiver);
-    table["Volcano"] = static_cast<int>(event->m_eVolcano);
-    table["NaturalWonderVolcano"] = static_cast<int>(event->m_eNaturalWonderVolcano);
-    table["Name"] = event->m_szName.c_str();
-    table["StartTurn"] = event->m_iStartTurn;
-    table["EndTurn"] = event->m_iEndTurn;
-    table["StartLocation"] = event->m_iStartPlot;
-    table["CurrentLocation"] = event->m_iCurrentPlot;
-    table["CurrentDirection"] = static_cast<int>(event->m_eCurrentDirection);
-    table["TilesDamaged"] = event->m_iTilesDamaged;
-    table["PopLost"] = event->m_iPopLost;
-    table["UnitsLost"] = event->m_iUnitsLost;
-    table["FertilityAdded"] = event->m_iFertilityAdded;
-    table.Push();
-    return 1;
+// Linux XP2 RVA 0x2cbe6c0
+static int PushEvent(lua_State* L, const Game::HistoricalEvent* pkEvent) {
+    if (pkEvent != nullptr && !pkEvent->m_bSpread) {
+        ::Lua::Table tEvent = ::Lua::Table::Create(L, 0, 4);
+        tEvent["RandomEvent"] = static_cast<int>(pkEvent->m_eRandomEvent);
+        tEvent["River"] = static_cast<int>(pkEvent->m_eRiver);
+        tEvent["Volcano"] = static_cast<int>(pkEvent->m_eVolcano);
+        tEvent["NaturalWonderVolcano"] = static_cast<int>(pkEvent->m_eNaturalWonderVolcano);
+        tEvent["Name"] = pkEvent->m_szName.c_str();
+        tEvent["StartTurn"] = pkEvent->m_iStartTurn;
+        tEvent["EndTurn"] = pkEvent->m_iEndTurn;
+        tEvent["StartLocation"] = pkEvent->m_iStartPlot;
+        tEvent["CurrentLocation"] = pkEvent->m_iCurrentPlot;
+        tEvent["CurrentDirection"] = static_cast<int>(pkEvent->m_eCurrentDirection);
+        tEvent["TilesDamaged"] = pkEvent->m_iTilesDamaged;
+        tEvent["PopLost"] = pkEvent->m_iPopLost;
+        tEvent["UnitsLost"] = pkEvent->m_iUnitsLost;
+        tEvent["FertilityAdded"] = pkEvent->m_iFertilityAdded;
+        tEvent.Push();
+        return 1;
+    }
+
+    return 0;
 }
 
 int32 IGameRandomEvents::lGetCurrentTurnEvent(lua_State* L) {
@@ -128,41 +134,64 @@ int32 IGameRandomEvents::lGetCurrentTurnEventAtPlot(lua_State* L) {
 // Linux XP2 RVA 0x2cbe1a0
 int32 IGameRandomEvents::lGetEventsForTurn(lua_State* L) {
     Context::Globals::GetEngineUtility()->GetGameCoreLock();
-    auto* events = GetInstance(L, 1);
-    auto list = events->GetEventsForTurn(lua_tointeger(L, 1));
-    if (L->m_apistack.top + list.size() > L->m_apistack.alloc_top)
-        L->m_callStack.growApiStack(L, list.size());
-    int count = 0;
-    for (auto* event : list) count += PushEvent(L, event);
+    Game::RandomEvents* pkInstance = GetInstance(L, 1);
+
+    int iTurn = lua_tointeger(L, 1);
+
+    eastl::vector<Game::HistoricalEvent*, eastl::allocator> pkEvents = pkInstance->GetEventsForTurn(iTurn);
+    ::Lua::CheckStack(L, pkEvents.size());
+
+    int iResult = 0;
+    for (Game::HistoricalEvent* pkEvent : pkEvents) {
+        iResult += PushEvent(L, pkEvent);
+    }
+
     Context::Globals::GetEngineUtility()->ReleaseGameCoreLock();
-    return count;
+    return iResult;
 }
 
 // Linux XP2 RVA 0x2cbe430
 int32 IGameRandomEvents::lApplyEvent(lua_State* L) {
-    auto* events = GetInstance(L, 1);
-    if (!lua_istable(L, 1)) return 0;
-    lua_getfield(L, 1, "EventType");
-    if (!lua_isnil(L, -1)) {
-        Game::PossibleEvent event;
-        event.m_eRandomEvent = RandomEventTypes(lua_tointeger(L, -1));
-        auto getField = [L](const char* key, auto& field) {
-            lua_getfield(L, 1, key);
-            if (!lua_isnil(L, -1))
-                field = static_cast<typename std::remove_reference<decltype(field)>::type>(
-                    Utility::GetNumberOrHash(L, -1));
-            lua_pop(L, 1);
-        };
-        getField("EventSeverity", event.m_eSeverity);
-        getField("NamedRiver", event.m_eRiver);
-        getField("NamedVolcano", event.m_eVolcano);
-        getField("FeatureType", event.m_eNaturalWonderVolcano);
-        lua_getfield(L, 1, "Location");
-        if (lua_type(L, -1) == 3) event.m_iLocationPlotIndex = lua_tointeger(L, -1);
-        lua_pop(L, 1);
-        events->ApplyEvent(event);
+    Game::RandomEvents* pkInstance = GetInstance(L, 1);
+
+    ::Lua::Table kLuaTable(L, 1);
+    if (kLuaTable.Valid()) {
+        ::Lua::Table::Field kRandomEventType = kLuaTable["EventType"];
+        if (kRandomEventType.Exists()) {
+            Game::PossibleEvent kEvent;
+
+            kEvent.m_eRandomEvent = static_cast<RandomEventTypes>(static_cast<int>(kRandomEventType));
+            ::Lua::Table::Field kRandomEventSeverity = kLuaTable["EventSeverity"];
+            if (kRandomEventSeverity.Exists()) {
+                kEvent.m_eSeverity = static_cast<decltype(kEvent.m_eSeverity)>(Utility::GetNumberOrHash(kRandomEventSeverity));
+            }
+
+            ::Lua::Table::Field kNamedRiver = kLuaTable["NamedRiver"];
+            if (kNamedRiver.Exists()) {
+                kEvent.m_eRiver = static_cast<NamedRiverTypes>(Utility::GetNumberOrHash(kNamedRiver));
+            }
+
+            ::Lua::Table::Field kNamedVolcano = kLuaTable["NamedVolcano"];
+            if (kNamedVolcano.Exists()) {
+                kEvent.m_eVolcano = static_cast<NamedVolcanoTypes>(Utility::GetNumberOrHash(kNamedVolcano));
+            }
+
+            ::Lua::Table::Field kFeatureType = kLuaTable["FeatureType"];
+            if (kFeatureType.Exists()) {
+                kEvent.m_eNaturalWonderVolcano = static_cast<FeatureTypes>(Utility::GetNumberOrHash(kFeatureType));
+            }
+
+            ::Lua::Table::Field ktLocation = kLuaTable["Location"];
+            if (ktLocation.Exists()) {
+                if (ktLocation.GetType() == ::Lua::Type(3)) {
+                    kEvent.m_iLocationPlotIndex = static_cast<int>(ktLocation);
+                }
+            }
+
+            pkInstance->ApplyEvent(kEvent);
+        }
     }
-    lua_pop(L, 1);
+
     return 0;
 }
 

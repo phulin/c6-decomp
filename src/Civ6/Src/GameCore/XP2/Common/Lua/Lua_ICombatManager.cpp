@@ -373,19 +373,39 @@ int32 ICombatManager::lCanAttackTarget(lua_State * L) {
 
 // Linux XP2 RVA 0x2ca6e00
 int32 ICombatManager::lGetBestDefender(lua_State* L) {
-    auto* unit = Utility::GetUnitInstance(L, 1);
-    auto* city = Utility::GetCityInstance(L, 1);
-    auto* district = city ? &city->GetDistrict() : Utility::GetDistrictInstance(L, 1);
-    Unit::Instance* defender = nullptr;
-    PlotCoord loc;
-    if (unit && Utility::GetPlotLocation(L, &loc, 2, 0, nullptr))
-        defender = Combat::Manager::GetBestDefender(loc, PlayerTypes::NO_PLAYER, unit->GetOwner(), unit, 8);
-    if (district && Utility::GetPlotLocation(L, &loc, 2, 0, nullptr))
-        defender = Combat::Manager::GetBestDefender(loc, PlayerTypes::NO_PLAYER, district, 8);
-    if (!defender) return 0;
-    lua_pushinteger(L, static_cast<int>(defender->GetOwner()));
-    lua_pushinteger(L, defender->GetID());
-    return 2;
+    const Unit::Instance* pkAttackingUnit = Utility::GetUnitInstance(L, 1);
+    const City::Instance* pkAttackingCity = Utility::GetCityInstance(L, 1);
+    const District::Instance* pkAttackingDistrict = nullptr;
+    if (pkAttackingCity) {
+        pkAttackingDistrict = &pkAttackingCity->GetDistrict();
+    } else {
+        pkAttackingDistrict = Utility::GetDistrictInstance(L, 1);
+    }
+
+    Unit::Instance* pkDefender = nullptr;
+    if (pkAttackingUnit) {
+        PlayerTypes eAttackingPlayer = pkAttackingUnit->GetOwner();
+        PlotCoord kLocation;
+        if (Utility::GetPlotLocation(L, &kLocation, 2, 0, nullptr)) {
+            pkDefender = Combat::Manager::GetBestDefender(kLocation, PlayerTypes::NO_PLAYER, eAttackingPlayer, pkAttackingUnit, 8);
+        }
+    }
+
+    if (pkAttackingDistrict) {
+        PlayerTypes eAttackingPlayer = pkAttackingDistrict->GetOwner();
+        PlotCoord kLocation;
+        if (Utility::GetPlotLocation(L, &kLocation, 2, 0, nullptr)) {
+            pkDefender = Combat::Manager::GetBestDefender(kLocation, PlayerTypes::NO_PLAYER, pkAttackingDistrict, 8);
+        }
+    }
+
+    if (pkDefender) {
+        lua_pushinteger(L, static_cast<int>(pkDefender->GetOwner()));
+        lua_pushinteger(L, pkDefender->GetID());
+        return 2;
+    }
+
+    return 0;
 }
 
 } // namespace GameCore::Lua
