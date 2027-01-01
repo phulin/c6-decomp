@@ -865,16 +865,14 @@ GameCore::FixedPoint Treasury::CalculateGoldYieldExcludingTrade() {
     for (const auto& dealId : m_aiGoldDiplomaticDeals.get()) {
         const auto* dealItem = GameCore::Diplomacy::Deal::Manager::GetDealItemByID(dealId.first, dealId.second);
         if (dealItem != nullptr) {
-        if (dealItem->GetToPlayer() == m_pPlayer.operator->()->GetID()) {
-            m_xCachedNetIncomeExcludingTrade = m_xCachedNetIncomeExcludingTrade.get() -
-                FixedPointT<8>(dealItem->GetAmount());
-        } else if (dealItem->GetFromPlayer() == m_pPlayer.operator->()->GetID()) {
-            m_xCachedNetIncomeExcludingTrade = m_xCachedNetIncomeExcludingTrade.get() +
-                FixedPointT<8>(dealItem->GetAmount());
-        }
+            if (dealItem->GetToPlayer() == m_pPlayer->GetID()) {
+                m_xCachedNetIncomeExcludingTrade -= dealItem->GetAmount();
+            } else if (dealItem->GetFromPlayer() == m_pPlayer->GetID()) {
+                m_xCachedNetIncomeExcludingTrade += dealItem->GetAmount();
+            }
         }
     }
-    return m_xCachedNetIncomeExcludingTrade.get();
+    return m_xCachedNetIncomeExcludingTrade;
 }
 
 // Linux XP2 RVA 0x2b99e90

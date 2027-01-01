@@ -2184,7 +2184,7 @@ void Manager::DestroyTempRoute(Route & toDestroy) {
     uint index = 0;
     for (auto route = m_tempRoutes.begin(); route != m_tempRoutes.end(); ++route) {
         if (route->GetID() == toDestroy.GetID()) {
-            m_tempRoutes[index] = m_tempRoutes.back();
+            m_tempRoutes[index] = m_tempRoutes[m_tempRoutes.size() - 1];
             m_tempRoutes.pop_back();
             break;
         }

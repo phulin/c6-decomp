@@ -229,9 +229,9 @@ GameCore::City::Placement::PLACEMENT_RESULT Placement::Set(GameCore::City::Insta
     GameCore::Map::Plot::Instance * pkPlot = pkMap->EditPlot(iX, iY);
     if (!pkPlot) return VALID_LOCATION;
     GameCore::Map::CityPlots & kMapCityPlots = pkMap->GetCityPlots();
-    kMapCityPlots.SetPurchasedByCity(pkInstance->m_kLocation.get(), pkInstance->GetOwner(), pkInstance->GetID());
+    kMapCityPlots.SetPurchasedByCity(pkInstance->m_kLocation, pkInstance->GetOwner(), pkInstance->GetID());
     GameCore::Map::CityPlots & kWorkingCityPlots = pkMap->GetCityPlots();
-    kWorkingCityPlots.SetWorkingCity(pkInstance->m_kLocation.get(), pkInstance->GetOwner(), pkInstance->GetID());
+    kWorkingCityPlots.SetWorkingCity(pkInstance->m_kLocation, pkInstance->GetOwner(), pkInstance->GetID());
 
     const GameCore::Definition::Feature * const & kFeatureDefinition =
         GameCore::Definitions::GetFeatureDefinitions().Find(static_cast<uint>(pkPlot->GetFeatureType()));

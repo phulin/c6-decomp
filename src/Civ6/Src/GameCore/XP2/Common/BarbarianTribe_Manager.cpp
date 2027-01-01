@@ -1065,7 +1065,7 @@ bool Manager::CreateTribeUnits(int tribe, const char * tag, int number, int plot
 // Linux XP2 RVA 0x2830c30
 bool Manager::StartOperationWithCityTarget(int tribe, const char* operationName,
                                             PlayerTypes cityOwner, IDType cityIdNum) {
-    if (tribe < 0 || tribe >= int(m_tribes.get().size())) return false;
+    if (tribe < 0 || tribe >= int(m_tribes->size())) return false;
 
     const Player::CityID cityId(cityOwner, cityIdNum);
     const City::Instance* const city = City::CManager::GetCity(cityId);

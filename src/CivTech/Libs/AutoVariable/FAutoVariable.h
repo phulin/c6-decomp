@@ -11910,13 +11910,13 @@ T& FAutoVariable<T, Owner>::edit() {
 }
 
 template<class T, class Owner>
-FAutoVariable<T, Owner>::operator const T&() const { return m_value; }
+__attribute__((always_inline)) FAutoVariable<T, Owner>::operator const T&() const { return m_value; }
 
 template<class T, class Owner>
-FAutoVariable<T, Owner>::operator const T*() const { return &m_value; }
+__attribute__((always_inline)) FAutoVariable<T, Owner>::operator const T*() const { return &m_value; }
 
 template<class T, class Owner>
-const T* FAutoVariable<T, Owner>::operator->() const { return &m_value; }
+__attribute__((always_inline)) const T* FAutoVariable<T, Owner>::operator->() const { return &m_value; }
 
 // Linux XP2 RVA 0x299de40
 template<class T, class Owner>

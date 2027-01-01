@@ -2092,7 +2092,7 @@ void Manager::TriggerEvent(GameCore::Game::PossibleEvent & kEvent,
         kStorm.m_aPlotsAffected.clear();
         kStorm.m_szName = GetStormName(iPlotIndex);
 
-        const uint uiStormID = static_cast<uint>(GetValues().m_aStorms.get().size());
+        const uint uiStormID = static_cast<uint>(GetValues().m_aStorms->size());
         EditValues().m_aStorms.edit().push_back(kStorm);
         EditValues().m_aActiveStorms.push_back(GameCore::StormID(uiStormID));
         int iTilesDamaged = 0;
@@ -2148,7 +2148,7 @@ void Manager::TriggerEvent(GameCore::Game::PossibleEvent & kEvent,
         kDrought.m_szName = GetDroughtName(iPlotIndex);
         kDrought.m_aTurnEndPlots = ComputeDroughtPlots(kDrought);
 
-        const uint uiDroughtID = static_cast<uint>(GetValues().m_aDroughts.get().size());
+        const uint uiDroughtID = static_cast<uint>(GetValues().m_aDroughts->size());
         EditValues().m_aDroughts.edit().push_back(kDrought);
         EditValues().m_aActiveDroughts.push_back(GameCore::DroughtID(uiDroughtID));
         int iTilesDamaged = 0;
@@ -2206,7 +2206,7 @@ void Manager::TriggerEvent(GameCore::Game::PossibleEvent & kEvent,
         kOneOff.m_vPlots = ComputeOneOffPlots(kOneOff, iPlotIndex);
         kOneOff.m_szName = GetOneOffName(iPlotIndex);
         EditValues().m_aOneOffs.edit().push_back(kOneOff);
-        const uint uiEventID = static_cast<uint>(GetValues().m_aOneOffs.get().size() - 1);
+        const uint uiEventID = static_cast<uint>(GetValues().m_aOneOffs->size() - 1);
         if (!GameCore::Context::Globals::IsGenerating()) {
             const GameCore::PlotCoord kLocation = pkMap->GetPlot(iPlotIndex)->GetLocation();
             GameCore::Reporting::Event::Send(

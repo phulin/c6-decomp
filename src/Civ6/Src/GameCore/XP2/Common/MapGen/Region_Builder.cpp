@@ -687,9 +687,7 @@ inline void RegionSplitter::FillRemainingLandTiles(
             bool bFound = false;
             for (uint i = 0; i < 6; ++i) {
                 const HEXVec_i &translation = HEXVec_i::TRANSLATIONS[i];
-                const HEXVec_i hiNeighbor(hiCurr.i + translation.i,
-                                          hiCurr.j + translation.j,
-                                          hiCurr.k + translation.k);
+                const HEXVec_i hiNeighbor = hiCurr + translation;
                 const FGXInt2 i2Neighbor = m_kTerrainGrid.ToIndexFromHex(hiNeighbor);
                 if (!m_kTerrainGrid.IsIndexValid(i2Neighbor)) continue;
                 if (m_kTerrainGrid.GetValueFromIndex(i2Neighbor.i, i2Neighbor.j).mMark == 254) {

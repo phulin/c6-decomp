@@ -515,8 +515,10 @@ void Instance::Reset(const InitializationParameters & kParams) {
     m_iNaturalWonderCount = 0;
     m_kConstants.m_iTopLatitude = kParams.m_iTopLatitude;
     m_kConstants.m_iBottomLatitude = kParams.m_iBottomLatitude;
-    m_kConstants.m_iTopLatitude = std::max(-90, (90 > m_kConstants.m_iTopLatitude ? m_kConstants.m_iTopLatitude : 90));
-    m_kConstants.m_iBottomLatitude = std::max(-90, (90 > m_kConstants.m_iBottomLatitude ? m_kConstants.m_iBottomLatitude : 90));
+    m_kConstants.m_iTopLatitude = m_kConstants.m_iTopLatitude < 90 ? m_kConstants.m_iTopLatitude : 90;
+    m_kConstants.m_iTopLatitude = m_kConstants.m_iTopLatitude > -90 ? m_kConstants.m_iTopLatitude : -90;
+    m_kConstants.m_iBottomLatitude = m_kConstants.m_iBottomLatitude < 90 ? m_kConstants.m_iBottomLatitude : 90;
+    m_kConstants.m_iBottomLatitude = m_kConstants.m_iBottomLatitude > -90 ? m_kConstants.m_iBottomLatitude : -90;
     m_kConstants.m_eMapSizeType = kParams.m_eMapSize;
     m_kConstants.m_bWrapX = kParams.m_bWrapX;
     m_kConstants.m_bWrapY = kParams.m_bWrapY;

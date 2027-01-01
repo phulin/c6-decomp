@@ -389,18 +389,28 @@ Localization::String HireClan::GetOperationHelpText(const GameCore::Barbarian::I
     const int iPoints = clans.GetOperationConversionPointChange(kTribe, m_eOperationType);
     Localization::String text("LOC_UNITCOMMAND_TREAT_WITH_CLAN_HIRE_HELP");
     text << iCost;
-    text << std::abs(iPoints);
+    text << Platform::abs(iPoints);
     text << iInterval;
     if (eUnit == GameCore::UnitTypes(-1)) {
         return text;
     }
-    if (const auto * pkDefinition = Definitions::GetUnitDefinitions().At(static_cast<uint>(eUnit))) {
-        text << pkDefinition->GetName();
-        if (const Map::Plot::Instance * pkPlot = FindSpawnPlot(kTribe, nullptr)) {
-            if (const City::Instance * pkCity = City::CManager::GetCity(pkPlot->GetCityAttributes().GetOwningCity()))
-                text << pkCity->GetName();
-        }
+
+    const auto * pkDefinition = Definitions::GetUnitDefinitions().At(static_cast<uint>(eUnit));
+    if (pkDefinition == nullptr) {
+        return text;
     }
+    text << pkDefinition->GetName();
+
+    const Map::Plot::Instance * pkPlot = FindSpawnPlot(kTribe, nullptr);
+    if (pkPlot == nullptr) {
+        return text;
+    }
+    const City::Instance * pkCity = City::CManager::GetCity(pkPlot->GetCityAttributes().GetOwningCity());
+    if (pkCity == nullptr) {
+        return text;
+    }
+    text << pkCity->GetName();
+
     return text;
 }
 

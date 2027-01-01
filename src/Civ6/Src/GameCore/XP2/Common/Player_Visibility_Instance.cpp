@@ -509,11 +509,11 @@ bool Instance::Initialize(GameCore::Map::Player::Visibility::Manager * pkParent,
     m_uiCachedNumRevealedHexes = 0;
     m_bCachedNumRevealedHexesOld = false;
 #endif
-    CopyAssignment(m_uiPlotCount, uiPlotCount);
-    CopyAssignment(m_uiGridWidth, uiGridWidth);
-    CopyAssignment(m_uiGridHeight, uiGridHeight);
-    CopyAssignment(m_bWrapX, bWrapX);
-    CopyAssignment(m_bWrapY, bWrapY);
+    m_uiPlotCount = uiPlotCount;
+    m_uiGridWidth = uiGridWidth;
+    m_uiGridHeight = uiGridHeight;
+    m_bWrapX = bWrapX;
+    m_bWrapY = bWrapY;
 
     m_aOutgoingVisibility.edit().clear();
     const PlayerTypeCount playerCount{ePlayer, 1};

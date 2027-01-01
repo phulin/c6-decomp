@@ -190,9 +190,9 @@ int Instance::CalculateDamage(const DamageParameters& kParams) {
 
     iRtnValue += iBaseDamage;
     FixedPoint xStrengthDifference = kParams.xAttackerStrength - kParams.xDefenderStrength;
-    const float fComputedDamage = ::floorf(
+    const float fComputedDamage = Platform::floor(
         static_cast<float>(iRtnValue) *
-        ::expf((kParams.xPowerScaling * xStrengthDifference).AsFloat()) + 0.5f);
+        Platform::exp((kParams.xPowerScaling * xStrengthDifference).AsFloat()) + 0.5f);
     iRtnValue = static_cast<int>(fComputedDamage);
 
     if (kParams.eDefenseType == DefenseTypes::DISTRICT_DEFENSE_GARRISON && !kParams.bBypassDefenses) {

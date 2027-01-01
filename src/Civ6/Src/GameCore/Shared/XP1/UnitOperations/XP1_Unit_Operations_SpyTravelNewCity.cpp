@@ -219,7 +219,7 @@ bool SpyTravelNewCity::CanStart(const GameCore::Unit::Instance * pkUnit,
             if (pkPlot->GetOwner() != pkUnit->GetOwner()) return false;
         }
 
-        auto kTargetLocation = kRequest.pkParameters
+        auto kTargetLocation = kRequest.pkParameters != nullptr
             ? GetParameters(kRequest.pkParameters.get())->AsLocation()
             : PlotCoord();
         if (!kTargetLocation.IsValid()) {

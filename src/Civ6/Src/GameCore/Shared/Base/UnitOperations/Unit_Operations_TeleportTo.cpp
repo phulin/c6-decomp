@@ -161,7 +161,7 @@ bool TeleportTo::CanStart(const Unit::Instance * pkUnit, const Operation & kRequ
     if (!bIsExclusionTest) {
         const Map::Instance * const pkMap = Context::Globals::GetMap();
         if (pkMap) {
-            auto kTargetLocation = kRequest.pkParameters
+            auto kTargetLocation = kRequest.pkParameters != nullptr
                 ? GetParameters(kRequest.pkParameters.get())->AsLocation() : PlotCoord();
             if (kTargetLocation.IsValid()) {
                 const auto * const pkTargetLocation = pkMap->GetPlot(kTargetLocation);

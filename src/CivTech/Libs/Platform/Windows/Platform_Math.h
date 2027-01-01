@@ -1,5 +1,8 @@
 #pragma once
 
+#include <math.h>
+#include <stdlib.h>
+
 namespace Platform {
 
 template<class T>
@@ -16,5 +19,14 @@ template<class T>
 const T& Max(const T& lhs, const T& rhs) {
     return lhs > rhs ? lhs : rhs;
 }
+
+__attribute__((always_inline)) inline int abs(int x) { return ::abs(x); }
+__attribute__((always_inline)) inline float abs(float x) { return ::fabsf(x); }
+__attribute__((always_inline)) inline float ceil(float x) { return ::ceilf(x); }
+__attribute__((always_inline)) inline float exp(float x) { return ::expf(x); }
+__attribute__((always_inline)) inline float fabs(float x) { return ::fabsf(x); }
+__attribute__((always_inline)) inline float floor(float x) { return ::floorf(x); }
+__attribute__((always_inline)) inline float log(float x) { return ::logf(x); }
+__attribute__((always_inline)) inline float pow(float x, float y) { return ::powf(x, y); }
 
 } // namespace Platform

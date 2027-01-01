@@ -1680,7 +1680,7 @@ void Culture::SetProgressingCivic(const CivicQueue& kCivics, InsertMode eWhere) 
         if (kCivics != m_kCivicQueue.get()) {
             if (m_kCivicQueue.get().GetSize() != 0) {
                 bFrontChanged = kCivics.GetSize() == 0 ||
-                    *kCivics.GetAt(0) != *m_kCivicQueue.get().GetAt(0);
+                    *kCivics.GetAt(0) != *m_kCivicQueue->GetAt(0);
             } else {
                 bFrontChanged = kCivics.GetSize() != 0;
             }
@@ -1697,20 +1697,20 @@ void Culture::SetProgressingCivic(const CivicQueue& kCivics, InsertMode eWhere) 
             civicsList.PushBack(kCivics);
             civicsList.Remove(m_kCivicQueue.get());
             m_kCivicQueue.edit().PushBack(civicsList);
-            const auto eNewFront = m_kCivicQueue.get().GetSize()
-                ? *m_kCivicQueue.get().GetAt(0) : GameCore::CivicTypes(-1);
+            const auto eNewFront = m_kCivicQueue->GetSize()
+                ? *m_kCivicQueue->GetAt(0) : GameCore::CivicTypes(-1);
             static_cast<void>(eNewFront);
             bFrontChanged = true;
             bQueueChanged = true;
         }
     } else if (eWhere == PREPEND) {
         if (kCivics != m_kCivicQueue.get()) {
-            const GameCore::CivicTypes ePrevFront = m_kCivicQueue.get().GetSize()
-                ? *m_kCivicQueue.get().GetAt(0) : GameCore::CivicTypes(-1);
+            const GameCore::CivicTypes ePrevFront = m_kCivicQueue->GetSize()
+                ? *m_kCivicQueue->GetAt(0) : GameCore::CivicTypes(-1);
             m_kCivicQueue.edit().Remove(kCivics);
             m_kCivicQueue.edit().PushFront(kCivics);
-            const GameCore::CivicTypes eNewFront = m_kCivicQueue.get().GetSize()
-                ? *m_kCivicQueue.get().GetAt(0) : GameCore::CivicTypes(-1);
+            const GameCore::CivicTypes eNewFront = m_kCivicQueue->GetSize()
+                ? *m_kCivicQueue->GetAt(0) : GameCore::CivicTypes(-1);
             bFrontChanged = eNewFront != ePrevFront;
             bQueueChanged = true;
         }
@@ -1719,8 +1719,8 @@ void Culture::SetProgressingCivic(const CivicQueue& kCivics, InsertMode eWhere) 
     if (bFrontChanged) {
         GameCore::Reporting::Event::Send(
             0xc5613042u,
-            static_cast<int>(GetPlayer().GetID()), m_kCivicQueue.get().GetSize()
-                ? static_cast<int>(*m_kCivicQueue.get().GetAt(0)) : -1);
+            static_cast<int>(GetPlayer().GetID()), m_kCivicQueue->GetSize()
+                ? static_cast<int>(*m_kCivicQueue->GetAt(0)) : -1);
     }
     if (bQueueChanged) {
         GameCore::Reporting::Event::Send(

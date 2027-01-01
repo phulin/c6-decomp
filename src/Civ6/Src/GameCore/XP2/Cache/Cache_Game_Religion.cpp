@@ -60,7 +60,7 @@ void Religion::Update(const GameCore::Game::Religion* pkGame, bool, bool bSyncCh
 
 // Linux XP2 RVA 0x2766d10
 void Religion::Fill(const GameCore::Game::Religion* pkGame, Values& kValues, bool) {
-    const uint uiSize = pkGame->m_kReligions.get().size();
+    const uint uiSize = pkGame->m_kReligions->size();
     kValues.m_Religions.resize(uiSize);
     auto * pkBuffer = kValues.m_Religions.data();
     for (uint uiIndex = 0; uiIndex < uiSize; ++uiIndex, ++pkBuffer) {

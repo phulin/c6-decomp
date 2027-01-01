@@ -1050,13 +1050,13 @@ void Graph::RemoveRouteByCityPair(Player::CityID fromCity, Player::CityID toCity
 // Linux XP2 RVA 0x2bf9c20
 void Graph::RemoveRoutesByPlayerPair(PlayerTypes fromPlayer, PlayerTypes toPlayer, CityRouteInfoArray & removedRoutes) {
     for (auto * pEdge : m_kEdgeMap) {
-            const auto & originVertex = pEdge->m_kFromVertex.get();
-            const auto & destinationVertex = pEdge->m_kToVertex.get();
+            const Vertex & originVertex = pEdge->m_kFromVertex;
+            const Vertex & destinationVertex = pEdge->m_kToVertex;
             if (fromPlayer == originVertex.GetPlayer() && toPlayer == destinationVertex.GetPlayer()) {
-                if (pEdge->m_bHasActiveRoute.get()) {
+                if (pEdge->m_bHasActiveRoute) {
                     if (originVertex.m_eType == Vertex::VertexTypes::VERTEX_CITY && destinationVertex.m_eType == Vertex::VertexTypes::VERTEX_CITY) {
                         CityRouteInfo cityRouteInfo;
-                        cityRouteInfo.m_kRoute = pEdge->m_kMostRecentRoute.get();
+                        cityRouteInfo.m_kRoute = pEdge->m_kMostRecentRoute;
                         cityRouteInfo.m_kOriginCity = originVertex.AsCityID();
                         cityRouteInfo.m_kDestinationCity = destinationVertex.AsCityID();
                         removedRoutes.push_back(cityRouteInfo);
@@ -1390,8 +1390,8 @@ Edge * Graph::AddEdge(Vertex fromVertex, Vertex toVertex) {
 bool Graph::RemoveEdgeByID(int iID) {
     Edge * pEdge = nullptr;
     if (m_kEdgeMap.Find(iID, &pEdge)) {
-        m_kOriginMap[pEdge->m_kFromVertex.get()].Erase(pEdge->m_kToVertex.get());
-        m_kDestinationMap[pEdge->m_kToVertex.get()].Erase(pEdge->m_kFromVertex.get());
+        m_kOriginMap[pEdge->m_kFromVertex].Erase(pEdge->m_kToVertex);
+        m_kDestinationMap[pEdge->m_kToVertex].Erase(pEdge->m_kFromVertex);
         m_kEdgeMap.Erase(pEdge->GetID());
         m_kEdgeAlloc.Free(pEdge);
         return true;
