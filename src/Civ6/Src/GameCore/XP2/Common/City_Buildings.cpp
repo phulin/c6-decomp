@@ -644,7 +644,8 @@ Buildings::~Buildings() {
 // Linux XP2 RVA 0x28638e0
 Buildings::Buildings(const Buildings& source) {
     Initialize(const_cast<GameCore::City::Instance*>(source.m_pCity.get()));
-    for (int iI = 0; iI < static_cast<int>(Definitions::GetBuildingDefinitions().GetCount()); ++iI) {
+    const auto& kBuildings = Definitions::GetBuildingDefinitions();
+    for (int iI = 0; iI < static_cast<int>(kBuildings.GetCount()); ++iI) {
         m_aiBuildingLoc[iI] = source.m_aiBuildingLoc[iI];
         m_abPillaged[iI] = source.m_abPillaged[iI];
         m_aeEraCreated[iI] = source.m_aeEraCreated[iI];
@@ -1436,15 +1437,15 @@ void Buildings::AddGreatWork(GameCore::GreatWorkListIndex iIndex) {
     const auto& greatWorks = Definitions::GetGreatWorkDefinitions();
     for (auto& kBuilding : m_aGreatWorkBuildings) {
         for (auto& kSlot : kBuilding.m_kSlots) {
-            if (GreatWorkListIndex::NO_GREAT_WORK_LIST_ITEM != kSlot.m_eGreatWorkIndex) continue;
-            const auto eGreatWork = kCulture.GetGreatWorks()[static_cast<uint>(iIndex)].m_eType;
-            const auto* pGreatWork = greatWorks.At(static_cast<uint>(eGreatWork));
-            const auto eObject = Definition::Utility::NameToGreatWorkObjectType(
-                static_cast<int>(pGreatWork->GetGreatWorkObjectTypeHash()));
-            if (!kCulture.IsValidObjectForSlot(kSlot.m_eSlotType, eObject)) continue;
-            kSlot.m_eGreatWorkIndex = iIndex;
-            CheckForThemedBuilding(kBuilding.m_eBuilding);
-            return;
+            if (kSlot.m_eGreatWorkIndex == GreatWorkListIndex::NO_GREAT_WORK_LIST_ITEM) {
+                const GreatWorkTypes eGreatWork = kCulture.GetGreatWorks()[static_cast<uint>(iIndex)].m_eType;
+                if (kCulture.IsValidObjectForSlot(kSlot.m_eSlotType, Definition::Utility::NameToGreatWorkObjectType(
+                        static_cast<int>(greatWorks.At(static_cast<uint>(eGreatWork))->GetGreatWorkObjectTypeHash())))) {
+                    kSlot.m_eGreatWorkIndex = iIndex;
+                    CheckForThemedBuilding(kBuilding.m_eBuilding);
+                    return;
+                }
+            }
         }
     }
 }

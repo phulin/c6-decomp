@@ -1349,6 +1349,8 @@ bool Manager::FloodRiver(GameCore::NamedRiverTypes eRiver,
                          GameCore::RandomEventTypes eEvent,
                          GameCore::PlayerTypes & eMitigatingPlayer,
                          int & iTilesDamaged, int & iPopLost, int & iUnitsLost) {
+    auto & kRandEvts = GameCore::Game::RandomEvents::Edit();
+
     const auto & pRandomEvents = GameCore::Definitions::GetRandomEventDefinitions();
     const auto * pEvent = pRandomEvents.Find(static_cast<unsigned>(eEvent));
     const auto * pkRiver = GetRiver(eRiver);
@@ -1388,8 +1390,8 @@ bool Manager::FloodRiver(GameCore::NamedRiverTypes eRiver,
                     } else {
                         int iDiceRoll = GameCore::Context::Globals::GetGame()->GetRandNum(
                             100, "Pillage Improvement Chance");
-                        if (iPercentChance > iDiceRoll)
-                            GameCore::Game::RandomEvents::Edit().DealEventDamage(kDamage->GetCollectionIndex(), iPlotIndex,
+                        if (iDiceRoll < iPercentChance)
+                            kRandEvts.DealEventDamage(kDamage->GetCollectionIndex(), iPlotIndex,
                                                       allDamageDealt);
                     }
                 }

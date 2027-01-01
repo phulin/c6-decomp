@@ -846,44 +846,46 @@ GameCore::City::Instance * Cities::Create(
     const GameCore::City::Placement::Parameters & kPlacement,
     bool bCopyingCity) {
     auto * pkCity = Create(kParameters);
-    if (!pkCity) return nullptr;
+    if (pkCity) {
+        const auto & kPlayer = GameCore::Context::Globals::GetPlayer(pkCity->GetOwner());
+        GameCore::LocalizationString szName;
+        if (std::strlen(kParameters.m_szName.c_str()) == 0) {
+            GameCore::Game::NameManager::Edit().GenerateCityName(
+                kPlayer, kParameters.m_bCapital, kPlacement.m_kWhere, szName);
+        } else {
+            szName = kParameters.m_szName;
+            GameCore::Game::NameManager::Edit().MarkCityNamedAsUsed(szName);
+        }
+        pkCity->SetName(szName.c_str());
 
-    const auto & kPlayer = GameCore::Context::Globals::GetPlayer(pkCity->GetOwner());
-    GameCore::LocalizationString szName;
-    if (!kParameters.m_szName.c_str()[0]) {
-        GameCore::Game::NameManager::Edit().GenerateCityName(
-            kPlayer, kParameters.m_bCapital, kPlacement.m_kWhere, szName);
-    } else {
-        szName = kParameters.m_szName;
-        GameCore::Game::NameManager::Edit().MarkCityNamedAsUsed(szName);
-    }
-    pkCity->SetName(szName.c_str());
-
-    if (GameCore::City::Placement::Set(pkCity, kPlacement.m_kWhere, bCopyingCity) != 1) {
-        Destroy(pkCity, true);
-        return nullptr;
-    }
-
-    GameCore::Game::Instance * pGame = GameCore::Context::Globals::GetGame();
-    auto & cityBuiltInstance = pGame->GetSignals().OnCityBuilt;
-    cityBuiltInstance.Dispatch(pkCity, bCopyingCity);
-    auto cityContinent = pkCity->GetPlot()->GetContinentType();
-    if (m_kCities.Size() == 1) m_eHomeContinent = cityContinent;
-    if (std::find(m_aeSettledContinents.get().begin(), m_aeSettledContinents.get().end(), cityContinent) ==
-        m_aeSettledContinents.get().end()) {
-        m_aeSettledContinents.edit().push_back(cityContinent);
-        if (!bCopyingCity) {
-            GameCore::Game::Instance * pGame = GameCore::Context::Globals::GetGame();
-            auto & cityFoundedNewContinentInstance = pGame->GetSignals().OnCityFoundedNewContinent;
-            cityFoundedNewContinentInstance.Dispatch(pkCity, cityContinent);
+        if (GameCore::City::Placement::Set(pkCity, kPlacement.m_kWhere, bCopyingCity) == 1) {
+            {
+                GameCore::Game::Instance * pGame = GameCore::Context::Globals::GetGame();
+                auto & cityBuiltInstance = pGame->GetSignals().OnCityBuilt;
+                cityBuiltInstance.Dispatch(pkCity, bCopyingCity);
+            }
+            auto cityContinent = pkCity->GetPlot()->GetContinentType();
+            if (m_kCities.Size() == 1) m_eHomeContinent = cityContinent;
+            if (std::find(m_aeSettledContinents.get().begin(), m_aeSettledContinents.get().end(), cityContinent) ==
+                m_aeSettledContinents.get().end()) {
+                m_aeSettledContinents.edit().push_back(cityContinent);
+                if (!bCopyingCity) {
+                    GameCore::Game::Instance * pGame = GameCore::Context::Globals::GetGame();
+                    auto & cityFoundedNewContinentInstance = pGame->GetSignals().OnCityFoundedNewContinent;
+                    cityFoundedNewContinentInstance.Dispatch(pkCity, cityContinent);
+                }
+            }
+            if (kParameters.m_bCapital && !GetPlayer().IsFreeCities()) {
+                pkCity->SetAsCapital(true);
+                if (pkCity->IsCapital()) AddPalace(pkCity);
+            }
+            pkCity->EditCulturalIdentity().DoCityCreated();
+            pkCity->EditBuildQueue().CheckProduction();
+        } else {
+            Destroy(pkCity, true);
+            pkCity = nullptr;
         }
     }
-    if (kParameters.m_bCapital && !GetPlayer().IsFreeCities()) {
-        pkCity->SetAsCapital(true);
-        if (pkCity->IsCapital()) AddPalace(pkCity);
-    }
-    pkCity->EditCulturalIdentity().DoCityCreated();
-    pkCity->EditBuildQueue().CheckProduction();
     return pkCity;
 }
 

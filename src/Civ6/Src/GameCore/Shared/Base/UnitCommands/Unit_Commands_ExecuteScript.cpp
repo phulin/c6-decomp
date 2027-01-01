@@ -177,28 +177,27 @@ bool ExecuteScript::CanStart(const GameCore::Unit::Instance* pkUnit, const Comma
 void ExecuteScript::Start(GameCore::Unit::Instance* pkUnit, const Command& kCommand) {
     if (!pkUnit) return;
 
-    String::BasicU8 functionName(
-        static_cast<const ClassParameters*>(kCommand.pkParameters.get())->sFunctionName);
-    if (!functionName.IsEmpty()) {
-        auto* scriptSystem = GameCore::Context::Globals::GetScriptSystem();
-        auto* args = scriptSystem->CreateArgs();
-        args->Push(static_cast<int>(pkUnit->GetOwner()));
-        args->Push(static_cast<int>(pkUnit->GetID()));
-        args->Push(static_cast<const ClassParameters*>(kCommand.pkParameters.get())->kParameters);
+    String::BasicU8 sFunctionName(static_cast<const ClassParameters*>(kCommand.pkParameters.get())->sFunctionName);
+    if (!sFunctionName.IsEmpty()) {
+        auto* pScriptSystem = GameCore::Context::Globals::GetScriptSystem();
+        auto* pArgs = pScriptSystem->CreateArgs();
+        pArgs->Push(static_cast<int>(pkUnit->GetOwner()));
+        pArgs->Push(static_cast<int>(pkUnit->GetID()));
+        pArgs->Push(static_cast<const ClassParameters*>(kCommand.pkParameters.get())->kParameters);
 
-        bool result = false;
-        if (GameCore::Lua::Utility::CallHook(scriptSystem, functionName.c_str(), args, result)) {
-            uint commandSubType = 0;
-            const uint keyNameCommandSubType = 0x4e0f1ae7u;
-            const auto& parameters = static_cast<const ClassParameters*>(kCommand.pkParameters.get())->kParameters;
-            if (parameters.FindVariant(keyNameCommandSubType)) {
-                commandSubType = GameCore::Utilities::GetNumberOrHash(parameters.FindVariant(keyNameCommandSubType));
+        bool bResult = false;
+        if (GameCore::Lua::Utility::CallHook(pScriptSystem, sFunctionName.c_str(), pArgs, bResult)) {
+            uint hCommandSubType = 0;
+            const uint KeyName_CommandSubType = 0x4e0f1ae7u;
+            const auto& kParameters = static_cast<const ClassParameters*>(kCommand.pkParameters.get())->kParameters;
+            const auto* pkVariant = kParameters.FindVariant(KeyName_CommandSubType);
+            if (pkVariant) {
+                hCommandSubType = GameCore::Utilities::GetNumberOrHash(pkVariant);
             }
-            GameCore::Reporting::Event::Send(
-                GameCore::Reporting::Event::Type(0xfc7db95eu, GetHash()),
-                pkUnit->GetComponentID(), result, commandSubType);
+            GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0xfc7db95eu, GetHash()),
+                pkUnit->GetComponentID(), bResult ? 1 : 0, hCommandSubType);
         }
-        scriptSystem->DestroyArgs(args);
+        pScriptSystem->DestroyArgs(pArgs);
     }
 }
 

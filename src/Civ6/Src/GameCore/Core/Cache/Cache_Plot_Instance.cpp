@@ -619,17 +619,12 @@ void Instance::Fill(const GameCore::Map::Plot::Instance * pkPlot, GameCore::Map:
 // Linux XP2 RVA 0x27f80f0
 void Instance::Fill(const GameCore::Map::Plot::Instance * pkPlot, GameCore::Map::Plot::Reflection::CacheVariants1 * pkData) {
     pkData->m_iMovementCost = pkPlot->GetMovementCost();
-    if (pkPlot->GetRegion()) {
-        auto* region = pkPlot->GetRegion();
-        const auto chokepoint = region->IsChokepoint(pkPlot->GetLocation());
-        pkData->m_bWorkedOverride = (pkData->m_bWorkedOverride & true) | (chokepoint + chokepoint);
-    } else {
-        pkData->m_bWorkedOverride &= true;
-    }
+    pkData->m_bChokepoint = pkPlot->GetRegion() != nullptr && pkPlot->GetRegion()->IsChokepoint(pkPlot->GetLocation());
     pkData->m_cWorkerCount = pkPlot->GetWorkerCount();
     pkData->m_iDefenseModifier = pkPlot->GetDefenseModifier();
-    pkData->m_bWorkedOverride = (pkData->m_bWorkedOverride & true) | (GameCore::City::Placement::IsValidFoundLocation(static_cast<GameCore::PlayerTypes>(-1), pkPlot->GetX(), pkPlot->GetY()) == static_cast<GameCore::City::Placement::PLACEMENT_RESULT>(1));
-    pkData->m_bWorkedOverride = (pkData->m_bWorkedOverride & true) | (pkPlot->IsForcedWorkedState() << true);
+    pkData->m_bValidFoundLocation = GameCore::City::Placement::IsValidFoundLocation(static_cast<GameCore::PlayerTypes>(-1),
+        pkPlot->GetX(), pkPlot->GetY()) == static_cast<GameCore::City::Placement::PLACEMENT_RESULT>(1);
+    pkData->m_bWorkedOverride = pkPlot->IsForcedWorkedState();
 }
 
 // Linux XP2 RVA 0x27f8690

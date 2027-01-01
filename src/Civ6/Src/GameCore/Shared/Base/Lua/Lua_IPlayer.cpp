@@ -352,32 +352,34 @@ int IPlayer::pRegister(lua_State* L) {
         lua_pushvalue(L, -1);
         lua_setglobal(L, "Players");
     }
-    for (int id = 0; id < 64; ++id) {
-        PushPlayer(L, static_cast<GameCore::PlayerTypes>(id));
-        lua_rawseti(L, -2, id);
+    for (int i = 0; i < 64; ++i) {
+        PushPlayer(L, static_cast<GameCore::PlayerTypes>(i));
+        lua_rawseti(L, -2, i);
     }
 
     lua_getglobal(L, "Teams");
-    lua_pop(L, 1);
-    if (!lua_isnil(L, -1)) return 0;
+    if (lua_isnil(L, -1)) {
+        lua_pop(L, 1);
+        lua_createtable(L, 0, 0);
+        lua_pushvalue(L, -1);
+        lua_setglobal(L, "Teams");
 
-    lua_createtable(L, 0, 0);
-    lua_pushvalue(L, -1);
-    lua_setglobal(L, "Teams");
-    const auto& players = GameCore::Context::Globals::GetPlayerManager().GetWasEverAlive();
-    auto player = players.begin();
-    const auto end = players.end();
-    for (; player != end; ++player) {
-        const int team = static_cast<int>((*player)->GetTeam());
-        lua_rawgeti(L, -1, team);
-        if (lua_isnil(L, -1)) {
+        auto& playerManager = GameCore::Context::Globals::GetPlayerManager();
+        for (auto* const& player : playerManager.GetWasEverAlive()) {
+            const auto team = player->GetTeam();
+            lua_rawgeti(L, -1, static_cast<int>(team));
+            if (lua_isnil(L, -1)) {
+                lua_pop(L, 1);
+                lua_createtable(L, 0, 0);
+                lua_pushvalue(L, -1);
+                lua_rawseti(L, -3, static_cast<int>(team));
+            }
+            lua_pushinteger(L, static_cast<int>(player->GetID()));
+            const int size = static_cast<int>(lua_objlen(L, -2));
+            lua_rawseti(L, -2, size + 1);
             lua_pop(L, 1);
-            lua_createtable(L, 0, 0);
-            lua_pushvalue(L, -1);
-            lua_rawseti(L, -3, team);
         }
-        lua_pushinteger(L, static_cast<int>((*player)->GetID()));
-        lua_rawseti(L, -2, static_cast<int>(lua_objlen(L, -2)) + 1);
+    } else {
         lua_pop(L, 1);
     }
     return 0;

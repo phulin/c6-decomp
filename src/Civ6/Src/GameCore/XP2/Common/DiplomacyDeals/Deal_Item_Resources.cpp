@@ -480,8 +480,14 @@ const char* Resources::GetValueTypeNameID(char* pszBuffer, size_t uiBufferSize) 
 
 // Linux XP2 RVA 0x2c73800
 bool Resources::IsEquivalent(const Instance& kItem) const {
-    if (Instance::IsEquivalent(kItem) && GetResource() == static_cast<const Resources&>(kItem).GetResource() &&
-           (GetDuration() != 0 || GetParentID() == kItem.GetParentID())) return true;
+    if (Instance::IsEquivalent(kItem)) {
+        if (GetResource() == static_cast<const Resources&>(kItem).GetResource()) {
+            if (GetDuration() == 0) {
+                return GetParentID() == kItem.GetParentID();
+            }
+            return true;
+        }
+    }
     return false;
 }
 

@@ -851,24 +851,27 @@ void Instance::UnitMoved(const GameCore::Unit::Instance* pkUnit,
                          const GameCore::PlotCoord kPrevLocation) {
     const GameCore::PlotCoord kLocation = pkUnit->GetLocation();
     if (!kLocation.IsValid()) return;
+    const GameCore::PlayerTypes eUnitOwner = pkUnit->GetOwner();
 
-    const auto& kAlive = GameCore::Player::Manager::GetInstance().GetAlive();
-    for (const auto* pkPlayer : kAlive) {
-        if (pkPlayer->GetID() == pkUnit->GetOwner()) continue;
-        if (GameCore::Context::Globals::GetPlayerVisibility(pkPlayer->GetID()).IsVisible(kLocation))
-            ViewUnit(pkPlayer->GetID(), pkUnit);
+    const GameCore::Player::Manager& kPlayerManager = GameCore::Player::Manager::GetInstance();
+    for (const auto* const pkPlayer : kPlayerManager.GetAlive()) {
+        if (pkPlayer->GetID() != eUnitOwner) {
+            const auto& kPlayerVisibility = GameCore::Context::Globals::GetPlayerVisibility(pkPlayer->GetID());
+            if (kPlayerVisibility.IsVisible(kLocation)) {
+                ViewUnit(pkPlayer->GetID(), pkUnit);
+            }
 
-        if (!pkPlayer->IsBarbarian()) continue;
-        const GameCore::Barbarian::Manager& kBarbarians = GameCore::Barbarian::Manager::Get();
-        if (!kBarbarians.GetClansManager().IsActive()) continue;
-
-        const GameCore::Map::Instance& kMap = *GameCore::Context::Globals::GetMap();
-        kMap.IterateNeighbors(pkUnit->GetLocation(), 1,
-            [&kBarbarians, &pkUnit](const GameCore::Map::Plot::Instance* pkPlot) {
-                if (kBarbarians.IsPlotBarbarianCamp(pkPlot))
-                    GameCore::Barbarian::Manager::Edit().EditClansManager().OnForeignUnitMovedNearCamp(
-                        pkUnit, pkPlot);
-            });
+            if (pkPlayer->IsBarbarian()) {
+                const GameCore::Barbarian::Manager& kBarbarianManager = GameCore::Barbarian::Manager::Get();
+                if (kBarbarianManager.GetClansManager().IsActive()) {
+                    auto fCampCheck = [&kBarbarianManager, &pkUnit](const GameCore::Map::Plot::Instance* pkPlot) {
+                        if (kBarbarianManager.IsPlotBarbarianCamp(pkPlot))
+                            GameCore::Barbarian::Manager::Edit().EditClansManager().OnForeignUnitMovedNearCamp(pkUnit, pkPlot);
+                    };
+                    GameCore::Context::Globals::GetMap()->IterateNeighbors(pkUnit->GetLocation(), 1, fCampCheck);
+                }
+            }
+        }
     }
 }
 

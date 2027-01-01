@@ -45,23 +45,28 @@ ExecuteScript::ExecuteScript() {
 
 // Linux XP2 RVA 0x2b560c0
 bool ExecuteScript::TryScriptCallback(const char * sCallbackFunctionTypeName) {
-    const auto * pkVariant = m_kParameters.FindVariant(
-        m_kParameters.GetManager()->CreateKey(sCallbackFunctionTypeName));
-    if (!pkVariant) return false;
+    const auto startKey = m_kParameters.GetManager()->CreateKey(sCallbackFunctionTypeName);
+    auto * pkVariant = m_kParameters.FindVariant(startKey);
+    if (!pkVariant) {
+        return false;
+    }
 
-    String::BasicU8 sCallbackFunctionName(pkVariant->GetValue());
-    if (sCallbackFunctionName.IsEmpty()) return false;
+    String::BasicU8 sFunctionName(pkVariant->GetValue());
+    if (sFunctionName.IsEmpty()) {
+        return false;
+    }
 
-    auto * pkScriptSystem = Context::Globals::GetScriptSystem();
-    auto * pkArgs = pkScriptSystem->CreateArgs();
-    pkArgs->Push(static_cast<int>(m_ePlayer));
-    pkArgs->Push(m_kParameters);
+    auto * pScriptSystem = Context::Globals::GetScriptSystem();
+    auto * pArgs = pScriptSystem->CreateArgs();
+    pArgs->Push(static_cast<int>(m_ePlayer));
+    pArgs->Push(m_kParameters);
 
-    bool bResult = false;
-    if (Lua::Utility::CallHook(pkScriptSystem, sCallbackFunctionName.c_str(), pkArgs, bResult))
-        bResult = true;
-    pkScriptSystem->DestroyArgs(pkArgs);
-    return bResult;
+    bool bSuccess = false;
+    if (Lua::Utility::CallHook(pScriptSystem, sFunctionName.c_str(), pArgs, bSuccess)) {
+        bSuccess = true;
+    }
+    pScriptSystem->DestroyArgs(pArgs);
+    return bSuccess;
 }
 
 // Linux XP2 RVA 0x2b561d0

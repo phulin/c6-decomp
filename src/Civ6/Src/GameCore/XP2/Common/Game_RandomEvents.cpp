@@ -1916,9 +1916,7 @@ void RandomEvents::GetLocationsForPossibleTriggerableEvents(
 GameCore::Game::PossibleEventList RandomEvents::GetPossibleTriggerableEventsForTile(
     GameCore::PlayerTypes eTriggerPlayer, int iTileLocation) const {
     GameCore::Game::PossibleEventList kOutputEvents;
-    if (eTriggerPlayer == GameCore::PlayerTypes(-1))
-        return kOutputEvents;
-
+    if (eTriggerPlayer == GameCore::PlayerTypes(-1)) return kOutputEvents;
     auto& kFeatureManager = GameCore::Map::Feature::Manager::Edit();
     auto& kRiverManager = GameCore::Map::River::Manager::Edit();
     const auto& pRandomEvents = Definitions::GetRandomEventDefinitions();
@@ -1926,18 +1924,15 @@ GameCore::Game::PossibleEventList RandomEvents::GetPossibleTriggerableEventsForT
     (void)kRiverManager;
     (void)pRandomEvents;
     const auto* pkMap = Context::Globals::GetMap();
-    if (!pkMap->GetPlot(iTileLocation))
-        return kOutputEvents;
+    const auto* pkTile = pkMap->GetPlot(iTileLocation);
+    if (!pkTile) return kOutputEvents;
 
-    if (pkMap->GetPlot(iTileLocation)->GetOwner() != eTriggerPlayer &&
-        pkMap->GetPlot(iTileLocation)->GetOwner() != GameCore::PlayerTypes(-1)) {
-        if (!GameCore::Player::Manager::Get().GetPlayer(eTriggerPlayer)
-                 .GetDiplomacy().IsAtWarWith(pkMap->GetPlot(iTileLocation)->GetOwner()))
-            return kOutputEvents;
-    }
-    for (auto kPossibleEvent : m_aPossibleTriggerableEvents) {
-        if (IsPossibleEventOkayForTile(kPossibleEvent, iTileLocation))
-            kOutputEvents.push_back(kPossibleEvent);
+    if (pkTile->GetOwner() == eTriggerPlayer || pkTile->GetOwner() == GameCore::PlayerTypes(-1) ||
+        GameCore::Player::Manager::Get().GetPlayer(eTriggerPlayer).GetDiplomacy().IsAtWarWith(pkTile->GetOwner())) {
+        for (auto kPossibleEvent : m_aPossibleTriggerableEvents) {
+            if (IsPossibleEventOkayForTile(kPossibleEvent, iTileLocation))
+                kOutputEvents.push_back(kPossibleEvent);
+        }
     }
     return kOutputEvents;
 }

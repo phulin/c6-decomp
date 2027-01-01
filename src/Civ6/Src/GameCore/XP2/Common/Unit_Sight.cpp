@@ -324,10 +324,9 @@ void Manager::PolulateSight(GameCore::Unit::Instance* pkInstance, const GameCore
     if (pkInstance->m_kSightPlots.get().size() != 0) return;
 
     pkInstance->m_kSightPlots.edit().reserve(GetSightPlotBufferSize(iSightRange));
-    const bool bSeeThroughFeatures = pkInstance->CanSeeThroughFeatures();
-    const bool bSeeThroughTerrain = pkInstance->CanSeeThroughTerrain();
-    GetSightPlots(pkInstance->GetOwner(), iSightRange, kLoc.x, kLoc.y,
-                  bSeeThroughFeatures, bSeeThroughTerrain, pkInstance->m_kSightPlots.edit());
+    const GameCore::PlayerTypes eOwner = pkInstance->GetOwner();
+    GetSightPlots(eOwner, iSightRange, kLoc.x, kLoc.y, pkInstance->CanSeeThroughFeatures(),
+                  pkInstance->CanSeeThroughTerrain(), pkInstance->m_kSightPlots.edit());
 }
 
 // Linux XP2 RVA 0x2c45c40

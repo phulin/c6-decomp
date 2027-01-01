@@ -417,7 +417,8 @@ OStream& operator<<(OStream& stream, const GameCore::Player::Trade& value) {
 }
 
 // Linux XP2 RVA 0x2b980f0
-template IStream& ReadVersioned(IStream&, eastl::vector<bool>&, int, int&&, const eastl::vector<bool>&);
+template IStream& ReadVersioned<eastl::vector<bool>, const eastl::vector<bool>&>(
+    IStream&, eastl::vector<bool>&, int, int&&, const eastl::vector<bool>&);
 
 // Linux XP2 RVA 0x2b98240
 template IStream& ReadVersioned(IStream&, TradeYields&, int, int&&, TradeYields&&);

@@ -1393,74 +1393,77 @@ void Manager::EruptVolcano(GameCore::NamedVolcanoTypes eVolcano,
     const auto & pRandomEvents = GameCore::Definitions::GetRandomEventDefinitions();
     const auto * pEvent = pRandomEvents.Find(static_cast<uint>(eEvent));
     const int gameTurn = GameCore::Game::GetInstance().GetCurrentGameTurn();
-    if (!pEvent) return;
-
-    MarkErupted(eVolcano, pEvent->GetSeverity(), gameTurn);
-    const auto & pEventDamages = pEvent->GetDamageCollection();
-    GameCore::Game::PlayerRandomDamageArray allDamageDealt;
-    const GameCore::Map::Instance * pkMap = GameCore::Context::Globals::GetMap();
-    for (const auto * kDamage : pEventDamages) {
-        const int iPercentChance = kDamage->GetPercentage();
-        for (int iI = 0; iI < 6; ++iI) {
-            const GameCore::Map::Plot::Instance * pAdjacentPlot = pkMap->GetAdjacentPlot(
-                kLocation, static_cast<GameCore::DirectionTypes>(iI));
-            if (!pAdjacentPlot || pAdjacentPlot->IsImpassable()) continue;
-            const GameCore::FeatureTypes eFeature = pAdjacentPlot->GetFeatureType();
-            if (eFeature != static_cast<GameCore::FeatureTypes>(-1)) {
-                const auto & pkFeatures = GameCore::Definitions::GetFeatureDefinitions();
-                const auto & pkFeaturesXP2 = GameCore::Definitions::GetFeature_XP2Definitions();
-                const auto * pFeature = pkFeatures.Find(static_cast<uint>(eFeature));
-                if (pFeature) {
-                    const auto * pFeature2 = pkFeaturesXP2.Find(pFeature->GetFeatureTypeHash());
-                    if (pFeature2) {
-                        if (!pFeature->IsRemovable() && !pFeature2->IsEruptable()) continue;
-                    } else if (!pFeature->IsRemovable()) {
-                        continue;
+    if (pEvent) {
+        MarkErupted(eVolcano, pEvent->GetSeverity(), gameTurn);
+        const auto & pEventDamages = pEvent->GetDamageCollection();
+        GameCore::Game::PlayerRandomDamageArray allDamageDealt;
+        const GameCore::Map::Instance * pkMap = GameCore::Context::Globals::GetMap();
+        for (const auto * kDamage : pEventDamages) {
+            const int iPercentChance = kDamage->GetPercentage();
+            for (int iI = 0; iI < 6; ++iI) {
+                const GameCore::Map::Plot::Instance * pAdjacentPlot = pkMap->GetAdjacentPlot(
+                    kLocation, static_cast<GameCore::DirectionTypes>(iI));
+                if (pAdjacentPlot && !pAdjacentPlot->IsImpassable()) {
+                    const GameCore::FeatureTypes eFeature = pAdjacentPlot->GetFeatureType();
+                    if (eFeature != static_cast<GameCore::FeatureTypes>(-1)) {
+                        const auto & pkFeatures = GameCore::Definitions::GetFeatureDefinitions();
+                        const auto & pkFeaturesXP2 = GameCore::Definitions::GetFeature_XP2Definitions();
+                        const auto * pFeature = pkFeatures.Find(static_cast<uint>(eFeature));
+                        if (pFeature) {
+                            const auto * pFeature2 = pkFeaturesXP2.Find(pFeature->GetFeatureTypeHash());
+                            if (pFeature2) {
+                                if (!pFeature->IsRemovable() && !pFeature2->IsEruptable()) continue;
+                            } else if (!pFeature->IsRemovable()) {
+                                continue;
+                            }
+                        }
+                    }
+                    const int iPlotIndex = pAdjacentPlot->GetIndex();
+                    RemoveBonusResource(iPlotIndex);
+                    const int iDiceRoll = GameCore::Game::GetInstance().GetRandNum(
+                        100, "Pillage Improvement Chance");
+                    if (iDiceRoll < iPercentChance) {
+                        kRandEvts.DealEventDamage(kDamage->GetCollectionIndex(), iPlotIndex, allDamageDealt);
                     }
                 }
             }
-            const int iPlotIndex = pAdjacentPlot->GetIndex();
-            RemoveBonusResource(iPlotIndex);
-            const int iDiceRoll = GameCore::Game::GetInstance().GetRandNum(
-                100, "Pillage Improvement Chance");
-            if (iDiceRoll < iPercentChance)
-                kRandEvts.DealEventDamage(kDamage->GetCollectionIndex(), iPlotIndex,
-                                          allDamageDealt);
         }
-    }
 
-    const GameCore::RealismSettingTypes eRealism =
-        GameCore::Context::Globals::GetConfiguration()->GetRealism();
-    const auto * pRealismSetting =
-        GameCore::Definitions::GetRealismSettingDefinitions().At(static_cast<uint>(eRealism));
-    if (pRealismSetting && pRealismSetting->IsExtraRange()) {
-        for (int iDX = -2; iDX <= 2; ++iDX) {
-            for (int iDY = -2; iDY <= 2; ++iDY) {
-                const GameCore::Map::Plot::Instance * pkLoopPlot =
-                    pkMap->GetPlotFromDeltaWithRangeCheck(kLocation, iDX, iDY, 2);
-                if (!pkLoopPlot || pkLoopPlot->IsImpassable() ||
-                    pkMap->GetPlotDistance(kLocation, pkLoopPlot->GetLocation()) != 2) continue;
-                for (const auto * kDamage : pEventDamages) {
-                    const int iPercentChance = kDamage->GetPercentage() * kDamage->GetExtraRangePercentage() / 100;
-                    const int iDiceRoll = GameCore::Game::GetInstance().GetRandNum(
-                        100, "Extra Range Chance");
-                    if (iDiceRoll < iPercentChance)
-                        kRandEvts.DealEventDamage(kDamage->GetCollectionIndex(), pkLoopPlot->GetIndex(),
-                                                  allDamageDealt);
+        const auto & kGameConfig = *GameCore::Context::Globals::GetConfiguration();
+        const GameCore::RealismSettingTypes eRealism = kGameConfig.GetRealism();
+        const auto * const pRealismSetting =
+            GameCore::Definitions::GetRealismSettingDefinitions().At(static_cast<uint>(eRealism));
+        if (pRealismSetting && pRealismSetting->IsExtraRange()) {
+            const int iRange = 2;
+            for (int iDX = -iRange; iDX <= iRange; ++iDX) {
+                for (int iDY = -iRange; iDY <= iRange; ++iDY) {
+                    const GameCore::Map::Plot::Instance * pkLoopPlot =
+                        pkMap->GetPlotFromDeltaWithRangeCheck(kLocation, iDX, iDY, iRange);
+                    if (pkLoopPlot && !pkLoopPlot->IsImpassable() &&
+                        pkMap->GetPlotDistance(kLocation, pkLoopPlot->GetLocation()) == iRange) {
+                        const int iPlotIndex = pkLoopPlot->GetIndex();
+                        for (const auto * kDamage : pEventDamages) {
+                            const int iPercentChance = kDamage->GetPercentage() * kDamage->GetExtraRangePercentage() / 100;
+                            const int iDiceRoll = GameCore::Game::GetInstance().GetRandNum(100, "Extra Range Chance");
+                            if (iDiceRoll < iPercentChance) {
+                                kRandEvts.DealEventDamage(kDamage->GetCollectionIndex(), iPlotIndex, allDamageDealt);
+                            }
+                        }
+                    }
                 }
             }
         }
-    }
 
-    GameCore::Reporting::Event::Send(
-        GameCore::Reporting::Event::Type(0xe869c8ffu, static_cast<uint>(eEvent)),
-        GameCore::Reporting::Value(0x8c468e3cu, kLocation),
-        GameCore::Reporting::Value(0x5a38d38cu, pEvent->GetSeverity()));
-    allDamageDealt.SendSignal(eEvent);
-    for (GameCore::PlayerTypes ePlayerID : GameCore::Player::Manager::GetInstance().GetAliveIDs()) {
-        iTilesDamaged += allDamageDealt.GetAffectedTilesCount(ePlayerID);
-        iPopLost += allDamageDealt.GetKilledPopCount(ePlayerID);
-        iUnitsLost += allDamageDealt.GetKilledUnitsCount(ePlayerID);
+        GameCore::Reporting::Event::Send(
+            GameCore::Reporting::Event::Type(0xe869c8ffu, static_cast<uint>(eEvent)),
+            GameCore::Reporting::Value(0x8c468e3cu, kLocation),
+            GameCore::Reporting::Value(0x5a38d38cu, pEvent->GetSeverity()));
+        allDamageDealt.SendSignal(eEvent);
+        for (GameCore::PlayerTypes iPlayerID : GameCore::Player::Manager::GetInstance().GetAliveIDs()) {
+            iTilesDamaged += allDamageDealt.GetAffectedTilesCount(iPlayerID);
+            iPopLost += allDamageDealt.GetKilledPopCount(iPlayerID);
+            iUnitsLost += allDamageDealt.GetKilledUnitsCount(iPlayerID);
+        }
     }
 }
 

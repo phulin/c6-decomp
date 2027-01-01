@@ -437,22 +437,26 @@ bool GreatPerson::CanActivate(GameCore::PlotCoord loc, GameCore::Requirements::R
 // Linux XP2 RVA 0x2c1acb0
 void GreatPerson::GetActivationPlots(GameCore::Unit::Movement::PlotList & plotList, int range) const {
     plotList.clear();
-    const GameCore::Map::Instance & map = GameCore::Map::GetInstance();
-    const GameCore::Map::Player::Visibility::Instance & visibility =
+    const GameCore::Map::Instance & kMap = GameCore::Map::GetInstance();
+    const GameCore::Map::Player::Visibility::Instance & kPlayerVis =
         GameCore::Context::Globals::GetPlayerVisibility(m_pUnit->GetOwner());
     // Linux XP2 RVA 0x2c1adb0
-    const auto checkPlot = [this, &visibility, &plotList](const GameCore::Map::Plot::Instance * plot) {
+    const auto checkPlotFn = [this, &kPlayerVis, &plotList](const GameCore::Map::Plot::Instance * plot) {
         if (!plot) return;
-        if (!visibility.IsRevealed(plot->GetLocation())) return;
+        if (!kPlayerVis.IsRevealed(plot->GetLocation())) return;
         GameCore::Requirements::Results results;
         if (!CanActivate(plot->GetLocation(), results)) return;
         plotList.push_back(GameCore::Unit::Movement::PlotEntry(plot->GetIndex()));
     };
-    if (range != -1) {
-        map.IterateNeighbors(m_pUnit->GetPlot(), static_cast<unsigned int>(range), checkPlot);
-        return;
+    if (range == -1) {
+        const int iPlotCount = kMap.GetPlotCount();
+        for (int iPlotIndex = 0; iPlotIndex < iPlotCount; ++iPlotIndex) {
+            const GameCore::Map::Plot::Instance * const pkPlot = kMap.GetPlot(iPlotIndex);
+            checkPlotFn(pkPlot);
+        }
+    } else {
+        kMap.IterateNeighbors(m_pUnit->GetPlot(), static_cast<unsigned int>(range), checkPlotFn);
     }
-    for (int i = 0; i < map.GetPlotCount(); ++i) checkPlot(map.GetPlot(i));
 }
 
 // Linux XP2 RVA 0x2c1ae90

@@ -444,8 +444,11 @@ void Manager::RetaliateForCityAt(const GameCore::PlotCoord& location,
 
 // Linux XP2 RVA 0x294e7f0
 GameCore::PlotCoord Manager::GetFreeCityLocation(GameCore::PlayerTypes player, int cityNumber) {
-    if (player != m_player->GetID() || cityNumber < 0 || cityNumber >= static_cast<int>(m_freeCities.get().size())) return GameCore::PlotCoord();
-    return m_freeCities.get()[cityNumber].m_cityLocation;
+    if (player == m_player->GetID()) {
+        if (cityNumber < 0 || cityNumber >= static_cast<int>(m_freeCities.get().size())) return GameCore::PlotCoord();
+        return m_freeCities.get()[cityNumber].m_cityLocation;
+    }
+    return GameCore::PlotCoord();
 }
 
 // Linux XP2 RVA 0x294e8f0

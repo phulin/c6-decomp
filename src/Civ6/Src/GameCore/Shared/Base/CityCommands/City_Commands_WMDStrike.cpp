@@ -278,11 +278,13 @@ bool WMDStrike::ClassParameters::Read(Serialization::IStream& loadFrom) {
 
 // Linux XP2 RVA 0x281f2d0
 bool WMDStrike::ClassParameters::Read(const ::Data::TypedVariantMap& parameters) {
-    const bool first = SharedParameters::SingleLocation::Read(parameters, 0x53777b05u, 0x4a6c4a44u, &kLocation0);
-    const bool second = SharedParameters::SingleLocation::Read(parameters, 0x24704b93u, 0x3d6b7ad2u, &kLocation1);
-    if (const auto* type = parameters.FindVariant(0xa7c79e07u))
-        eWMDType = static_cast<WMDTypes>(type->GetValue().m_iValue);
-    return (first && second);
+    bool bSuccess = SharedParameters::SingleLocation::Read(parameters, 0x53777b05u, 0x4a6c4a44u, &kLocation0);
+    bSuccess &= SharedParameters::SingleLocation::Read(parameters, 0x24704b93u, 0x3d6b7ad2u, &kLocation1);
+    const auto* pkVariant = parameters.FindVariant(0xa7c79e07u);
+    if (pkVariant) {
+        eWMDType = static_cast<WMDTypes>(pkVariant->GetValue().m_iValue);
+    }
+    return bSuccess;
 }
 
 // Linux XP2 RVA 0x281f340

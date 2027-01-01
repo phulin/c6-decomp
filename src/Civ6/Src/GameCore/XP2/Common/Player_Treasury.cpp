@@ -1094,12 +1094,16 @@ TrackedValue Treasury::CalculateMaintenanceFromCities(bool bIncludeSteps) const 
 // Linux XP2 RVA 0x2b9be00
 TrackedValue Treasury::CalculateBuildingMaintenance(bool bIncludeSteps) const {
     TrackedValue value(bIncludeSteps, FixedPoint(0));
+    const auto& stats = GetPlayer().GetStats();
     const auto& buildings = Definitions::GetBuildingDefinitions();
     for (auto* const& bldg : buildings) {
-        const GameCore::Definition::Building_XP2* buildingDefXp2 =
+        bool bCoastalCostBuilding = false;
+        const GameCore::Definition::Building_XP2* const buildingDefXp2 =
             Definitions::GetBuilding_XP2Definitions().Find(bldg->GetBuildingTypeHash());
-        const bool bCoastalCostBuilding = buildingDefXp2 && buildingDefXp2->GetCostMultiplierPerTile() > 0 &&
-            buildingDefXp2->GetCostMultiplierPerSeaLevel() > 0;
+        if (buildingDefXp2) {
+            bCoastalCostBuilding = buildingDefXp2->GetCostMultiplierPerTile() > 0 && buildingDefXp2->GetCostMultiplierPerSeaLevel() > 0;
+        }
+
         if (bCoastalCostBuilding) {
             FixedPoint amount(0);
             int count = 0;
@@ -1112,16 +1116,14 @@ TrackedValue Treasury::CalculateBuildingMaintenance(bool bIncludeSteps) const {
                 }
             }
             if (amount > FixedPoint(0)) {
-                value.AddStep(amount, "LOC_PLAYER_YIELD_GOLD_MAINTENANCE_FROM_BUILDING",
-                    bldg->GetName(), 1, count);
+                value.AddStep(amount, "LOC_PLAYER_YIELD_GOLD_MAINTENANCE_FROM_BUILDING", bldg->GetName(), 1, count);
             }
         } else {
             int iMaintPer = bldg->GetMaintenance();
             if (iMaintPer > 0) {
-                int count = GetPlayer().GetStats().GetNumBuildingsOfType(static_cast<GameCore::BuildingTypes>(bldg->GetCollectionIndex()));
+                int count = stats.GetNumBuildingsOfType(static_cast<GameCore::BuildingTypes>(bldg->GetCollectionIndex()));
                 const FixedPoint amount(iMaintPer * count);
-                value.AddStep(amount, "LOC_PLAYER_YIELD_GOLD_MAINTENANCE_FROM_BUILDING",
-                    bldg->GetName(), iMaintPer, count);
+                value.AddStep(amount, "LOC_PLAYER_YIELD_GOLD_MAINTENANCE_FROM_BUILDING", bldg->GetName(), iMaintPer, count);
             }
         }
     }

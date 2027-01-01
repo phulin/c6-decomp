@@ -729,10 +729,11 @@ void Instance::InitializeExistingGame() {
 
     const Player::Manager& players = m_pkParent->GetPlayerManager();
     const auto& player = players.GetPlayer(eLocalPlayer);
-    bool bAlive = true;
-    if (player.IsParticipant() && player.WasEverAlive()) bAlive = player.IsAlive();
-    if (bAlive && m_pkParent->GetVictoryManager().GetWinningTeam() == TeamTypes::NO_TEAM) return;
-    TransferDataToHallofFame();
+    const bool bLocalPlayerDead = player.IsParticipant() && player.WasEverAlive() && !player.IsAlive();
+    const bool bSomeoneAchievedVictory = m_pkParent->GetVictoryManager().GetWinningTeam() != TeamTypes::NO_TEAM;
+    if (bLocalPlayerDead || bSomeoneAchievedVictory) {
+        TransferDataToHallofFame();
+    }
 }
 
 // Linux XP2 RVA 0x2a23a70

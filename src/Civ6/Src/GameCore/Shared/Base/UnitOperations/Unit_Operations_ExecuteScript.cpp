@@ -210,30 +210,31 @@ SharedParameters::InstanceRef ExecuteScript::MakeParameters() const {
 
 // Linux XP2 RVA 0x2d9d360
 bool ExecuteScript::TryScriptCallback(Unit::Instance * pkUnit, const Node & kNode, const char * sCallbackFunctionName) {
-    const auto * parameters = GetParameters(kNode.pkParameters.get());
-    const auto & variants = static_cast<const Data::TypedVariantKeyedContainer &>(parameters->kParameters);
-    const auto key = variants.GetManager()->CreateKey(sCallbackFunctionName);
-    const auto * variant = variants.FindVariant(key);
-    if (!variant) {
+    const auto & kParams = static_cast<const Data::TypedVariantKeyedContainer &>(GetParameters(kNode.pkParameters.get())->kParameters);
+    const auto StartKey = kParams.GetManager()->CreateKey(sCallbackFunctionName);
+    const auto * pkVariant = kParams.FindVariant(StartKey);
+    if (!pkVariant) {
         return false;
     }
 
-    String::BasicU8 callbackName(variant->GetValue());
-    if (callbackName.IsEmpty()) {
+    String::BasicU8 sFunctionName(pkVariant->GetValue());
+    if (sFunctionName.IsEmpty()) {
         return false;
     }
 
-    auto * arguments = Context::Globals::GetScriptSystem()->CreateArgs();
-    arguments->Push(static_cast<int>(pkUnit->GetOwner()));
-    arguments->Push(static_cast<int>(pkUnit->GetID()));
-    arguments->Push(variants);
-    bool result = false;
-    if (Context::Globals::GetScriptSystem()->CallHook(callbackName.c_str(), arguments, result) &&
-        Context::Globals::ObserverCanSeePlayer(pkUnit->GetOwner())) {
-        Reporting::Event::Send(0xb6b48d9c, pkUnit->GetX(), pkUnit->GetY());
+    auto * pScriptSystem = Context::Globals::GetScriptSystem();
+    auto * pArgs = pScriptSystem->CreateArgs();
+    pArgs->Push(static_cast<int>(pkUnit->GetOwner()));
+    pArgs->Push(static_cast<int>(pkUnit->GetID()));
+    pArgs->Push(kParams);
+    bool bSuccess = false;
+    if (pScriptSystem->CallHook(sFunctionName.c_str(), pArgs, bSuccess)) {
+        if (Context::Globals::ObserverCanSeePlayer(pkUnit->GetOwner())) {
+            Reporting::Event::Send(0xb6b48d9c, pkUnit->GetX(), pkUnit->GetY());
+        }
     }
-    Context::Globals::GetScriptSystem()->DestroyArgs(arguments);
-    return result;
+    pScriptSystem->DestroyArgs(pArgs);
+    return bSuccess;
 }
 
 } // namespace GameCore::Unit::Operations

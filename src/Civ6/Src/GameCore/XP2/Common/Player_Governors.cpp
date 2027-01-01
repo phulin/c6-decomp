@@ -1330,22 +1330,21 @@ void Governors::ChangeGovernorPoints(int iDelta) {
 // Linux XP2 RVA 0x2b0c790
 void Governors::HandleGovernorTitleMessaging() {
     SetTitleConsidered(false);
-    m_pPlayer->GetID();
-    const bool promote = CanPromote();
+    const PlayerTypes ePlayer = m_pPlayer->GetID();
     if (CanAppoint()) {
-        if (promote) {
-            const auto id = m_pPlayer->GetID();
-            Reporting::Notification::Send(id, 0x66b458a0u);
+        if (CanPromote()) {
+            Reporting::Notification::Send(m_pPlayer->GetID(), 0x66b458a0u);
+            Processor::UpdateEndTurnBlockingState(*m_pPlayer);
         } else {
-            const int cities = static_cast<int>(m_pPlayer->GetCities().GetCount());
-            if (GetNumGovernors() >= cities) return;
-            const auto id = m_pPlayer->GetID();
-            Reporting::Notification::Send(id, 0x77af5297u);
+            const int iNumPlayerCities = static_cast<int>(m_pPlayer->GetCities().GetCount());
+            if (GetNumGovernors() < iNumPlayerCities) {
+                Reporting::Notification::Send(m_pPlayer->GetID(), 0x77af5297u);
+                Processor::UpdateEndTurnBlockingState(*m_pPlayer);
+            }
         }
-        Processor::UpdateEndTurnBlockingState(*m_pPlayer);
-    } else if (!promote) return;
-    const auto id = m_pPlayer->GetID();
-    Reporting::Notification::Send(id, 0xe713cfb6u);
+    } else if (CanPromote()) {
+        Reporting::Notification::Send(m_pPlayer->GetID(), 0xe713cfb6u);
+    }
 
 }
 

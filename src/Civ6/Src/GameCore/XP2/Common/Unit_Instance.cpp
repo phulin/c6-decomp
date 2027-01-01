@@ -2330,35 +2330,42 @@ bool Instance::AddAbilityCount(GameCore::UnitAbilityTypes ability) {
 // Linux XP2 RVA 0x2c29410
 bool Instance::ChangeAbilityCount(UnitAbilityTypes eAbility, int iDelta) {
     const int iSize = static_cast<int>(m_aiAbilitiesPossessed.get().size());
-    const auto ability = Types::GetIndex(eAbility);
-    const int iIndex = static_cast<int>(ability);
-    if (iIndex == -1 || iDelta == 0 || iIndex >= iSize) return false;
-    int iCount = m_aiAbilitiesPossessed.get()[iIndex];
-    bool bGainingAbility = false;
-    bool bLosingAbility = false;
-    if (iDelta != 0 && iCount == 0) {
-        bGainingAbility = true;
-        if (!CanHaveAbility(ability)) return false;
-    } else {
-        bLosingAbility = iCount > 0 && iCount + iDelta <= 0;
-    }
-    iCount += iDelta;
-    if (iCount < 0) iCount = 0;
-    m_aiAbilitiesPossessed.edit()[iIndex] = iCount;
-    if (bLosingAbility) {
-        if (auto* pGame = Context::Globals::GetGame()) {
-            auto& abilityRevokedEvent = pGame->GetSignals().OnUnitAbilityRevoked;
-            abilityRevokedEvent.Dispatch(this, ability);
-            Reporting::Event::Send(0x7274f04bu, GetComponentID(), iIndex);
+    eAbility = Types::GetIndex(eAbility);
+    const int iIndex = static_cast<int>(eAbility);
+    if (iDelta != 0 && iIndex != -1 && iIndex < iSize) {
+        bool bGainingAbility = false;
+        bool bLosingAbility = false;
+
+        int iCount = m_aiAbilitiesPossessed.get()[iIndex];
+        if (iCount == 0 && iDelta > 0) {
+            if (!CanHaveAbility(eAbility)) return false;
+            bGainingAbility = true;
+        } else if (iCount > 0 && iCount + iDelta <= 0) {
+            bLosingAbility = true;
         }
-    } else if (bGainingAbility) {
-        if (auto* pGame = Context::Globals::GetGame()) {
-            auto& abilityEarnedEvent = pGame->GetSignals().OnUnitAbilityEarned;
-            abilityEarnedEvent.Dispatch(this, ability);
-            Reporting::Event::Send(0xa96df790u, GetComponentID(), iIndex);
+
+        iCount += iDelta;
+        iCount = iCount > 0 ? iCount : 0;
+        m_aiAbilitiesPossessed.edit()[iIndex] = iCount;
+
+        if (bLosingAbility) {
+            auto* pGame = Context::Globals::GetGame();
+            if (pGame) {
+                auto& abilityRevokedEvent = pGame->GetSignals().OnUnitAbilityRevoked;
+                abilityRevokedEvent.Dispatch(this, eAbility);
+                Reporting::Event::Send(0x7274f04bu, GetComponentID(), iIndex);
+            }
+        } else if (bGainingAbility) {
+            auto* pGame = Context::Globals::GetGame();
+            if (pGame) {
+                auto& abilityEarnedEvent = pGame->GetSignals().OnUnitAbilityEarned;
+                abilityEarnedEvent.Dispatch(this, eAbility);
+                Reporting::Event::Send(0xa96df790u, GetComponentID(), iIndex);
+            }
         }
+        return true;
     }
-    return true;
+    return false;
 }
 
 // Linux XP2 RVA 0x2c295b0

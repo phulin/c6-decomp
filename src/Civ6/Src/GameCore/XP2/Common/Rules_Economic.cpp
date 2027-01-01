@@ -723,24 +723,23 @@ int Instance::CalculatePurchaseCostFromProductionCost(int productionCost, GameCo
 // Linux XP2 RVA 0x2be3780
 int Instance::CalculateHarvestYield(int iBaseAmount, const GameCore::Player::Instance* pkPlayer,
                                     const GameCore::Map::Plot::Instance* pkPlot) {
-    const int iPercentCivics = pkPlayer->GetCulture().GetPercentCompleteAllCivics();
-    int iPercentResearched = pkPlayer->GetTechs().GetPercentCompleteAllTechs();
-    if (iPercentResearched < iPercentCivics) iPercentResearched = iPercentCivics;
-    const int iGameCostEscalation = Context::Globals::GetParameters()->GAME_COST_ESCALATION();
-    int iAmount = ComputeCostEscalation(GameCore::CostProgressionModels::COST_PROGRESSION_GAME_PROGRESS,
-                                        iBaseAmount, iGameCostEscalation, iPercentResearched, pkPlayer);
+    int iAmount = 0;
+    const int iPercentResearched = std::max(pkPlayer->GetTechs().GetPercentCompleteAllTechs(),
+                                            pkPlayer->GetCulture().GetPercentCompleteAllCivics());
+    iAmount = ComputeCostEscalation(GameCore::CostProgressionModels::COST_PROGRESSION_GAME_PROGRESS, iBaseAmount,
+                                    Context::Globals::GetParameters()->GAME_COST_ESCALATION(), iPercentResearched, pkPlayer);
     if (pkPlot->GetImprovementType() != GameCore::ImprovementTypes::NO_IMPROVEMENT) {
         int iDegradation = Context::Globals::GetParameters()->HARVEST_IMPROVED_DEGRADATION();
         if (pkPlot->IsImprovementPillaged())
             iDegradation += Context::Globals::GetParameters()->HARVEST_PILLAGED_DEGRADATION();
-        iAmount = (100 - iDegradation) * iAmount / 100;
+        iAmount = (iAmount * (100 - iDegradation)) / 100;
     }
     iAmount = AdjustForGameSpeed(iAmount);
     const GameCore::Player::CityID kOwningCityID = pkPlot->GetCityAttributes().GetOwningCity();
     const auto* pkOwningCity = GameCore::City::CManager::GetCity(kOwningCityID);
     if (pkOwningCity) {
-        int iBonusModifier = pkOwningCity->GetResources().GetHarvestBonusModifier();
-        iAmount = (100 + iBonusModifier) * iAmount / 100;
+        const int iBonusModifier = pkOwningCity->GetResources().GetHarvestBonusModifier();
+        iAmount = (iAmount * (100 + iBonusModifier)) / 100;
     }
     return iAmount;
 }

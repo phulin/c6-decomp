@@ -1717,13 +1717,15 @@ void GreatPeople::OnPlayerEraChanged(GameCore::PlayerTypes ePlayer, GameCore::Er
 // Linux XP2 RVA 0x29d00f0
 bool GreatPeople::RemoveAndReplacePerson(TimelineEntry & kPersonEntry) {
     if (!kPersonEntry.IsValid()) return false;
+
     const auto eIndividual = kPersonEntry.m_eIndividual;
     const auto eClass = kPersonEntry.m_eClass;
+    const auto eEra = kPersonEntry.m_eEra;
     m_vPastTimeline.edit().push_back(kPersonEntry);
     TimelineEntry kVacantEntry;
     kVacantEntry.m_eClass = eClass;
     m_vPresentTimeline.edit()[static_cast<uint>(eClass)] = kVacantEntry;
-    const auto eNextPersonEra = GameCore::Rules::Era::Get().GetMaxEra(CalculateNewPersonEra(), kPersonEntry.m_eEra);
+    const auto eNextPersonEra = GameCore::Rules::Era::Get().GetMaxEra(CalculateNewPersonEra(), eEra);
     const TimelineEntry kNextPerson = RollNewPerson(eClass, eNextPersonEra, false, GameCore::PlayerTypes::NO_PLAYER);
     if (kNextPerson.IsValid()) {
         LogPersonAddedToPresentTimeline(kNextPerson);

@@ -113,11 +113,6 @@
 
 namespace GameCore::Lua {
 
-// Linux XP2 RVA 0x2ccb9c0
-#ifdef _MSC_VER
-__forceinline
-#endif
-
 // Linux XP2 RVA 0x2ccaeb0
 void IMapRiverManager::RegisterMembers(lua_State * L) {
     RegisterMethod(L, lGetNumRivers, "GetNumRivers");

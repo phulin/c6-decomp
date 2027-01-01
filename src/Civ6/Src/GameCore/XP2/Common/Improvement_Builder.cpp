@@ -1385,23 +1385,31 @@ bool Builder::RestoreVisibility() {
 
 // Linux XP2 RVA 0x2a3d260
 bool Builder::SwapVisibility(GameCore::PlayerTypes ePrevPlayer) {
-    if (ePrevPlayer == static_cast<GameCore::PlayerTypes>(-1)) return RestoreVisibility();
-    const auto& map = GameCore::Map::GetInstance();
-    auto& visibility = map.GetPlayerVisibility();
-    const auto observer = Context::Globals::GetLocalObserver();
-    if (observer == ePrevPlayer) return true;
-    const auto& current = Context::Globals::GetPlayerVisibility(observer);
-    const auto& previous = Context::Globals::GetPlayerVisibility(ePrevPlayer);
-    for (int i = 0; i < map.GetPlotCount(); ++i) {
-        const auto* plot = map.GetPlotUnchecked(i);
-        const auto now = visibility.GetRevealedImprovementType(observer, i);
-        const auto before = visibility.GetRevealedImprovementType(ePrevPlayer, i);
-        if (now == static_cast<GameCore::ImprovementTypes>(-1) && before == static_cast<GameCore::ImprovementTypes>(-1)) continue;
-        const auto state = current.GetRevealedState(static_cast<unsigned int>(i));
-        if ((now != before || previous.GetRevealedState(static_cast<unsigned int>(i)) != state) && (now != static_cast<GameCore::ImprovementTypes>(-1) || before != static_cast<GameCore::ImprovementTypes>(-1)))
-            Reporting::Event::Send(0xf391d7b3, plot->GetLocation(), static_cast<int>(state));
+    if (ePrevPlayer == static_cast<GameCore::PlayerTypes>(-1)) {
+        return RestoreVisibility();
+    } else {
+        bool bResult = true;
+        const auto& kMap = GameCore::Map::GetInstance();
+        const auto& kPlayerVisManager = kMap.GetPlayerVisibility();
+        const auto ePlayer = Context::Globals::GetLocalObserver();
+        if (ePlayer != ePrevPlayer) {
+            const auto& kPlayerVis = Context::Globals::GetPlayerVisibility(ePlayer);
+            const auto& kPrevPlayerVis = Context::Globals::GetPlayerVisibility(ePrevPlayer);
+            for (int iI = 0; iI < kMap.GetPlotCount(); ++iI) {
+                const auto* pkPlot = kMap.GetPlotUnchecked(iI);
+                const auto eImprovement = kPlayerVisManager.GetRevealedImprovementType(ePlayer, iI);
+                const auto ePrevImprovement = kPlayerVisManager.GetRevealedImprovementType(ePrevPlayer, iI);
+                if (eImprovement != static_cast<GameCore::ImprovementTypes>(-1) || ePrevImprovement != static_cast<GameCore::ImprovementTypes>(-1)) {
+                    const auto ePrevRevealedState = kPrevPlayerVis.GetRevealedState(static_cast<unsigned int>(iI));
+                    const auto eRevealedState = kPlayerVis.GetRevealedState(static_cast<unsigned int>(iI));
+                    if (eImprovement != ePrevImprovement || ePrevRevealedState != eRevealedState) {
+                        Reporting::Event::Send(0xf391d7b3, pkPlot->GetLocation(), static_cast<int>(eRevealedState));
+                    }
+                }
+            }
+        }
+        return bResult;
     }
-    return true;
 }
 
 // Linux XP2 RVA 0x2a3afe0

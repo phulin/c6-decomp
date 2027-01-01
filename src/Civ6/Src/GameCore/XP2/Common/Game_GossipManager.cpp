@@ -994,45 +994,49 @@ void Manager::SendGossip(PlayerTypes player, const OccurrenceRef item) {
 
 // Linux XP2 RVA 0x29b2840
 bool Manager::FormatGossip(Localization::String& result, const OccurrenceRef item, const TurnVisibility& visibility) const {
-    const auto& civilizations = Definitions::GetCivilizationDefinitions();
-    if (!Player::Manager::GetInstance().IsValid(visibility.GetViewingPlayer())) return false;
-    const auto* viewer = civilizations.Find(static_cast<uint>(
-        Context::Globals::GetContext()->GetConfiguration().GetPlayerConfiguration(static_cast<uint>(visibility.GetViewingPlayer())).GetCivilizationTypeID()));
-    if (!viewer) return false;
-    const auto& citizens = viewer->GetCitizenNameCollection();
-    const auto& sources = Definitions::GetDiplomaticVisibilitySourceDefinitions();
+    const auto& kGameConfig = Context::Globals::GetContext()->GetConfiguration();
+    const auto& kCivs = Definitions::GetCivilizationDefinitions();
 
-    const char* text = nullptr;
-    Localization::String source;
+    if (!Player::Manager::GetInstance().IsValid(visibility.GetViewingPlayer())) return false;
+    const auto eViewingCivilization =
+        kGameConfig.GetPlayerConfiguration(static_cast<uint>(visibility.GetViewingPlayer())).GetCivilizationTypeID();
+    const auto* viewingCiv = kCivs.Find(static_cast<uint>(eViewingCivilization));
+    if (!viewingCiv) return false;
+    const auto& kCitizenList = viewingCiv->GetCitizenNameCollection();
+    const auto& kSources = Definitions::GetDiplomaticVisibilitySourceDefinitions();
+
+    Localization::String szSourceInfo;
     if (visibility.GetSource() == DiplomaticVisibilitySources(-1)) {
-        source = Localization::Lookup("LOC_GOSSIP_SOURCE_RUMOR");
+        szSourceInfo = Localization::Lookup("LOC_GOSSIP_SOURCE_RUMOR");
     } else {
-        if (const auto* definition = sources.Find(static_cast<uint>(visibility.GetSource()))) {
-            text = definition->GetGossipString();
-            if (text) {
-                source = Localization::Lookup(text);
-                if (sources.At(static_cast<uint>(visibility.GetSource()))->IsFromCitizen()) {
-                    if (visibility.GetSourceNameIndex() < 0
-                        || static_cast<uint>(visibility.GetSourceNameIndex()) >= citizens.GetCount()) return false;
-                    source << citizens.At(static_cast<uint>(visibility.GetSourceNameIndex()))->GetCitizenName();
-                }
+        const char* szGossip = nullptr;
+        const auto* kSource = kSources.Find(static_cast<uint>(visibility.GetSource()));
+        if (kSource) {
+            szGossip = kSource->GetGossipString();
+        }
+        if (szGossip) {
+            szSourceInfo = Localization::Lookup(szGossip);
+            if (kSources.At(static_cast<uint>(visibility.GetSource()))->IsFromCitizen()) {
+                if (visibility.GetSourceNameIndex() < 0
+                    || static_cast<uint>(visibility.GetSourceNameIndex()) >= kCitizenList.GetCount()) return false;
+                szSourceInfo << kCitizenList.At(static_cast<uint>(visibility.GetSourceNameIndex()))->GetCitizenName();
             }
         }
     }
 
     if (!Player::Manager::GetInstance().IsValid(visibility.GetViewedPlayer())) return false;
-    Localization::String civilization;
-    const auto viewedType =
-        Context::Globals::GetContext()->GetConfiguration().GetPlayerConfiguration(static_cast<uint>(visibility.GetViewedPlayer())).GetCivilizationTypeID();
-    const auto* viewed = civilizations.Find(static_cast<uint>(viewedType));
-    if (!viewed) return false;
-    civilization = viewed->GetName();
-    const auto& player = Context::Globals::GetPlayer(visibility.GetViewedPlayer());
-    Localization::String description;
-    if (item->GetDescription(description, player, civilization)) {
+    Localization::String szCivInfo;
+    const auto eViewedCivilization =
+        kGameConfig.GetPlayerConfiguration(static_cast<uint>(visibility.GetViewedPlayer())).GetCivilizationTypeID();
+    const auto* viewedCiv = kCivs.Find(static_cast<uint>(eViewedCivilization));
+    if (!viewedCiv) return false;
+    szCivInfo = viewedCiv->GetName();
+    const auto& kViewedPlayer = Context::Globals::GetPlayer(visibility.GetViewedPlayer());
+    Localization::String szGossip;
+    if (item->GetDescription(szGossip, kViewedPlayer, szCivInfo)) {
         result = Localization::Lookup("LOC_GOSSIP_FULL_STRING");
-        result << source;
-        result << description;
+        result << szSourceInfo;
+        result << szGossip;
         return true;
     }
     return false;

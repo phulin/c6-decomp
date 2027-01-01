@@ -916,7 +916,7 @@ template void Resolution::SubmitTargetAndOption<UnitOperationTypes>(PlayerTypes,
 
 // Linux XP2 RVA 0x2c56970
 void Resolution::FindResolutionOptions() {
-    if (m_target) m_target->FindResolutionOptions();
+    if (m_target != nullptr) m_target->FindResolutionOptions();
 
     const GameCore::Definition::Resolution* const& resDef =
         Definitions::GetResolutionDefinitions().At(static_cast<uint>(eResolution));
@@ -961,7 +961,8 @@ void Resolution::FindResolutionOptions() {
                 const Data::TypedVariantMap* pValuesVector = *pValuesVariant;
                 if (pValuesVector) {
                     for (const auto& value : *pValuesVector) {
-                        targetHashes.push_back(value.second);
+                        const uint32_t hash = value.second;
+                        targetHashes.push_back(hash);
                     }
                 }
             }

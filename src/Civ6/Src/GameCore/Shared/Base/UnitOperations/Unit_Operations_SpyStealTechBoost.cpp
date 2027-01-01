@@ -432,33 +432,36 @@ TechTypes SpyStealTechBoost::FindBestBoostToSteal(PlayerTypes eSpyingPlayer,
 // Linux XP2 RVA 0x2db5340
 TechTypes SpyStealTechBoost::_FindBestBoostToSteal(PlayerTypes eSpyingPlayer,
         PlayerTypes eTargetedPlayer) const {
-    if (eSpyingPlayer == static_cast<PlayerTypes>(-1) ||
-            eTargetedPlayer == static_cast<PlayerTypes>(-1)) return static_cast<TechTypes>(-1);
+    if (eSpyingPlayer == static_cast<PlayerTypes>(-1) || eTargetedPlayer == static_cast<PlayerTypes>(-1))
+        return static_cast<TechTypes>(-1);
 
+    const auto & kTechs = Definitions::GetTechnologyDefinitions();
     auto & kSpyingPlayer = Context::Globals::GetPlayer(eSpyingPlayer);
     auto & kTargetedPlayer = Context::Globals::GetPlayer(eTargetedPlayer);
+
     TechTypes eReturnValue = static_cast<TechTypes>(-1);
     eastl::vector<TechTypes> aCriticalBoostsToSteal;
     eastl::vector<TechTypes> aNormalBoostsToSteal;
-    for (auto it = Definitions::GetTechnologyDefinitions().begin(); it != Definitions::GetTechnologyDefinitions().end(); ++it) {
+
+    for (auto it = kTechs.begin(); it != kTechs.end(); ++it) {
         TechTypes eTech = static_cast<TechTypes>((*it)->GetCollectionIndex());
-        if (kTargetedPlayer.GetTechs().HasTech(eTech) ||
-                kTargetedPlayer.GetTechs().HasBoostBeenTriggered(eTech)) {
-            if (!kSpyingPlayer.GetTechs().HasTech(eTech) &&
-                    !kSpyingPlayer.GetTechs().HasBoostBeenTriggered(eTech) &&
-                    !(*it)->IsRepeatable()) {
-                if ((*it)->IsCritical()) aCriticalBoostsToSteal.push_back(eTech);
-                else aNormalBoostsToSteal.push_back(eTech);
+        if (kTargetedPlayer.GetTechs().HasTech(eTech) || kTargetedPlayer.GetTechs().HasBoostBeenTriggered(eTech)) {
+            if (!kSpyingPlayer.GetTechs().HasTech(eTech) && !kSpyingPlayer.GetTechs().HasBoostBeenTriggered(eTech)) {
+                if (!(*it)->IsRepeatable()) {
+                    if ((*it)->IsCritical()) {
+                        aCriticalBoostsToSteal.push_back(eTech);
+                    } else {
+                        aNormalBoostsToSteal.push_back(eTech);
+                    }
+                }
             }
         }
     }
 
     if (aCriticalBoostsToSteal.size() != 0) {
         eReturnValue = aCriticalBoostsToSteal[aCriticalBoostsToSteal.size() - 1];
-    } else {
-        if (aNormalBoostsToSteal.size() != 0) {
-            eReturnValue = aNormalBoostsToSteal[aNormalBoostsToSteal.size() - 1];
-        }
+    } else if (aNormalBoostsToSteal.size() != 0) {
+        eReturnValue = aNormalBoostsToSteal[aNormalBoostsToSteal.size() - 1];
     }
     return eReturnValue;
 }

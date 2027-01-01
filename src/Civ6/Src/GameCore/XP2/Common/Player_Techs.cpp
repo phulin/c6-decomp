@@ -1446,8 +1446,8 @@ void Techs::GrantAllBoostsByEra(GameCore::EraTypes eStartEra, GameCore::EraTypes
 void Techs::GrantRandomBoostGoodyHut(int iNumFreeBoosts, GameCore::BoostSource eSource) {
     GameCore::Utilities::WeightedVector<GameCore::TechTypes, 1> techs;
     const auto& eraDefinitions = GameCore::Definitions::GetEraDefinitions();
-    const auto& gameTechs = GameCore::Game::Techs::Get();
     const GameCore::Definition::Era* earliestEra = nullptr;
+    const auto& gameTechs = GameCore::Game::Techs::Get();
     for (GameCore::TechTypes eTech : gameTechs) {
         const auto* const tech = GameCore::Definitions::GetTechnologyDefinitions().Find(
             static_cast<unsigned int>(eTech));

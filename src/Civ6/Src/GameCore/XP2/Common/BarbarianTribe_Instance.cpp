@@ -572,8 +572,7 @@ void Instance::Initialize(Player::Instance * player, int index, BarbarianNameTyp
     m_tribeIndex = index;
     m_campLocation = campLocation;
     m_living = true;
-    const int invalidIndex = -1;
-    m_rampageTarget = PlayerTypes(invalidIndex);
+    m_rampageTarget = PlayerTypes::NO_PLAYER;
     m_boldness = 0;
     m_curNumScouts = 0;
     m_turnsSinceScoutDeath = 0;
@@ -585,7 +584,7 @@ void Instance::Initialize(Player::Instance * player, int index, BarbarianNameTyp
     m_requiredSiegeSpawn = 0;
     m_requiredSupportSpawn = 0;
     m_neededUnitTags.clear();
-    m_iTechStealTurnsCooldown = invalidIndex;
+    m_iTechStealTurnsCooldown = -1;
     m_iConversionPoints = 0;
     m_aPlayerBribeTurnsRemaining.clear();
     m_aPlayerBribeTurnsRemaining.resize(64);
@@ -599,6 +598,7 @@ void Instance::Initialize(Player::Instance * player, int index, BarbarianNameTyp
     m_turnsInEnemyTerritory = 0;
     m_maxNumScouts = 1;
     const auto & tribeDef = Definitions::GetBarbarianTribeNameDefinitions().At(uint(tribeType));
+    const auto & tribeTypeDef = tribeDef->GetTribeTypeReference();
     if (tribeDef->GetNumScouts().IsValid()) m_maxNumScouts = tribeDef->GetNumScouts().Get();
     m_maxStandardMilitaryUnits = 5;
     if (tribeDef->GetNumMilitary().IsValid())
@@ -610,7 +610,7 @@ void Instance::Initialize(Player::Instance * player, int index, BarbarianNameTyp
     if (tribeDef->GetPercentRangedUnits().IsValid())
         m_percentRangedUnits = tribeDef->GetPercentRangedUnits().Get();
     else
-        m_percentRangedUnits = tribeDef->GetTribeTypeReference()->GetPercentRangedUnits();
+        m_percentRangedUnits = tribeTypeDef->GetPercentRangedUnits();
 
     if (campLocation.IsValid()) {
         auto * configuration = Context::Globals::GetConfiguration();

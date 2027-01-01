@@ -229,9 +229,9 @@ bool NameUnit::CanStart(const GameCore::Unit::Instance* pkUnit,
     if (unitDefinition && unitDefinition->IsImmediatelyName())
         return true;
 
-    if (String::Base<String::UTF8>::EmptyString == pkUnit->GetExperience().GetVeteranName()) return pkUnit->GetExperience().GetLevel() > GameCore::Context::Globals::GetParameters()
-                                   ->UNIT_EXPERIENCE_LEVEL_FOR_CUSTOM_NAME();
-    return false;
+    const GameCore::Unit::Experience& pkExperience = pkUnit->GetExperience();
+    if (pkExperience.GetVeteranName() != String::Base<String::UTF8>::EmptyString) return false;
+    return pkExperience.GetLevel() > GameCore::Context::Globals::GetParameters()->UNIT_EXPERIENCE_LEVEL_FOR_CUSTOM_NAME();
 }
 
 // Linux XP2 RVA 0x2d8cc60

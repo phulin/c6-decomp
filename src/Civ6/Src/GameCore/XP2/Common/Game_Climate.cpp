@@ -981,16 +981,15 @@ void ClimateData::InitializeLists() {
     }
 
     m_aActiveOneOffs.clear();
+    const int iTurn = GameCore::Context::Globals::GetGame()->GetCurrentGameTurn();
     uiID = 0;
     for (const GameCore::Game::Climate::OneOff & kEvent : m_aOneOffs.get()) {
         const auto * pEventDef = GameCore::Definitions::GetRandomEventDefinitions().Find(static_cast<uint>(kEvent.m_eEventType));
-        if (pEventDef && pEventDef->GetDuration() + kEvent.m_iStartTurn > (GameCore::Context::Globals::GetGame()->GetCurrentGameTurn() + 1))
+        if (pEventDef && pEventDef->GetDuration() + kEvent.m_iStartTurn > iTurn + 1)
             m_aActiveOneOffs.push_back(GameCore::OneOffID(uiID));
         ++uiID;
     }
-    auto & aCO2ByUsageType = m_aCO2ByUsageType.edit();
-    const int iZero = 0;
-    aCO2ByUsageType.assign(static_cast<uint>(4), iZero);
+    m_aCO2ByUsageType.edit().assign(static_cast<uint>(4), 0);
 }
 
 // Linux XP2 RVA 0x2968b00
@@ -1874,71 +1873,65 @@ void Manager::DoTurn() {
 
 // Linux XP2 RVA 0x296be00
 void Manager::ConsumeResource(GameCore::PlayerTypes ePlayer, GameCore::ResourceTypes eResource, int iAmount, GameCore::ResourceUsageType eUsageType) {
-    if (iAmount < 0) {
-        return;
-    }
+    if (iAmount < 0) return;
     const GameCore::Definition::Resource * const pkResourceInfo =
         GameCore::Definitions::GetResourceDefinitions().Find(static_cast<uint>(eResource));
-    if (pkResourceInfo == nullptr) {
-        return;
-    }
+    if (!pkResourceInfo) return;
     const GameCore::Definition::Resource_Consumption * const pkResourceConsumptionInfo =
         GameCore::Definitions::GetResource_ConsumptionDefinitions().Find(pkResourceInfo->GetResourceTypeHash());
-    if (iAmount == 0 || pkResourceConsumptionInfo == nullptr || pkResourceConsumptionInfo->GetCO2perkWh() <= 0) {
-        return;
-    }
-    if (!GameCore::Context::Globals::GetPlayer(ePlayer).IsMajor()) {
-        return;
-    }
-    GameCore::FixedPoint xAmount(iAmount);
-    GameCore::FixedPoint xRawAmount(iAmount);
-    if (eUsageType == static_cast<GameCore::ResourceUsageType>(3)) {
-        xAmount = (xAmount * GameCore::FixedPoint(
-            GameCore::Context::Globals::GetParameters()->CLIMATE_CO2_PERCENT_FROM_UNITS())) / GameCore::FixedPoint(100);
-    }
-    int iDiscount = GameCore::Context::Globals::GetPlayer(ePlayer).GetCO2GenerationReduction(eUsageType);
-    if (iDiscount > 0) {
-        xAmount = (xAmount * GameCore::FixedPoint(100 - iDiscount)) / GameCore::FixedPoint(100);
-        xRawAmount = (xRawAmount * GameCore::FixedPoint(100 - iDiscount)) / GameCore::FixedPoint(100);
-    }
-    bool bFoundExisting = false;
-    for (GameCore::Game::Climate::ResourceConsumed & kExistingRecord :
-         EditValues().m_aResourcesExpended.edit()) {
-        if (kExistingRecord.m_ePlayer == ePlayer && kExistingRecord.m_eResource == eResource) {
-            kExistingRecord.m_xAmount += xAmount;
-            kExistingRecord.m_xRawAmount += xRawAmount;
-            kExistingRecord.m_xLastTurnAmount += xAmount;
-            kExistingRecord.m_xRawLastTurnAmount += xRawAmount;
-            bFoundExisting = true;
-            break;
+    if (!pkResourceConsumptionInfo) return;
+    if (iAmount == 0) return;
+
+    if (pkResourceConsumptionInfo->GetCO2perkWh() > 0) {
+        if (GameCore::Context::Globals::GetPlayer(ePlayer).IsMajor()) {
+            GameCore::FixedPoint xAmount(iAmount);
+            GameCore::FixedPoint xRawAmount(iAmount);
+            if (eUsageType == static_cast<GameCore::ResourceUsageType>(3)) {
+                xAmount = (xAmount * GameCore::FixedPoint(
+                    GameCore::Context::Globals::GetParameters()->CLIMATE_CO2_PERCENT_FROM_UNITS())) / GameCore::FixedPoint(100);
+            }
+            const int iDiscount = GameCore::Context::Globals::GetPlayer(ePlayer).GetCO2GenerationReduction(eUsageType);
+            if (iDiscount > 0) {
+                xAmount = (xAmount * GameCore::FixedPoint(100 - iDiscount)) / GameCore::FixedPoint(100);
+                xRawAmount = (xRawAmount * GameCore::FixedPoint(100 - iDiscount)) / GameCore::FixedPoint(100);
+            }
+            bool bFoundExisting = false;
+            for (GameCore::Game::Climate::ResourceConsumed & kExistingRecord : EditValues().m_aResourcesExpended.edit()) {
+                if (kExistingRecord.m_ePlayer == ePlayer && kExistingRecord.m_eResource == eResource) {
+                    kExistingRecord.m_xAmount += xAmount;
+                    kExistingRecord.m_xRawAmount += xRawAmount;
+                    kExistingRecord.m_xLastTurnAmount += xAmount;
+                    kExistingRecord.m_xRawLastTurnAmount += xRawAmount;
+                    bFoundExisting = true;
+                    break;
+                }
+            }
+            if (!bFoundExisting) {
+                GameCore::Game::Climate::ResourceConsumed kResource;
+                kResource.m_ePlayer = ePlayer;
+                kResource.m_eResource = eResource;
+                kResource.m_xAmount = xAmount;
+                kResource.m_xRawAmount = xRawAmount;
+                kResource.m_xLastTurnAmount = xAmount;
+                kResource.m_xRawLastTurnAmount = xRawAmount;
+                m_kValues.EditValues().m_aResourcesExpended.edit().push_back(kResource);
+            }
+            if (!GameCore::Context::Globals::IsGenerating()) {
+                GameCore::Reporting::Event::Send(0x0d7c38a3,
+                    GameCore::Reporting::Value(0xf06a2af2, static_cast<int>(ePlayer)),
+                    GameCore::Reporting::Value(0x74c62f28, static_cast<int>(eResource)),
+                    GameCore::Reporting::Value(0x55762793, iAmount));
+            }
+            if (static_cast<uint>(eUsageType) <= 3) {
+                GameCore::FixedPoint xCO2Footprint(0);
+                const GameCore::FixedPoint xPowerCreated = xAmount * GameCore::FixedPoint(pkResourceConsumptionInfo->GetPowerProvided());
+                if (xPowerCreated > GameCore::FixedPoint(0)) {
+                    xCO2Footprint = xPowerCreated * GameCore::FixedPoint(pkResourceConsumptionInfo->GetCO2perkWh());
+                    xCO2Footprint = GameCore::Rules::Economic::Get().AdjustForGameSpeedInverted(xCO2Footprint);
+                    m_kValues.EditValues().m_aCO2ByUsageType.edit()[static_cast<uint>(eUsageType)] += xCO2Footprint.AsInt();
+                }
+            }
         }
-    }
-    if (!bFoundExisting) {
-        GameCore::Game::Climate::ResourceConsumed kResource;
-        kResource.m_ePlayer = ePlayer;
-        kResource.m_eResource = eResource;
-        kResource.m_xAmount = xAmount;
-        kResource.m_xRawAmount = xRawAmount;
-        kResource.m_xLastTurnAmount = xAmount;
-        kResource.m_xRawLastTurnAmount = xRawAmount;
-        m_kValues.EditValues().m_aResourcesExpended.edit().push_back(kResource);
-    }
-    if (!GameCore::Context::Globals::IsGenerating()) {
-        GameCore::Reporting::Event::Send(0x0d7c38a3,
-            GameCore::Reporting::Value(0xf06a2af2, static_cast<int>(ePlayer)),
-            GameCore::Reporting::Value(0x74c62f28, static_cast<int>(eResource)),
-            GameCore::Reporting::Value(0x55762793, iAmount));
-    }
-    if (static_cast<uint>(eUsageType) > 3) {
-        return;
-    }
-    GameCore::FixedPoint xCO2Footprint(0);
-    GameCore::FixedPoint xPowerCreated = xAmount * GameCore::FixedPoint(pkResourceConsumptionInfo->GetPowerProvided());
-    if (xPowerCreated > GameCore::FixedPoint(0)) {
-        xCO2Footprint = xPowerCreated * GameCore::FixedPoint(pkResourceConsumptionInfo->GetCO2perkWh());
-        xCO2Footprint = GameCore::Rules::Economic::Get().AdjustForGameSpeedInverted(xCO2Footprint);
-        auto & co2ByUsage = m_kValues.EditValues().m_aCO2ByUsageType.edit();
-        co2ByUsage[static_cast<uint>(eUsageType)] += xCO2Footprint.AsInt();
     }
 }
 

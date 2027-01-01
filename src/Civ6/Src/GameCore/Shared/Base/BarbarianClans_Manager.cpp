@@ -1058,36 +1058,42 @@ bool GameCore::Barbarian::ClansManager::IsUnitAllowedByTribeData(
 // Linux XP2 RVA 0x263a260
 GameCore::TechTypes GameCore::Barbarian::ClansManager::GetBestTechStealForTribe(
     GameCore::Barbarian::Instance * pkTribe) const {
-    GameCore::Utilities::WeightedVector<int, 1> aWeightedTechs;
+    GameCore::Utilities::WeightedVector<int, 1> aWeightedTechsToSteal;
+
     const auto* const pkBarbarianPlayer = m_pBarbarianManager->GetPlayer();
     const auto& kBarbarianTechs = pkBarbarianPlayer->GetTechs();
     const auto& kPlayerManager = GameCore::Player::Manager::Get();
     const auto& kGameTechs = GameCore::Game::Techs::Get();
+
     for (const auto eTech : kGameTechs) {
-        const auto* pkTechInfo = GameCore::Definitions::GetTechnologyDefinitions().Find(
-            static_cast<uint>(eTech));
+        const auto* const pkTechInfo = GameCore::Definitions::GetTechnologyDefinitions().Find(static_cast<uint>(eTech));
         if (!pkTechInfo) continue;
         if (pkTechInfo->IsRepeatable()) continue;
         if (kBarbarianTechs.HasTech(eTech)) continue;
-        int iNumMajorsWithTechOrBoost = 0;
+
+        int iWeight = 0;
         for (auto* pkMajorPlayer : kPlayerManager.GetAliveMajors()) {
-            if (pkMajorPlayer->GetTechs().HasTech(eTech) ||
-                pkMajorPlayer->GetTechs().HasBoostBeenTriggered(eTech))
-                ++iNumMajorsWithTechOrBoost;
+            if (pkMajorPlayer->GetTechs().HasTech(eTech) || pkMajorPlayer->GetTechs().HasBoostBeenTriggered(eTech)) {
+                ++iWeight;
+            }
         }
-        if (iNumMajorsWithTechOrBoost > 0) {
-            const int iWeight = iNumMajorsWithTechOrBoost << int(pkTechInfo->IsCritical());
-            aWeightedTechs.push_back(static_cast<int>(eTech), iWeight);
+
+        if (iWeight > 0) {
+            if (pkTechInfo->IsCritical()) {
+                iWeight *= 2;
+            }
+            aWeightedTechsToSteal.push_back(static_cast<int>(eTech), iWeight);
         }
     }
 
-    if (aWeightedTechs.size() == 0) return static_cast<GameCore::TechTypes>(-1);
+    if (aWeightedTechsToSteal.size() == 0) return static_cast<GameCore::TechTypes>(-1);
+
     GameCore::Random::RandomNumberDelegate fcn = fastdelegate::MakeDelegate(
         static_cast<GameCore::Game::Instance *>(GameCore::Context::Globals::GetGame()),
         &GameCore::Game::Instance::GetRandNum);
-    const int iSelectedTech = aWeightedTechs.ChooseByWeight(
-        &fcn, "[ClansManager::GetBestTechStealForTribe] Choosing Weighted Tech");
-    return static_cast<GameCore::TechTypes>(iSelectedTech);
+    const auto eSelectedTech = static_cast<GameCore::TechTypes>(aWeightedTechsToSteal.ChooseByWeight(
+        &fcn, "[ClansManager::GetBestTechStealForTribe] Choosing Weighted Tech"));
+    return eSelectedTech;
 }
 
 // Linux XP2 RVA 0x2639870

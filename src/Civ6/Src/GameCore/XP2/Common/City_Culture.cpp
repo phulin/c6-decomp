@@ -1106,16 +1106,20 @@ void Culture::RecordTourismFromImprovements() {
 void Culture::RecordTourismFromFeatures() {
     Player::Culture& kPlayerCulture = EditPlayer().EditCulture();
     const auto& city = GetCity();
-    if (city.GetCulture().GetTourismPerFeature() <= 0) return;
-    for (int iI = 0; iI < CityHexspace::GetNumPlots(); ++iI) {
-        const Map::Plot::Instance* pPlot = CityHexspace::GetPlotFromCityIndex(&city, iI);
-        if (pPlot == nullptr) continue;
-        if (pPlot->GetCityAttributes().GetOwningCity().GetOwner() != m_pCity->GetOwner() ||
-            pPlot->GetCityAttributes().GetOwningCity().GetID() != city.GetID()) continue;
-        if (FeatureTypes(-1) == pPlot->GetFeatureType()) continue;
-        const int iPlotIndex = pPlot->GetIndex();
-        const int iTourism = GetTourismFromFeatureOnPlot(pPlot);
-        kPlayerCulture.AddTourismAtPlot(iPlotIndex, iTourism);
+    if (city.GetCulture().GetTourismPerFeature() > 0) {
+        const int iNumPlotsAroundCity = CityHexspace::GetNumPlots();
+        for (int iI = 0; iI < iNumPlotsAroundCity; ++iI) {
+            const Map::Plot::Instance* pPlot = CityHexspace::GetPlotFromCityIndex(&city, iI);
+            if (pPlot) {
+                if (pPlot->GetCityAttributes().GetOwningCity().GetOwner() == m_pCity->GetOwner() &&
+                    pPlot->GetCityAttributes().GetOwningCity().GetID() == city.GetID()) {
+                    const FeatureTypes eFeature = pPlot->GetFeatureType();
+                    if (eFeature != FeatureTypes(-1)) {
+                        kPlayerCulture.AddTourismAtPlot(pPlot->GetIndex(), GetTourismFromFeatureOnPlot(pPlot));
+                    }
+                }
+            }
+        }
     }
 }
 

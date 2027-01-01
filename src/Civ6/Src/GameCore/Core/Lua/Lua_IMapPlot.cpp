@@ -569,11 +569,8 @@ int32 IMapPlot::lIsRiverCrossingToPlot(lua_State* L) {
     const auto* from = GetInstance(L, 1, true);
     const auto* to = GetInstance(L, 2, true);
     bool crossing = false;
-    if (from && to) {
-        const auto origin = from->GetLocation();
-        const auto destination = to->GetLocation();
-        crossing = from->IsRiverCrossing(Context::Globals::GetMap()->GetDirectionToPlot(origin, destination));
-    }
+    if (from && to && from->IsRiverCrossing(Context::Globals::GetMap()->GetDirectionToPlot(from->GetLocation(), to->GetLocation())))
+        crossing = true;
     lua_pushboolean(L, crossing);
     return 1;
 }

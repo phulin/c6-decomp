@@ -1029,20 +1029,21 @@ GameCore::FixedPoint GreatPeoplePoints::CalculatePointsPerTurn(GameCore::GreatPe
 // Linux XP2 RVA 0x2b12a50
 GameCore::FixedPoint GreatPeoplePoints::GetCachedPointsPerTurn(GameCore::GreatPersonClassTypes eClass) const {
     GameCore::FixedPoint xPoints(0);
-    if (!CanEarnPoints()) return xPoints;
-    for (const auto & city : GetPlayer().GetCities()) {
-        if (city.HasCityBuildAI()) {
-            const auto & classInfo = Definitions::GetGreatPersonClassDefinitions().At(static_cast<uint>(eClass));
-            const auto pseudoYield = classInfo->GetPseudoYieldReference()->GetCollectionIndex();
-            xPoints += city.GetCityBuildAI().GetCityPseudoYield(static_cast<GameCore::PseudoYieldTypes>(pseudoYield));
+    if (CanEarnPoints()) {
+        for (const auto & city : GetPlayer().GetCities()) {
+            if (city.HasCityBuildAI()) {
+                const GameCore::FixedPoint xCachedCityPoints = city.GetCityBuildAI().GetCityPseudoYield(static_cast<GameCore::PseudoYieldTypes>(
+                    Definitions::GetGreatPersonClassDefinitions().At(static_cast<uint>(eClass))->GetPseudoYieldReference()->GetCollectionIndex()));
+                xPoints += xCachedCityPoints;
+            }
+            const auto eHappiness = city.GetGrowth().GetHappiness();
+            xPoints += city.GetCityHappinessGreatPersonModifier(eHappiness, eClass);
         }
-        const auto eHappiness = city.GetGrowth().GetHappiness();
-        xPoints += city.GetCityHappinessGreatPersonModifier(eHappiness, eClass);
-    }
-    xPoints += GameCore::FixedPoint(GetBonusPointsPerTurn(eClass).AsInt());
-    const int iPercent = GetBonusPointsPerTurnPercent(eClass);
-    if (0 < iPercent) {
-        xPoints += xPoints * (GameCore::FixedPoint(iPercent) / GameCore::FixedPoint(100));
+        xPoints += GameCore::FixedPoint(GetBonusPointsPerTurn(eClass).AsInt());
+        const int iModifier = GetBonusPointsPerTurnPercent(eClass);
+        if (iModifier > 0) {
+            xPoints += xPoints * (GameCore::FixedPoint(iModifier) / GameCore::FixedPoint(100));
+        }
     }
     return xPoints;
 }

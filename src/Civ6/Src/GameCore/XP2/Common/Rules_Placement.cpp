@@ -340,22 +340,21 @@ void Instance::AwardPostMoveBonuses(GameCore::Unit::Instance* pkInstance, const 
 
 // Linux XP2 RVA 0x2bef4b0
 void Instance::NotifyBarbarianApproach(GameCore::Unit::Instance* pkInstance, const GameCore::PlotCoord& kWhere) {
-    if (!pkInstance->IsBarbarian()) return;
-    int iTurn = GameCore::Context::Globals::GetGame()->GetCurrentGameTurn();
-    const eastl::fixed_vector<GameCore::Player::Instance*, 64, true, eastl::allocator>& players =
-        GameCore::Player::Manager::GetInstance().EditAlive();
-    for (GameCore::Player::Instance* pkPlayer : players) {
-        GameCore::Player::Cities& kPlayerCities = pkPlayer->EditCities();
-        for (auto pCity = kPlayerCities.Begin(); pCity != kPlayerCities.End(); ++pCity) {
-            if (GameCore::Map::Get().GetPlotDistance(kWhere, pCity->GetLocation()) <= 2) {
-                if (pCity->GetLastBarbarianInvasionTurn() != -1 &&
-                    iTurn < pCity->GetLastBarbarianInvasionTurn() + 10) continue;
-                pCity->SetLastBarbarianInvasionTurn(iTurn);
-                Localization::String szMessage = Localization::Lookup("LOC_NOTIFICATION_BARBARIANS_SIGHTED_MESSAGE");
-                Localization::String szSummary = Localization::Lookup("LOC_NOTIFICATION_BARBARIANS_SIGHTED_SUMMARY");
-                szSummary.PushArgument(pCity->GetName());
-                GameCore::Reporting::Notification::Send(pCity->GetOwner(),
-                    0x2a43004b, kWhere, szMessage, szSummary);
+    if (pkInstance->IsBarbarian()) {
+        const int iTurn = GameCore::Context::Globals::GetGame()->GetCurrentGameTurn();
+        const GameCore::Map::Instance& kMap = GameCore::Map::Get();
+        for (GameCore::Player::Instance* pkPlayer : GameCore::Player::Manager::GetInstance().EditAlive()) {
+            GameCore::Player::Cities& kPlayerCities = pkPlayer->EditCities();
+            for (auto pCity = kPlayerCities.Begin(); pCity != kPlayerCities.End(); ++pCity) {
+                if (kMap.GetPlotDistance(kWhere, pCity->GetLocation()) <= 2) {
+                    if (pCity->GetLastBarbarianInvasionTurn() == -1 || iTurn >= pCity->GetLastBarbarianInvasionTurn() + 10) {
+                        pCity->SetLastBarbarianInvasionTurn(iTurn);
+                        Localization::String szMessage = Localization::Lookup("LOC_NOTIFICATION_BARBARIANS_SIGHTED_MESSAGE");
+                        Localization::String szSummary = Localization::Lookup("LOC_NOTIFICATION_BARBARIANS_SIGHTED_SUMMARY");
+                        szSummary.PushArgument(pCity->GetName());
+                        GameCore::Reporting::Notification::Send(pCity->GetOwner(), 0x2a43004b, kWhere, szMessage, szSummary);
+                    }
+                }
             }
         }
     }

@@ -1255,18 +1255,17 @@ const CivicNode * Culture::GetCivicNode(CivicTypes eCivic) const {
 // Linux XP2 RVA 0x29795b0
 CivicNode * Culture::EditCivicNode(CivicTypes eCivic) {
     if (eCivic != static_cast<CivicTypes>(-1)) {
-        if (static_cast<int>(eCivic) >= 0) {
-            if (static_cast<int>(eCivic) < static_cast<int>(m_vCivicNodes.edit().size())) {
-                CivicNode * pkNode = &m_vCivicNodes.edit().at(static_cast<uint>(eCivic));
-                if (pkNode->GetType() == eCivic) return pkNode;
-            }
+        const int i = static_cast<int>(eCivic);
+        if (i >= 0 && i < static_cast<int>(m_vCivicNodes.edit().size())) {
+            CivicNode * pkNode = &m_vCivicNodes.edit().at(static_cast<uint>(i));
+            if (pkNode && pkNode->GetType() == eCivic) return pkNode;
         }
         CivicNode * pkNode = eastl::find_if(m_vCivicNodes.edit().begin(), m_vCivicNodes.edit().end(),
             // Linux XP2 RVA 0x2979660
             [eCivic](const CivicNode & node) {
                 return node.GetType() == eCivic;
             });
-        return pkNode && pkNode != m_vCivicNodes.edit().end() ? pkNode : nullptr;
+        if (pkNode && pkNode != m_vCivicNodes.edit().end()) return pkNode;
     }
     return nullptr;
 }
