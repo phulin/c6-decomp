@@ -275,6 +275,9 @@ namespace Lua {
 // Linux XP2 RVA 0x2775870
 inline lua_State* Value::GetLuaState() const { return m_pkLuaState; }
 
+// Linux Civ6 VA 0x3bf3700
+inline int Value::GetRef() const { return m_iRef; }
+
 // Linux XP2 RVA 0x27a1910
 // Linux XP2 RVA 0x2ce8950
 // Linux XP2 RVA 0x2ce8a10
@@ -338,6 +341,9 @@ inline Table::Table(lua_State* L, int iStackIndex) : m_kLuaVal(L, iStackIndex) {
 inline lua_State* Table::GetLuaState() const {
     return m_kLuaVal.GetLuaState();
 }
+
+// Linux Civ6 VA 0x3bf3710
+inline int Table::GetRef() const { return m_kLuaVal.GetRef(); }
 
 // Linux XP2 RVA 0x27754d0
 // Linux XP2 RVA 0x2785eb0

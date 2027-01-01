@@ -138,9 +138,6 @@ void Value::Set(lua_State* L, int index) {
 // Linux Civ6 VA 0x36f2150
 void Value::Clear() { Unref(); }
 
-// Linux Civ6 VA 0x3bf3700
-int Value::GetRef() const { return m_iRef; }
-
 // Linux Civ6 VA 0x3bf7e30
 const bool Value::operator==(const Value& other) const {
     if (m_pkLuaState != other.m_pkLuaState) return false;
@@ -238,9 +235,6 @@ bool Table::Valid() const {
     Details::UnlockAccess();
     return valid;
 }
-
-// Linux Civ6 VA 0x3bf3710
-int Table::GetRef() const { return m_kLuaVal.GetRef(); }
 
 // Linux Civ6 VA 0x3bf8d10
 const Value Table::GetField(const Value& key) const {

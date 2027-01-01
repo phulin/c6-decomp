@@ -121,16 +121,18 @@ void Push(lua_State* L, const Table& table) {
     lua_State* const owner = table.GetLuaState();
     bool pushed = false;
     if (owner) {
-        if (owner == L) {
-            pushed = table.Push();
-        } else if (SharedLuaRegistry::Get()) {
-            CheckStack(L, 1);
-            const int reference = table.GetRef();
-            if (reference != NO_REFERENCE) lua_rawgeti(L, REGISTRY, reference);
-            else lua_pushnil(L);
-            pushed = true;
+        if (owner != L) {
+            if (SharedLuaRegistry::Get()) {
+                CheckStack(L, 1);
+                const int reference = table.GetRef();
+                if (reference != NO_REFERENCE) lua_rawgeti(L, REGISTRY, reference);
+                else lua_pushnil(L);
+                pushed = true;
+            } else {
+                Error("Can't push table. It belongs to a different Lua state");
+            }
         } else {
-            Error("Can't push table. It belongs to a different Lua state");
+            pushed = table.Push();
         }
     }
     if (!pushed) {

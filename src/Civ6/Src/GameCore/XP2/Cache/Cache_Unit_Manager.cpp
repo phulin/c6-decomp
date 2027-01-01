@@ -634,10 +634,10 @@ Localization::String Manager::GetOperationDetailText(GameCore::UnitOperationType
     auto& units = GameCore::Context::Globals::GetPlayer(pkUnit->GetOwner()).GetUnits();
     auto* value = units.Find(pkUnit->GetID());
     auto* map = GameCore::Context::Globals::GetMap();
-    auto& value2 = GameCore::Unit::Operations::Manager::Get();
 #ifdef _MSC_VER
-    return value2.GetOperationDetailText(eOperation, value, pkPlot ? map->GetPlot(pkPlot->GetLocation()) : nullptr);
+    return GameCore::Unit::Operations::Manager::Get().GetOperationDetailText(eOperation, value, map->GetPlot(pkPlot->GetLocation()));
 #else
+    auto& value2 = GameCore::Unit::Operations::Manager::Get();
     map->GetPlot(pkPlot->GetLocation());
     return value2.GetOperationConfirmationText(eOperation, value);
 #endif

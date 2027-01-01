@@ -1075,9 +1075,11 @@ const bool Governors::CanEarnPromotion(const GameCore::Governor::Instance * pkGo
                 GameCore::Rules::Era::Get().GetMaxEra(eRequiredEra, eGameEra) == eRequiredEra)
                 hasPrereq = false;
         }
-        return hasPrereq ? true : false;
+        if (!hasPrereq) return false;
+    } else {
+        return false;
     }
-    return false;
+    return true;
 }
 
 // Linux XP2 RVA 0x2b0ac10

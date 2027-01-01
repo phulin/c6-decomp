@@ -193,9 +193,8 @@ int IPlayer::pRegister(lua_State * L) {
         lua_rawseti(L, -2, i);
     }
     lua_getglobal(L, "Teams");
-    const bool missing = lua_isnil(L, -1);
-    lua_pop(L, 1);
-    if (missing) {
+    if (lua_isnil(L, -1)) {
+        lua_pop(L, 1);
         lua_createtable(L, 0, 0);
         lua_pushvalue(L, -1);
         lua_setglobal(L, "Teams");
@@ -209,9 +208,12 @@ int IPlayer::pRegister(lua_State * L) {
                 lua_rawseti(L, -3, static_cast<int>(team));
             }
             lua_pushinteger(L, static_cast<int>(instance->GetID()));
-            lua_rawseti(L, -2, lua_objlen(L, -2) + 1);
+            const int size = lua_objlen(L, -2);
+            lua_rawseti(L, -2, size + 1);
             lua_pop(L, 1);
         }
+    } else {
+        lua_pop(L, 1);
     }
     return 0;
 }
