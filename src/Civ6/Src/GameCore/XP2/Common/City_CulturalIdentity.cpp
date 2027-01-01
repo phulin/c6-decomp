@@ -1246,7 +1246,7 @@ GameCore::FixedPoint CulturalIdentity::GetIdentityPerTurnFromNearbyGovernors(
                 const GameCore::PlotCoord kCoord = pkPlotCity->GetLocation();
                 if (pkMap->GetPlotDistance(kCoord, kCityLocation) <=
                         Context::Globals::GetParameters()->CITIZEN_IDENTITY_PRESSURE_RADIUS_CUTOFF()) {
-                    const bool bTeammateGovernor = ePlayer != eCityPlayer &&
+                    const bool bTeammateGovernor = eCityPlayer != ePlayer &&
                         GameCore::Rules::Players::Get().AreOnSameTeam(eCityPlayer, ePlayer);
                     if (!bCityRejectedByGovernorOwner && !bTeammateGovernor) {
                         GameCore::City::GovernorIdentityPressure kPlotGovernorIdentityPressure;
@@ -1254,7 +1254,7 @@ GameCore::FixedPoint CulturalIdentity::GetIdentityPerTurnFromNearbyGovernors(
                         kPlotGovernorIdentityPressure.eGovernorOwner = ePlayer;
                         int iOncePerCity = 0;
                         if (!bOnceByCity) {
-                            if (ePlayer == eCityPlayer) {
+                            if (eCityPlayer == ePlayer) {
                                 if (kGov.GetIdentityPressureDomesticOncePerCity() != 0) {
                                     iOncePerCity = kGov.GetIdentityPressureDomesticOncePerCity();
                                     bOnceByCity = true;
@@ -1266,7 +1266,7 @@ GameCore::FixedPoint CulturalIdentity::GetIdentityPerTurnFromNearbyGovernors(
                                 }
                             }
                         }
-                        if (ePlayer == eCityPlayer)
+                        if (eCityPlayer == ePlayer)
                             kPlotGovernorIdentityPressure.xIdentityPressureFromGovernor =
                                 iOncePerCity + kGov.GetIdentityPressureDomestic();
                         else

@@ -1794,8 +1794,8 @@ void Stats::ChangeDiplomaticVictoryPointsBasedOnTooltip(std::string sTooltip, in
     const auto id = GameCore::Utilities::MakeHash(sTooltip.c_str());
     const auto prior = m_iDiplomaticVictoryPoints.edit().DeleteSteps(id, false);
     m_iDiplomaticVictoryPoints.edit().AddStep(
-        prior + GameCore::FixedPoint(iChangeAmount), id, 0, sTooltip.c_str(),
-        (prior + GameCore::FixedPoint(iChangeAmount)).AsInt());
+        prior + iChangeAmount, id, 0, sTooltip.c_str(),
+        (prior + iChangeAmount).AsInt());
     SendDiploVPSignal(iChangeAmount, false);
 }
 

@@ -3406,9 +3406,9 @@ bool ProjectCompletedMomentDispatcher::Initialize() {
     // Linux XP2 RVA 0x29ead00
     auto handler = [manhattan, ivy, satellite, moon, mars, exoplanet, this](
         City::Instance* city, ProjectTypes project) {
-        if (manhattan != project && ivy != project &&
-            satellite != project && moon != project &&
-            mars != project && exoplanet != project)
+        if (project != manhattan && project != ivy &&
+            project != satellite && project != moon &&
+            project != mars && project != exoplanet)
             return;
 
         const PlayerTypes owner = city->GetOwner();
