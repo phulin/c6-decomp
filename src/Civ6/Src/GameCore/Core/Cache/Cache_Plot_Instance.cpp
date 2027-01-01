@@ -760,9 +760,25 @@ void Instance::Fill(GameCore::Map::Plot::Reflection::CityAttributes1* data, bool
 }
 
 // Linux XP2 RVA 0x27f8300
-void Instance::SetCachedProperties(uint key, const ::Data::VariantContainer& source) {
+void Instance::SetCachedProperties(uint hKey, const ::Data::VariantContainer& kContainer) {
     if (!m_pkCachedProperties) m_pkCachedProperties = new ::Data::TypedVariantVectorMap;
-    ::Data::CopyPlotProperty(*m_pkCachedProperties, key, source);
+
+    if (m_pkCachedProperties) {
+        // Replace whatever was there before.
+        m_pkCachedProperties->RemoveVariant(hKey);
+
+        ::Data::TypedVariant kVariant;
+        if (kContainer.GetType() == ::Data::VariantContainerTypes::TYPED_VARIANT_SINGLE) {
+            m_pkCachedProperties->SetVariant(hKey, static_cast<const ::Data::TypedVariantSingle&>(kContainer).GetVariant());
+        } else if (kContainer.GetType() == ::Data::VariantContainerTypes::TYPED_VARIANT_MAP ||
+                   kContainer.GetType() == ::Data::VariantContainerTypes::TYPED_VARIANT_VECTOR_MAP ||
+                   kContainer.GetType() == ::Data::VariantContainerTypes::TYPED_VARIANT_VECTOR) {
+            m_pkCachedProperties->GetManager()->CreateVariantContainer(kVariant, kContainer.GetType());
+            ::Data::TypedVariantKeyedContainer* pkMap = kVariant;
+            *pkMap = static_cast<const ::Data::TypedVariantKeyedContainer&>(kContainer);
+            m_pkCachedProperties->SetVariant(hKey, std::move(kVariant));
+        }
+    }
 }
 
 // The empty map uses the host's constructor and destructor. Keep its

@@ -1425,13 +1425,13 @@ GameCore::Map::IInstance & Plot::Instance::EditMap() {
 namespace GameCore::Map::Plot {
 
 void Instance::UpdateRiverCrossing(GameCore::DirectionTypes eIndex) {
+    bool bValid = false;
     const auto* pPlot = Context::Globals::GetMap()->GetAdjacentPlot(
         m_kConstants.m_iX, m_kConstants.m_iY, eIndex);
-    bool bValid = false;
     if (!pPlot || (!pPlot->IsWater() && !IsWater())) {
         switch (eIndex) {
         case static_cast<DirectionTypes>(0):
-            if (pPlot) bValid = pPlot->IsNEOfRiver();
+            if (pPlot && pPlot->IsNEOfRiver()) bValid = true;
             break;
         case static_cast<DirectionTypes>(1): bValid = IsWOfRiver(); break;
         case static_cast<DirectionTypes>(2): bValid = IsNWOfRiver(); break;
@@ -1445,7 +1445,7 @@ void Instance::UpdateRiverCrossing(GameCore::DirectionTypes eIndex) {
         default: break;
         }
     }
-    if (bValid != IsRiverCrossing(eIndex)) {
+    if (IsRiverCrossing(eIndex) != bValid) {
         const char iFlowMask = static_cast<char>(1u << static_cast<uint>(eIndex));
         if (bValid) {
             m_kConstants.m_cRiverCrossing |= iFlowMask;

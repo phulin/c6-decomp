@@ -1538,6 +1538,7 @@ void Manager::CalculateDestinationYieldsFromModifiers(Player::CityID originCity,
         const Player::Trade & originPlayerTrade = originOwner.GetTrade();
         const Player::Trade & destinationPlayerTrade = destinationOwner.GetTrade();
         const City::Trade & originCityTrade = pOriginCity->GetTrade();
+        const City::Trade & destinationCityTrade = pDestinationCity->GetTrade();
         bool bCityOwnersAllied = destinationOwner.GetDiplomacy().HasAllied(originCity.GetOwner());
         const bool bCityOwnersSuzerain =
             destinationOwner.GetInfluence().GetSuzerain() == originCity.GetOwner() ||
@@ -1548,7 +1549,7 @@ void Manager::CalculateDestinationYieldsFromModifiers(Player::CityID originCity,
             pRoute = EditRoute(originCity, destinationCity);
             if (!pRoute) pRoute = EditTempRoute(originCity, destinationCity);
             if (!pRoute) {
-                pRoute = &CreateTempRoute(originCity, destinationCity, resourceType);
+                pRoute = &CreateTempRoute(originCity, destinationCity, ResourceTypes::NO_RESOURCE);
                 Context::Globals::GetGame()->GetSignals().OnPotentialTradeRouteStarted.Dispatch(
                     originCity, destinationCity);
             }
@@ -1580,7 +1581,7 @@ void Manager::CalculateDestinationYieldsFromModifiers(Player::CityID originCity,
                     }
                 }
             } else {
-                value += pDestinationCity->GetTrade().GetFlatYieldBonusFromOthers(yield);
+                value += destinationCityTrade.GetFlatYieldBonusFromOthers(yield);
                 if (bCityOwnersAllied) {
                     const Player::Trade & originPlayerTrade =
                         Context::Globals::GetPlayer(originCity.GetOwner()).GetTrade();

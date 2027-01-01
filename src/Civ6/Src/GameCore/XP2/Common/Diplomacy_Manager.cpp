@@ -615,7 +615,8 @@ void Manager::Initialize(Game::Instance * pkGame) {
     Action::RenewAlliance::Register();
     auto * game = Context::Globals::GetContext()->GetGame();
     if (game) {
-        ms_OnGameTurnEndedHandle = game->GetSignals().OnGameTurnEnded.Subscribe(
+        Game::Signals& gameSignals = game->GetSignals();
+        ms_OnGameTurnEndedHandle = gameSignals.OnGameTurnEnded.Subscribe(
             [](uint turn) { Manager::OnGameTurnEnded(turn); });
     }
 }

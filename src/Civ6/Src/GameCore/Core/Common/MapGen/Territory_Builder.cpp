@@ -357,10 +357,9 @@ inline uint GameCore::Map::Territory::OceanSplitter::ExecuteFloodfillWithRange(
     uint iStart = 0;
     uint iEnd = nSeedLocations;
     while (iEnd > iStart) {
-        const FloodFillNode& kCurr = m_aStack[iStart];
+        const FloodFillNode& kCurr = m_aStack[iStart++];
         const HEXVec_i hiCurr = kCurr.hiPos;
         FGXInt2 i2Curr = kGrid.ToGridFromHex(hiCurr);
-        ++iStart;
         if (kCurr.iDistance + 1 >= iMaxDistance) break;
         for (uint i = 0; i < 6; ++i) {
             const HEXVec_i& translation = HEXVec_i::TRANSLATIONS[i];
@@ -385,10 +384,9 @@ inline uint GameCore::Map::Territory::OceanSplitter::ExecuteFloodfill(
     uint iStart = 0;
     uint iEnd = nSeedLocations;
     while (iEnd > iStart) {
-        const FloodFillNode& kCurr = m_aStack[iStart];
+        const FloodFillNode& kCurr = m_aStack[iStart++];
         const HEXVec_i hiCurr = kCurr.hiPos;
         FGXInt2 i2Curr = kGrid.ToGridFromHex(hiCurr);
-        ++iStart;
         for (uint i = 0; i < 6; ++i) {
             const HEXVec_i& translation = HEXVec_i::TRANSLATIONS[i];
             HEXVec_i hiNeighbor(hiCurr.i + translation.i, hiCurr.j + translation.j,
@@ -413,10 +411,9 @@ inline uint GameCore::Map::Territory::OceanSplitter::FindSingularPoints(
     uint iStart = 0;
     uint iEnd = nSeedLocations;
     while (iEnd > iStart) {
-        const FloodFillNode& kCurr = m_aStack[iStart];
+        const FloodFillNode& kCurr = m_aStack[iStart++];
         const HEXVec_i hiCurr = kCurr.hiPos;
         FGXInt2 i2Curr = kGrid.ToGridFromHex(hiCurr);
-        ++iStart;
         uint iAddedNeighbors = 0;
         for (uint i = 0; i < 6; ++i) {
             const HEXVec_i& translation = HEXVec_i::TRANSLATIONS[i];

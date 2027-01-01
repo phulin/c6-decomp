@@ -387,15 +387,13 @@ void CityPlots::Clear(const CityPlotArray& plots) {
 
 // Linux XP2 RVA 0x2a42400
 void CityPlots::Clear(const GameCore::Player::CityID& id) {
-    const int count = m_pkParent->GetPlotCount();
-    int i = count - 1;
-    if (count) do {
-        auto* plot = m_pkParent->EditPlotUnchecked(i);
+    for (int iCount = m_pkParent->GetPlotCount(); iCount--;) {
+        auto* plot = m_pkParent->EditPlotUnchecked(iCount);
         if (plot->GetCityAttributes().GetOwningCity() == id) {
             RemovePlotYields(plot);
             plot->SetOwner(PlayerTypes::NO_PLAYER, ~0u);
         }
-    } while (i--);
+    }
 }
 
 // Linux XP2 RVA 0x2a424a0

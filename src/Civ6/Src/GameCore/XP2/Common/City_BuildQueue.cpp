@@ -2485,8 +2485,8 @@ bool BuildQueue::CanConstruct(BuildingTypes eBuilding, Requirements::Results & k
     }
 
     if (kCityBuildings.HasBuilding(eBuilding)) {
-        const int iPlotIndex = kCityBuildings.GetBuildingLocation(eBuilding);
         bool bFlooded = false;
+        const int iPlotIndex = kCityBuildings.GetBuildingLocation(eBuilding);
         if (iPlotIndex >= 0) {
             bFlooded = Map::Terrain::Manager::Get().IsFlooded(iPlotIndex);
         }
@@ -2559,7 +2559,7 @@ bool BuildQueue::CanConstruct(BuildingTypes eBuilding, Requirements::Results & k
         return kResults.MeetsRequirements;
     }
 
-    if (pBuildingInfo->GetMaxPlayerInstances() >= 0) {
+    if (pBuildingInfo->GetMaxPlayerInstances() > -1) {
         int iNumInstances = kPlayer.GetCities().GetNumBuildings(eBuilding);
         for (const auto & kCity : kPlayer.GetCities()) {
             if (kCity.GetComponentID() != GetCity().GetComponentID()) {
@@ -2575,7 +2575,7 @@ bool BuildQueue::CanConstruct(BuildingTypes eBuilding, Requirements::Results & k
     }
 
     [[maybe_unused]] auto * pGame = Context::Globals::GetGame();
-    if (pBuildingInfo->GetMaxWorldInstances() >= 0) {
+    if (pBuildingInfo->GetMaxWorldInstances() > -1) {
         int iWorldInstances = City::Manager::GetNumBuildings(eBuilding);
         for (const auto & kCity : kPlayer.GetCities()) {
             if (kCity.GetComponentID() != GetCity().GetComponentID()) {

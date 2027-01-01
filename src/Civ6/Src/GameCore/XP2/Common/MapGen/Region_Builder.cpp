@@ -344,8 +344,7 @@ inline uint RegionSplitter::ExecuteFloodfill(MarkGrid &kGrid, uint nSeedLocation
     uint iStart = 0;
     uint iEnd = nSeedLocations;
     while (iEnd > iStart) {
-        HEXVec_i hiCurr = m_aStack[iStart];
-        ++iStart;
+        HEXVec_i hiCurr = m_aStack[iStart++];
         FGXInt2 i2Curr = kGrid.ToGridFromHex(hiCurr);
         for (uint i = 0; i < 6; ++i) {
             HEXVec_i hiNeighbor = hiCurr + HEXVec_i::TRANSLATIONS[i];

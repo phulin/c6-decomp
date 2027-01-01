@@ -243,23 +243,6 @@ inline float HexDotProduct(const GameCore::PlotCoord& a, const GameCore::PlotCoo
     return dot + 2.25f * static_cast<float>(a.y) * static_cast<float>(b.y);
 }
 
-inline bool IsAdjacentPlotCoord(const GameCore::PlotCoord& kCoordFrom, const GameCore::PlotCoord& kCoordTo,
-                         int iMapWidth, int iMapHeight, bool bWrapX, bool bWrapY) {
-    const int iXHex = Hexspace::PlotXToX(kCoordFrom.x, kCoordFrom.y);
-    for (uint iDirection = 0; iDirection <= 5; ++iDirection) {
-        const int iXNextHex = iXHex + Hexspace::Direction::X(static_cast<GameCore::DirectionTypes>(iDirection));
-        const int iYNext = kCoordFrom.y + Hexspace::Direction::Y(static_cast<GameCore::DirectionTypes>(iDirection));
-        const int iXNext = Hexspace::XToPlotX(iXNextHex, iYNext);
-        const int iX = CoordRange(iXNext, iMapWidth, bWrapX);
-        const int iY = CoordRange(iYNext, iMapHeight, bWrapY);
-        const GameCore::PlotCoord kAdjacent =
-            (iX >= 0 && iX < iMapWidth && iY >= 0 && iY < iMapHeight)
-                ? GameCore::PlotCoord(iX, iY) : GameCore::PlotCoord();
-        if (kAdjacent == kCoordTo) return true;
-    }
-    return false;
-}
-
 inline GameCore::PlotCoord GetAdjacentPlotCoord(int iX, int iY, GameCore::DirectionTypes eDirection,
                                          int iMapWidth, int iMapHeight, bool bWrapX, bool bWrapY) {
     if (eDirection == static_cast<GameCore::DirectionTypes>(-1)) {
@@ -309,6 +292,20 @@ __forceinline __attribute__((always_inline)) PlotCoord GetPlotCoord(
     const int mapX = CoordRange(x, width, wrapX);
     const int mapY = CoordRange(y, height, wrapY);
     return IsPlot(mapX, mapY, width, height) ? PlotCoord(mapX, mapY) : PlotCoord();
+}
+
+// Linux XP2 RVA 0x26b1030
+inline bool IsAdjacentPlotCoord(const GameCore::PlotCoord& kCoordFrom, const GameCore::PlotCoord& kCoordTo,
+                                int iMapWidth, int iMapHeight, bool bWrapX, bool bWrapY) {
+    const int iXHex = Hexspace::PlotXToX(kCoordFrom.x, kCoordFrom.y);
+    for (int eDirection = 0; eDirection < 6; ++eDirection) {
+        int iX = iXHex + Hexspace::Direction::X(static_cast<GameCore::DirectionTypes>(eDirection));
+        const int iY = kCoordFrom.y + Hexspace::Direction::Y(static_cast<GameCore::DirectionTypes>(eDirection));
+        iX = Hexspace::XToPlotX(iX, iY);
+
+        if (GetPlotCoord(iX, iY, iMapWidth, iMapHeight, bWrapX, bWrapY) == kCoordTo) return true;
+    }
+    return false;
 }
 
 // Map_Utility.h:226, inlined in both XP2 sight queries.

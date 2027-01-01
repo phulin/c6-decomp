@@ -228,10 +228,8 @@ GameCore::City::Placement::PLACEMENT_RESULT Placement::Set(GameCore::City::Insta
         if (pkMap) {
             GameCore::Map::Plot::Instance * pkPlot = pkMap->EditPlot(iX, iY);
             if (pkPlot) {
-                GameCore::Map::CityPlots & kMapCityPlots = pkMap->GetCityPlots();
-                kMapCityPlots.SetPurchasedByCity(pkInstance->m_kLocation, pkInstance->GetOwner(), pkInstance->GetID());
-                GameCore::Map::CityPlots & kWorkingCityPlots = pkMap->GetCityPlots();
-                kWorkingCityPlots.SetWorkingCity(pkInstance->m_kLocation, pkInstance->GetOwner(), pkInstance->GetID());
+                pkMap->GetCityPlots().SetPurchasedByCity(pkInstance->m_kLocation, pkInstance->GetOwner(), pkInstance->GetID());
+                pkMap->GetCityPlots().SetWorkingCity(pkInstance->m_kLocation, pkInstance->GetOwner(), pkInstance->GetID());
 
                 const GameCore::Definition::Feature * const & kFeatureDefinition =
                     GameCore::Definitions::GetFeatureDefinitions().Find(static_cast<uint>(pkPlot->GetFeatureType()));
@@ -261,11 +259,9 @@ GameCore::City::Placement::PLACEMENT_RESULT Placement::Set(GameCore::City::Insta
 
                 const GameCore::ContinentTypes eCityContinent = pkPlot->GetContinentType();
                 const GameCore::ContinentTypes eHomeContinent = pkPlayer->GetCities().GetHomeContinent();
-                if (eCityContinent != eHomeContinent) {
-                    if (eCityContinent != GameCore::ContinentTypes::NO_CONTINENT &&
-                        eHomeContinent != GameCore::ContinentTypes::NO_CONTINENT) {
-                        iPopulation += pkPlayer->GetCities().GetExtraStartingPopulationOffHomeContinent();
-                    }
+                if (eCityContinent != GameCore::ContinentTypes::NO_CONTINENT &&
+                    eHomeContinent != GameCore::ContinentTypes::NO_CONTINENT && eCityContinent != eHomeContinent) {
+                    iPopulation += pkPlayer->GetCities().GetExtraStartingPopulationOffHomeContinent();
                 }
 
                 const GameCore::DistrictTypes eCityCenterDistrictType =
@@ -371,7 +367,8 @@ void Placement::Remove(GameCore::City::Instance * pkInstance) {
 GameCore::City::Placement::PLACEMENT_RESULT Placement::IsValidLocation(GameCore::City::Instance * pkInstance, int iX, int iY) {
     const GameCore::PlotCoord kPrevLocation = pkInstance->GetLocation();
     if (kPrevLocation.IsValid()) return INVALID_LOCATION;
-    return IsValidFoundLocation(pkInstance->GetOwner(), iX, iY) ? VALID_LOCATION : INVALID_LOCATION;
+    if (IsValidFoundLocation(pkInstance->GetOwner(), iX, iY)) return VALID_LOCATION;
+    return INVALID_LOCATION;
 }
 
 // Linux XP2 RVA 0x28bda20

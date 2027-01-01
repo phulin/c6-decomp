@@ -1073,56 +1073,68 @@ bool Builder::CanHaveDistrict(const GameCore::Map::Plot::Instance* pkPlot,
 // Linux XP2 RVA 0x2a3c230
 bool Builder::SetWonderType(GameCore::Map::Plot::Instance* pkPlot, GameCore::BuildingTypes eNewValue,
                             GameCore::PlayerTypes eBuilder) {
-    auto& attributes = City::CManager::EditAttributes(pkPlot);
-    const auto oldWonder = attributes.GetWonderType();
-    const auto oldImprovement = pkPlot->GetImprovementType();
-    bool result = false;
-    if (oldWonder != eNewValue) {
+    Plot::CityAttributes& kPlotCityAttributes = City::CManager::EditAttributes(pkPlot);
+    const BuildingTypes eOldWonder = kPlotCityAttributes.GetWonderType();
+    const ImprovementTypes eOldImprovement = pkPlot->GetImprovementType();
+    bool bResult = false;
+
+    if (eOldWonder != eNewValue) {
         pkPlot->GetArea();
-        const auto owner = pkPlot->GetOwner();
-        if (oldImprovement != static_cast<GameCore::ImprovementTypes>(-1)) {
-            SetImprovementPillaged(pkPlot, false, static_cast<GameCore::PlayerTypes>(-1));
-            SetImprovementType(pkPlot, static_cast<GameCore::ImprovementTypes>(-1), eBuilder,
-                               static_cast<GameCore::DirectionTypes>(-1), false);
+        pkPlot->GetOwner();
+        if (eOldImprovement != ImprovementTypes::NO_IMPROVEMENT) {
+            SetImprovementPillaged(pkPlot, false, PlayerTypes(-1));
+            SetImprovementType(pkPlot, ImprovementTypes::NO_IMPROVEMENT, eBuilder, DirectionTypes(-1), false);
         }
-        const auto owningCity = attributes.GetOwningCity();
-        auto* city = City::CManager::EditCity(owningCity);
-        if (!city) {
-            attributes.SetWonderType(static_cast<GameCore::BuildingTypes>(-1));
-            return false;
-        }
-        if (eNewValue != static_cast<GameCore::BuildingTypes>(-1)) {
-            const auto* building = Definitions::GetBuildingDefinitions().At(static_cast<unsigned int>(eNewValue));
-            if (!building) return false;
-            auto* district = city->GetDistricts().GetDistrictAt(pkPlot->GetIndex());
-            const auto* canal = Definitions::GetDistrictDefinitions().Find(0x62f1b509);
-            if (!district && canal) {
-                city->EditBuildQueue().CreateDistrict(static_cast<GameCore::DistrictTypes>(static_cast<int>(canal->GetCollectionIndex())),
-                                                      pkPlot->GetLocation(), 100);
-                district = city->GetDistricts().GetDistrictAt(pkPlot->GetIndex());
-            }
-            if (!district) return false;
-            attributes.SetWonderType(eNewValue);
-            result = true;
-            auto& visibility = Context::Globals::GetPlayerVisibility();
-            if (!visibility.AreVisibilityUpdateMessagesDisabled()) {
-                if (visibility.GetRevealedResourceType(Context::Globals::GetLocalObserver(), pkPlot->GetIndex()) != static_cast<GameCore::ResourceTypes>(-1))
-                    Reporting::Event::Send(0x9aea8529, pkPlot->GetLocation(), 0);
+
+        const GameCore::Player::CityID kOwningCity = kPlotCityAttributes.GetOwningCity();
+        City::Instance* pkCity = City::CManager::EditCity(kOwningCity);
+        if (pkCity) {
+            if (eNewValue != BuildingTypes::NO_BUILDING) {
+                const auto pkBuildingDefinition = Definitions::GetBuildingDefinitions().At(static_cast<uint>(eNewValue));
+                if (pkBuildingDefinition) {
+                    // A wonder on a canal tile needs the canal district to be there first.
+                    const District::Instance* pkDistrict = pkCity->GetDistricts().GetDistrictAt(pkPlot->GetIndex());
+                    const auto pkDistrictReference = Definitions::GetDistrictDefinitions().Find(0x62f1b509);
+                    if (!pkDistrict && pkDistrictReference) {
+                        pkCity->EditBuildQueue().CreateDistrict(DistrictTypes(int(pkDistrictReference->GetCollectionIndex())),
+                                                                pkPlot->GetLocation(), 100);
+                        pkDistrict = pkCity->GetDistricts().GetDistrictAt(pkPlot->GetIndex());
+                    }
+
+                    if (pkDistrict) {
+                        kPlotCityAttributes.SetWonderType(eNewValue);
+                        bResult = true;
+
+                        const Map::Player::Visibility::Manager& kVisManager = Context::Globals::GetPlayerVisibility();
+                        if (!kVisManager.AreVisibilityUpdateMessagesDisabled()) {
+                            const ResourceTypes eResource = kVisManager.GetRevealedResourceType(
+                                Context::Globals::GetLocalObserver(), pkPlot->GetIndex());
+                            if (eResource != ResourceTypes(-1)) {
+                                Reporting::Event::Send(0x9aea8529, pkPlot->GetLocation(), 0);
+                            }
+                        }
+                    }
+                }
+            } else {
+                kPlotCityAttributes.SetWonderType(eNewValue);
+                bResult = true;
+
+                const GameCore::Player::CityID kOwningCity = kPlotCityAttributes.GetOwningCity();
+                City::Instance* pkCity = City::CManager::EditCity(kOwningCity);
+                if (pkCity) {
+                    District::Instance* pkDistrict = pkCity->EditDistricts().EditDistrictAt(pkPlot->GetIndex());
+                    const auto pkDistrictReference = Definitions::GetDistrictDefinitions().Find(0x62f1b509);
+                    if (pkDistrict && pkDistrict->GetType() == DistrictTypes(int(pkDistrictReference->GetCollectionIndex()))) {
+                        pkCity->EditDistricts().Destroy(pkDistrict);
+                    }
+                }
             }
         } else {
-            attributes.SetWonderType(eNewValue);
-            result = true;
-            const auto owningCity = attributes.GetOwningCity();
-            auto* owningCityInstance = City::CManager::EditCity(owningCity);
-            if (!owningCityInstance) return true;
-            auto* district = owningCityInstance->EditDistricts().EditDistrictAt(pkPlot->GetIndex());
-            const auto* canal = Definitions::GetDistrictDefinitions().Find(0x62f1b509);
-            if (district && district->GetType() == static_cast<GameCore::DistrictTypes>(static_cast<int>(canal->GetCollectionIndex())))
-                owningCityInstance->EditDistricts().Destroy(district);
+            kPlotCityAttributes.SetWonderType(BuildingTypes::NO_BUILDING);
         }
-        return result;
     }
-    return result;
+
+    return bResult;
 }
 
 // Linux XP2 RVA 0x2a3c4e0

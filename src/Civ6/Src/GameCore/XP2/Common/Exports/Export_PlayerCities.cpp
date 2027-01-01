@@ -103,13 +103,13 @@ int PlayerCities::GetNetAmenities() const {
     int net = 0;
     if (m_pkPlayerCities) {
         for (auto it = m_pkPlayerCities->begin(); it != m_pkPlayerCities->end(); ++it) {
-            net += it->GetGrowth().GetAmenities();
-            net -= it->GetGrowth().GetAmenitiesNeeded();
+            const GameCore::City::Growth& growth = it->GetGrowth();
+            net += growth.GetAmenities() - growth.GetAmenitiesNeeded();
         }
     } else if (m_pkCachePlayerCities) {
         for (auto it = m_pkCachePlayerCities->begin(); it != m_pkCachePlayerCities->end(); ++it) {
-            net += it->GetGrowth().GetAmenities();
-            net -= it->GetGrowth().GetAmenitiesNeeded();
+            const GameCore::Cache::City::Growth& growth = it->GetGrowth();
+            net += growth.GetAmenities() - growth.GetAmenitiesNeeded();
         }
     }
     return net;

@@ -120,8 +120,7 @@ void Landmass::Builder::Calculate() {
         landmass->Initialize(landmass->GetID(), plot->IsWater());
         m_pkParent->EditPlotUnchecked(i)->m_pkLandmass = landmass;
         landmass->ChangePlotCount(1);
-        const GameCore::PlotCoord location = plot->GetLocation();
-        landmass->ChangeCentroid(location);
+        landmass->ChangeCentroid(plot->GetLocation());
         m_pkBuildLandmass = landmass;
         finder->GeneratePath(plot->GetX(), plot->GetY(), -1, -1, 0, false);
     }
