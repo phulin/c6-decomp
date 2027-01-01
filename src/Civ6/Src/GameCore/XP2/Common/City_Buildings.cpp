@@ -481,8 +481,7 @@ int Buildings::GetBuildingLocation(GameCore::BuildingTypes eBuilding) const {
 
 // Linux XP2 RVA 0x2864b60
 bool Buildings::IsPillaged(GameCore::BuildingTypes eBuilding) const {
-    if (int(eBuilding) >= 0 && int(eBuilding) < int(m_abPillaged.size())) return m_abPillaged[int(eBuilding)];
-    return false;
+    return int(eBuilding) >= 0 && int(eBuilding) < int(m_abPillaged.size()) ? m_abPillaged[int(eBuilding)] : false;
 }
 
 // Linux XP2 RVA 0x2864f00
@@ -1716,7 +1715,7 @@ void Buildings::RestoreVisualState() {
         for (auto itr = m_aiBuildingLoc.begin(); itr != m_aiBuildingLoc.end(); ++itr, ++iBuilding) {
             int iBuiltPlotIndex = *itr;
             int iConstructPlotIndex = kBuildQueue.GetConstructionPlot(static_cast<BuildingTypes>(iBuilding));
-            if (iDistrictPlotIndex != iBuiltPlotIndex && iConstructPlotIndex != iDistrictPlotIndex)
+            if (iBuiltPlotIndex != iDistrictPlotIndex && iConstructPlotIndex != iDistrictPlotIndex)
                 continue;
 
             bool bMutualExclusiveBuildingAlreadyExists = false;
@@ -1739,8 +1738,10 @@ void Buildings::RestoreVisualState() {
             ::new (ms_VisualStateArray.push_back_uninitialized()) Events::BuildingEvent::BuildingVisState1;
             auto& kVisState = ms_VisualStateArray.back();
             kVisState.eBuilding = static_cast<BuildingTypes>(iBuilding);
-            kVisState.iPercentComplete = iConstructPlotIndex != -1
-                ? kBuildQueue.GetPercentComplete(kVisState.eBuilding) : 100;
+            if (iConstructPlotIndex == -1)
+                kVisState.iPercentComplete = 100;
+            else
+                kVisState.iPercentComplete = kBuildQueue.GetPercentComplete(kVisState.eBuilding);
             kVisState.eVisState = Context::Globals::GetLocalPlayerVisibility().GetRevealedState(iDistrictPlotIndex);
             kVisState.bPillaged = IsPillaged(kVisState.eBuilding);
         }

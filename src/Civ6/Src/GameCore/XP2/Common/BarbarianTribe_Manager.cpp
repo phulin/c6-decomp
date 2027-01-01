@@ -1125,10 +1125,10 @@ void Manager::CreateCamps() {
             PlotCoord chosenLocation = (firstPossibleSpot + spotIndex)->Location;
             bool placeCamp = true;
             if (desiredNumCamps > 1) {
+                const int campMinDistance = Context::Globals::GetParameters()->BARBARIAN_CAMP_MINIMUM_DISTANCE_ANOTHER_CAMP();
                 for (const auto& tribe : m_tribes.get()) {
                     if (map.GetPlotDistance(chosenLocation, tribe.m_campLocation) <=
-                        Context::Globals::GetParameters()
-                    ->BARBARIAN_CAMP_MINIMUM_DISTANCE_ANOTHER_CAMP()) {
+                        campMinDistance) {
                         placeCamp = false;
                         break;
                     }
@@ -1137,6 +1137,7 @@ void Manager::CreateCamps() {
             if (placeCamp) {
                 builder.SetImprovementType(chosenLocation.x, chosenLocation.y,
                     m_campImprovement.get(), m_player->GetID(), DirectionTypes(-1), false);
+                ++iAddedThisTurn;
                 Localization::String message =
                     Localization::Lookup("LOC_NOTIFICATION_NEW_BARBARIAN_CAMP_MESSAGE");
                 Localization::String summary =
@@ -1147,7 +1148,6 @@ void Manager::CreateCamps() {
                             0xe8dc0076, chosenLocation,
                             message, summary);
                 }
-                ++iAddedThisTurn;
             }
         }
     }

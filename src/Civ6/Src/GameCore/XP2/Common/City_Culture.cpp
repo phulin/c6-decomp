@@ -730,50 +730,52 @@ bool Culture::CanSwapPlotFromCity(PlotCoord kLocation) const {
     const auto* pkMap = Context::Globals::GetMap();
     if (pkMap != nullptr) {
         const auto* pkPlot = pkMap->GetPlot(kLocation);
-        if (pkPlot == nullptr) return false;
-        const Player::CityID kFromCityID = pkPlot->GetCityAttributes().GetOwningCity();
-        const City::Instance* pkFromCity = CManager::GetCity(kFromCityID);
-        if (pkFromCity == nullptr) return false;
-        if (pkFromCity->GetComponentID() == GetCity().GetComponentID()) return false;
-        if (pkFromCity->GetOwner() != GetCity().GetOwner()) return false;
-        if (pkFromCity->GetJustConqueredFrom() != PlayerTypes(-1) || pkFromCity->IsOccupied(true)) return false;
-        if (CManager::GetDistrictAt(kLocation) != nullptr) return false;
+        if (pkPlot != nullptr) {
+            const Player::CityID kFromCityID = pkPlot->GetCityAttributes().GetOwningCity();
+            const City::Instance* pkFromCity = CManager::GetCity(kFromCityID);
+            if (pkFromCity == nullptr) return false;
+            if (pkFromCity->GetComponentID() == GetCity().GetComponentID()) return false;
+            if (pkFromCity->GetOwner() != GetCity().GetOwner()) return false;
+            if (pkFromCity->GetJustConqueredFrom() != PlayerTypes(-1) || pkFromCity->IsOccupied(true)) return false;
+            const District::Instance* const pkDistrict = CManager::GetDistrictAt(kLocation);
+            if (pkDistrict != nullptr) return false;
 
-        const auto eImprovement = pkPlot->GetImprovementType();
-        if (eImprovement != ImprovementTypes(-1) && Definitions::GetImprovementDefinitions().At(static_cast<std::uint32_t>(eImprovement))->IsOnePerCity())
-            return false;
-        const int iRange = pkMap->GetPlotDistance(kLocation, GetCity().GetLocation());
-        if (iRange > 3) return false;
+            const auto eImprovement = pkPlot->GetImprovementType();
+            if (eImprovement != ImprovementTypes(-1) && Definitions::GetImprovementDefinitions().At(static_cast<std::uint32_t>(eImprovement))->IsOnePerCity())
+                return false;
+            const int iRange = pkMap->GetPlotDistance(kLocation, GetCity().GetLocation());
+            if (iRange > 3) return false;
 
-        const Player::CityID kThisCityID = GetCity().GetComponentID();
-        bool bFoundAdjacentOwned = false;
-        bool bFoundAdjacentOtherCityCenter = false;
-        pkMap->IterateRing(pkPlot, 1,
-            [kThisCityID, &bFoundAdjacentOwned, &bFoundAdjacentOtherCityCenter](
-                    const Map::Plot::Instance* pAdjacentPlot) {
-                if (pAdjacentPlot == nullptr) return;
-                const auto kAdjacentCityID = pAdjacentPlot->GetCityAttributes().GetOwningCity();
-                if (kAdjacentCityID == kThisCityID) bFoundAdjacentOwned = true;
-                else if (pAdjacentPlot->GetCityAttributes().GetOwningCity() != kThisCityID &&
-                         pAdjacentPlot->IsCity())
-                    bFoundAdjacentOtherCityCenter = true;
-            });
-        if (!bFoundAdjacentOwned) return false;
-        if (bFoundAdjacentOtherCityCenter) return false;
+            const Player::CityID kThisCityID = GetCity().GetComponentID();
+            bool bFoundAdjacentOwned = false;
+            bool bFoundAdjacentOtherCityCenter = false;
+            pkMap->IterateRing(pkPlot, 1,
+                [kThisCityID, &bFoundAdjacentOwned, &bFoundAdjacentOtherCityCenter](
+                        const Map::Plot::Instance* pAdjacentPlot) {
+                    if (pAdjacentPlot == nullptr) return;
+                    const auto kAdjacentCityID = pAdjacentPlot->GetCityAttributes().GetOwningCity();
+                    if (kAdjacentCityID == kThisCityID) bFoundAdjacentOwned = true;
+                    else if (pAdjacentPlot->GetCityAttributes().GetOwningCity() != kThisCityID &&
+                             pAdjacentPlot->IsCity())
+                        bFoundAdjacentOtherCityCenter = true;
+                });
+            if (!bFoundAdjacentOwned) return false;
+            if (bFoundAdjacentOtherCityCenter) return false;
 
-        if (GameCore::Game::Economic::Manager::Get().IsAllowedToUse(GetCity().GetOwner())) {
-            const auto eFinalImprovement = pkPlot->GetImprovementType();
-            if (eFinalImprovement != GameCore::ImprovementTypes(-1)) {
-                const auto* finalImprovement = GameCore::Definitions::GetImprovementDefinitions().At(
-                    static_cast<std::uint32_t>(eFinalImprovement));
-                if (finalImprovement) {
-                    const auto& modes = GameCore::Definitions::GetImprovement_MODEDefinitions();
-                    const auto mode = modes.Find(finalImprovement->GetTypeHash());
-                    if (mode && (mode->IsIndustry() || mode->IsCorporation())) return false;
+            if (GameCore::Game::Economic::Manager::Get().IsAllowedToUse(GetCity().GetOwner())) {
+                const auto eFinalImprovement = pkPlot->GetImprovementType();
+                if (eFinalImprovement != GameCore::ImprovementTypes(-1)) {
+                    const auto* finalImprovement = GameCore::Definitions::GetImprovementDefinitions().At(
+                        static_cast<std::uint32_t>(eFinalImprovement));
+                    if (finalImprovement) {
+                        const auto& modes = GameCore::Definitions::GetImprovement_MODEDefinitions();
+                        const auto mode = modes.Find(finalImprovement->GetTypeHash());
+                        if (mode && (mode->IsIndustry() || mode->IsCorporation())) return false;
+                    }
                 }
             }
+            return true;
         }
-        return true;
     }
     return false;
 }

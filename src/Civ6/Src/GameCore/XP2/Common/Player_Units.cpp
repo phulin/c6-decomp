@@ -1463,7 +1463,7 @@ void Units::DoTurnActivate() {
                             Localization::String szMessage = Localization::Lookup(
                                 "LOC_WORLD_UNIT_LOW_FUEL_WARNING_FLOATER");
                             szMessage << Localization::Lookup(resource->GetName());
-                            Reporting::Event::Send(0x45b517d6,
+                            Reporting::Event::Send(Reporting::Event::Type(0x45b517d6),
                                                    unit.GetComponentID(), unit.GetLocation(), szMessage);
                         }
                     }

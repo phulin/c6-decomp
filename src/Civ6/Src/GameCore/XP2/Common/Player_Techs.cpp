@@ -1036,28 +1036,24 @@ int Techs::GetTurnsLeft(GameCore::TechTypes eTech, GameCore::FixedPoint xBeakers
 // Linux XP2 RVA 0x2b8c6b0
 void Techs::SetAllTechsByPreviousEra(GameCore::EraTypes eEraType) {
     auto* game = Context::Globals::GetGame();
+    auto& technologyResearched = game->GetSignals().OnTechnologyResearched;
     const auto* era = Definitions::GetEraDefinitions().At(static_cast<uint>(eEraType));
     Definitions::GetEraDefinitions();
-    if (era->GetChronologyIndex() <= 1) return;
+    const int eraIndex = era->GetChronologyIndex();
+    if (eraIndex > 1) {
+        const auto& gameTechs = Game::Techs::Get();
+        for (const GameCore::TechTypes eTech : gameTechs) {
+            const auto* techInfo = Definitions::GetTechnologyDefinitions().Find(static_cast<uint>(eTech));
+            if (!techInfo) continue;
+            if (!techInfo->GetEraReference()) continue;
+            const int eraChronology = era->GetChronologyIndex();
+            if (eraChronology <= techInfo->GetEraReference()->GetChronologyIndex()) continue;
 
-    const auto& gameTechs = Game::Techs::Get();
-    const auto techEnd = gameTechs.end();
-    auto tech = gameTechs.begin();
-    if (tech == techEnd) return;
-
-    auto& technologyResearched = game->GetSignals().OnTechnologyResearched;
-    for (; tech != techEnd; ++tech) {
-        const GameCore::TechTypes eTech = *tech;
-        const auto* techInfo = Definitions::GetTechnologyDefinitions().Find(static_cast<uint>(eTech));
-        if (!techInfo) continue;
-        if (!techInfo->GetEraReference()) continue;
-        const int eraChronology = era->GetChronologyIndex();
-        if (eraChronology <= techInfo->GetEraReference()->GetChronologyIndex()) continue;
-
-        m_abHasTech.edit()[static_cast<std::ptrdiff_t>(static_cast<int>(eTech))] = true;
-        EditPlayer().EditUnits().RecomputeAllCosts();
-        EditPlayer().EditDistricts().RecomputeAllCosts();
-        technologyResearched.Dispatch(m_pPlayer.edit(), eTech);
+            m_abHasTech.edit()[static_cast<std::ptrdiff_t>(static_cast<int>(eTech))] = true;
+            EditPlayer().EditUnits().RecomputeAllCosts();
+            EditPlayer().EditDistricts().RecomputeAllCosts();
+            technologyResearched.Dispatch(m_pPlayer.edit(), eTech);
+        }
     }
 }
 

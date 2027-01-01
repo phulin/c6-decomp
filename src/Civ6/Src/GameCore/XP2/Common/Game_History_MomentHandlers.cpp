@@ -3305,11 +3305,13 @@ void UnitCreatedMomentDispatcher::OnSignal(const GameCore::Unit::Instance* unit,
 
         if (definition->GetTraitReference()) {
             const auto civilizationType = player.GetConfiguration().GetCivilizationTypeID();
-            auto&& v_ = GameCore::Definitions::GetCivilizationDefinitions();
+            const auto & kCivs = GameCore::Definitions::GetCivilizationDefinitions();
+            auto&& v_ = kCivs;
             const auto* civilization = v_.Find(
                 static_cast<unsigned int>(civilizationType));
             const auto leaderType = player.GetConfiguration().GetLeaderTypeID();
-            const auto* leader = GameCore::Definitions::GetLeaderDefinitions().Find(
+            const auto & kLeaders = GameCore::Definitions::GetLeaderDefinitions();
+            const auto* leader = kLeaders.Find(
                 static_cast<unsigned int>(leaderType));
             if (civilization && leader &&
                 (civilization->GetTraitCollection().Contains(definition->GetTraitReference()) ||

@@ -812,12 +812,12 @@ void Instance::SetAlive(bool bIsAlive) {
     const bool bChanged = m_bIsAlive != bIsAlive;
     InitializeAliveState(bIsAlive);
     GameCore::Player::Manager::GetInstance().InitializeLists();
-    if (bIsAlive && bChanged) {
+    if (bChanged && bIsAlive) {
         GameCore::Player::Processor::SetPlayerRevived(*this);
         GameCore::Context::Globals::GetGame()->GetSignals().OnPlayerRevived.Dispatch(this);
     }
     if (bChanged) {
-        GameCore::Reporting::Event::Send(0xa0a8f479u,
+        GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0xa0a8f479u),
             GameCore::Reporting::Value(0xf06a2af2u, static_cast<int>(GetID())),
             GameCore::Reporting::Value(0x15808e44u, m_bIsAlive.get()));
     }

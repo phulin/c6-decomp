@@ -335,17 +335,17 @@ void Religion::Initialize(GameCore::Game::IInstance * pkParent) {
 
 // Linux XP2 RVA 0x2a16230
 void Religion::FoundPantheon(PlayerTypes ePlayer, BeliefTypes eBelief) {
-    const auto beliefIndex = Types::GetIndex(eBelief);
-    if (ePlayer == PlayerTypes(-1) || beliefIndex == BeliefTypes(-1) ||
-        IsInSomePantheon(static_cast<BeliefTypes>(beliefIndex))) return;
-
+    eBelief = static_cast<BeliefTypes>(Types::GetIndex(eBelief));
+    if (eBelief == BeliefTypes(-1)) return;
+    if (ePlayer == PlayerTypes(-1)) return;
+    if (IsInSomePantheon(eBelief)) return;
     auto & player = Context::Globals::EditPlayer(ePlayer);
     if (player.GetReligion().GetPantheon() != BeliefTypes(-1)) return;
 
-    const auto belief = static_cast<BeliefTypes>(beliefIndex);
-    player.EditReligion().SetPantheon(belief);
+    player.EditReligion().SetPantheon(eBelief);
     auto * game = Context::Globals::GetGame();
-    game->GetSignals().OnBeliefAddedToPantheon.Dispatch(ePlayer, ReligionTypes(0), belief);
+    auto & kBeliefAdded = game->GetSignals().OnBeliefAddedToPantheon;
+    kBeliefAdded.Dispatch(ePlayer, ReligionTypes(0), eBelief);
 
     player.EditReligion().ChangeFaithBalance(-GetMinimumFaithNextPantheon());
 
@@ -354,15 +354,15 @@ void Religion::FoundPantheon(PlayerTypes ePlayer, BeliefTypes eBelief) {
     auto city = decltype(cities.Begin())();
     city = cities.Begin();
     while (city != cities.End()) {
-        signals->OnCityChangesPantheon.Dispatch(&*city, BeliefTypes(-1), belief);
+        signals->OnCityChangesPantheon.Dispatch(&*city, BeliefTypes(-1), eBelief);
         city++;
     }
 
-    Reporting::Event::Send(0x565abe26u, static_cast<int>(ePlayer), static_cast<int>(belief));
-    game->GetSignals().OnPantheonFounded.Dispatch(ePlayer, belief);
+    Reporting::Event::Send(0x565abe26u, static_cast<int>(ePlayer), static_cast<int>(eBelief));
+    game->GetSignals().OnPantheonFounded.Dispatch(ePlayer, eBelief);
     if (auto * log = Context::Globals::GetLogging()->GetLogFile(0xe0537466u)) {
         if (log->IsEnabled()) {
-            const auto * definition = Definitions::GetBeliefDefinitions().At(static_cast<std::uint32_t>(beliefIndex));
+            const auto * definition = Definitions::GetBeliefDefinitions().At(static_cast<std::uint32_t>(eBelief));
             if (definition) {
                 log->Message("%d, %d, Found Pantheon, %s, N/A",
                     Context::Globals::GetGame()->GetCurrentGameTurn(), ePlayer,

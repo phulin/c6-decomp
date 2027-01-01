@@ -280,17 +280,22 @@ bool Manager::SendActionFrom(PlayerTypes eSender, Action::Instance* pkAction, ui
 }
 
 // Linux XP2 RVA 0x2913e40
-bool Manager::TestAction(Action::Instance* pkAction, ::Data::TypedVariantMap* pkResults) { return IsDiplomacyAllowed(CURRENT_GAME) && pkAction && pkAction->TestProcess(pkResults); }
+bool Manager::TestAction(Action::Instance* pkAction, ::Data::TypedVariantMap* pkResults) {
+    if (!IsDiplomacyAllowed(CURRENT_GAME)) return false;
+    if (pkAction) return pkAction->TestProcess(pkResults);
+    return false;
+}
 
 // Linux XP2 RVA 0x2913e80
 bool Manager::TestAction(PlayerTypes eFromPlayer, PlayerTypes eToPlayer, Action::Types::Type eType, const ::Data::TypedVariantMap* pkValues, ::Data::TypedVariantMap* pkResults) {
     auto* action = Create(eType);
-    if (!action) return false;
-    action->SetFromPlayer(eFromPlayer);
-    action->SetToPlayer(eToPlayer);
-    if (pkValues) action->FromVariants(*pkValues);
-    TestAction(action, pkResults);
-    delete action;
+    if (action) {
+        action->SetFromPlayer(eFromPlayer);
+        action->SetToPlayer(eToPlayer);
+        if (pkValues) action->FromVariants(*pkValues);
+        TestAction(action, pkResults);
+        delete action;
+    }
     return false;
 }
 
@@ -533,76 +538,64 @@ bool Manager::Register(Statement::Types::Type eStatementTypeID, StatementCreator
 
 // Linux XP2 RVA 0x2911fa0
 bool Manager::RequestSession(Statement::Instance * pkInitialStatement) {
-    const bool allowed = IsDiplomacyAllowed(CURRENT_GAME);
-    if (!allowed || !Context::Globals::GetPlayer(pkInitialStatement->GetFromPlayer()).IsMajor()) return false;
-    const bool isMajor = Context::Globals::GetPlayer(pkInitialStatement->GetFromPlayer()).IsMajor();
-    if (!pkInitialStatement || !isMajor) return false;
-    Log(pkInitialStatement, "Requesting Session (B)");
-    if (!Context::Globals::GetPlayer(pkInitialStatement->GetFromPlayer()).IsHuman() &&
-        !Context::Globals::GetPlayer(pkInitialStatement->GetToPlayer()).IsHuman()) {
-        if (pkInitialStatement->GetResponseType() == Statement::ResponseTypes::Type(0))
-            pkInitialStatement->SetResponseType(Statement::ResponseTypes::Type(0x7e9d1c4a));
-        pkInitialStatement->Process(nullptr);
-        Log(pkInitialStatement, "Requesting session between two AIs!");
-        delete pkInitialStatement;
-        return true;
-    } else {
-        const SessionID id = Session::MakeID(pkInitialStatement->GetFromPlayer(), pkInitialStatement->GetToPlayer());
-        auto * session = FindOpenSession(id);
-        if (!session) {
-            session = new (Platform::GetMemBlockType(),
-                kSourceFile, 0x21a, 0x33, 0)
-                Session::Instance();
-            session->SetID(id);
-            session->SetFromPlayer(pkInitialStatement->GetFromPlayer());
-            session->SetToPlayer(pkInitialStatement->GetToPlayer());
-            ms_kOpenSessions.push_back(SessionPtr(session));
+    if (!IsDiplomacyAllowed(CURRENT_GAME)) return false;
+    if (!Context::Globals::GetPlayer(pkInitialStatement->GetFromPlayer()).IsMajor() || !Context::Globals::GetPlayer(pkInitialStatement->GetFromPlayer()).IsMajor()) return false;
+    if (pkInitialStatement) {
+        Log(pkInitialStatement, "Requesting Session (B)");
+        if (Context::Globals::GetPlayer(pkInitialStatement->GetFromPlayer()).IsHuman() || Context::Globals::GetPlayer(pkInitialStatement->GetToPlayer()).IsHuman()) {
+            const SessionID id = Session::MakeID(pkInitialStatement->GetFromPlayer(), pkInitialStatement->GetToPlayer());
+            auto * session = FindOpenSession(id);
+            if (!session) {
+                session = new (Platform::GetMemBlockType(),
+                    kSourceFile, 0x21a, 0x33, 0)
+                    Session::Instance();
+                session->SetID(id);
+                session->SetFromPlayer(pkInitialStatement->GetFromPlayer());
+                session->SetToPlayer(pkInitialStatement->GetToPlayer());
+                ms_kOpenSessions.push_back(SessionPtr(session));
+                if (pkInitialStatement->GetResponseType() == Statement::ResponseTypes::Type(0))
+                    pkInitialStatement->SetResponseType(Statement::ResponseTypes::Type(0x7e9d1c4a));
+                session->Add(pkInitialStatement);
+                return true;
+            } else {
+                Log(pkInitialStatement, "Already has open session!");
+            }
+        } else {
             if (pkInitialStatement->GetResponseType() == Statement::ResponseTypes::Type(0))
                 pkInitialStatement->SetResponseType(Statement::ResponseTypes::Type(0x7e9d1c4a));
-            session->Add(pkInitialStatement);
-            return true;
-        } else {
-            Log(pkInitialStatement, "Already has open session!");
+            pkInitialStatement->Process(nullptr);
+            Log(pkInitialStatement, "Requesting session between two AIs!");
             delete pkInitialStatement;
+            return true;
         }
+        delete pkInitialStatement;
     }
     return false;
 }
 
 // Linux XP2 RVA 0x29124f0
 bool Manager::RestoreSession(Statement::Instance * pkStatement) {
-    if (!IsDiplomacyAllowed(CURRENT_GAME) ||
-        !Context::Globals::GetPlayer(pkStatement->GetFromPlayer()).IsMajor()) {
-        delete pkStatement;
-        return false;
-    }
-    const bool isMajor = Context::Globals::GetPlayer(pkStatement->GetFromPlayer()).IsMajor();
-    if (!pkStatement || !isMajor) {
-        delete pkStatement;
-        return false;
-    }
-    Log(pkStatement, "Restoring Session");
-    if (!Context::Globals::GetPlayer(pkStatement->GetFromPlayer()).IsHuman() &&
-        !Context::Globals::GetPlayer(pkStatement->GetToPlayer()).IsHuman()) {
-        delete pkStatement;
-        return false;
-    }
-    const PlayerTypes from = pkStatement->GetFromPlayer();
-    const PlayerTypes to = pkStatement->GetToPlayer();
-    const SessionID id = Session::MakeID(from, to);
-    Session::Instance * session = FindOpenSession(id);
-    if (!session) {
-        session = new (Platform::GetMemBlockType(),
-            kSourceFile, 0x254, 0x33, 0)
-            Session::Instance();
-        session->SetID(id);
-        session->SetFromPlayer(pkStatement->GetFromPlayer());
-        session->SetToPlayer(pkStatement->GetToPlayer());
-        ms_kOpenSessions.push_back(SessionPtr(session));
-    }
-    if (session) {
-        session->Process(pkStatement);
-        return true;
+    if (IsDiplomacyAllowed(CURRENT_GAME) && Context::Globals::GetPlayer(pkStatement->GetFromPlayer()).IsMajor()
+        && Context::Globals::GetPlayer(pkStatement->GetFromPlayer()).IsMajor() && pkStatement) {
+        Log(pkStatement, "Restoring Session");
+        if (Context::Globals::GetPlayer(pkStatement->GetFromPlayer()).IsHuman() ||
+            Context::Globals::GetPlayer(pkStatement->GetToPlayer()).IsHuman()) {
+            const SessionID id = Session::MakeID(pkStatement->GetFromPlayer(), pkStatement->GetToPlayer());
+            Session::Instance * session = FindOpenSession(id);
+            if (!session) {
+                session = new (Platform::GetMemBlockType(),
+                    kSourceFile, 0x254, 0x33, 0)
+                    Session::Instance();
+                session->SetID(id);
+                session->SetFromPlayer(pkStatement->GetFromPlayer());
+                session->SetToPlayer(pkStatement->GetToPlayer());
+                ms_kOpenSessions.push_back(SessionPtr(session));
+            }
+            if (session) {
+                session->Process(pkStatement);
+                return true;
+            }
+        }
     }
     delete pkStatement;
     return false;
@@ -981,7 +974,8 @@ Action::Instance * Manager::Create(Action::Types::Type eActionTypeID) {
 
 // Linux XP2 RVA 0x2913b70
 bool Manager::SendAction(Action::Instance * pkAction) {
-    if (!pkAction || !IsActionAllowed(pkAction->GetType(), CURRENT_GAME)) {
+    if (!pkAction) return false;
+    if (!IsActionAllowed(pkAction->GetType(), CURRENT_GAME)) {
         delete pkAction;
         return false;
     }
@@ -997,7 +991,18 @@ bool Manager::SendAction(Action::Instance * pkAction) {
         eSender = pkAction->GetFromPlayer();
         eReceiver = pkAction->GetToPlayer();
     }
-    if (Player::Manager::GetInstance().IsHuman(eReceiver)) {
+    if (!Player::Manager::GetInstance().IsHuman(eReceiver)) {
+        if (!Player::Manager::GetInstance().IsHuman(eSender)) {
+            Log(pkAction, "Processing Action From AI to AI");
+            pkAction->Process();
+        } else {
+            if (Player::Manager::GetInstance().GetLocalPlayer() == eSender ||
+                Context::Globals::GetConfiguration()->IsSynchronousMultiplayer()) {
+                Log(pkAction, "Sending Action");
+                Messages::Manager::BroadcastMessage(message);
+            }
+        }
+    } else {
         if (Player::Manager::GetInstance().IsHuman(eSender)) {
             if (Player::Manager::GetInstance().GetLocalPlayer() == eSender ||
                 Player::Manager::GetInstance().GetLocalPlayer() == eReceiver ||
@@ -1009,15 +1014,6 @@ bool Manager::SendAction(Action::Instance * pkAction) {
             Log(pkAction, "Processing Action From AI to Human");
             pkAction->Process();
         }
-    } else if (Player::Manager::GetInstance().IsHuman(eSender)) {
-        if (Player::Manager::GetInstance().GetLocalPlayer() == eSender ||
-            Context::Globals::GetConfiguration()->IsSynchronousMultiplayer()) {
-            Log(pkAction, "Sending Action");
-            Messages::Manager::BroadcastMessage(message);
-        }
-    } else {
-        Log(pkAction, "Processing Action From AI to AI");
-        pkAction->Process();
     }
     delete pkAction;
     return true;
@@ -1383,7 +1379,8 @@ bool Manager::IsDiplomacyAllowed(DiplomacyAllowedTypes eType) {
         if (config->IsHotseat()) eType = HOTSEAT;
         else if (config->IsNetworkMultiplayer()) eType = ASYNC_MP;
     }
-    return (eType & SYNC_MP) == 0;
+    if (eType & SYNC_MP) return false;
+    return true;
 }
 
 } // namespace GameCore::Diplomacy

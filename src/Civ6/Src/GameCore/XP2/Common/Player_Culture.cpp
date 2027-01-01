@@ -2344,31 +2344,31 @@ bool Culture::CanTriggerBoost(GameCore::CivicTypes eCivic) const {
 
 // Linux XP2 RVA 0x2a76770
 void Culture::TriggerBoost(GameCore::CivicTypes eCivic, GameCore::BoostSource eSource) {
-    const auto eCivicIndex = GameCore::Types::GetIndex(eCivic);
-    if (static_cast<unsigned int>(eCivicIndex) >= m_uiCivicArraySize.get()) return;
+    eCivic = GameCore::Types::GetIndex(eCivic);
+    if (static_cast<unsigned int>(eCivic) >= m_uiCivicArraySize.get()) return;
     const GameCore::Game::Culture& kGameCulture = GameCore::Game::Culture::Get();
-    if (!kGameCulture.HasCivic(eCivicIndex)) return;
-    if (HasBoostBeenTriggered(eCivicIndex) || HasCivic(eCivicIndex)) return;
+    if (!kGameCulture.HasCivic(eCivic)) return;
+    if (HasBoostBeenTriggered(eCivic) || HasCivic(eCivic)) return;
 
-    m_abBoostTriggered.edit()[static_cast<size_t>(eCivicIndex)] = true;
+    m_abBoostTriggered.edit()[static_cast<size_t>(eCivic)] = true;
     const auto& kCivicDefinitions = GameCore::Definitions::GetCivicDefinitions();
     const auto& kBoostDefinitions = GameCore::Definitions::GetBoostDefinitions();
-    GameCore::FixedPoint preBoostProgress = GetCulturalProgress(eCivicIndex);
+    GameCore::FixedPoint preBoostProgress = GetCulturalProgress(eCivic);
     auto it = kBoostDefinitions.begin();
     for (; it != kBoostDefinitions.end(); ++it) {
         if (!(*it)->GetCivicReference()) continue;
         if (std::strcmp((*it)->GetCivicType(),
-                kCivicDefinitions.At(static_cast<unsigned int>(eCivicIndex))->GetCivicType()) != 0) {
+                kCivicDefinitions.At(static_cast<unsigned int>(eCivic))->GetCivicType()) != 0) {
             continue;
         }
 
         GameCore::Reporting::Event::Send(
-            GameCore::Reporting::Event::Type(0x3feaad02u, static_cast<unsigned int>(eCivicIndex)),
+            GameCore::Reporting::Event::Type(0x3feaad02u, static_cast<unsigned int>(eCivic)),
             static_cast<int>(GetPlayer().GetID()), preBoostProgress.AsInt(), static_cast<int>(eSource));
 
         {
             Data::TypedVariantVectorMap kVarMap;
-            kVarMap.SetVariant(0xe4d94f18u, static_cast<int>(eCivicIndex));
+            kVarMap.SetVariant(0xe4d94f18u, static_cast<int>(eCivic));
             kVarMap.SetVariant(0xa5e95793u, preBoostProgress.AsInt());
             kVarMap.SetVariant(0xe9879216u, static_cast<int>(eSource));
             Localization::String szSummary;
@@ -2376,7 +2376,7 @@ void Culture::TriggerBoost(GameCore::CivicTypes eCivic, GameCore::BoostSource eS
             szMessage = Localization::Lookup("LOC_NOTIFICATION_CIVIC_BOOST_MESSAGE");
             szSummary = Localization::Lookup("LOC_NOTIFICATION_CIVIC_BOOST_SUMMARY");
             const char* civicName = kCivicDefinitions.At(
-                static_cast<unsigned int>(eCivicIndex))->GetName();
+                static_cast<unsigned int>(eCivic))->GetName();
             szSummary << civicName;
             szSummary << (*it)->GetBoost();
             GameCore::Reporting::Notification::Send(
@@ -2385,10 +2385,10 @@ void Culture::TriggerBoost(GameCore::CivicTypes eCivic, GameCore::BoostSource eS
         }
 
         if (auto* game = GameCore::Context::Globals::EditGame()) {
-            game->GetSignals().OnCivicBoostTriggered.Dispatch(m_pPlayer.edit(), eCivicIndex);
+            game->GetSignals().OnCivicBoostTriggered.Dispatch(m_pPlayer.edit(), eCivic);
         }
 
-        GameCore::FixedPoint xCost(GetCultureCost(eCivicIndex));
+        GameCore::FixedPoint xCost(GetCultureCost(eCivic));
         GameCore::FixedPoint xBoostPercent =
             GameCore::FixedPoint(GameCore::Boost::Manager::GetBoostValue(*it)) / xCost
             * GameCore::FixedPoint(100)
@@ -2397,7 +2397,7 @@ void Culture::TriggerBoost(GameCore::CivicTypes eCivic, GameCore::BoostSource eS
         GameCore::FixedPoint xCultureLeft = xCost - preBoostProgress;
         GameCore::FixedPoint xBoostAmount = xCultureLeft <= GameCore::FixedPoint(iMaximumBoost)
             ? xCultureLeft : GameCore::FixedPoint(iMaximumBoost);
-        ChangeCulturalProgress(eCivicIndex, xBoostAmount);
+        ChangeCulturalProgress(eCivic, xBoostAmount);
         return;
     }
 }

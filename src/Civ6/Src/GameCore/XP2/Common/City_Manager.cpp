@@ -182,37 +182,31 @@ void Manager::SetComplete(GameCore::District::Instance * pkDistrict, bool bState
 void Manager::Heal(GameCore::City::Instance * pkCity) {
     const GameCore::City::Districts & kDistricts = pkCity->GetDistricts();
     GameCore::Player::Instance & kPlayer = Context::Globals::GetPlayer(pkCity->GetOwner());
-    ::Types::Vector<unsigned int, ::Types::LinearAlloc::Default<1, 0>>::const_iterator itr = kDistricts.Begin();
-    while (itr != kDistricts.End()) {
+    for (::Types::Vector<unsigned int, ::Types::LinearAlloc::Default<1, 0>>::const_iterator itr = kDistricts.Begin(); itr != kDistricts.End(); ++itr) {
         GameCore::District::Instance * pkDistrict = kPlayer.GetDistricts().Find(*itr);
         if (pkDistrict) {
-            if (pkDistrict->IsBesieged()) {
+            if (!pkDistrict->IsBesieged()) {
+                if (!kDistricts.IsContaminated(pkDistrict->GetType())) {
+                    if (!pkDistrict->IsPillaged()) {
+                        pkDistrict->ChangeDamage(static_cast<GameCore::DefenseTypes>(0x5e97d629), -Context::Globals::GetParameters()->COMBAT_HEAL_CITY_GARRISON(), static_cast<GameCore::PlayerTypes>(-1));
+                    }
+                }
+            } else {
                 if (pkDistrict->IsCityCenter()) {
                     Context::Globals::GetGame()->GetSignals().OnCityBesieged.Dispatch(pkCity);
                     Localization::String szMessage;
                     Localization::String szSummary;
-                    {
-                        const Localization::String & szText = Localization::Lookup(
+                    szMessage = Localization::Lookup(
                             "LOC_NOTIFICATION_CITY_BESIEGED_BY_OTHER_PLAYER_MESSAGE");
-                        szMessage = szText;
-                    }
-                    {
-                        const Localization::String & szText = Localization::Lookup(
+                    szSummary = Localization::Lookup(
                             "LOC_NOTIFICATION_CITY_BESIEGED_BY_OTHER_PLAYER_SUMMARY");
-                        szSummary = szText;
-                    }
                     szSummary << pkCity->GetName();
                     GameCore::Reporting::Notification::Send(kPlayer.GetID(),
                         0x17ca2d2f,
                         pkCity->GetLocation(), szMessage, szSummary);
                 }
-            } else if (!kDistricts.IsContaminated(pkDistrict->GetType()) && !pkDistrict->IsPillaged()) {
-                const int iHeal = Context::Globals::GetParameters()->COMBAT_HEAL_CITY_GARRISON();
-                pkDistrict->ChangeDamage(static_cast<GameCore::DefenseTypes>(0x5e97d629), -iHeal,
-                                         static_cast<GameCore::PlayerTypes>(-1));
             }
         }
-        ++itr;
     }
 }
 

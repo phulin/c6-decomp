@@ -274,31 +274,31 @@ void Agreements::Enact(uint dealId) {
         Context::Globals::GetPlayer(GetToPlayer());
 
     switch (GetAgreementType()) {
-    case AgreementTypes::DEFENSIVE_PACT:
-        kToPlayer.EditDiplomacy().SetHasDefensivePact(kFromPlayer.GetID(), true);
+    case AgreementTypes::ALLIANCE: {
+        kToPlayer.EditDiplomacy().SetHasAllied(kFromPlayer.GetID(), static_cast<GameCore::AllianceTypes>(
+            GameCore::Types::GetIndex(static_cast<GameCore::AllianceTypes>(
+                static_cast<int>(GetValueType())))));
+        break;
+    }
+    case AgreementTypes::OPEN_BORDERS:
+        kToPlayer.EditDiplomacy().SetHasOpenBordersFrom(kFromPlayer.GetID(), true);
         break;
     case AgreementTypes::MAKE_PEACE:
         if (kFromPlayer.GetDiplomacy().IsAtWarWith(kToPlayer.GetID()))
             kFromPlayer.EditDiplomacy().MakePeaceWith(kToPlayer.GetID(), false);
         break;
-    case AgreementTypes::ALLIANCE: {
-        const GameCore::PlayerTypes eFromPlayer = kFromPlayer.GetID();
-        kToPlayer.EditDiplomacy().SetHasAllied(eFromPlayer, static_cast<GameCore::AllianceTypes>(
-            GameCore::Types::GetIndex(static_cast<GameCore::AllianceTypes>(
-                static_cast<int>(GetValueType())))));
+    case AgreementTypes::DEFENSIVE_PACT:
+        kToPlayer.EditDiplomacy().SetHasDefensivePact(kFromPlayer.GetID(), true);
         break;
-    }
     case AgreementTypes::JOINT_WAR: {
         const GameCore::PlayerTypes eTargetPlayer =
             static_cast<GameCore::PlayerTypes>(static_cast<int>(GetValueType()));
         kFromPlayer.EditDiplomacy().SetFightingJointWar(eTargetPlayer, kToPlayer.GetID());
         kToPlayer.EditDiplomacy().SetFightingJointWar(eTargetPlayer, kFromPlayer.GetID());
-        GameCore::WarTypes JointWarType;
+        GameCore::WarTypes JointWarType = static_cast<GameCore::WarTypes>(0x1d3fe969u);
         if (GetParameters().FindVariant(0xc9f3bfe3u))
             JointWarType = static_cast<GameCore::WarTypes>(static_cast<uint>(
                 GetParameters().GetVariant(0xc9f3bfe3u)));
-        else
-            JointWarType = static_cast<GameCore::WarTypes>(0x1d3fe969u);
         GameCore::Diplomacy::Manager::SendAction(
             GameCore::Diplomacy::Action::SetWarState::Create(
                 kFromPlayer.GetID(), eTargetPlayer, JointWarType, true));
@@ -310,20 +310,15 @@ void Agreements::Enact(uint dealId) {
     case AgreementTypes::THIRD_PARTY_WAR: {
         const GameCore::PlayerTypes eWarTargetPlayer =
             static_cast<GameCore::PlayerTypes>(static_cast<int>(GetValueType()));
-        GameCore::WarTypes ThirdPartyWarType;
+        GameCore::WarTypes ThirdPartyWarType = static_cast<GameCore::WarTypes>(0x4396d725u);
         if (GetParameters().FindVariant(0xc9f3bfe3u))
             ThirdPartyWarType = static_cast<GameCore::WarTypes>(static_cast<uint>(
                 GetParameters().GetVariant(0xc9f3bfe3u)));
-        else
-            ThirdPartyWarType = static_cast<GameCore::WarTypes>(0x4396d725u);
         GameCore::Diplomacy::Manager::SendAction(
             GameCore::Diplomacy::Action::SetWarState::Create(
                 kFromPlayer.GetID(), eWarTargetPlayer, ThirdPartyWarType, true));
         break;
     }
-    case AgreementTypes::OPEN_BORDERS:
-        kToPlayer.EditDiplomacy().SetHasOpenBordersFrom(kFromPlayer.GetID(), true);
-        break;
     case AgreementTypes::RESEARCH_AGREEMENT: {
         const GameCore::TechTypes eTech = static_cast<GameCore::TechTypes>(
             GameCore::Types::GetIndex(static_cast<GameCore::TechTypes>(

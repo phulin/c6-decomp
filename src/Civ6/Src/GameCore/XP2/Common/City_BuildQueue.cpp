@@ -3717,44 +3717,35 @@ bool BuildQueue::PostCreateBuilding(const GameCore::Definition::Building & kBuil
         const int iFreeTiles = Context::Globals::GetParameters()->WONDER_FREE_TILES_UPON_COMPLETION();
         EditCity().EditCulture().AcquirePlots(iFreeTiles, false);
         const auto& kYieldTypes = Definitions::GetYieldDefinitions();
-        auto it = kYieldTypes.begin();
-        const auto itEnd = kYieldTypes.end();
-        for (; it != itEnd; ++it) {
-            const auto* pYieldDef = *it;
+        for (const auto* const& pYieldDef : kYieldTypes) {
             const auto eYield = YieldTypes(pYieldDef->GetCollectionIndex());
-            const int iYieldPerWonderComplete = EditCity().GetYieldPerWonderComplete(eYield);
-            if (iYieldPerWonderComplete <= 0) continue;
+            if (EditCity().GetYieldPerWonderComplete(eYield) > 0) {
 
-            const int iBuildingCost = Rules::Economic::Get().AdjustForGameSpeed(kBuildingDefinition.GetCost());
-            const FixedPoint xCost(iBuildingCost);
-            const FixedPoint xGrantAmount = xCost.ScaleByPercentage(
-                FixedPoint(EditCity().GetYieldPerWonderComplete(eYield)), nullptr);
-            kPlayer.GrantYield(eYield, xGrantAmount);
+                const FixedPoint xCost(Rules::Economic::Get().AdjustForGameSpeed(kBuildingDefinition.GetCost()));
+                const FixedPoint xGrantAmount = xCost.ScaleByPercentage(
+                    FixedPoint(EditCity().GetYieldPerWonderComplete(eYield)), nullptr);
+                kPlayer.GrantYield(eYield, xGrantAmount);
+            }
         }
     } else {
         const auto& kYieldTypes = Definitions::GetYieldDefinitions();
-        auto it = kYieldTypes.begin();
-        const auto itEnd = kYieldTypes.end();
-        for (; it != itEnd; ++it) {
-            const auto* pYieldDef = *it;
+        for (const auto* const& pYieldDef : kYieldTypes) {
             const auto eYield = YieldTypes(pYieldDef->GetCollectionIndex());
-            const int iYieldPerBuildingComplete = EditCity().GetYieldPerBuildingComplete(eYield);
-            if (iYieldPerBuildingComplete <= 0) continue;
+            if (EditCity().GetYieldPerBuildingComplete(eYield) > 0) {
 
-            const int iBuildingCost = Rules::Economic::Get().AdjustForGameSpeed(kBuildingDefinition.GetCost());
-            const FixedPoint xCost(iBuildingCost);
-            const FixedPoint xGrantAmount = xCost.ScaleByPercentage(
-                FixedPoint(EditCity().GetYieldPerBuildingComplete(eYield)), nullptr);
-            kPlayer.GrantYield(eYield, xGrantAmount);
+                const FixedPoint xCost(Rules::Economic::Get().AdjustForGameSpeed(kBuildingDefinition.GetCost()));
+                const FixedPoint xGrantAmount = xCost.ScaleByPercentage(
+                    FixedPoint(EditCity().GetYieldPerBuildingComplete(eYield)), nullptr);
+                kPlayer.GrantYield(eYield, xGrantAmount);
+            }
         }
     }
 
-    const bool bBuildingAddsAttacks = kBuildingDefinition.GetOuterDefenseStrength() <= 0;
-    auto* pkBuildingDistrict = CManager::EditDistrictAt(kLocation);
-    const bool bDistrictCanAttack = !pkBuildingDistrict || bBuildingAddsAttacks;
-    bool bDistrictPreviouslyCanAttack = false;
-    if (!bDistrictCanAttack)
-        bDistrictPreviouslyCanAttack = pkBuildingDistrict->CanAttack();
+    bool bDistrictCanAttack = false;
+    const bool bBuildingAddsAttacks = kBuildingDefinition.GetOuterDefenseStrength() > 0;
+    District::Instance* pkBuildingDistrict = CManager::EditDistrictAt(kLocation);
+    if (pkBuildingDistrict && bBuildingAddsAttacks)
+        bDistrictCanAttack = pkBuildingDistrict->CanAttack();
 
     EditCity().EditBuildings().SetBuildingLocation(eBuilding, kLocation);
     EditCity().EditBuildings().SetEraCreatedToGameEra(eBuilding);
@@ -3765,8 +3756,7 @@ bool BuildQueue::PostCreateBuilding(const GameCore::Definition::Building & kBuil
         GetCity().GetComponentID(), kLocation, int(eBuilding), 100);
     Rules::Appeal::Get().Update(kLocation);
 
-    const bool bDistrictStillCanAttack = bDistrictCanAttack || bDistrictPreviouslyCanAttack;
-    if (!bDistrictStillCanAttack && pkBuildingDistrict->CanAttack())
+    if (pkBuildingDistrict && bBuildingAddsAttacks && !bDistrictCanAttack && pkBuildingDistrict->CanAttack())
         pkBuildingDistrict->GetCombat().Restore();
 
     const bool bVisibilityUpdatesDisabled =

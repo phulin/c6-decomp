@@ -342,16 +342,20 @@ void Resources::GetLocalResourceTypes(::Types::Vector<int, ::Types::LinearAlloc:
 
 // Linux XP2 RVA 0x28c6bc0
 int Resources::GetCalculatedResourceYieldByCount(GameCore::YieldTypes eYield) const {
-    int total = 0;
-    if (eYield == GameCore::YieldTypes::NO_YIELD || GetResourceYieldByCount(eYield) <= 0) return total;
-
-    const int yield = GetResourceYieldByCount(eYield);
-    for (auto it = GameCore::Definitions::GetResourceDefinitions().begin(); it != GameCore::Definitions::GetResourceDefinitions().end(); ++it) {
-        const int count = CountLocalResourceTypes(
-            static_cast<GameCore::ResourceTypes>((*it)->GetCollectionIndex()), true);
-        if (count > 0) total += count * yield * count;
+    int iAmount = 0;
+    if (eYield != GameCore::YieldTypes::NO_YIELD && GetResourceYieldByCount(eYield) > 0) {
+        const int iMultiplier = GetResourceYieldByCount(eYield);
+        const auto & kResources = GameCore::Definitions::GetResourceDefinitions();
+        for (auto itr = kResources.begin(); itr != kResources.end(); ++itr) {
+            const GameCore::ResourceTypes eResource = static_cast<GameCore::ResourceTypes>((*itr)->GetCollectionIndex());
+            const int iCount = CountLocalResourceTypes(eResource, true);
+            if (iCount > 0) {
+                const int iCalculate = iCount * iMultiplier * iCount;
+                iAmount += iCalculate;
+            }
+        }
     }
-    return total;
+    return iAmount;
 }
 
 } // namespace GameCore::City
