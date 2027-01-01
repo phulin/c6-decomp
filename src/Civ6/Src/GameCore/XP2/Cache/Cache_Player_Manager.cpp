@@ -100,22 +100,31 @@ void Manager::Uninitialize() {
 }
 
 // Linux XP2 RVA 0x27e3b10
-Instance* Manager::AllocateInstance(PlayerTypes player) {
-    const int id = static_cast<int>(player);
-    if (m_aIDToPlayer[id]) return m_aIDToPlayer[id];
+Instance* Manager::AllocateInstance(PlayerTypes eID) {
+    if (m_aIDToPlayer[static_cast<int>(eID)]) return m_aIDToPlayer[static_cast<int>(eID)];
 
-    PlayerPtr instance(new (Platform::GetMemBlockType(), "Cache_Player_Manager.cpp", 85, 51, 0) Instance(player));
-    Instance* result = instance.get();
-    size_t index = 0;
-    while (index < m_aAllocatedPlayers.size() && m_aAllocatedPlayers[index]) ++index;
-    if (index == m_aAllocatedPlayers.size()) m_aAllocatedPlayers.push_back(std::move(instance));
-    else m_aAllocatedPlayers[index] = std::move(instance);
+    Instance* pkInstance = new (Platform::GetMemBlockType(), "Cache_Player_Manager.cpp", 85, 51, 0) Instance(eID);
 
-    m_aIndexToPlayer[index] = result;
-    m_aIDToPlayer[id] = result;
-    m_aIDToIndex[id] = static_cast<int>(index);
-    m_aIDToID[id] = player;
-    return result;
+    int iIndex;
+    // Reuse a released slot if there is one.
+    for (iIndex = 0; iIndex < static_cast<int>(m_aAllocatedPlayers.size()); ++iIndex) {
+        if (!m_aAllocatedPlayers[iIndex]) {
+            m_aAllocatedPlayers[iIndex].reset(pkInstance);
+            break;
+        }
+    }
+
+    if (iIndex >= static_cast<int>(m_aAllocatedPlayers.size())) {
+        iIndex = static_cast<int>(m_aAllocatedPlayers.size());
+        m_aAllocatedPlayers.push_back(PlayerPtr(pkInstance));
+    }
+
+    m_aIndexToPlayer[iIndex] = pkInstance;
+    m_aIDToPlayer[static_cast<int>(eID)] = pkInstance;
+    m_aIDToIndex[static_cast<int>(eID)] = iIndex;
+    m_aIDToID[static_cast<int>(eID)] = eID;
+
+    return pkInstance;
 }
 
 // Linux XP2 RVA 0x27e3d80
