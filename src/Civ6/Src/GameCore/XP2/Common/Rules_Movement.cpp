@@ -682,7 +682,7 @@ bool Instance::GetReBaseLocations(const GameCore::Unit::Instance* unit,
         if (air_slots <= 0) return;
         const auto id = plot->GetImprovementID();
         if (!(id == pairing.GetParent(unit->GetComponentID())) &&
-            air_slots <= pairing.GetNumChildren(id)) return;
+            air_slots - pairing.GetNumChildren(id) <= 0) return;
         if (plot->GetLocation() == unit->GetLocation()) {
             if (unit->GetActivityType() == GameCore::UnitActivityTypes(0x5ff1bbdf))
                 target_plots.push_back(plot->GetIndex());

@@ -384,7 +384,7 @@ IStream& operator>>(IStream& stream, GameCore::Player::Resources& value) {
     stream >> iVersion;
     value.Reset();
 
-    if (iVersion <= 1) {
+    if (iVersion < 2) {
         ::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0> > vUnused;
         int numResources = GameCore::Definitions::GetResourceDefinitions().GetCount();
         vUnused.resize(numResources, 0);
@@ -1868,13 +1868,15 @@ AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Pla
 namespace GameCore::Player {
 
 ResourceTypes Resources::GetResourceExtractableAt(const Map::Plot::Instance * plot, DistrictTypes assumedDistrict) const {
-    if (!plot) return ResourceTypes(-1);
-    auto assumedImprovement = ImprovementTypes(-1);
-    // This overload retains only pillaged improvements in XP2.
-    if (plot->GetImprovementType() != ImprovementTypes(-1) && plot->IsImprovementPillaged()) {
-        assumedImprovement = plot->GetImprovementType();
+    if (plot) {
+        auto assumedImprovement = ImprovementTypes(-1);
+        // This overload retains only pillaged improvements in XP2.
+        if (plot->GetImprovementType() != ImprovementTypes(-1) && plot->IsImprovementPillaged()) {
+            assumedImprovement = plot->GetImprovementType();
+        }
+        return GetResourceExtractableAt(plot, assumedImprovement, assumedDistrict);
     }
-    return GetResourceExtractableAt(plot, assumedImprovement, assumedDistrict);
+    return ResourceTypes(-1);
 }
 
 } // namespace GameCore::Player

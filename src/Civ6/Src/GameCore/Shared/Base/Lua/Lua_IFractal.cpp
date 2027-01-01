@@ -192,15 +192,19 @@ int32 IFractal::lDestroy(lua_State* L) {
 int32 IFractal::lGetHeight(lua_State* L) {
     luaL_checktype(L, 1, 7);
     auto* fractal = static_cast<Fractal::Instance*>(lua_touserdata(L, 1));
-    const int top = lua_gettop(L);
-    if (top == 2) {
+    switch (lua_gettop(L) - 1) {
+    case 1:
         lua_pushinteger(L, fractal->GetHeightFromPercent(lua_tointeger(L, 2)));
-    } else if (top != 3) {
-        luaL_error(L, "Invalid number of arguments.");
-    } else {
+        break;
+    case 2: {
         const int x = lua_tointeger(L, 2);
         const int y = lua_tointeger(L, 3);
         lua_pushinteger(L, fractal->GetHeight(x, y));
+        break;
+    }
+    default:
+        luaL_error(L, "Invalid number of arguments.");
+        break;
     }
     return 1;
 }

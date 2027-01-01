@@ -1605,7 +1605,7 @@ bool Builder::GetMultiTileFeaturePlotList(const Map::Plot::Instance* pkPlot, Fea
     if (CanHaveFeature(pkPlot, kFeature, kOptions)) {
         aOutputPlots.push_back(pkPlot->GetIndex());
         const char* szCustomPlacement = pkFeature->GetCustomPlacement();
-        if (kFeature.eDirection == static_cast<DirectionTypes>(-1) && szCustomPlacement &&
+        if (szCustomPlacement && kFeature.eDirection == static_cast<DirectionTypes>(-1) &&
             Context::Globals::GetConfiguration()->GetMapConfiguration().IsWorldBuilder()) {
             const auto eResult = WorldBuilder::Terrain::GetCustomPlacementPlots(
                 pkMap, pkPlot, kFeature.eFeature, szCustomPlacement, &aOutputPlots, nullptr);
@@ -1613,19 +1613,25 @@ bool Builder::GetMultiTileFeaturePlotList(const Map::Plot::Instance* pkPlot, Fea
                 return eResult == WorldBuilder::Terrain::PlacementResult::CUSTOM_PLACEMENT_RULE_SUCCEEDED;
         }
         const PlotCoord kThisPlotLocation = pkPlot->GetLocation();
-        if (iTiles == 2)
-            return GetMultiTileFeaturePlotList_Shape_TwoAdjacent(kThisPlotLocation, pkFeature, kFeature, kOptions, aOutputPlots);
-        if (iTiles == 3) {
+        bool bResult = false;
+        switch (iTiles) {
+        case 2:
+            bResult = GetMultiTileFeaturePlotList_Shape_TwoAdjacent(kThisPlotLocation, pkFeature, kFeature, kOptions, aOutputPlots);
+            break;
+        case 3:
             if (szCustomPlacement && Platform::strcmp(szCustomPlacement, "PLACEMENT_ZHANGYE_DANXIA") == 0)
-                return GetMultiTileFeaturePlotList_Shape_ThreeAdjacent(kThisPlotLocation, pkFeature, kFeature, kOptions, aOutputPlots);
-            return GetMultiTileFeaturePlotList_Shape_ThreeTriangle(kThisPlotLocation, pkFeature, kFeature, kOptions, aOutputPlots);
-        }
-        if (iTiles == 4) {
+                bResult = GetMultiTileFeaturePlotList_Shape_ThreeAdjacent(kThisPlotLocation, pkFeature, kFeature, kOptions, aOutputPlots);
+            else
+                bResult = GetMultiTileFeaturePlotList_Shape_ThreeTriangle(kThisPlotLocation, pkFeature, kFeature, kOptions, aOutputPlots);
+            break;
+        case 4:
             if (szCustomPlacement && Platform::strcmp(szCustomPlacement, "PLACEMENT_RORAIMA") == 0)
-                return GetMultiTileFeaturePlotList_Shape_FourL(kThisPlotLocation, pkFeature, kFeature, kOptions, aOutputPlots);
-            return GetMultiTileFeaturePlotList_Shape_FourParallelogram(kThisPlotLocation, pkFeature, kFeature, kOptions, aOutputPlots);
+                bResult = GetMultiTileFeaturePlotList_Shape_FourL(kThisPlotLocation, pkFeature, kFeature, kOptions, aOutputPlots);
+            else
+                bResult = GetMultiTileFeaturePlotList_Shape_FourParallelogram(kThisPlotLocation, pkFeature, kFeature, kOptions, aOutputPlots);
+            break;
         }
-        return false;
+        return bResult;
     }
     return false;
 }

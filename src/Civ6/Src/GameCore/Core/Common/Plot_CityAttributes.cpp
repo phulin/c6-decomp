@@ -331,14 +331,11 @@ void Plot::CityAttributes::SetDomainValid(GameCore::DomainMask eDomainMask, bool
 
 // Linux XP2 RVA 0x2bc8370
 GameCore::DomainMask Plot::CityAttributes::GetDomainMask(GameCore::DomainTypes eDomain) const {
-    switch (eDomain) {
-        case GameCore::DomainTypes::DOMAIN_SEA: return GameCore::DomainMask::DOMAIN_MASK_SEA;
-        case GameCore::DomainTypes::DOMAIN_AIR: return GameCore::DomainMask::DOMAIN_MASK_AIR;
-        case GameCore::DomainTypes::DOMAIN_LAND: return GameCore::DomainMask::DOMAIN_MASK_LAND;
-        case GameCore::DomainTypes::DOMAIN_IMMOBILE: return GameCore::DomainMask::DOMAIN_MASK_IMMOBILE;
-        case GameCore::DomainTypes::DOMAIN_HOVER: return GameCore::DomainMask::DOMAIN_MASK_HOVER;
-        default: return GameCore::DomainMask::DOMAIN_MASK_IMMOBILE;
-    }
+    if (eDomain == GameCore::DomainTypes::DOMAIN_AIR) return GameCore::DomainMask::DOMAIN_MASK_AIR;
+    if (eDomain == GameCore::DomainTypes::DOMAIN_LAND) return GameCore::DomainMask::DOMAIN_MASK_LAND;
+    if (eDomain == GameCore::DomainTypes::DOMAIN_SEA) return GameCore::DomainMask::DOMAIN_MASK_SEA;
+    if (eDomain == GameCore::DomainTypes::DOMAIN_HOVER) return GameCore::DomainMask::DOMAIN_MASK_HOVER;
+    return GameCore::DomainMask::DOMAIN_MASK_IMMOBILE;
 }
 
 void Plot::CityAttributes::SetDomainValid(GameCore::DomainTypes eDomain, bool bValid) {

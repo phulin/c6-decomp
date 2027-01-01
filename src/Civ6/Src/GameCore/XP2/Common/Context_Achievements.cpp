@@ -521,11 +521,11 @@ IStream& operator>>(IStream& loadFrom, GameCore::Context::Achievements& writeTo)
                   writeTo.m_aiTurnSurpriseWar);
     ReadVersioned(loadFrom, writeTo.m_aiEmergencies, iVersion, 5, writeTo.m_aiEmergencies);
     ReadVersioned(loadFrom, writeTo.m_aiGoldenAges, iVersion, 6, writeTo.m_aiGoldenAges);
-    if (iVersion <= 6) {
+    if (iVersion < 7) {
         ReadVersioned(loadFrom, writeTo.m_aiGoldenAges, iVersion, 6,
                       writeTo.m_aiGoldenAgeEra);
     } else {
-        ReadVersioned(loadFrom, writeTo.m_aiGoldenAgeEra, iVersion, 7,
+                ReadVersioned(loadFrom, writeTo.m_aiGoldenAgeEra, iVersion, 7,
                       writeTo.m_aiGoldenAgeEra);
     }
     ReadVersioned(loadFrom, writeTo.m_bDarwin, iVersion, 2, writeTo.m_bDarwin);
@@ -547,7 +547,7 @@ IStream& operator>>(IStream& loadFrom, GameCore::Context::Achievements& writeTo)
     ReadVersioned(loadFrom, writeTo.m_iPlayerCitiesLostInDarkAge, iVersion, 16, 0);
     ReadVersioned(loadFrom, writeTo.m_iPlayerTechBoostsPastCurrentEra, iVersion, 17, 0);
 
-    if ((iVersion & ~1) == 8) {
+    if (iVersion >= 8 && iVersion <= 9) {
         writeTo.m_DidoMoveContinents.resize(5);
         writeTo.m_DidoMoveContinents[4] = 0xffffffffu;
     }

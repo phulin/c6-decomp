@@ -118,8 +118,8 @@ IStream & operator>>(IStream & loadFrom, GameCore::Shared::GameSummaryRepository
         if (iVersion >= 2) {
             loadFrom >> visible;
             dataCollection = 1;
-            if (iVersion >= 3) loadFrom >> dataCollection;
         }
+        if (iVersion >= 3) loadFrom >> dataCollection;
         loadFrom >> count;
         GameCore::Shared::GameSummaryRepository::DataSet ds;
         ds.reserve(count);

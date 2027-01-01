@@ -345,7 +345,8 @@ GameCore::FixedPoint Instance::GetBuildingYield(uint uiBuildingType, uint uiYiel
     if (const GameCore::Definition::Yield * pkYield = GameCore::Definitions::GetYieldDefinitions().Find(uiYieldType)) {
         const int iIndex = pkYield->GetCollectionIndex();
         if (iIndex < GameCore::NUM_YIELD_TYPES) {
-            if (const auto* yields = GetBuildingYields(uiBuildingType)) return yields->m_axYields[iIndex];
+                        const auto* yields = GetBuildingYields(uiBuildingType);
+            return yields ? yields->m_axYields[iIndex] : GameCore::FixedPoint(0);
         }
     }
     return 0;
@@ -356,7 +357,8 @@ GameCore::FixedPoint Instance::GetBuildingPotentialYield(uint uiBuildingType, ui
     if (const GameCore::Definition::Yield * pkYield = GameCore::Definitions::GetYieldDefinitions().Find(uiYieldType)) {
         const int iIndex = pkYield->GetCollectionIndex();
         if (iIndex < GameCore::NUM_YIELD_TYPES) {
-            if (const auto* yields = GetBuildingPotentialYields(uiBuildingType, bWithCityPower)) return yields->m_axYields[iIndex];
+                        const auto* yields = GetBuildingPotentialYields(uiBuildingType, bWithCityPower);
+            return yields ? yields->m_axYields[iIndex] : GameCore::FixedPoint(0);
         }
     }
     return 0;

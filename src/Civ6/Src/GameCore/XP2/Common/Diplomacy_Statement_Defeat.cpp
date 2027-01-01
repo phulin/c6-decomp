@@ -112,13 +112,16 @@ Defeat::Defeat(Types::Type eType)
 
 // Linux XP2 RVA 0x29192a0
 void Defeat::Process(Session::Instance* pkSession) {
-    if (GetResponseType() == ResponseTypes::Type::INITIAL &&
-        Player::Manager::GetInstance().GetPlayer(GetToPlayer()).IsAI()) {
-        const auto idSession = GetSessionID();
-        Manager::AddStatement(idSession, MakeResponse(ResponseTypes::Type::NONE, SubTypes::Type::NONE));
-        return;
+    if (GetResponseType() == ResponseTypes::Type::INITIAL) {
+        if (Player::Manager::GetInstance().GetPlayer(GetToPlayer()).IsAI()) {
+            const auto idSession = GetSessionID();
+            Manager::AddStatement(idSession, MakeResponse(ResponseTypes::Type::NONE, SubTypes::Type::NONE));
+        } else {
+            Instance::Process(pkSession);
+        }
+    } else {
+        Instance::Process(pkSession);
     }
-    Instance::Process(pkSession);
 }
 
 // Linux XP2 RVA 0x2919330

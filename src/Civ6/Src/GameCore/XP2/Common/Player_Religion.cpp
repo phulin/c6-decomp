@@ -1481,7 +1481,7 @@ GameCore::ReligionTypes Religion::GetReligionInMajorityOfCities() const {
          ++iTotalCities, ++city) {
         GameCore::ReligionTypes eReligion = city->GetReligion().GetMajorityReligion();
         const uint iReligion = static_cast<uint>(eReligion);
-        if (iReligion + 1U >= 2U) ++aTempCounts[iReligion];
+        if (eReligion != ReligionTypes(-1) && eReligion != ReligionTypes(0)) ++aTempCounts[iReligion];
     }
 
     GameCore::ReligionTypes eMostPopular = GameCore::ReligionTypes(-1);

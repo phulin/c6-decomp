@@ -272,7 +272,7 @@ AutoVariableString Manager::toString(const Request& kRequest) {
                     if (variant->GetElementSize() == sizeof(TechTypes)) {
                         if (const auto* items = variant->GetAs<TechTypes>()) {
                             uint count = variant->GetElementCount();
-                            while (count-- > 0)
+                            while (count-- != 0)
                                 text.append_sprintf(", %s", GameCore::Types::GetName(*items++));
                         }
                     }
@@ -287,7 +287,7 @@ AutoVariableString Manager::toString(const Request& kRequest) {
                     if (variant->GetElementSize() == sizeof(CivicTypes)) {
                         if (const auto* items = variant->GetAs<CivicTypes>()) {
                             uint count = variant->GetElementCount();
-                            while (count-- > 0)
+                            while (count-- != 0)
                                 text.append_sprintf(", %s", GameCore::Types::GetName(*items++));
                         }
                     }

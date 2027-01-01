@@ -2820,17 +2820,17 @@ bool DistrictConstructedMomentDispatcher::Initialize() {
         }
 
         GameCore::MomentTypes moment_type;
-        if (type == campus && district->GetAdjacencyYield(GameCore::YIELD_SCIENCE, false) > 2)
+        if (type == campus && district->GetAdjacencyYield(GameCore::YIELD_SCIENCE, false) >= 3)
             moment_type = static_cast<GameCore::MomentTypes>(0x675dbc7a);
-        else if (type == commercial_hub && district->GetAdjacencyYield(GameCore::YIELD_GOLD, false) > 3)
+        else if (type == commercial_hub && district->GetAdjacencyYield(GameCore::YIELD_GOLD, false) >= 4)
             moment_type = static_cast<GameCore::MomentTypes>(0x7369db2b);
-        else if (type == harbor && district->GetAdjacencyYield(GameCore::YIELD_GOLD, false) > 3)
+        else if (type == harbor && district->GetAdjacencyYield(GameCore::YIELD_GOLD, false) >= 4)
             moment_type = static_cast<GameCore::MomentTypes>(0xdd68b623);
-        else if (type == holy_site && district->GetAdjacencyYield(GameCore::YIELD_FAITH, false) > 2)
+        else if (type == holy_site && district->GetAdjacencyYield(GameCore::YIELD_FAITH, false) >= 3)
             moment_type = static_cast<GameCore::MomentTypes>(0xfff1742e);
-        else if (type == industrial_zone && district->GetAdjacencyYield(GameCore::YIELD_PRODUCTION, false) > 3)
+        else if (type == industrial_zone && district->GetAdjacencyYield(GameCore::YIELD_PRODUCTION, false) >= 4)
             moment_type = static_cast<GameCore::MomentTypes>(0x6a0af64d);
-        else if (type == theater && district->GetAdjacencyYield(GameCore::YIELD_CULTURE, false) > 2)
+        else if (type == theater && district->GetAdjacencyYield(GameCore::YIELD_CULTURE, false) >= 3)
             moment_type = static_cast<GameCore::MomentTypes>(0xd286dae5);
         else if (type == neighborhood) {
             moment_type = static_cast<GameCore::MomentTypes>(0x9e852eed);

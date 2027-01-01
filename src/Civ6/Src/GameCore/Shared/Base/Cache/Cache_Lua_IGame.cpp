@@ -885,11 +885,12 @@ int32 IGame::lGetProperty(lua_State * L) {
 }
 
 // Linux XP2 RVA 0x2788140
+ 
 int32 IGame::lGetProperties(lua_State * L) {
-    auto& properties = GetInstance(L, 1)->GetProperties();
+    const auto* game = GetInstance(L, 1);
+     
     auto* scriptSystem = GameCore::Context::Globals::GetScriptSystem();
-    scriptSystem->PushDataVariantMap(L, properties, true);
-    return 1;
+    scriptSystem->PushDataVariantMap(L, game->GetProperties(), true);   return 1;
 }
 
 // Linux XP2 RVA 0x2788180

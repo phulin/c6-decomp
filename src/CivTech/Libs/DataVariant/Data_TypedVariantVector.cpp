@@ -25,11 +25,12 @@ namespace {
 
 void CreateType(TypedVariantManager* manager, TypedVariant& variant, VariantValueType type) {
     variant.SetType(type);
-    switch (type) {
-    case VariantValueType::dvt_TypedVariantVector: manager->CreateVariantVector(variant); break;
-    case VariantValueType::dvt_TypedVariantMap: manager->CreateVariantMap(variant); break;
-    case VariantValueType::dvt_TypedVariantVectorMap: manager->CreateVariantVectorMap(variant); break;
-    default: break;
+    if (type == VariantValueType::dvt_TypedVariantVector) {
+        manager->CreateVariantVector(variant);
+    } else if (type == VariantValueType::dvt_TypedVariantVectorMap) {
+        manager->CreateVariantVectorMap(variant);
+    } else if (type == VariantValueType::dvt_TypedVariantMap) {
+        manager->CreateVariantMap(variant);
     }
 }
 } // namespace

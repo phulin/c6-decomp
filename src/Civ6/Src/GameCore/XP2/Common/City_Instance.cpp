@@ -1602,9 +1602,10 @@ GameCore::FixedPoint CalculateYieldFromBuildingType(
                 const GameCore::YieldTypes ePoweredYieldType = static_cast<GameCore::YieldTypes>(
                     pkYieldChange->GetYieldReference()->GetCollectionIndex());
                 if (ePoweredYieldType != GameCore::YieldTypes(-1) && ePoweredYieldType == eYield) {
-                    xYield += FixedPoint(pkYieldChange->GetYieldChange());
-                    xYield += FixedPoint(iModifiedPowerYield);
-                }
+ 
+                    const int iYieldChange = pkYieldChange->GetYieldChange();
+                    xYield += FixedPoint(iYieldChange);
+                    xYield += FixedPoint(iModifiedPowerYield);               }
             }
         }
     }
@@ -1754,8 +1755,8 @@ GameCore::FixedPoint Instance::CalculateYieldFromOwnedBuilding(
                         kBuildingDefs.Find(kDef->GetBuildingTypeHash())->GetCollectionIndex() != int(eBuildingType)) continue;
                     const GameCore::YieldTypes eLoopYield =
                         GameCore::Definition::Utility::NameToYieldType(kDef->GetYieldTypeHash());
-                    if (eLoopYield != eYield) continue;
-                    const int iYieldPerEra = kDef->GetYieldChange() * iErasSinceConstruction;
+                     if (eYield != eLoopYield) continue;
+                    const int iYieldPerEra= kDef->GetYieldChange() * iErasSinceConstruction;
                     xBaseYield = xBaseYield + FixedPoint(iYieldPerEra);
                 }
             }

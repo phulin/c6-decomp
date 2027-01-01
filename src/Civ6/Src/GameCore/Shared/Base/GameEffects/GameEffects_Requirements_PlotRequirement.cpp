@@ -45,8 +45,14 @@ RequirementState PlotRequirement::Test() {
     if (!plot) return RequirementState::NotMet;
     const auto result = TestPlot(plot);
     if (!IsFixedPlot()) {
-        if (result == RequirementState::NeverMet) return RequirementState::NotMet;
-        if (result == RequirementState::AlwaysMet) return RequirementState::Met;
+        switch (result) {
+        case RequirementState::AlwaysMet:
+            return RequirementState::Met;
+        case RequirementState::NeverMet:
+            return RequirementState::NotMet;
+        default:
+            break;
+        }
     }
     return result;
 }

@@ -1052,46 +1052,40 @@ void Techs::SetResearchingTech(GameCore::TechTypes eTech, InsertMode eWhere) {
 void Techs::SetResearchingTech(const Techs::ResearchQueue& kTechs, Techs::InsertMode eWhere) {
     bool bFrontChanged = false;
     bool bQueueChanged = false;
-    switch (eWhere) {
-    case EXCLUSIVE:
+    if (eWhere == EXCLUSIVE) {
         if (kTechs != m_kResearchQueue.get()) {
-            if (m_kResearchQueue.get().GetSize() == 0) {
+            if (m_kResearchQueue.get().GetSize() > 0) {
+                bFrontChanged = kTechs.GetSize() == 0 || *kTechs.GetAt(0) != *m_kResearchQueue.get().GetAt(0);
+            } else {
                 bFrontChanged = kTechs.GetSize() != 0;
-            } else if (kTechs.GetSize() == 0) {
-                bFrontChanged = true;
-            } else if (*m_kResearchQueue.get().GetAt(0) != *kTechs.GetAt(0)) {
-                bFrontChanged = true;
             }
+            bQueueChanged = true;
             m_kResearchQueue.edit().Clear();
             m_kResearchQueue.edit().PushBack(kTechs);
-            bQueueChanged = true;
         }
-        break;
-    case APPEND:
+    } else if (eWhere == APPEND) {
         if (kTechs != m_kResearchQueue.get()) {
-            const auto ePrevFront = m_kResearchQueue.get().GetSize() ? *m_kResearchQueue.get().GetAt(0) : TechTypes::NO_TECH;
+            const auto ePrevFront = m_kResearchQueue.get().GetSize() > 0 ? *m_kResearchQueue.get().GetAt(0) : TechTypes::NO_TECH;
             ResearchQueue techList;
             techList.PushBack(kTechs);
             techList.Remove(m_kResearchQueue.get());
             m_kResearchQueue.edit().PushBack(techList);
-            const auto eNewFront = m_kResearchQueue.get().GetSize() ? *m_kResearchQueue.get().GetAt(0) : TechTypes::NO_TECH;
+            const auto eNewFront = m_kResearchQueue.get().GetSize() > 0 ? *m_kResearchQueue.get().GetAt(0) : TechTypes::NO_TECH;
             bFrontChanged = eNewFront != ePrevFront;
             bQueueChanged = true;
         }
-        break;
-    case PREPEND:
+    } else if (eWhere == PREPEND) {
         if (kTechs != m_kResearchQueue.get()) {
-            const auto ePrevFront = m_kResearchQueue.get().GetSize() ? *m_kResearchQueue.get().GetAt(0) : TechTypes::NO_TECH;
+            const auto ePrevFront = m_kResearchQueue.get().GetSize() > 0 ? *m_kResearchQueue.get().GetAt(0) : TechTypes::NO_TECH;
             m_kResearchQueue.edit().Remove(kTechs);
             m_kResearchQueue.edit().PushFront(kTechs);
-            const auto eNewFront = m_kResearchQueue.get().GetSize() ? *m_kResearchQueue.get().GetAt(0) : TechTypes::NO_TECH;
+            const auto eNewFront = m_kResearchQueue.get().GetSize() > 0 ? *m_kResearchQueue.get().GetAt(0) : TechTypes::NO_TECH;
             bFrontChanged = eNewFront != ePrevFront;
             bQueueChanged = true;
         }
-        break;
     }
 
-    const auto eTech = m_kResearchQueue.get().GetSize() ? *m_kResearchQueue.get().GetAt(0) : TechTypes::NO_TECH;
+    const auto eTech = m_kResearchQueue.get().GetSize() > 0 ? *m_kResearchQueue.get().GetAt(0) : TechTypes::NO_TECH;
     if (bFrontChanged)
         GameCore::Reporting::Event::Send(0x48062f97u,
             static_cast<int>(GetPlayer().GetID()), static_cast<int>(eTech));

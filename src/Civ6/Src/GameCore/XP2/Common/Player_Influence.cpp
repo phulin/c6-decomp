@@ -414,7 +414,7 @@ IStream& operator>>(IStream& stream, GameCore::Player::Influence& value) {
     const int iVisCount = value.HasSuzerain();
     ReadVersioned(stream, value.m_iSuzerainVisibilityCounter.edit(), iVersion, 8, iVisCount);
     ReadVersioned(stream, value.m_iLevyDiscountPercent, iVersion, 9, 0);
-    if (iVersion > 10) stream >> value.m_aiTokensReceivedModifier;
+    if (iVersion >= 11) stream >> value.m_aiTokensReceivedModifier;
     auto* maxTokensReceived = &value.m_aiMaxTokensReceived;
     if (iVersion >= 14) {
         stream >> *maxTokensReceived;

@@ -393,7 +393,7 @@ GameCore::City::Placement::PLACEMENT_RESULT Placement::IsValidFoundLocation(Game
     if (GameCore::Rules::Cities::Get().FindCityWithinMinimumDistanceToCity(pkPlot).IsValid())
         return INVALID_LOCATION;
     const int iRange = GameCore::Context::Globals::GetParameters()->CITY_MIN_RANGE();
-    if (iRange >= -iRange) {
+    {
         for (int iDX = -iRange; iDX <= iRange; ++iDX) {
             for (int iDY = -iRange; iDY <= iRange; ++iDY) {
                 const GameCore::Map::Plot::Instance * pLoopPlot =

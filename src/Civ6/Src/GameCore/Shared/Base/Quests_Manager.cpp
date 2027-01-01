@@ -895,15 +895,18 @@ void Manager::GetActiveQuestReward(PlayerTypes eActor, PlayerTypes eFromPlayer,
 void Manager::CleanupFinishedQuests() {
     auto it = m_vCurrentQuestData.edit().begin();
     while (it != m_vCurrentQuestData.edit().end()) {
-        if (it->m_eState != QuestStates::COMPLETED) {
-            if (it->m_eState != QuestStates::CANCELLED) {
-                ++it;
-                continue;
-            }
-        } else {
+        switch (it->m_eState) {
+        case QuestStates::COMPLETED:
             m_vCompletedQuestData.edit().push_back(*it);
+            it = m_vCurrentQuestData.edit().erase(it);
+            break;
+        case QuestStates::CANCELLED:
+            it = m_vCurrentQuestData.edit().erase(it);
+            break;
+        default:
+            ++it;
+            break;
         }
-        it = m_vCurrentQuestData.edit().erase(it);
     }
 }
 

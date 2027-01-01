@@ -320,7 +320,7 @@ IStream& operator>>(IStream& stream, GameCore::City::Gold& value) {
     stream >> version;
     stream >> value.m_iPlotCostModifier;
 
-    if (version <= 5) {
+    if (version < 6) {
         ReadVersioned(stream, value.m_aiUnitCostModifier, version, 3, value.m_aiUnitCostModifier);
         ReadVersioned(stream, value.m_aiBuildingCostModifier, version, 5, value.m_aiBuildingCostModifier);
     }
@@ -340,10 +340,10 @@ IStream& operator>>(IStream& stream, GameCore::City::Gold& value) {
 
     ReadVersioned(stream, value.m_iSiphonedGold, version, 2, 0);
 
-    if (version <= 10) {
+    if (version < 11) {
         ::Types::Vector<bool, ::Types::LinearAlloc::Default<1, 0>> buildingFaith;
         ::Types::Vector<bool, ::Types::LinearAlloc::Default<1, 0>> unitFaith;
-        if (version <= 5) {
+        if (version < 6) {
             ReadVersioned(stream, buildingFaith, version, 4, buildingFaith);
             ReadVersioned(stream, unitFaith, version, 4, unitFaith);
         }

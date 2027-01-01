@@ -163,9 +163,9 @@ void Manager::Initialize(const GameCore::Emergency::Manager* pkEmergencyManager,
 void Manager::Uninitialize() {}
 
 // Linux XP2 RVA 0x272e720
-void Manager::Update(const GameCore::Emergency::Manager* pkEmergencyManager, bool, bool bSyncCheck) {
+void Manager::Update(const GameCore::Emergency::Manager* pkEmergencyManager, bool bFullCopy, bool bSyncCheck) {
     if (bSyncCheck) Check(pkEmergencyManager, m_kValues);
-    Fill(pkEmergencyManager, m_kValues, ::GameCore::Cache::FullCopy);
+    Fill(pkEmergencyManager, m_kValues, bFullCopy);
     GameCore::Reporting::Event::Send(0x281d81d2);
 }
 

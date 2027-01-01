@@ -1827,7 +1827,9 @@ bool CulturalIdentity::IsAlwaysFullyLoyalAtLocation(GameCore::PlayerTypes eCityP
             const GameCore::Map::Plot::Instance* const pkCityPlot = pkMap->GetPlot(kCityLocation);
             if (pkCityPlot && pkCityPlot->IsCoastalLand(-1)) {
                 const GameCore::ContinentTypes eCityContinent = pkCityPlot->GetContinentType();
-                if (eCityContinent == kCityPlayer.GetCities().GetHomeContinent()) return true;
+                 
+                const GameCore::ContinentTypes eHomeContinent = kCityPlayer.GetCities().GetHomeContinent();
+                if (eCityContinent == eHomeContinent) return true;
             }
         }
     }

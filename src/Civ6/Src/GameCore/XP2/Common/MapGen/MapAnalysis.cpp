@@ -322,8 +322,8 @@ MergeRegion::MergeRegion(const GameCore::Map::PlotList & verts, int a, int b, in
         m_edges.back().verts[1] = 1;
     }
     if (m_vertIndices.size() > 2) {
-        if (MapAnalysis::orientation(verts[a], verts[b], verts[c])) {
-            m_edges.push_back();
+         
+if (MapAnalysis::orientation(verts[a], verts[b], verts[c]) != 0) {           m_edges.push_back();
             m_edges.back().verts[0] = 2;
             m_edges.back().verts[1] = 0;
             m_triangles.push_back();

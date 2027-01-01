@@ -126,10 +126,12 @@ void Denounce::Process(Session::Instance* pkSession) {
 
         if (Player::Manager::GetInstance().GetPlayer(GetToPlayer()).IsAI()) {
             Manager::AddStatement(GetSessionID(), MakeResponse(ResponseTypes::Type::NONE, SubTypes::Type::NONE));
-            return;
+        } else {
+            Instance::Process(pkSession);
         }
+    } else {
+        Instance::Process(pkSession);
     }
-    Instance::Process(pkSession);
 }
 
 // Linux XP2 RVA 0x2919820

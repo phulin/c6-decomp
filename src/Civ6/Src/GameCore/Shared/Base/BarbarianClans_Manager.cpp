@@ -870,7 +870,7 @@ void GameCore::Barbarian::ClansManager::OnForeignUnitMovedNearCamp(
     const GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkCampPlot) {
     if (!IsActive()) return;
     if (!pkUnit || !pkCampPlot) return;
-    auto* pkTribe = m_pBarbarianManager->GetTribeByCampLocation(pkCampPlot->GetLocation());
+    auto* pkTribe = m_pBarbarianManager->GetTribeByCampLocation(PlotCoord(pkCampPlot->GetX(), pkCampPlot->GetY()));
     if (!pkTribe) return;
     const GameCore::PlayerTypes eTargetPlayer = pkUnit->GetOwner();
     if (eTargetPlayer != m_pBarbarianManager->GetPlayer()->GetID())

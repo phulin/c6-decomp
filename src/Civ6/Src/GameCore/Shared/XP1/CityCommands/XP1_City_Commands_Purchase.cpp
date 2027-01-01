@@ -242,17 +242,13 @@ bool Purchase::ClassParameters::Read(Serialization::IStream& loadFrom) {
     loadFrom >> version;
     loadFrom >> uiModifiers;
     loadFrom >> eDirective;
-    switch (eDirective) {
-    case 1:
+    if (eDirective == 1) {
         Serialization::EnumFromStream(loadFrom, eBuildingType);
-        break;
-    case 0:
+    } else if (eDirective == 0) {
         Serialization::EnumFromStream(loadFrom, eUnitType);
         Serialization::EnumFromStream(loadFrom, eMilitaryFormationType);
-        break;
-    case 2:
+    } else if (eDirective == 2) {
         Serialization::EnumFromStream(loadFrom, eDistrictType);
-        break;
     }
     Serialization::EnumFromStream(loadFrom, eYieldType);
     Serialization::operator>>(loadFrom, kLocation0);

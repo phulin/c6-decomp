@@ -134,23 +134,14 @@ int32 ICityBuildQueue::lCurrentlyBuilding(lua_State* L) {
     const auto* order = GetInstance(L, 1, true)->Front();
     if (!order) {
         lua_pushstring(L, "NONE");
-        return 1;
-    }
-    switch (order->eDirective) {
-    case OrderTypes::ORDER_TRAIN:
+    } else if (order->eDirective == OrderTypes::ORDER_TRAIN) {
         lua_pushstring(L, Definitions::GetUnitDefinitions().At(static_cast<uint>(order->GetUnitType()))->GetUnitType());
-        break;
-    case OrderTypes::ORDER_CONSTRUCT:
+    } else if (order->eDirective == OrderTypes::ORDER_CONSTRUCT) {
         lua_pushstring(L, Definitions::GetBuildingDefinitions().At(static_cast<uint>(order->GetBuildingType()))->GetBuildingType());
-        break;
-    case OrderTypes::ORDER_ZONE:
+    } else if (order->eDirective == OrderTypes::ORDER_ZONE) {
         lua_pushstring(L, Definitions::GetDistrictDefinitions().At(static_cast<uint>(order->GetDistrictType()))->GetDistrictType());
-        break;
-    case OrderTypes::ORDER_ADVANCE:
+    } else if (order->eDirective == OrderTypes::ORDER_ADVANCE) {
         lua_pushstring(L, Definitions::GetProjectDefinitions().At(static_cast<uint>(order->GetProjectType()))->GetProjectType());
-        break;
-    default:
-        break;
     }
     return 1;
 }

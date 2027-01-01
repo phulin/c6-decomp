@@ -997,12 +997,14 @@ void BuildQueue::AddProgress(GameCore::FixedPoint xProgress, GameCore::FixedPoin
     FixedPoint xRemainingProgress = FixedPoint(iRequiredProgress) - xCurrentProgress;
     if (!xRemainingProgress.IsPositive()) xRemainingProgress = 0;
 
-    switch (pFront->eDirective) {
-    case OrderTypes::ORDER_TRAIN: UpdateUnitProgress(pFront, kParams); break;
-    case OrderTypes::ORDER_CONSTRUCT: UpdateBuildingProgress(pFront, kParams); break;
-    case OrderTypes::ORDER_ZONE: UpdateDistrictProgress(pFront, kParams); break;
-    case OrderTypes::ORDER_ADVANCE: UpdateProjectProgress(pFront, kParams); break;
-    default: break;
+    if (pFront->eDirective == OrderTypes::ORDER_TRAIN) {
+        UpdateUnitProgress(pFront, kParams);
+    } else if (pFront->eDirective == OrderTypes::ORDER_CONSTRUCT) {
+        UpdateBuildingProgress(pFront, kParams);
+    } else if (pFront->eDirective == OrderTypes::ORDER_ZONE) {
+        UpdateDistrictProgress(pFront, kParams);
+    } else if (pFront->eDirective == OrderTypes::ORDER_ADVANCE) {
+        UpdateProjectProgress(pFront, kParams);
     }
 
     m_xProductionOverflow = 0;
@@ -1234,8 +1236,9 @@ void BuildQueue::UpdateBuildingProgress(const GameCore::City::BuildQueueNode * p
         }
     }
 
+ 
     kParams.xProgress *= kParams.xTotalBonuses;
-    m_axBuildingProgress[int(eBuildingType)] += kParams.xProgress;
+    m_axBuildingProgress[int(eBuildingType)] +=kParams.xProgress;
     if (m_aiConstructionPlot[int(eBuildingType)] < 0) {
         GameCore::PlotCoord invalidPlot;
         PreCreateBuilding(*buildingDef, invalidPlot);
@@ -1428,29 +1431,22 @@ uint BuildQueue::GetPreviousProductionTypeHash() const {
 uint BuildQueue::GetCurrentProductionTypeHash() const {
     const auto * pFront = Front();
     if (pFront) {
-        switch (pFront->eDirective) {
-        case OrderTypes::ORDER_TRAIN:
+        if (pFront->eDirective == OrderTypes::ORDER_TRAIN) {
             if (Definitions::GetUnitDefinitions().At(uint(pFront->GetUnitType()))) {
                 return Definitions::GetUnitDefinitions().At(uint(pFront->GetUnitType()))->GetTypeHash();
             }
-            break;
-        case OrderTypes::ORDER_CONSTRUCT:
+        } else if (pFront->eDirective == OrderTypes::ORDER_CONSTRUCT) {
             if (Definitions::GetBuildingDefinitions().At(uint(pFront->GetBuildingType()))) {
                 return Definitions::GetBuildingDefinitions().At(uint(pFront->GetBuildingType()))->GetTypeHash();
             }
-            break;
-        case OrderTypes::ORDER_ZONE:
+        } else if (pFront->eDirective == OrderTypes::ORDER_ZONE) {
             if (Definitions::GetDistrictDefinitions().At(uint(pFront->GetDistrictType()))) {
                 return Definitions::GetDistrictDefinitions().At(uint(pFront->GetDistrictType()))->GetTypeHash();
             }
-            break;
-        case OrderTypes::ORDER_ADVANCE:
+        } else if (pFront->eDirective == OrderTypes::ORDER_ADVANCE) {
             if (Definitions::GetProjectDefinitions().At(uint(pFront->GetProjectType()))) {
                 return Definitions::GetProjectDefinitions().At(uint(pFront->GetProjectType()))->GetTypeHash();
             }
-            break;
-        default:
-            break;
         }
     }
     return 0;
@@ -1509,20 +1505,21 @@ uint BuildQueue::GetCurrentProductionTypeModifier() const {
 
 // Linux XP2 RVA 0x2854d60
 int BuildQueue::GetTurnsLeft() const {
+#ifndef _MSC_VER
     Context::Globals::GetPlayer(GetCity().GetOwner());
+#endif
     const auto* node = Front();
     if (!node) return -1;
-    switch (node->eDirective) {
-    case OrderTypes::ORDER_TRAIN:
+    if (node->eDirective == OrderTypes::ORDER_TRAIN) {
         return GetTurnsLeft(node->GetUnitType(), MilitaryFormationTypes::STANDARD_MILITARY_FORMATION, FixedPoint(0));
-    case OrderTypes::ORDER_CONSTRUCT:
+    } else if (node->eDirective == OrderTypes::ORDER_CONSTRUCT) {
         return GetTurnsLeft(node->GetBuildingType(), FixedPoint(0), FeatureTypes(-1), ResourceTypes(-1));
-    case OrderTypes::ORDER_ZONE:
+    } else if (node->eDirective == OrderTypes::ORDER_ZONE) {
         return GetTurnsLeft(node->GetDistrictType(), FeatureTypes(-1), ResourceTypes(-1), FixedPoint(0), nullptr);
-    case OrderTypes::ORDER_ADVANCE:
+    } else if (node->eDirective == OrderTypes::ORDER_ADVANCE) {
         return GetTurnsLeft(node->GetProjectType(), FixedPoint(0));
-    default: return -1;
     }
+    return -1;
 }
 
 // Linux XP2 RVA 0x2854e80
@@ -3886,12 +3883,14 @@ int BuildQueue::GetCurrentBuildProgressRequired() const {
 bool BuildQueue::CheckIfBuildFinished(GameCore::City::BuildQueue::BuildProgressStatus & kCompletetionStatus) {
     const auto* node = Front();
     if (!node) return false;
-    switch (node->eDirective) {
-    case OrderTypes::ORDER_TRAIN: return CheckIfUnitFinished(node, kCompletetionStatus);
-    case OrderTypes::ORDER_CONSTRUCT: return CheckIfBuildingFinished(node, kCompletetionStatus);
-    case OrderTypes::ORDER_ZONE: return CheckIfDistrictFinished(node, kCompletetionStatus);
-    case OrderTypes::ORDER_ADVANCE: return CheckIfProjectFinished(node, kCompletetionStatus);
-    default: break;
+    if (node->eDirective == OrderTypes::ORDER_TRAIN) {
+        return CheckIfUnitFinished(node, kCompletetionStatus);
+    } else if (node->eDirective == OrderTypes::ORDER_CONSTRUCT) {
+        return CheckIfBuildingFinished(node, kCompletetionStatus);
+    } else if (node->eDirective == OrderTypes::ORDER_ZONE) {
+        return CheckIfDistrictFinished(node, kCompletetionStatus);
+    } else if (node->eDirective == OrderTypes::ORDER_ADVANCE) {
+        return CheckIfProjectFinished(node, kCompletetionStatus);
     }
     return false;
 }

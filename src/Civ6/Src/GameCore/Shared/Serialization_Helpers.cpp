@@ -190,7 +190,7 @@ OStream& operator<<(OStream& saveTo, const Localization::String& readFrom) {
 IStream& operator>>(IStream& loadFrom, Localization::String& writeTo) {
     unsigned int uiSize;
     loadFrom >> uiSize;
-    if (uiSize) {
+    {
         if (uiSize == static_cast<unsigned int>(-1)) {
             unsigned char uiVersion = 0;
             loadFrom >> uiVersion;
@@ -264,10 +264,10 @@ IStream& operator>>(IStream& loadFrom, Localization::String& writeTo) {
                     std::free(szAlias);
                 }
             }
-        } else {
-            const unsigned int MAX_STACK_BUFFER = 0xfff;
+        } else if (uiSize != 0) {
+            const unsigned int MAX_STACK_BUFFER = 0x1000;
             char* pszBuffer;
-            if (uiSize + 1 <= MAX_STACK_BUFFER) {
+            if (uiSize + 1 < MAX_STACK_BUFFER) {
                 pszBuffer = static_cast<char*>(__builtin_alloca(uiSize + 1));
             } else {
                 pszBuffer = static_cast<char*>(std::malloc(uiSize + 1));
@@ -276,7 +276,7 @@ IStream& operator>>(IStream& loadFrom, Localization::String& writeTo) {
             loadFrom.Block();
             pszBuffer[uiSize] = 0;
             writeTo = pszBuffer;
-            if (uiSize + 1 > MAX_STACK_BUFFER) std::free(pszBuffer);
+            if (uiSize + 1 >= MAX_STACK_BUFFER) std::free(pszBuffer);
         }
     }
     return loadFrom;

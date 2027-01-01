@@ -349,13 +349,16 @@ IStream& operator>>(IStream& stream, GameCore::City::GreatWorkSlot& value) {
     int version;
     stream >> version;
     stream >> value.m_eSlotType;
-    if (version < 5) {
+    if (version <= 4) {
         GameCore::GreatWorkObjectTypes oldObjectType;
         stream >> oldObjectType;
     }
-    const bool resetIndex = version < 6;
-    stream >> value.m_eGreatWorkIndex;
-    if (resetIndex) value.m_eGreatWorkIndex = GameCore::GreatWorkListIndex::NO_GREAT_WORK_LIST_ITEM;
+    if (version <= 5) {
+        stream >> value.m_eGreatWorkIndex;
+        value.m_eGreatWorkIndex = GameCore::GreatWorkListIndex::NO_GREAT_WORK_LIST_ITEM;
+    } else {
+        stream >> value.m_eGreatWorkIndex;
+    }
     return stream;
 }
 

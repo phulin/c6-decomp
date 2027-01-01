@@ -316,7 +316,7 @@ IStream& operator>>(IStream& stream, GameCore::Player::Instance& value) {
     }
     ReadVersioned(stream, value.m_iGoldenAgeAddTradeRoute.edit(), iVersion, 27, 0);
     ReadVersioned(stream, value.m_iFoundForeignContinentCityAddTradeRoute.edit(), iVersion, 39, 0);
-    if (iVersion == 34) {
+    if (iVersion >= 34 && iVersion <= 34) {
         int iExtraFavorPerTurn;
         stream >> iExtraFavorPerTurn;
     }
@@ -342,7 +342,7 @@ IStream& operator>>(IStream& stream, GameCore::Player::Instance& value) {
     stream >> value.m_bIsTurnActive;
     stream >> value.m_bDynamicTurnsSimultaneousMode;
     ReadVersioned(stream, value.m_bCircumnavigatedWorld.edit(), iVersion, 21, false);
-    if (iVersion <= 19) {
+    if (iVersion < 20) {
         bool bFoundNewContinent;
         stream >> bFoundNewContinent;
     }
@@ -380,7 +380,7 @@ IStream& operator>>(IStream& stream, GameCore::Player::Instance& value) {
     stream >> value.EditGreatPeoplePoints();
     stream >> value.EditInfluence();
     stream >> value.EditQuests();
-    if (iVersion > 4) stream >> value.EditWMDs();
+    if (iVersion >= 5) stream >> value.EditWMDs();
     if (iVersion >= 14) stream >> value.EditImprovements();
     if (iVersion >= 15) stream >> GameCore::Player::Governors::Edit(value);
     if (iVersion >= 19) stream >> value.EditCulturalIdentity();
@@ -404,11 +404,11 @@ IStream& operator>>(IStream& stream, GameCore::Player::Instance& value) {
             value.m_pkInfluenceMap->UpdateInfluenceMap();
         }
         stream >> *value.m_pkUnitPlanningManager;
-        if (iVersion <= 17) {
+        if (iVersion < 18) {
             GameCore::AI::FlavorManager dummyFlavorManager;
             stream >> dummyFlavorManager;
         }
-        if (iVersion <= 1) value.m_pkCityAIManager->Initialize(&value);
+        if (iVersion < 2) value.m_pkCityAIManager->Initialize(&value);
         stream >> *value.m_pkCityAIManager;
         stream >> *value.m_pkCultureAi;
         stream >> *value.m_pkDiplomaticAi;
@@ -464,7 +464,7 @@ IStream& operator>>(IStream& stream, GameCore::Player::Instance& value) {
     value.m_goodyHutReplacements.edit().Initialize(GameCore::ImprovementTypes(-1));
     ReadVersioned(stream, value.m_goodyHutReplacements, iVersion, 46,
                   value.m_goodyHutReplacements);
-    if (iVersion <= 45) {
+    if (iVersion < 46) {
         Types::Vector<GameCore::ImprovementTypes,
                       Types::LinearAlloc::Default<1, 0> > oldGoodyHutModifier;
         stream >> oldGoodyHutModifier;

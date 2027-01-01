@@ -428,11 +428,12 @@ TypedVariant* TypedVariantVectorMap::CreateVariantType(unsigned int key, Variant
         TypedVariant source(false);
         variant = &InsertEntry(key, std::move(source))->m_kVariant;
         variant->SetType(type);
-        switch (type) {
-        case VariantValueType::dvt_TypedVariantVectorMap: GetManager()->CreateVariantVectorMap(*variant); break;
-        case VariantValueType::dvt_TypedVariantMap: GetManager()->CreateVariantMap(*variant); break;
-        case VariantValueType::dvt_TypedVariantVector: GetManager()->CreateVariantVector(*variant); break;
-        default: break;
+        if (type == VariantValueType::dvt_TypedVariantVectorMap) {
+            GetManager()->CreateVariantVectorMap(*variant);
+        } else if (type == VariantValueType::dvt_TypedVariantVector) {
+            GetManager()->CreateVariantVector(*variant);
+        } else if (type == VariantValueType::dvt_TypedVariantMap) {
+            GetManager()->CreateVariantMap(*variant);
         }
     }
     return variant;

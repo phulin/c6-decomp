@@ -1278,7 +1278,11 @@ void Manager::SetVolcanoInactive(bool bMustBeNamed) {
          it != m_aVolcanoes.edit().end(); ++it) {
         if (bMustBeNamed && it->m_eVolcano == static_cast<NamedVolcanoTypes>(-1)) continue;
         if (!it->IsActive()) continue;
-        if (iCount++ < iDieRoll) continue;
+         
+        if (iCount < iDieRoll) {
+            ++iCount;
+            continue;
+        }
         it->m_iTurnActive = -1;
         const GameCore::PlotCoord kLocation =
             GameCore::Map::GetInstance().GetPlotXY(it->m_iPlotIndex);

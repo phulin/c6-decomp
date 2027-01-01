@@ -226,9 +226,9 @@ int32 IGame::lGetGameDiplomacy(lua_State* L) {
 // Linux XP2 RVA 0x2cb2d70
 int32 IGame::lRetirePlayer(lua_State* L) {
     if (auto* game = GetInstance(L, 1)) {
-        const auto player = PlayerTypes(lua_tointeger(L, 1));
-        if (int(player) != -1) game->GetVictoryManager().RetirePlayer(player);
-    }
+ 
+        const int player = lua_tointeger(L, 1);
+        if (player != -1) game->GetVictoryManager().RetirePlayer(PlayerTypes(player));   }
     return 0;
 }
 
