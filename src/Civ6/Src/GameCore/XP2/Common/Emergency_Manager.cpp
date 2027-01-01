@@ -330,9 +330,10 @@ const Instance * Manager::GetEmergency(const GameEffects::EmergencyReference eme
 
 // Linux XP2 RVA 0x292ea00
 Instance * Manager::EditEmergency(const GameEffects::EmergencyReference emergency) {
-    const auto& c6b1 = emergency; auto& target = std::get<0>(c6b1); (void)target; auto& type = std::get<1>(c6b1); (void)type; auto& turn = std::get<2>(c6b1); (void)turn;
-    if (turn == -1) return EditEmergency(target, type);
-    return EditEmergency(target, type, turn);
+    if (std::get<2>(emergency) == -1) {
+        return EditEmergency(std::get<0>(emergency), std::get<1>(emergency));
+    }
+    return EditEmergency(std::get<0>(emergency), std::get<1>(emergency), std::get<2>(emergency));
 }
 
 // Linux XP2 RVA 0x2933560

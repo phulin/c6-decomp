@@ -90,19 +90,12 @@ void Manager::GetStatus(GameCore::Cache::System::EventStream::EntryStatusList & 
 void Manager::Process(GameCore::Cache::Map::Terrain::EventStream::Type eType, uint uiID) {
     if (eType == static_cast<GameCore::Cache::Map::Terrain::EventStream::Type>(-1936136707) && ms_aPlotEventInstances.is_element_valid(uiID)) {
         auto& value = ms_aPlotEventInstances[uiID];
-        if (value.data.m_eCommand != static_cast<GameCore::Cache::Map::Terrain::EventStream::Command>(0)) {
-            if (value.data.m_eCommand != static_cast<GameCore::Cache::Map::Terrain::EventStream::Command>(1)) {
-                if (value.data.m_eCommand == static_cast<GameCore::Cache::Map::Terrain::EventStream::Command>(2)) {
-                    auto& coastalLowlands = GameCore::Cache::Map::Terrain::Manager::Edit().EditCoastalLowlands();
-                    coastalLowlands.Update(value.data.m_kCoastalLowland);
-                }
-            } else {
-                auto& coastalLowlands2 = GameCore::Cache::Map::Terrain::Manager::Edit().EditCoastalLowlands();
-                coastalLowlands2.Remove(value.data.m_kCoastalLowland.m_iPlotIndex);
-            }
-        } else {
-            auto& coastalLowlands3 = GameCore::Cache::Map::Terrain::Manager::Edit().EditCoastalLowlands();
-            coastalLowlands3.Add(value.data.m_kCoastalLowland);
+        if (value.data.m_eCommand == static_cast<GameCore::Cache::Map::Terrain::EventStream::Command>(2)) {
+            GameCore::Cache::Map::Terrain::Manager::Edit().EditCoastalLowlands().Update(value.data.m_kCoastalLowland);
+        } else if (value.data.m_eCommand == static_cast<GameCore::Cache::Map::Terrain::EventStream::Command>(0)) {
+            GameCore::Cache::Map::Terrain::Manager::Edit().EditCoastalLowlands().Add(value.data.m_kCoastalLowland);
+        } else if (value.data.m_eCommand == static_cast<GameCore::Cache::Map::Terrain::EventStream::Command>(1)) {
+            GameCore::Cache::Map::Terrain::Manager::Edit().EditCoastalLowlands().Remove(value.data.m_kCoastalLowland.m_iPlotIndex);
         }
         Destroy(eType, uiID);
     }

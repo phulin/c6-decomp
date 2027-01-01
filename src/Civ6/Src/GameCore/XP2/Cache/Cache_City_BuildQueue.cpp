@@ -658,12 +658,14 @@ bool BuildQueue::HasProductionProgress(GameCore::HashID eProductionHash) const {
         GameCore::OrderTypes eOrder;
         int iType;
         if (GameCore::City::BuildQueue::ProductionHashToOrderType(eProductionHash, &eOrder, &iType)) {
-            switch (eOrder) {
-            case OrderTypes::ORDER_TRAIN: return HasProductionProgress(static_cast<GameCore::UnitTypes>(iType));
-            case OrderTypes::ORDER_CONSTRUCT: return HasProductionProgress(static_cast<GameCore::BuildingTypes>(iType));
-            case OrderTypes::ORDER_ZONE: return HasProductionProgress(static_cast<GameCore::DistrictTypes>(iType));
-            case OrderTypes::ORDER_ADVANCE: return HasProductionProgress(static_cast<GameCore::ProjectTypes>(iType));
-            default: break;
+            if (eOrder == OrderTypes::ORDER_TRAIN) {
+                return HasProductionProgress(static_cast<GameCore::UnitTypes>(iType));
+            } else if (eOrder == OrderTypes::ORDER_ZONE) {
+                return HasProductionProgress(static_cast<GameCore::DistrictTypes>(iType));
+            } else if (eOrder == OrderTypes::ORDER_CONSTRUCT) {
+                return HasProductionProgress(static_cast<GameCore::BuildingTypes>(iType));
+            } else if (eOrder == OrderTypes::ORDER_ADVANCE) {
+                return HasProductionProgress(static_cast<GameCore::ProjectTypes>(iType));
             }
         }
     }
@@ -681,20 +683,14 @@ int BuildQueue::GetTurnsLeft(GameCore::HashID eProductionHash) const {
         GameCore::OrderTypes eOrder;
         int iType;
         if (GameCore::City::BuildQueue::ProductionHashToOrderType(eProductionHash, &eOrder, &iType)) {
-            switch (eOrder) {
-            case OrderTypes::ORDER_TRAIN:
+            if (eOrder == OrderTypes::ORDER_TRAIN) {
                 if (static_cast<GameCore::UnitTypes>(iType) == m_kValues.m_eCurrentProductionUnit) return m_kValues.m_iCurrentProductionTurnsLeft;
-                break;
-            case OrderTypes::ORDER_CONSTRUCT:
-                if (static_cast<GameCore::BuildingTypes>(iType) == m_kValues.m_eCurrentProductionBuilding) return m_kValues.m_iCurrentProductionTurnsLeft;
-                break;
-            case OrderTypes::ORDER_ZONE:
+            } else if (eOrder == OrderTypes::ORDER_ZONE) {
                 if (static_cast<GameCore::DistrictTypes>(iType) == m_kValues.m_eCurrentProductionDistrict) return m_kValues.m_iCurrentProductionTurnsLeft;
-                break;
-            case OrderTypes::ORDER_ADVANCE:
+            } else if (eOrder == OrderTypes::ORDER_CONSTRUCT) {
+                if (static_cast<GameCore::BuildingTypes>(iType) == m_kValues.m_eCurrentProductionBuilding) return m_kValues.m_iCurrentProductionTurnsLeft;
+            } else if (eOrder == OrderTypes::ORDER_ADVANCE) {
                 if (static_cast<GameCore::ProjectTypes>(iType) == m_kValues.m_eCurrentProductionProject) return m_kValues.m_iCurrentProductionTurnsLeft;
-                break;
-            default: break;
             }
         }
         return 0;
@@ -749,10 +745,9 @@ bool BuildQueue::CanProduce(uint eProductionHash, const ::Data::TypedVariantMap 
 
 // Linux XP2 RVA 0x270a530
 bool BuildQueue::CanProduce(uint eProductionHash, const ::Data::TypedVariantMap & kParameters, GameCore::City::Operations::ResultsType * pkResults) const {
+    bool isExclusionTest = false;
     const auto* exclusionTest = GameCore::Utilities::FindVariant(kParameters, 0x9d2d8804u);
-    bool isExclusionTest;
     if (exclusionTest) isExclusionTest = static_cast<bool>(*exclusionTest);
-    else isExclusionTest = false;
     ::Data::TypedVariantMap parameters;
     parameters = kParameters;
     parameters.SetVariant(0x053af4aeu, eProductionHash);

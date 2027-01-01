@@ -171,8 +171,8 @@ int32 IPlayerResources::lGetResourcesExtractedByCity(lua_State * L) {
 // Linux XP2 RVA 0x27a7400
 int32 IPlayerResources::lIsResourceExtractableAt(lua_State * L) {
     auto* instance = GameCore::Lua::IMapPlot::GetInstance(L, 2, true);
-    auto* instance2 = GetInstance(L, 1, true);
-    lua_pushboolean(L, instance2->IsResourceExtractableAt((const GameCore::Cache::Map::Plot::Instance *)(instance)));
+    const bool extractable = GetInstance(L, 1, true)->IsResourceExtractableAt((const GameCore::Cache::Map::Plot::Instance *)(instance));
+    lua_pushboolean(L, extractable);
     return 1;
 }
 

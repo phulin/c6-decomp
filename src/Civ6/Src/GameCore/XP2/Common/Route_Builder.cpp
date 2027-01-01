@@ -105,47 +105,45 @@ void Builder::SetRouteType(GameCore::Map::Plot::Instance* pkPlot,
                            GameCore::RouteTypes eNewValue,
                            GameCore::PlayerTypes eResponsiblePlayer) {
     const GameCore::RouteTypes eOldValue = pkPlot->GetRouteType();
-    if (eNewValue == eOldValue) return;
+    if (eOldValue != eNewValue) {
 
-    SetRoutePillaged(pkPlot, false);
-    if (eOldValue != static_cast<GameCore::RouteTypes>(-1)) {
-        auto& kVisManager = Context::Globals::EditMap()->GetPlayerVisibility();
-        if (!kVisManager.AreVisibilityUpdateMessagesDisabled()) {
-            GameCore::Reporting::Event::Send(
-                0xc197426a, pkPlot->GetLocation());
+        SetRoutePillaged(pkPlot, false);
+        if (eOldValue != static_cast<GameCore::RouteTypes>(-1)) {
+            auto& kVisManager = Context::Globals::EditMap()->GetPlayerVisibility();
+            if (!kVisManager.AreVisibilityUpdateMessagesDisabled()) {
+                GameCore::Reporting::Event::Send(
+                    0xc197426a, pkPlot->GetLocation());
+            }
         }
-    }
 
-    pkPlot->m_kVariants.m_eRouteType = static_cast<std::int8_t>(eNewValue);
-    if (eNewValue == static_cast<GameCore::RouteTypes>(-1)) {
-        pkPlot->m_kVariants.m_eRouteEra = -1;
-        pkPlot->m_kVariants.m_bRouteIsBridgey = false;
-    } else {
-        const GameCore::Definition::Route* const pkNewRouteInfo =
-            GameCore::Definitions::GetRouteDefinitions().At(
-                static_cast<unsigned int>(eNewValue));
-        if (!pkNewRouteInfo) return;
+        pkPlot->m_kVariants.m_eRouteType = static_cast<std::int8_t>(eNewValue);
+        if (eNewValue != static_cast<GameCore::RouteTypes>(-1)) {
+            const GameCore::Definition::Route* const pkNewRouteInfo =
+                GameCore::Definitions::GetRouteDefinitions().At(
+                    static_cast<unsigned int>(eNewValue));
+            if (pkNewRouteInfo == nullptr) return;
 
-        const GameCore::Definition::Era* const pkNewRouteEraInfo =
-            pkNewRouteInfo->GetPrereqEraReference();
-        GameCore::EraTypes eRouteEra;
-        if (pkNewRouteEraInfo)
-            eRouteEra = static_cast<GameCore::EraTypes>(
-                pkNewRouteEraInfo->GetCollectionIndex());
-        else
-            eRouteEra = GameCore::Rules::Era::Get().GetFirstEra();
-        pkPlot->m_kVariants.m_eRouteEra = static_cast<std::int8_t>(eRouteEra);
-        pkPlot->m_kVariants.m_bRouteIsBridgey =
-            pkNewRouteInfo->IsSupportsBridges();
-        RestoreVisualState(pkPlot, true);
-    }
+            const GameCore::Definition::Era* const pkNewRouteEraInfo =
+                pkNewRouteInfo->GetPrereqEraReference();
+            const GameCore::EraTypes eRouteEra = pkNewRouteEraInfo != nullptr ?
+                static_cast<GameCore::EraTypes>(pkNewRouteEraInfo->GetCollectionIndex()) :
+                GameCore::Rules::Era::Get().GetFirstEra();
+            pkPlot->m_kVariants.m_eRouteEra = static_cast<std::int8_t>(eRouteEra);
+            pkPlot->m_kVariants.m_bRouteIsBridgey =
+                pkNewRouteInfo->IsSupportsBridges();
+            RestoreVisualState(pkPlot, true);
+        } else {
+            pkPlot->m_kVariants.m_eRouteEra = -1;
+            pkPlot->m_kVariants.m_bRouteIsBridgey = false;
+        }
 
-    if (!GameCore::WorldBuilder::Manager::GetInstance().IsActive()) {
-        GameCore::Game::Instance* pkGame = Context::Globals::EditGame();
-        if (pkGame) {
-            auto& routeChanged = pkGame->GetSignals().OnRouteChanged;
-            const GameCore::PlotCoord location = pkPlot->GetLocation();
-            routeChanged.Dispatch(location, eNewValue, eResponsiblePlayer);
+        if (!GameCore::WorldBuilder::Manager::GetInstance().IsActive()) {
+            GameCore::Game::Instance* pkGame = Context::Globals::EditGame();
+            if (pkGame) {
+                auto& routeChanged = pkGame->GetSignals().OnRouteChanged;
+                const GameCore::PlotCoord location = pkPlot->GetLocation();
+                routeChanged.Dispatch(location, eNewValue, eResponsiblePlayer);
+            }
         }
     }
 }
@@ -180,31 +178,32 @@ void Builder::SetRoutePillaged(const GameCore::PlotCoord& kLocation, bool bPilla
 // Linux XP2 RVA 0x2bcd6c0
 bool Builder::RestoreVisualState(const GameCore::Map::Plot::Instance* pkPlot, const bool bFull) {
     const GameCore::RouteTypes eRoute = pkPlot->GetRouteType();
-    if (eRoute == static_cast<GameCore::RouteTypes>(-1)) return true;
+    if (eRoute != static_cast<GameCore::RouteTypes>(-1)) {
 
-    uint32 NeighborsToUpdate = 0x1c;
-    if (bFull) NeighborsToUpdate = 0x3f;
-    RouteConnectivity nConnectivityMask =
-        CalculateRouteConnectivity(pkPlot, NeighborsToUpdate);
-    auto& kVisManager = Context::Globals::EditMap()->GetPlayerVisibility();
-    if (!kVisManager.AreVisibilityUpdateMessagesDisabled()) {
-        GameCore::Reporting::Event::Send(0x5d0f4014,
-            pkPlot->GetLocation(), nConnectivityMask.GetHighBits(), nConnectivityMask.GetLowBits());
-    }
-
-    for (GameCore::Player::Instance* pkPlayer : GameCore::Player::Manager::GetInstance().GetAlive()) {
-        if (Context::Globals::GetPlayerVisibility(pkPlayer->GetID()).IsVisible(pkPlot->GetLocation())) {
-            kVisManager.SetRevealedRouteType(pkPlayer->GetID(), pkPlot->GetIndex(), eRoute);
+        uint32 NeighborsToUpdate = 0x1c;
+        if (bFull) NeighborsToUpdate = 0x3f;
+        RouteConnectivity nConnectivityMask =
+            CalculateRouteConnectivity(pkPlot, NeighborsToUpdate);
+        auto& kVisManager = Context::Globals::EditMap()->GetPlayerVisibility();
+        if (!kVisManager.AreVisibilityUpdateMessagesDisabled()) {
+            GameCore::Reporting::Event::Send(0x5d0f4014,
+                pkPlot->GetLocation(), nConnectivityMask.GetHighBits(), nConnectivityMask.GetLowBits());
         }
-    }
 
-    kVisManager.SetRevealedRouteType(static_cast<GameCore::PlayerTypes>(1000),
-                                     pkPlot->GetIndex(), eRoute);
-    if (!kVisManager.AreVisibilityUpdateMessagesDisabled() &&
-        kVisManager.GetRevealedRouteType(Context::Globals::GetLocalObserver(), pkPlot->GetIndex()) == eRoute) {
-        GameCore::Reporting::Event::Send(0x33d8725a,
-            pkPlot->GetLocation(), static_cast<int>(kVisManager.GetVisibility(Context::Globals::GetLocalObserver())
-                .GetRevealedState(static_cast<unsigned int>(pkPlot->GetIndex()))));
+        for (GameCore::Player::Instance* pkPlayer : GameCore::Player::Manager::GetInstance().GetAlive()) {
+            if (Context::Globals::GetPlayerVisibility(pkPlayer->GetID()).IsVisible(pkPlot->GetLocation())) {
+                kVisManager.SetRevealedRouteType(pkPlayer->GetID(), pkPlot->GetIndex(), eRoute);
+            }
+        }
+
+        kVisManager.SetRevealedRouteType(static_cast<GameCore::PlayerTypes>(1000),
+                                         pkPlot->GetIndex(), eRoute);
+        if (!kVisManager.AreVisibilityUpdateMessagesDisabled() &&
+            kVisManager.GetRevealedRouteType(Context::Globals::GetLocalObserver(), pkPlot->GetIndex()) == eRoute) {
+            GameCore::Reporting::Event::Send(0x33d8725a,
+                pkPlot->GetLocation(), static_cast<int>(kVisManager.GetVisibility(Context::Globals::GetLocalObserver())
+                    .GetRevealedState(static_cast<unsigned int>(pkPlot->GetIndex()))));
+        }
     }
     return true;
 }

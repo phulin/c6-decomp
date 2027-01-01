@@ -42,7 +42,11 @@ int32 IMapAreaPortal::lGetExitCount(lua_State * L) {
 // Linux XP2 RVA 0x2cca8d0
 int32 IMapAreaPortal::lGetEntrancePlotIndex(lua_State * L) {
     auto* instance = GetInstance(L, 1, true);
-    lua_pushinteger(L, (instance ? instance->GetEntrancePlotIndex() : -1));
+    if (instance) {
+        lua_pushinteger(L, instance->GetEntrancePlotIndex());
+    } else {
+        lua_pushinteger(L, -1);
+    }
     return 1;
 }
 

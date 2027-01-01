@@ -142,13 +142,16 @@ int32 ICityCulturalIdentity::lGetPlayerIdentitiesInCity(lua_State * L) {
 
 // Linux XP2 RVA 0x2776dc0
 int32 ICityCulturalIdentity::lGetLoyaltyPerTurnStatus(lua_State * L) {
-    const auto outcome = GetInstance(L, 1, true)->GetConversionOutcome();
-    if (outcome == static_cast<GameCore::IdentityConversionOutcome>(1)) {
-        lua_pushstring(L, "LOC_LOYALTY_PER_TURN_STATUS_LOSING");
-    } else if (outcome == static_cast<GameCore::IdentityConversionOutcome>(2)) {
+    switch (GetInstance(L, 1, true)->GetConversionOutcome()) {
+    case GameCore::IdentityConversionOutcome::GAINING_LOYALTY:
         lua_pushstring(L, "LOC_LOYALTY_PER_TURN_STATUS_GAINING");
-    } else {
+        break;
+    case GameCore::IdentityConversionOutcome::LOSING_LOYALTY:
+        lua_pushstring(L, "LOC_LOYALTY_PER_TURN_STATUS_LOSING");
+        break;
+    default:
         lua_pushstring(L, "LOC_LOYALTY_PER_TURN_STATUS_STABLE");
+        break;
     }
     return 1;
 }

@@ -485,14 +485,14 @@ int Culture::GetEnactPolicyCost(GameCore::HashID ePolicyHash) const {
 
 // Linux XP2 RVA 0x27ca920
 GameCore::PolicyTypes Culture::GetSlotPolicy(int iSlotIndex) const {
-    if (m_kValues.m_aActivePolicies.size() > iSlotIndex) return m_kValues.m_aActivePolicies[iSlotIndex].m_ePolicyType;
-    return static_cast<GameCore::PolicyTypes>(-1);
+    if (iSlotIndex >= static_cast<int>(m_kValues.m_aActivePolicies.size())) return static_cast<GameCore::PolicyTypes>(-1);
+    return m_kValues.m_aActivePolicies[iSlotIndex].m_ePolicyType;
 }
 
 // Linux XP2 RVA 0x27ca8e0
 GameCore::GovernmentSlotTypes Culture::GetSlotType(int iSlotIndex) const {
-    if (m_kValues.m_aActivePolicies.size() > iSlotIndex) return m_kValues.m_aActivePolicies[iSlotIndex].m_eSlotType;
-    return static_cast<GameCore::GovernmentSlotTypes>(-1);
+    if (iSlotIndex >= static_cast<int>(m_kValues.m_aActivePolicies.size())) return static_cast<GameCore::GovernmentSlotTypes>(-1);
+    return m_kValues.m_aActivePolicies[iSlotIndex].m_eSlotType;
 }
 
 // Linux XP2 RVA 0x27cab90

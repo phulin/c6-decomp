@@ -47,8 +47,10 @@ int32 IPlayerDiplomacy::lChangeFavor(lua_State * L) {
 
 // Linux XP2 RVA 0x2ceb820
 int32 IPlayerDiplomacy::lGetFavor(lua_State * L) {
+    int iFavor = 0;
     auto* instance = GetInstance(L, 1, true);
-    lua_pushinteger(L, (instance ? GameCore::Player::Congress::Get(instance->GetPlayer().GetID()).GetDiplomaticFavor() : 0));
+    if (instance) iFavor = GameCore::Player::Congress::Get(instance->GetPlayer().GetID()).GetDiplomaticFavor();
+    lua_pushinteger(L, iFavor);
     return 1;
 }
 

@@ -471,9 +471,15 @@ void TableToTypedVariantMap(lua_State* L, int index, ::Data::TypedVariantVectorM
 
 // Linux XP2 RVA 0x2ce8600
 bool StringParamEquals(lua_State* L, int index, const char* expected, bool caseSensitive) {
-    if (expected && lua_gettop(L) >= index) {
-        if (const char* value = lua_tostring(L, index))
-            return (caseSensitive ? Platform::strcmp(value, expected) : Platform::_stricmp(value, expected)) == 0;
+    if (expected) {
+        const int count = lua_gettop(L);
+        if (index <= count) {
+            const char* value = lua_tostring(L, index);
+            if (value) {
+                if (caseSensitive) return Platform::strcmp(value, expected) == 0;
+                else return Platform::_stricmp(value, expected) == 0;
+            }
+        }
     }
     return false;
 }

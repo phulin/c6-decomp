@@ -1794,7 +1794,7 @@ FixedPoint Instance::GetDefenseStrengthModifier(
         Context::Globals::GetParameters()->COMBAT_MAX_HIT_POINTS();
     FixedPoint xPenalty = FixedPoint(0) - GetDistrictStrengthReductionForDamage(
         iPercentDamaged, pkDefender->GetCombatModifiers().GetStrengthReductionForDamageModifier(), pkResults);
-    if (xPenalty.Round() < 0 && pkResults) {
+    if (xPenalty.Round() <= -1 && pkResults) {
         Localization::String szString = Localization::Lookup(
             "LOC_COMBAT_PREVIEW_DAMAGED_UNIT_DESC");
         szString << xPenalty.Round();
@@ -1813,15 +1813,16 @@ FixedPoint Instance::GetDefenseStrengthModifier(
                     static_cast<uint32>(pkDefender->GetType()));
                 const auto* pUnitXP2Info = Definitions::GetUnit_XP2Definitions().Find(
                     pUnitInfo->GetTypeHash());
-                const auto* strategic = pUnitXP2Info
-                    ? pUnitXP2Info->GetResourceReference() : nullptr;
-                if (strategic) {
-                    Localization::String szString = Localization::Lookup(
-                        "LOC_COMBAT_PREVIEW_INSUFFICIENT_FUEL_DESC");
-                    szString << iStrengthReductionInsufficientFuel;
-                    szString << Localization::Lookup(strategic->GetName());
-                    pkResults->AddPreviewText(eMemberType,
-                        ::GameCore::Combat::Member::RESOURCES, szString);
+                if (pUnitXP2Info) {
+                    const auto* strategic = pUnitXP2Info->GetResourceReference();
+                    if (strategic) {
+                        Localization::String szString = Localization::Lookup(
+                            "LOC_COMBAT_PREVIEW_INSUFFICIENT_FUEL_DESC");
+                        szString << iStrengthReductionInsufficientFuel;
+                        szString << Localization::Lookup(strategic->GetName());
+                        pkResults->AddPreviewText(eMemberType,
+                            ::GameCore::Combat::Member::RESOURCES, szString);
+                    }
                 }
             }
         }
@@ -2407,12 +2408,12 @@ bool Instance::CanAttackTarget(const Unit::Instance* pkAttacker,
 // Linux XP2 RVA 0x2be05b0
 bool Instance::CanAttackTarget(const District::Instance* pkAttacker,
                                const Unit::Instance* pkDefender,
-                               CombatTypes) {
+                               CombatTypes eCombatType) {
     if (!pkAttacker || !pkDefender || !pkAttacker->CanAttack()) return false;
     if (pkDefender->GetDomain() == DomainTypes::DOMAIN_AIR) return false;
     if (pkDefender->GetFormationClass() == FormationClassTypes::FORMATION_CLASS_CIVILIAN) return false;
     if (pkDefender->GetFormationClass() == FormationClassTypes::FORMATION_CLASS_SUPPORT) return false;
-    return CanAttackPlayer(pkAttacker->GetOwner(), pkDefender->GetOwner(), CombatTypes::NO_COMBAT);
+    return CanAttackPlayer(pkAttacker->GetOwner(), pkDefender->GetOwner(), eCombatType);
 }
 
 // Linux XP2 RVA 0x2be0630

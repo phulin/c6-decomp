@@ -316,18 +316,18 @@ void Manager::Heal(Instance* unit) {
 
 // Linux XP2 RVA 0x26af6c0
 void Manager::RestoreMovement(Instance* unit) {
-    if (!unit) return;
-    FixedPoint xMaxMoves(unit->GetMaxMoves());
-    FixedPoint xMovesRemaining(unit->GetMovesRemaining());
-    if (xMaxMoves != xMovesRemaining) {
-        unit->ChangeMovesRemaining(xMaxMoves - unit->GetMovesRemaining());
-        Reporting::Event::Send(0x6e8a2f93, unit->GetComponentID(), xMaxMoves);
+    if (unit) {
+        FixedPoint xMaxMoves(unit->GetMaxMoves());
+        FixedPoint xMovesRemaining(unit->GetMovesRemaining());
+        if (xMaxMoves != xMovesRemaining) {
+            unit->ChangeMovesRemaining(xMaxMoves - unit->GetMovesRemaining());
+            Reporting::Event::Send(0x6e8a2f93, unit->GetComponentID(), xMaxMoves);
+        }
+        bool bCanHeal = true;
+        if (unit->IsBarbarian()) bCanHeal = false;
+        if (unit->GetActivityType() == static_cast<UnitActivityTypes>(0x5ff1bbdf) && !unit->GetHealthModifiers().CanHealAfterAction()) bCanHeal = false;
+        unit->SetEligibleToHeal(bCanHeal);
     }
-    bool bCanHeal = !unit->IsBarbarian();
-    if (unit->GetActivityType() == static_cast<UnitActivityTypes>(0x5ff1bbdf)) {
-        bCanHeal &= unit->GetHealthModifiers().CanHealAfterAction();
-    }
-    unit->SetEligibleToHeal(bCanHeal);
 }
 
 // Linux XP2 RVA 0x26af7d0
@@ -628,9 +628,11 @@ FAutoArchive* Manager::CreateUnit(FAutoArchiveHeader& archiveHeader, ::Serializa
 bool Manager::DestroyUnit(FAutoArchiveHeader& destroyArchive) {
     const Player::ComponentID id(destroyArchive.GetID());
     auto* unit = Edit().EditUnit(id);
-    if (!unit) return false;
-    Edit().Kill(unit, false, PlayerTypes::NO_PLAYER);
-    return true;
+    if (unit) {
+        Edit().Kill(unit, false, PlayerTypes::NO_PLAYER);
+        return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x26afe80

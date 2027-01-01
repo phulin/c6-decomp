@@ -671,13 +671,13 @@ Unit::Instance* Units::Create(const Unit::InitializationParameters& parameters) 
 
     Unit::Instance* unit = nullptr;
     IDType id = IDType(-1);
-    if (parameters.m_uiID != IDType(-1)) {
+    if (parameters.m_uiID == IDType(-1)) {
+        id = m_kUnits.Add(&unit);
+    } else {
         if (!m_kUnits.Find(parameters.m_uiID)) {
             unit = m_kUnits.AddAt(parameters.m_uiID);
             id = parameters.m_uiID;
         }
-    } else {
-        id = m_kUnits.Add(&unit);
     }
 
     if (unit) {

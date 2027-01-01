@@ -231,14 +231,10 @@ bool PlayerCulture::IsGovernmentUnlocked(GameCore::HashID governmentHash) const 
     if (value) {
         const auto collectionIndex = value->GetCollectionIndex();
         if (m_pkCachePlayerCulture) {
-            if (m_pkCachePlayerCulture->DoesLockExist(static_cast<GameCore::GovernmentTypes>(collectionIndex))) {
-                if (m_pkCachePlayerCulture->IsGovernmentUnlocked(GameCore::HashID(collectionIndex))) return true;
-                return false;
-            }
-            return true;
+            if (!m_pkCachePlayerCulture->DoesLockExist(static_cast<GameCore::GovernmentTypes>(collectionIndex)) || m_pkCachePlayerCulture->IsGovernmentUnlocked(GameCore::HashID(static_cast<int>(collectionIndex)))) return true;
+        } else {
+            if (!m_pkPlayerCulture->DoesLockExist(static_cast<GameCore::GovernmentTypes>(collectionIndex)) || m_pkPlayerCulture->IsGovernmentUnlocked(static_cast<GameCore::GovernmentTypes>(collectionIndex))) return true;
         }
-        if (m_pkPlayerCulture->DoesLockExist(static_cast<GameCore::GovernmentTypes>(collectionIndex)) && !m_pkPlayerCulture->IsGovernmentUnlocked(static_cast<GameCore::GovernmentTypes>(collectionIndex))) return false;
-        return true;
     }
     return false;
 }
@@ -258,14 +254,10 @@ bool PlayerCulture::IsPolicyUnlocked(GameCore::HashID ePolicyHash) const {
     if (value) {
         const auto collectionIndex = value->GetCollectionIndex();
         if (m_pkCachePlayerCulture) {
-            if (m_pkCachePlayerCulture->DoesLockExist(static_cast<GameCore::PolicyTypes>(collectionIndex))) {
-                if (m_pkCachePlayerCulture->IsPolicyUnlocked(GameCore::HashID(collectionIndex))) return true;
-                return false;
-            }
-            return true;
+            if (!m_pkCachePlayerCulture->DoesLockExist(static_cast<GameCore::PolicyTypes>(collectionIndex)) || m_pkCachePlayerCulture->IsPolicyUnlocked(GameCore::HashID(static_cast<int>(collectionIndex)))) return true;
+        } else {
+            if (!m_pkPlayerCulture->DoesLockExist(static_cast<GameCore::PolicyTypes>(collectionIndex)) || m_pkPlayerCulture->IsPolicyUnlocked(static_cast<GameCore::PolicyTypes>(collectionIndex))) return true;
         }
-        if (m_pkPlayerCulture->DoesLockExist(static_cast<GameCore::PolicyTypes>(collectionIndex)) && !m_pkPlayerCulture->IsPolicyUnlocked(static_cast<GameCore::PolicyTypes>(collectionIndex))) return false;
-        return true;
     }
     return false;
 }

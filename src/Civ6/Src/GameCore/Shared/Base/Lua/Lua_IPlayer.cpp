@@ -641,8 +641,9 @@ const Player::Instance* IPlayer::GetPlayerInstance(lua_State* L, int index) {
             id = GetInstance(L, index, true)->m_id;
         else if (lua_isnumber(L, index))
             id = PlayerTypes(lua_tointeger(L, index));
-        if (!Player::Manager::GetInstance().IsValid(id)) return nullptr;
-        return &Player::Manager::GetInstance().GetPlayer(id);
+        if (Player::Manager::GetInstance().IsValid(id)) {
+            return &Player::Manager::GetInstance().GetPlayer(id);
+        }
     }
     return nullptr;
 }

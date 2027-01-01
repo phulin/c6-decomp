@@ -490,8 +490,7 @@ void Instance::Update(const GameCore::Map::Plot::Instance * pkPlot, bool bUpdate
     Fill(pkPlot, &m_kCacheVariants);
     auto& cityAttributes = pkPlot->GetCityAttributes();
     if (cityAttributes.IsValid()) {
-        auto& cityAttributes2 = EditCityAttributes();
-        cityAttributes2.Update(cityAttributes.m_kValues);
+        EditCityAttributes().Update(cityAttributes.m_kValues);
         return;
     }
     ClearCityAttributes();

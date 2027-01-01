@@ -209,7 +209,8 @@ const GameCore::Interfaces::IMapUnits1 * Map::GetUnits() const {
 
 // Linux XP2 RVA 0x2c8a030
 GameCore::Interfaces::IPlot1 * Map::EditAdjacentPlot(const GameCore::PlotCoord & kLocation, GameCore::DirectionTypes eDirection) {
-    auto* plot = m_pkMap->EditPlot(m_pkMap->GetAdjacentPlotLocation(kLocation, eDirection));
+    const GameCore::PlotCoord adjacent = m_pkMap->GetAdjacentPlotLocation(kLocation, eDirection);
+    auto* plot = m_pkMap->EditPlot(adjacent);
     if (plot) return new GameCore::Exports::Plot(plot);
     return nullptr;
 }
@@ -256,10 +257,10 @@ const GameCore::Player::ComponentID Map::GetDistrict(int iX, int iY) const {
 // Linux XP2 RVA 0x2c8a3a0
 GameCore::PlotCoord Map::GetPlotCoord(int iIndex) const {
     if (m_pkMap) {
-        if (iIndex >= 0 && m_pkMap->GetPlotCount() > iIndex) return GameCore::PlotCoord(iIndex % m_pkMap->GetGridWidth(), iIndex / m_pkMap->GetGridWidth());
-        return GameCore::PlotCoord();
+        if (iIndex >= 0 && iIndex < m_pkMap->GetPlotCount()) return GameCore::PlotCoord(iIndex % m_pkMap->GetGridWidth(), iIndex / m_pkMap->GetGridWidth());
+    } else {
+        if (iIndex >= 0 && iIndex < m_pkCacheMap->GetPlotCount()) return GameCore::PlotCoord(iIndex % m_pkCacheMap->GetGridWidth(), iIndex / m_pkCacheMap->GetGridWidth());
     }
-    if (iIndex >= 0 && m_pkCacheMap->GetPlotCount() > iIndex) return GameCore::PlotCoord(iIndex % m_pkCacheMap->GetGridWidth(), iIndex / m_pkCacheMap->GetGridWidth());
     return GameCore::PlotCoord();
 }
 
@@ -312,12 +313,12 @@ GameCore::PlotCoord Map::GetPlotCoord(const GameCore::PlotCoord & kLocation) con
 // Linux XP2 RVA 0x2c8a440
 uint32 Map::GetPlotIndex(GameCore::PlotCoord kCoord) const {
     if (m_pkMap != nullptr) {
-        kCoord = GetPlotCoord(kCoord);
-        if (kCoord.IsValid()) return (m_pkMap->GetGridWidth() * kCoord.y) + kCoord.x;
-        return 0;
+        kCoord = Map::GetPlotCoord(kCoord);
+        if (kCoord.IsValid()) return (kCoord.y * m_pkMap->GetGridWidth()) + kCoord.x;
+    } else {
+        kCoord = Map::GetPlotCoord(kCoord);
+        if (kCoord.IsValid()) return (kCoord.y * m_pkCacheMap->GetGridWidth()) + kCoord.x;
     }
-    kCoord = GetPlotCoord(kCoord);
-    if (kCoord.IsValid()) return (m_pkCacheMap->GetGridWidth() * kCoord.y) + kCoord.x;
     return 0;
 }
 

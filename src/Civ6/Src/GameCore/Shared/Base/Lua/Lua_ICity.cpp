@@ -358,15 +358,11 @@ int32 ICity::lGetYield(lua_State * L) {
 int32 ICity::lGetOwnedPlots(lua_State * L) {
     auto* instance = GetInstance(L, 1, true);
     lua_createtable(L, 0, 0);
-    const auto numPlots = GameCore::City::CityHexspace::GetNumPlots();
-    for (int i2 = 0; numPlots != i2; ++i2) {
+    const int numPlots = GameCore::City::CityHexspace::GetNumPlots();
+    for (int i2 = 0; i2 < numPlots; ++i2) {
         auto* plotFromCityIndex = GameCore::City::CityHexspace::GetPlotFromCityIndex(instance, i2);
-        if (plotFromCityIndex) {
-            if (plotFromCityIndex->GetCityAttributes().GetOwningCity() == instance->GetComponentID()) {
-                GameCore::Lua::IMapPlot::Push(L, const_cast<GameCore::Map::Plot::Instance *>(plotFromCityIndex));
-            } else {
-                lua_pushnil(L);
-            }
+        if (plotFromCityIndex && plotFromCityIndex->GetCityAttributes().GetOwningCity() == instance->GetComponentID()) {
+            GameCore::Lua::IMapPlot::Push(L, const_cast<GameCore::Map::Plot::Instance *>(plotFromCityIndex));
         } else {
             lua_pushnil(L);
         }

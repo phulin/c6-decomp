@@ -38,9 +38,8 @@ public:
 namespace GameCore::Pathfinder {
 inline bool TwoLayer::GeneratePathTo(const GameCore::Formation::Instance* pkFormation,
                               int iXdest, int iYdest, int iInfo, bool bReuse) {
-    const int iXstart = pkFormation->GetLocation().x;
-    const int iYstart = pkFormation->GetLocation().y;
-    return GeneratePath(pkFormation, iXstart, iYstart, iXdest, iYdest, iInfo, bReuse);
+    return GeneratePath(pkFormation, pkFormation->GetLocation().x, pkFormation->GetLocation().y,
+                        iXdest, iYdest, iInfo, bReuse);
 }
 }
 #include "Civ6/Src/GameCore/Core/Common/Pathfinder_Node.h"

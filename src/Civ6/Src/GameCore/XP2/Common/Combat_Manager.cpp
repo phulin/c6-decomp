@@ -4570,12 +4570,14 @@ bool Manager::TestRangedAttackInto(const Unit::Instance* pkAttacker, const PlotC
         if (type == CombatTypes::NO_COMBAT) type = GetCombatType(pkAttacker, district);
         return Rules::Combat::Get().CanAttackTarget(pkAttacker, district, type);
     }
-    const uint options = (!Rules::Combat::Get().CanAttackDomain(pkAttacker, DomainTypes::DOMAIN_AIR, 0) << 4) |
-                         MUST_BE_AT_WAR;
+    uint options = MUST_BE_AT_WAR;
+    if (!Rules::Combat::Get().CanAttackDomain(pkAttacker, DomainTypes::DOMAIN_AIR, 0)) options |= 0x10;
     auto* defender = GetBestDefender(kLocation, PlayerTypes::NO_PLAYER, pkAttacker->GetOwner(), pkAttacker, options);
-    if (!defender) return false;
-    if (type == CombatTypes::NO_COMBAT) type = GetCombatType(pkAttacker, defender);
-    return Rules::Combat::Get().CanAttackTarget(pkAttacker, defender, type);
+    if (defender) {
+        if (type == CombatTypes::NO_COMBAT) type = GetCombatType(pkAttacker, defender);
+        return Rules::Combat::Get().CanAttackTarget(pkAttacker, defender, type);
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x28ce260

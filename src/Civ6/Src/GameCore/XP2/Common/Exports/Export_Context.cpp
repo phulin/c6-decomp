@@ -565,7 +565,8 @@ const GameCore::Interfaces::IPlayer1 * Context::GetCachePlayer(GameCore::PlayerT
 
 // Linux XP2 RVA 0x2c7cdc0
 const GameCore::Interfaces::IPlayerVisibilityManager1 * Context::GetCachePlayerVisibilityManager() const {
-    return new GameCore::Exports::PlayerVisibilityManager(&GameCore::Cache::Context::GetPlayerVisibility());
+    const auto & visibility = GameCore::Cache::Context::GetPlayerVisibility();
+    return new GameCore::Exports::PlayerVisibilityManager(&visibility);
 }
 
 // Linux XP2 RVA 0x2c7ce90
@@ -662,7 +663,10 @@ GameCore::Interfaces::IMap1 * Context::GetMap() {
 // Linux XP2 RVA 0x2c7cd50
 GameCore::Interfaces::IPlayerVisibilityManager1 * Context::GetPlayerVisibilityManager() {
     auto* game = m_pkContext->GetGame();
-    if (game && game->IsInitialized()) return new GameCore::Exports::PlayerVisibilityManager(&game->GetMap().GetPlayerVisibility());
+    if (game && game->IsInitialized()) {
+        auto& kVisibilityManager = game->GetMap().GetPlayerVisibility();
+        return new GameCore::Exports::PlayerVisibilityManager(&kVisibilityManager);
+    }
     return nullptr;
 }
 
@@ -735,9 +739,9 @@ Context::Context() : m_pkContext(nullptr) {
 namespace GameCore::Exports {
 
 Serializer::Result Context::Load(::Serialization::IStream& input) {
-    const bool previous = EnableCacheUpdates(false);
+    const bool previous = GameCore::Exports::Context::EnableCacheUpdates(false);
     const auto result = m_pkContext->Read(input);
-    EnableCacheUpdates(previous);
+    GameCore::Exports::Context::EnableCacheUpdates(previous);
     return result;
 }
 

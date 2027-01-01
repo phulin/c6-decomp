@@ -351,7 +351,8 @@ int Manager::GetQueuedDestination(const GameCore::Player::ComponentID& id) {
 bool Manager::GetReachableMovement(const GameCore::Player::ComponentID& id, int turns, PlotListWithTurns& plots) {
     GameCore::Context::Globals::GetEngineUtility()->GetGameCoreLock();
     const auto& map = Context::GetMap();
-    auto* unit = GameCore::Context::Globals::GetPlayer(id.GetOwner()).GetUnits().Find(id.GetID());
+    const auto& kPlayer = GameCore::Context::Globals::GetPlayer(id.GetOwner());
+    auto* unit = kPlayer.GetUnits().Find(id.GetID());
     if (unit && unit->GetLocation().IsValid()) {
         auto* formation = unit->GetFormation();
         GameCore::AI::Planning::PlotsOnly positions;

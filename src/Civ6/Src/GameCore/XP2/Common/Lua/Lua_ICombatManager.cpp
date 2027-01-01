@@ -107,9 +107,7 @@ int32 ICombatManager::lGetBestInterceptor(lua_State * L) {
                 lua_pushinteger(L, bestInterceptor->GetID());
                 return 2;
             }
-            return 0;
         }
-        return 0;
     }
     return 0;
 }

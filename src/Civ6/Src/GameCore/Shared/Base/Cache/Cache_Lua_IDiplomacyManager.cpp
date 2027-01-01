@@ -120,12 +120,12 @@ int32 IDiplomacyManager::lFindReasonAgendaTextKey(lua_State * L) {
     const auto value4 = lua_tointeger(L, 4);
     String::Buffer<256u, (String::Encoding)0> buffer;
     auto reasonAgendaTextKey = GameCore::Cache::Diplomacy::Manager::FindReasonAgendaTextKey(static_cast<GameCore::PlayerTypes>(value), static_cast<GameCore::PlayerTypes>(value2), static_cast<GameCore::Diplomacy::AI::AiReasonTypes::Type>(value3), value4);
-    if (reasonAgendaTextKey.IsEmpty()) {
+    if (!reasonAgendaTextKey.IsEmpty()) {
+        buffer = reasonAgendaTextKey.toUTF8();
+        lua_pushstring(L, buffer.c_str());
+    } else {
         lua_pushstring(L, nullptr);
-        return 1;
     }
-    buffer = reasonAgendaTextKey.toUTF8();
-    lua_pushstring(L, buffer.c_str());
     return 1;
 }
 

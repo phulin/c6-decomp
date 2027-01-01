@@ -59,9 +59,9 @@ void Instance::Fill(const GameCore::Governor::Instance* pkGovernor, GameCore::Go
     pkData->m_bGovernCityState = pkGovernor->IsGovernCityState();
     pkData->m_bAssignToMajor = pkGovernor->CanAssignToMajorCiv();
     pkData->m_iNeutralizedTurns = pkGovernor->GetNeutralizedTurns();
-    pkData->m_iTurnsToEstablish =
-        GameCore::Player::Governors::Get(GameCore::Player::Manager::GetInstance().GetPlayer(pkGovernor->GetOwner()))
-            .GetTurnsToEstablish(HashID(pkGovernor->GetDefinition()->GetTypeHash()));
+    const auto& kGovernors =
+        GameCore::Player::Governors::Get(GameCore::Player::Manager::GetInstance().GetPlayer(pkGovernor->GetOwner()));
+    pkData->m_iTurnsToEstablish = kGovernors.GetTurnsToEstablish(HashID(pkGovernor->GetDefinition()->GetTypeHash()));
 }
 
 // Linux XP2 RVA 0x276ce60
@@ -124,9 +124,8 @@ namespace GameCore::Cache::Governor {
 // Linux XP2 RVA 0x276cf80
 GameCore::Cache::City::Instance * Instance::GetAssignedCity() const {
     if (m_kVariants.m_AssignedCityID.GetOwner() != static_cast<GameCore::PlayerTypes>(-1)) {
-        auto& instance = GameCore::Cache::Player::Manager::GetInstance();
-        auto& cities = instance.GetPlayer(m_kVariants.m_AssignedCityID.GetOwner()).GetCities();
-        return cities.Find(m_kVariants.m_AssignedCityID.GetID());
+        auto& kPlayer = GameCore::Cache::Player::Manager::GetInstance().GetPlayer(m_kVariants.m_AssignedCityID.GetOwner());
+        return kPlayer.GetCities().Find(m_kVariants.m_AssignedCityID.GetID());
     }
     return nullptr;
 }

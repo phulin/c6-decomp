@@ -248,7 +248,8 @@ void GeneralPlayerDataProvider::OnFindWonder(GameCore::PlayerTypes ePlayer) {
     if (IsValidPlayer(ePlayer)) {
         auto& gameSummary = GetGameSummary();
         auto& repository = gameSummary.EditRepository();
-        repository.AdjustDataSetValue("NaturalWondersDiscovered", gameSummary.GetPlayerObjectId(ePlayer), GetCurrentGameTurn(), 1);
+        const auto playerObject = gameSummary.GetPlayerObjectId(ePlayer);
+        repository.AdjustDataSetValue("NaturalWondersDiscovered", playerObject, GetCurrentGameTurn(), 1);
     }
 }
 
@@ -267,7 +268,8 @@ void GeneralPlayerDataProvider::OnNuclearWeaponDetonated(const GameCore::Player:
     if (IsValidPlayer(iD)) {
         auto& gameSummary = GetGameSummary();
         auto& repository = gameSummary.EditRepository();
-        repository.AdjustDataSetValue("NukesLaunched", gameSummary.GetPlayerObjectId(iD), GetCurrentGameTurn(), 1);
+        const auto playerObject = gameSummary.GetPlayerObjectId(iD);
+        repository.AdjustDataSetValue("NukesLaunched", playerObject, GetCurrentGameTurn(), 1);
     }
 }
 
@@ -276,7 +278,8 @@ void GeneralPlayerDataProvider::OnPlayerTriggerGoodyHut(GameCore::PlayerTypes eP
     if (IsValidPlayer(ePlayer)) {
         auto& gameSummary = GetGameSummary();
         auto& repository = gameSummary.EditRepository();
-        repository.AdjustDataSetValue("GoodyHutsPopped", gameSummary.GetPlayerObjectId(ePlayer), GetCurrentGameTurn(), 1);
+        const auto playerObject = gameSummary.GetPlayerObjectId(ePlayer);
+        repository.AdjustDataSetValue("GoodyHutsPopped", playerObject, GetCurrentGameTurn(), 1);
     }
 }
 

@@ -42,8 +42,9 @@ void * MapFeature::QueryInterface(::Types::GUID guidInterface) {
 const GameCore::Interfaces::IFeatureLayout1 * MapFeature::GetFeatureLayout() const {
     if (m_kFeature.IsValid()) {
         auto* layout = m_kFeature.GetLayout();
-        if (layout) return new GameCore::Exports::FeatureLayout(const_cast<GameCore::Map::FeatureLayout *>(layout));
-        return nullptr;
+        if (layout) {
+            return new GameCore::Exports::FeatureLayout(const_cast<GameCore::Map::FeatureLayout *>(layout));
+        }
     }
     return nullptr;
 }

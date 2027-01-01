@@ -34,153 +34,217 @@ void IGameSummary::RegisterMembers(lua_State * L) {
 
 } // namespace GameCore::Lua
 
-#ifdef _MSC_VER
 #include "Civ6/Src/GameCore/Core/Common/Context_Globals.h"
 #include "CivTech/SDKSources/HavokScript/source/lua.h"
 #include "Civ6/Src/GameCore/Interfaces/GameCore_IUtility.h"
-#include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
 #include "Civ6/Src/GameCore/Shared/Base/Game_Instance.h"
 #include <algorithm>
 
 namespace GameCore::Lua {
 
+// Linux XP2 template GameCore.Lua.ExecuteGameCore
+template<class T>
+void ExecuteGameCore(T func) {
+    Context::Globals::GetEngineUtility()->GetGameCoreLock();
+    func();
+    Context::Globals::GetEngineUtility()->ReleaseGameCoreLock();
+}
+
+// Linux XP2 RVA 0x2cbf6e0
 const GameSummary::Instance* IGameSummary::GetInstance() {
-    auto* game = Context::Globals::GetGame();
+    const auto* game = Context::Globals::GetGame();
     return game ? &game->GetGameSummary() : nullptr;
 }
 
-namespace {
-using SummaryRepository = Shared::GameSummaryRepository;
-using SummaryValues = decltype(std::declval<const SummaryRepository&>().GetDataSetValues(0));
-
-// Copy values under the game lock. Lua can run other scripts when pushing results.
-class SummaryRead {
-public:
-    SummaryRead() {
-        Context::Globals::GetEngineUtility()->GetGameCoreLock();
-        const auto* summary = IGameSummary::GetInstance();
-        data = summary ? &summary->GetOldRepository() : nullptr;
-    }
-    ~SummaryRead() { Context::Globals::GetEngineUtility()->ReleaseGameCoreLock(); }
-    SummaryRead(const SummaryRead&) = delete;
-    SummaryRead& operator=(const SummaryRead&) = delete;
-
-    const SummaryRepository* data;
-};
-
-int32 PushSummaryLabel(lua_State* L, const char* (SummaryRepository::*getter)(uint) const) {
-    const auto index = luaL_checkinteger(L, 1);
-    std::string text;
-    {
-        SummaryRead lock;
-        if (lock.data) {
-            if (const char* value = (lock.data->*getter)(index)) text = value;
-        }
-    }
-    lua_pushstring(L, text.c_str());
-    return 1;
-}
-
-int32 PushSummaryValues(lua_State* L, SummaryValues& values) {
-    if (values.empty()) return 0;
-    std::sort(values.begin(), values.end());
-    lua_createtable(L, 0, 0);
-    const auto table = lua_gettop(L);
-    for (const auto& sample : values) {
-        const auto player = std::get<0>(sample);
-        lua_rawgeti(L, table, player);
-        if (lua_isnil(L, -1)) {
-            lua_pop(L, 1);
-            lua_createtable(L, 0, 0);
-            lua_pushvalue(L, -1);
-            lua_rawseti(L, table, player);
-        }
-        lua_pushnumber(L, std::get<2>(sample).AsFloat());
-        lua_rawseti(L, -2, std::get<1>(sample));
-        lua_pop(L, 1);
-    }
-    return 1;
-}
-} // namespace
-
+// Linux XP2 RVA 0x2cbf7d0
 int32 IGameSummary::lGetDataSetCount(lua_State* L) {
     uint count = 0;
-    {
-        SummaryRead lock;
-        if (lock.data) count = lock.data->GetDataSetCount();
-    }
+    ExecuteGameCore([&] {
+        const auto* summary = GetInstance();
+        if (summary) {
+            count = summary->GetOldRepository().GetDataSetCount();
+        }
+    });
     lua_pushinteger(L, count);
     return 1;
 }
 
+// Linux XP2 RVA 0x2cbf810
 int32 IGameSummary::lGetDataSetName(lua_State* L) {
-    return PushSummaryLabel(L, &SummaryRepository::GetDataSetName);
+    uint index = luaL_checkinteger(L, 1);
+    std::string name;
+    ExecuteGameCore([&] {
+        const auto* summary = GetInstance();
+        if (summary) {
+            const char* value = summary->GetOldRepository().GetDataSetName(index);
+            if (value) {
+                name = value;
+            }
+        }
+    });
+    lua_pushstring(L, name.c_str());
+    return 1;
 }
 
+// Linux XP2 RVA 0x2cbf890
 int32 IGameSummary::lGetDataSetDisplayName(lua_State* L) {
-    return PushSummaryLabel(L, &SummaryRepository::GetDataSetDisplayName);
+    uint index = luaL_checkinteger(L, 1);
+    std::string name;
+    ExecuteGameCore([&] {
+        const auto* summary = GetInstance();
+        if (summary) {
+            const char* value = summary->GetOldRepository().GetDataSetDisplayName(index);
+            if (value) {
+                name = value;
+            }
+        }
+    });
+    lua_pushstring(L, name.c_str());
+    return 1;
 }
 
+// Linux XP2 RVA 0x2cbf910
 int32 IGameSummary::lGetDataSetDisplayDescription(lua_State* L) {
-    return PushSummaryLabel(L, &SummaryRepository::GetDataSetDisplayDescription);
+    uint index = luaL_checkinteger(L, 1);
+    std::string name;
+    ExecuteGameCore([&] {
+        const auto* summary = GetInstance();
+        if (summary) {
+            const char* value = summary->GetOldRepository().GetDataSetDisplayDescription(index);
+            if (value) {
+                name = value;
+            }
+        }
+    });
+    lua_pushstring(L, name.c_str());
+    return 1;
 }
 
+// Linux XP2 RVA 0x2cbf990
 int32 IGameSummary::lGetDataSetVisible(lua_State* L) {
-    const auto index = luaL_checkinteger(L, 1);
-    bool visible;
-    {
-        SummaryRead lock;
-        visible = lock.data && lock.data->GetDataSetVisible(index);
-    }
+    uint index = luaL_checkinteger(L, 1);
+    bool visible = false;
+    ExecuteGameCore([&] {
+        const auto* summary = GetInstance();
+        if (summary) {
+            visible = summary->GetOldRepository().GetDataSetVisible(index);
+        }
+    });
     lua_pushboolean(L, visible);
     return 1;
 }
 
-int32 IGameSummary::lHasDataSetValues(lua_State* L) {
-    const auto index = luaL_checkinteger(L, 1);
-    bool hasValues;
-    {
-        SummaryRead lock;
-        hasValues = lock.data && lock.data->HasDataSetValues(index);
+// Linux XP2 RVA 0x2cbfbb0
+int32 IGameSummary::lGetDataSetValues(lua_State* L) {
+    uint index = luaL_checkinteger(L, 1);
+    Shared::GameSummaryRepository::DataSet data;
+    ExecuteGameCore([&] {
+        const auto* summary = GetInstance();
+        if (summary) {
+            data = summary->GetOldRepository().GetDataSetValues(index);
+        }
+    });
+
+    if (data.size() > 0) {
+        ASL::StdLib::Sort::sort(data.begin(), data.end());
+
+        // Group the samples into one table for each player, keyed by turn.
+        lua_createtable(L, 0, 0);
+        int results = lua_gettop(L);
+        for (const auto& d : data) {
+            uint p = std::get<0>(d);
+            uint t = std::get<1>(d);
+            FixedPoint v = std::get<2>(d);
+
+            lua_rawgeti(L, results, p);
+            if (lua_isnil(L, -1)) {
+                lua_pop(L, 1);
+                lua_createtable(L, 0, 0);
+                lua_pushvalue(L, -1);
+                lua_rawseti(L, results, p);
+            }
+            lua_pushnumber(L, v.AsFloat());
+            lua_rawseti(L, -2, t);
+            lua_pop(L, 1);
+        }
+        return 1;
     }
+    return 0;
+}
+
+// Linux XP2 RVA 0x2cbfe00
+int32 IGameSummary::lHasDataSetValues(lua_State* L) {
+    uint index = luaL_checkinteger(L, 1);
+    bool hasValues = false;
+    ExecuteGameCore([&] {
+        const auto* summary = GetInstance();
+        if (summary) {
+            hasValues = summary->GetOldRepository().HasDataSetValues(index);
+        }
+    });
     lua_pushboolean(L, hasValues);
     return 1;
 }
 
-int32 IGameSummary::lGetDataSetValue(lua_State* L) {
-    const auto index = luaL_checkinteger(L, 1);
-    const auto player = luaL_checkinteger(L, 2);
-    const auto turn = luaL_checkinteger(L, 3);
-    FixedPoint value;
-    {
-        SummaryRead lock;
-        if (!lock.data || !lock.data->GetDataSetValue(index, player, turn, value)) return 0;
-    }
-    lua_pushnumber(L, value.AsFloat());
-    return 1;
-}
-
-int32 IGameSummary::lGetDataSetValues(lua_State* L) {
-    const auto index = luaL_checkinteger(L, 1);
-    SummaryValues values;
-    {
-        SummaryRead lock;
-        if (lock.data) values = lock.data->GetDataSetValues(index);
-    }
-    return PushSummaryValues(L, values);
-}
-
+// Linux XP2 RVA 0x2cbf9e0
 int32 IGameSummary::lCoalesceDataSet(lua_State* L) {
-    const auto index = luaL_checkinteger(L, 1);
-    const auto start = luaL_checkinteger(L, 2);
-    const auto end = luaL_checkinteger(L, 3);
-    SummaryValues values;
-    {
-        SummaryRead lock;
-        if (lock.data) values = lock.data->CoalesceDataSet(index, start, end);
+    uint index = luaL_checkinteger(L, 1);
+    uint initialTurn = luaL_checkinteger(L, 2);
+    uint finalTurn = luaL_checkinteger(L, 3);
+    Shared::GameSummaryRepository::DataSet data;
+    ExecuteGameCore([&] {
+        const auto* summary = GetInstance();
+        if (summary) {
+            data = summary->GetOldRepository().CoalesceDataSet(index, initialTurn, finalTurn);
+        }
+    });
+
+    if (data.size() > 0) {
+        ASL::StdLib::Sort::sort(data.begin(), data.end());
+
+        // Group the samples into one table for each player, keyed by turn.
+        lua_createtable(L, 0, 0);
+        int results = lua_gettop(L);
+        for (const auto& d : data) {
+            uint p = std::get<0>(d);
+            uint t = std::get<1>(d);
+            FixedPoint v = std::get<2>(d);
+
+            lua_rawgeti(L, results, p);
+            if (lua_isnil(L, -1)) {
+                lua_pop(L, 1);
+                lua_createtable(L, 0, 0);
+                lua_pushvalue(L, -1);
+                lua_rawseti(L, results, p);
+            }
+            lua_pushnumber(L, v.AsFloat());
+            lua_rawseti(L, -2, t);
+            lua_pop(L, 1);
+        }
+        return 1;
     }
-    return PushSummaryValues(L, values);
+    return 0;
+}
+
+// Linux XP2 RVA 0x2cbfd30
+int32 IGameSummary::lGetDataSetValue(lua_State* L) {
+    uint index = luaL_checkinteger(L, 1);
+    uint player = luaL_checkinteger(L, 2);
+    uint turn = luaL_checkinteger(L, 3);
+    FixedPoint value;
+    bool found = false;
+    ExecuteGameCore([&] {
+        const auto* summary = GetInstance();
+        if (summary) {
+            found = summary->GetOldRepository().GetDataSetValue(index, player, turn, value);
+        }
+    });
+
+    if (found) {
+        lua_pushnumber(L, value.AsFloat());
+        return 1;
+    }
+    return 0;
 }
 
 } // namespace GameCore::Lua
-#endif

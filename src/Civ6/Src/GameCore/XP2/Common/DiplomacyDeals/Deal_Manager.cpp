@@ -214,16 +214,18 @@ MasterDealArray::iterator RemoveDeal(Instance* deal) {
 
 // Linux XP2 RVA 0x2c75b90
 static WorkingDealArray* EditPlayerWorkingDeals(PlayerTypes ePlayer) {
-    if (static_cast<int>(ePlayer) < 0) return nullptr;
-    for (PlayerWorkingDeals& kPlayerDeal : ms_aWorkingDeals) {
-        if (kPlayerDeal.m_ePlayer == ePlayer) return &kPlayerDeal.m_aDeals;
+    if (static_cast<int>(ePlayer) >= 0) {
+        for (PlayerWorkingDeals& kPlayerDeal : ms_aWorkingDeals) {
+            if (kPlayerDeal.m_ePlayer == ePlayer) return &kPlayerDeal.m_aDeals;
+        }
+        {
+            PlayerWorkingDeals kPlayerDeals;
+            ms_aWorkingDeals.push_back(std::move(kPlayerDeals));
+        }
+        ms_aWorkingDeals.back().m_ePlayer = ePlayer;
+        return &ms_aWorkingDeals.back().m_aDeals;
     }
-    {
-        PlayerWorkingDeals kPlayerDeals;
-        ms_aWorkingDeals.push_back(std::move(kPlayerDeals));
-    }
-    ms_aWorkingDeals.back().m_ePlayer = ePlayer;
-    return &ms_aWorkingDeals.back().m_aDeals;
+    return nullptr;
 }
 
 // Linux XP2 RVA 0x2c742b0
@@ -444,14 +446,13 @@ void Manager::GetPossibleDealItems(const Instance* pkForDeal, PlayerTypes eThisP
 // Linux XP2 RVA 0x2c75370
 void Manager::GetPossibleDealItems(const Instance* pkForDeal, PlayerTypes eThisPlayer, PlayerTypes eOtherPlayer,
                                    Item::Types eType, ItemArray& kItems) {
-    if (eType == Item::Types::NONE) return;
     if (eType == Item::Types::ALL) {
         ItemCreatorMap::const_iterator itr = ms_kItemCreatorMap.begin();
         for (; itr != ms_kItemCreatorMap.end(); ++itr)
             CreatePossibleDealItems(pkForDeal, eThisPlayer, eOtherPlayer, static_cast<Item::Types>((*itr).first), 0, kItems);
-        return;
+    } else {
+        if (eType != Item::Types::NONE) CreatePossibleDealItems(pkForDeal, eThisPlayer, eOtherPlayer, eType, 0, kItems);
     }
-    CreatePossibleDealItems(pkForDeal, eThisPlayer, eOtherPlayer, eType, 0, kItems);
 }
 
 // Linux XP2 RVA 0x2c75470

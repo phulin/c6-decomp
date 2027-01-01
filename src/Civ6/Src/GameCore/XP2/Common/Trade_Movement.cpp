@@ -626,7 +626,7 @@ namespace GameCore::Trade {
 
 // Linux XP2 RVA 0x2c101d0
 void Movement::SetMaxPathFinders(uint uiMaxPathFinders) {
-    m_uiMaxPathFinders = std::max(1u, uiMaxPathFinders);
+    m_uiMaxPathFinders = uiMaxPathFinders > 1 ? uiMaxPathFinders : 1;
 }
 
 // Linux XP2 RVA 0x2c106c0

@@ -1002,8 +1002,7 @@ void Cities::SetCanEverConstruct() {
         eastl::fixed_vector<GameCore::BuildingTypes, 4, true, eastl::allocator> playerUniques;
         for (const auto & bldgDef : buildings) {
             bool bUnlocksFromEffect = false;
-            const auto & buildingConditions = GameCore::Definitions::GetBuildingConditionDefinitions();
-            for (const auto bldgConditionDef : buildingConditions) {
+            for (const auto bldgConditionDef : GameCore::Definitions::GetBuildingConditionDefinitions()) {
                 if (bldgConditionDef &&
                     bldgDef->GetBuildingTypeHash() == bldgConditionDef->GetBuildingTypeHash() &&
                     bldgConditionDef->IsUnlocksFromEffect()) {
@@ -1034,15 +1033,13 @@ void Cities::SetCanEverConstruct() {
                 m_buildingBuildMap.edit()[static_cast<uint>(bldgDef->GetCollectionIndex())] =
                     GameCore::BuildingTypes(-1);
                 if (civ) {
-                    const auto & civTraitCollection = civ->GetTraitCollection();
-                    for (const auto * const & trait : civTraitCollection) {
+                    for (const auto * const & trait : civ->GetTraitCollection()) {
                         if (trait == bldgDef->GetTraitReference()) {
                             playerUniques.base_type::push_back(
                                 static_cast<GameCore::BuildingTypes>(bldgDef->GetCollectionIndex()));
                             m_buildingBuildMap.edit()[static_cast<uint>(bldgDef->GetCollectionIndex())] =
                                 static_cast<GameCore::BuildingTypes>(bldgDef->GetCollectionIndex());
-                            const auto & replaces = bldgDef->GetReplacesCollection();
-                            for (const auto * const & buildingReplace : replaces) {
+                            for (const auto * const & buildingReplace : bldgDef->GetReplacesCollection()) {
                                 if (!buildingReplace) continue;
                                 const auto * buildingReference = buildingReplace->GetBaseBuildingReference();
                                 if (!buildingReference) continue;
@@ -1054,15 +1051,13 @@ void Cities::SetCanEverConstruct() {
                     }
                 }
                 if (leader) {
-                    const auto & leaderTraitCollection = leader->GetTraitCollection();
-                    for (const auto * const & ldrTrait : leaderTraitCollection) {
+                    for (const auto * const & ldrTrait : leader->GetTraitCollection()) {
                         if (ldrTrait == bldgDef->GetTraitReference()) {
                             playerUniques.base_type::push_back(
                                 static_cast<GameCore::BuildingTypes>(bldgDef->GetCollectionIndex()));
                             m_buildingBuildMap.edit()[static_cast<uint>(bldgDef->GetCollectionIndex())] =
                                 static_cast<GameCore::BuildingTypes>(bldgDef->GetCollectionIndex());
-                            const auto & replaces = bldgDef->GetReplacesCollection();
-                            for (const auto * const & buildingReplace : replaces) {
+                            for (const auto * const & buildingReplace : bldgDef->GetReplacesCollection()) {
                                 if (!buildingReplace) continue;
                                 const auto * buildingReference = buildingReplace->GetBaseBuildingReference();
                                 if (!buildingReference) continue;
@@ -1083,8 +1078,7 @@ void Cities::SetCanEverConstruct() {
                     GameCore::Definitions::GetBuildingDefinitions().Find(
                     static_cast<uint>(uniqueBuilding));
                 if (!pkUniqueBuildingInfo) continue;
-                const auto & replaces = pkUniqueBuildingInfo->GetReplacesCollection();
-                for (const auto * const pkReplacementInfo : replaces) {
+                for (const auto * const pkReplacementInfo : pkUniqueBuildingInfo->GetReplacesCollection()) {
                     if (!pkReplacementInfo) continue;
                     if (!pkReplacementInfo->GetBaseBuildingReference()) continue;
                     const auto replacedBldg = pkReplacementInfo->GetBaseBuildingReference()->GetCollectionIndex();

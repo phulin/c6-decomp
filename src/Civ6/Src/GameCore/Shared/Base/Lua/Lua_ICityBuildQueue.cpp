@@ -187,10 +187,11 @@ int32 ICityBuildQueue::lCreateBuilding(lua_State * L) {
 int32 ICityBuildQueue::lCreateIncompleteBuilding(lua_State * L) {
     auto* instance = GetInstance(L, 1, true);
     const auto value = lua_tointeger(L, 2);
+    int cost = 100;
     GameCore::PlotCoord plotCoord;
     int intValue;
     GameCore::Lua::Utility::GetPlotLocation(L, &plotCoord, 3, 1, &intValue);
-    const int cost = intValue <= lua_gettop(L) ? lua_tointeger(L, intValue) : 100;
+    if (intValue <= lua_gettop(L)) cost = lua_tointeger(L, intValue);
     const bool created = instance->CreateBuilding(static_cast<GameCore::BuildingTypes>(value), plotCoord, cost, false, false);
     lua_pushboolean(L, created);
     return 1;
@@ -200,10 +201,11 @@ int32 ICityBuildQueue::lCreateIncompleteBuilding(lua_State * L) {
 int32 ICityBuildQueue::lCreateIncompleteDistrict(lua_State * L) {
     auto* instance = GetInstance(L, 1, true);
     const auto value = lua_tointeger(L, 2);
+    int cost = 100;
     GameCore::PlotCoord plotCoord;
     int intValue;
     GameCore::Lua::Utility::GetPlotLocation(L, &plotCoord, 3, 1, &intValue);
-    const int cost = intValue <= lua_gettop(L) ? lua_tointeger(L, intValue) : 100;
+    if (intValue <= lua_gettop(L)) cost = lua_tointeger(L, intValue);
     const bool created = instance->CreateDistrict(static_cast<GameCore::DistrictTypes>(value), plotCoord, cost);
     lua_pushboolean(L, created);
     return 1;

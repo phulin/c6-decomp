@@ -321,7 +321,8 @@ const char* GameSummaryRepository::GetDataSetDisplayDescription(uint index) cons
 }
 
 bool GameSummaryRepository::GetDataSetVisible(uint index) const {
-    return index < m_DataSets.size() && std::get<2>(std::get<1>(m_DataSets[index]));
+    if (index < m_DataSets.size()) return std::get<2>(std::get<1>(m_DataSets[index]));
+    return false;
 }
 
 // Linux XP2 RVA 0x2d3c0f0

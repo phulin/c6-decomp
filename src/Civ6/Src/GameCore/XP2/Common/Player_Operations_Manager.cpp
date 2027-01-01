@@ -982,14 +982,16 @@ bool Manager::CanStart(BaseHandler * pkHandler, const bool bIsExclusionTest, Res
 bool Manager::CanStart(PlayerTypes ePlayer, Types::TypeHash eType, const ParameterMap & kParameters,
                        const bool bIsExclusionTest, ResultsType * pkResults) {
     Request request;
-    if (!MakeRequest(ePlayer, eType, kParameters, &request)) return false;
-    BaseHandler * handler = CreateHandler(ePlayer, request);
-    if (handler) {
-        const bool result = handler->CanStart(bIsExclusionTest, pkResults);
-        delete handler;
-        return result;
+    if (MakeRequest(ePlayer, eType, kParameters, &request)) {
+        BaseHandler * handler = CreateHandler(ePlayer, request);
+        if (handler) {
+            const bool result = handler->CanStart(bIsExclusionTest, pkResults);
+            delete handler;
+            return result;
+        }
+        return CanStart(ePlayer, request, bIsExclusionTest, nullptr);
     }
-    return CanStart(ePlayer, request, bIsExclusionTest, pkResults);
+    return false;
 }
 
 // Linux XP2 RVA 0x2b57570

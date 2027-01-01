@@ -255,7 +255,11 @@ inline int Instance::GetNaturalWonderCount() const {
 
 namespace GameCore::Cache::Map {
 inline const GameCore::Cache::Map::Plot::Instance * Instance::GetPlotByIndex(int iIndex) const {
+#ifdef _MSC_VER
+    return iIndex >= 0 && iIndex < GetPlotCount() ? &m_aPlots[iIndex] : nullptr;
+#else
     return m_aPlots && iIndex >= 0 && iIndex < GetPlotCount() ? &m_aPlots[iIndex] : nullptr;
+#endif
 }
 }
 namespace GameCore::Cache::Map {
@@ -276,7 +280,11 @@ inline const GameCore::Cache::Map::Plot::Instance * Instance::GetAdjacentPlot(co
 
 namespace GameCore::Cache::Map {
 inline const GameCore::Cache::Map::Plot::Instance * Instance::GetPlot(int iIndex) const {
+#ifdef _MSC_VER
+    return iIndex >= 0 && iIndex < GetPlotCount() ? &m_aPlots[iIndex] : nullptr;
+#else
     return m_aPlots && iIndex >= 0 && iIndex < GetPlotCount() ? &m_aPlots[iIndex] : nullptr;
+#endif
 }
 }
 namespace GameCore::Cache::Map {

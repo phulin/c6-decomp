@@ -129,15 +129,13 @@ int32 IDealManager::lGetWorkingDeal(lua_State * L) {
 
 // Linux XP2 RVA 0x2cab280
 int32 IDealManager::lEnactWorkingDeal(lua_State * L) {
-    int result;
     auto* playerInstance = GameCore::Lua::IPlayer::GetPlayerInstance(L, 1);
     auto* playerInstance2 = GameCore::Lua::IPlayer::GetPlayerInstance(L, 2);
-    if (playerInstance) {
-        result = static_cast<int>((playerInstance2 ? GameCore::Diplomacy::Deal::Manager::EnactWorkingDeal(playerInstance->GetID(), playerInstance2->GetID(), nullptr) : static_cast<GameCore::Diplomacy::Deal::ValidationResult>(0)));
-    } else {
-        result = 0;
+    if (playerInstance && playerInstance2) {
+        lua_pushinteger(L, static_cast<int>(GameCore::Diplomacy::Deal::Manager::EnactWorkingDeal(playerInstance->GetID(), playerInstance2->GetID(), nullptr)));
+        return 1;
     }
-    lua_pushinteger(L, result);
+    lua_pushinteger(L, 0);
     return 1;
 }
 

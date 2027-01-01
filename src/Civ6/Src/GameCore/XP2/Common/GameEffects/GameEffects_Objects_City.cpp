@@ -234,7 +234,6 @@ bool Load(::Serialization::IStream& loadFrom, GameEffects::ModifierObjectReferen
 
 // Linux XP2 RVA 0x23e98d0
 bool Save(::Serialization::OStream& saveTo, const GameEffects::ModifierObjectReference& object, CityObject_t) {
-    bool result = false;
     const auto cityObject = std::static_pointer_cast<GameEffects::Objects::City>(object);
     if (cityObject) {
         const GameCore::Player::ComponentID city =
@@ -244,9 +243,9 @@ bool Save(::Serialization::OStream& saveTo, const GameEffects::ModifierObjectRef
         saveTo << city.GetID();
         saveTo << static_cast<int>(cityObject->GetCitySubType());
         saveTo << cityObject->GetCitySubValue();
-        result = true;
+        return true;
     }
-    return result;
+    return false;
 }
 
 } // namespace GameEffects::Serialization

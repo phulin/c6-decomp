@@ -225,22 +225,21 @@ GameCore::City::Placement::PLACEMENT_RESULT Placement::Set(GameCore::City::Insta
 GameCore::City::Placement::PLACEMENT_RESULT Placement::Set(GameCore::District::Instance * pkInstance, int iX, int iY) {
     const bool bIsUnserialzing = GameCore::Context::Globals::IsUnserializing();
     const GameCore::City::Instance * pkCity = pkInstance->GetCity();
-    if (!pkCity) return INVALID_LOCATION;
-    int iPercentComplete = 100;
-    if (!pkInstance->IsComplete()) {
-        iPercentComplete = pkCity->GetBuildQueue().GetPercentComplete(pkInstance->GetType());
-    }
-    GameCore::Reporting::Event::Send(0xc3183902,
-        pkInstance->GetComponentID(), pkInstance->GetLocation(), iPercentComplete, 0);
-    if (!GameCore::Context::Globals::GetPlayerVisibility().AreVisibilityUpdateMessagesDisabled()) {
-        const GameCore::RevealedState eVisState = GameCore::Context::Globals::GetLocalPlayerVisibility()
-            .GetRevealedState(iX, iY);
-        if (eVisState != GameCore::RevealedState::NOT_REVEALED) {
-            GameCore::Reporting::Event::Send(0x28d6ebbe,
-                pkInstance->GetComponentID(), static_cast<int>(eVisState));
+    if (pkCity) {
+        const int iPercentComplete = pkInstance->IsComplete() ? 100 : pkCity->GetBuildQueue().GetPercentComplete(pkInstance->GetType());
+        GameCore::Reporting::Event::Send(0xc3183902,
+            pkInstance->GetComponentID(), pkInstance->GetLocation(), iPercentComplete, 0);
+        if (!GameCore::Context::Globals::GetPlayerVisibility().AreVisibilityUpdateMessagesDisabled()) {
+            const GameCore::RevealedState eVisState = GameCore::Context::Globals::GetLocalPlayerVisibility()
+                .GetRevealedState(iX, iY);
+            if (eVisState != GameCore::RevealedState::NOT_REVEALED) {
+                GameCore::Reporting::Event::Send(0x28d6ebbe,
+                    pkInstance->GetComponentID(), static_cast<int>(eVisState));
+            }
         }
+        return VALID_LOCATION;
     }
-    return VALID_LOCATION;
+    return INVALID_LOCATION;
 }
 
 // Linux XP2 RVA 0x28bd810

@@ -1691,10 +1691,10 @@ bool BuildQueue::CanZone(GameCore::DistrictTypes eDistrict, const GameCore::Plot
     }
 
     if (!bIgnoreTechPrereq) {
-        bResult = kPlayer.GetDistricts().HaveTechToZone(eDistrict, &kResults.NeededTech);
+        if (!kPlayer.GetDistricts().HaveTechToZone(eDistrict, &kResults.NeededTech)) bResult = false;
     }
-    if (!bIgnoreCivicPrereq && !kPlayer.GetDistricts().HaveCivicToZone(eDistrict, &kResults.NeededCivic)) {
-        bResult = false;
+    if (!bIgnoreCivicPrereq) {
+        if (!kPlayer.GetDistricts().HaveCivicToZone(eDistrict, &kResults.NeededCivic)) bResult = false;
     }
 
     if (pDistrictInfo->IsRequiresPopulation()) {
@@ -4346,14 +4346,18 @@ void BuildQueue::GetProjectsCost(int * pkBuffer, uint uiBufferSize) const {
 // Linux XP2 RVA 0x2855a10
 int BuildQueue::GetPercentComplete(GameCore::HashID eProductionHash) const {
     if (!eProductionHash.IsHash()) return 0;
-    if (const auto* def = Definitions::GetBuildingDefinitions().Find(eProductionHash))
-        return GetPercentComplete(BuildingTypes(def->GetCollectionIndex()));
-    if (const auto* def = Definitions::GetUnitDefinitions().Find(eProductionHash))
-        return GetPercentComplete(UnitTypes(def->GetCollectionIndex()));
-    if (const auto* def = Definitions::GetDistrictDefinitions().Find(eProductionHash))
-        return GetPercentComplete(DistrictTypes(def->GetCollectionIndex()));
-    if (const auto* def = Definitions::GetProjectDefinitions().Find(eProductionHash))
-        return GetPercentComplete(ProjectTypes(def->GetCollectionIndex()));
+    const auto& kBuildingDefinitions = Definitions::GetBuildingDefinitions();
+    const auto* pkBuilding = kBuildingDefinitions.Find(eProductionHash);
+    if (pkBuilding) return GetPercentComplete(BuildingTypes(pkBuilding->GetCollectionIndex()));
+    const auto& kUnitDefinitions = Definitions::GetUnitDefinitions();
+    const auto* pkUnit = kUnitDefinitions.Find(eProductionHash);
+    if (pkUnit) return GetPercentComplete(UnitTypes(pkUnit->GetCollectionIndex()));
+    const auto& kDistrictDefinitions = Definitions::GetDistrictDefinitions();
+    const auto* pkDistrict = kDistrictDefinitions.Find(eProductionHash);
+    if (pkDistrict) return GetPercentComplete(DistrictTypes(pkDistrict->GetCollectionIndex()));
+    const auto& kProjectDefinitions = Definitions::GetProjectDefinitions();
+    const auto* pkProject = kProjectDefinitions.Find(eProductionHash);
+    if (pkProject) return GetPercentComplete(ProjectTypes(pkProject->GetCollectionIndex()));
     return 0;
 
 }
@@ -5081,7 +5085,8 @@ int BuildQueue::GetTurnsLeft(GameCore::BuildingTypes eBuilding, GameCore::FixedP
     rate *= GetBuildingProductionMultiplier(eBuilding) + extraProductionModifier;
     if (building->GetPrereqDistrict()) {
         const auto district = DistrictTypes(building->GetPrereqDistrictReference()->GetCollectionIndex());
-        rate *= GetTotalDistrictBuildingModifier(district);
+        const auto modifier = GetTotalDistrictBuildingModifier(district);
+        rate *= modifier;
     }
     if (building->IsIsWonder()) {
         rate *= m_xWonderProductionMultiplier;

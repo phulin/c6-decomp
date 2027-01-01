@@ -148,8 +148,13 @@ void IPlayerDiplomacy::PushMissionToLua(lua_State * L, GameCore::PlayerTypes ePl
     lua_setfield(L, -2, "Name");
     lua_pushinteger(L, static_cast<int>(pkRecord->m_eOperation));
     lua_setfield(L, -2, "Operation");
-    auto* city = GameCore::City::CManager::EditCity(GameCore::Player::ComponentID(pkRecord->m_eTargetPlayer, pkRecord->m_uiTargetCityID, static_cast<GameCore::Player::ComponentID::Type>(2)));
-    lua_pushstring(L, (city ? city->GetName() : "LOC_GOSSIP_LOST_CITY"));
+    const GameCore::Player::ComponentID kCityID(pkRecord->m_eTargetPlayer, pkRecord->m_uiTargetCityID, static_cast<GameCore::Player::ComponentID::Type>(2));
+    auto* city = GameCore::City::CManager::EditCity(kCityID);
+    if (!city) {
+        lua_pushstring(L, "LOC_GOSSIP_LOST_CITY");
+    } else {
+        lua_pushstring(L, city->GetName());
+    }
     lua_setfield(L, -2, "CityName");
     lua_pushinteger(L, pkRecord->m_iCompletionTurn);
     lua_setfield(L, -2, "CompletionTurn");
@@ -238,8 +243,8 @@ int32 IPlayerDiplomacy::lGetSourceTurnsRemaining(lua_State * L) {
 int32 IPlayerDiplomacy::lGetWarmongerLevel(lua_State * L) {
     GetInstance(L, 1, true);
     const auto value = lua_tointeger(L, 2);
-    auto& value2 = GameCore::Rules::Players::Get();
-    lua_pushstring(L, value2.GetWarmongerLevel(value).toUTF8());
+    ::Localization::String szText = GameCore::Rules::Players::Get().GetWarmongerLevel(value);
+    lua_pushstring(L, szText.toUTF8());
     return 1;
 }
 

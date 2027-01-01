@@ -137,12 +137,12 @@ void Governors::SetTitleConsidered(bool bConsidered) {
 // Linux XP2 RVA 0x27d7a20
 bool Governors::CanAppointGovernor(GameCore::HashID eGovernorHash) const {
     GameCore::Context::Globals::GetEngineUtility()->GetGameCoreLock();
+    bool bResult = false;
     const auto indexT = GameCore::Types::GetIndexT<GameCore::GovernorTypes>(eGovernorHash);
-    auto& instance = GameCore::Player::Manager::GetInstance();
-    auto& value = GameCore::Player::Governors::Get(instance.GetPlayer(m_pkPlayer->GetID()));
-    const auto appointGovernor = value.CanAppointGovernor(indexT);
+    const auto& kPlayer = GameCore::Player::Manager::GetInstance().GetPlayer(m_pkPlayer->GetID());
+    if (GameCore::Player::Governors::Get(kPlayer).CanAppointGovernor(indexT)) bResult = true;
     GameCore::Context::Globals::GetEngineUtility()->ReleaseGameCoreLock();
-    return appointGovernor;
+    return bResult;
 }
 
 // Linux XP2 RVA 0x27d7b70
@@ -157,12 +157,12 @@ bool Governors::CanEarnPromotion(GameCore::HashID eGovernorHash, GameCore::HashI
 // Linux XP2 RVA 0x27d7a90
 bool Governors::CanEverAppointGovernor(GameCore::HashID eGovernorHash) const {
     GameCore::Context::Globals::GetEngineUtility()->GetGameCoreLock();
+    bool bResult = false;
     const auto indexT = GameCore::Types::GetIndexT<GameCore::GovernorTypes>(eGovernorHash);
-    auto& instance = GameCore::Player::Manager::GetInstance();
-    auto& value = GameCore::Player::Governors::Get(instance.GetPlayer(m_pkPlayer->GetID()));
-    const auto everAppointGovernor = value.CanEverAppointGovernor(indexT);
+    const auto& kPlayer = GameCore::Player::Manager::GetInstance().GetPlayer(m_pkPlayer->GetID());
+    if (GameCore::Player::Governors::Get(kPlayer).CanEverAppointGovernor(indexT)) bResult = true;
     GameCore::Context::Globals::GetEngineUtility()->ReleaseGameCoreLock();
-    return everAppointGovernor;
+    return bResult;
 }
 
 // Linux XP2 RVA 0x27d7e20

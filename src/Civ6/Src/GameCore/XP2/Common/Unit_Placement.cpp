@@ -696,9 +696,7 @@ uint GameCore::Unit::Placement::GetVisibleOpposingUnits(
         for (auto itr = units.begin(); itr != units.end(); ++itr) {
             const auto* loopUnit = GameCore::Unit::CManager::GetUnit(*itr);
             if (loopUnit && loopUnit->GetOwner() != player) {
-                if (!loopUnit->HasHiddenVisibility()) {
-                    output->push_back(loopUnit);
-                } else if (visibility.IsLayerVisible(loopUnit->GetLocation(),
+                if (!loopUnit->HasHiddenVisibility() || visibility.IsLayerVisible(loopUnit->GetLocation(),
                                GameCore::Context::Globals::GetPlayerVisibility().GetHiddenVisibilityLayerID(
                                    static_cast<GameCore::HiddenVisibilityTypes>(0)))) {
                     output->push_back(loopUnit);

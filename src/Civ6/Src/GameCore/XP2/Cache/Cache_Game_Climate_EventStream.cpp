@@ -91,33 +91,19 @@ void Manager::OnResourceConsumedToMap(uint hEvent, const GameCore::Events::Event
 
 // Linux XP2 RVA 0x273d830
 void Manager::Destroy(GameCore::Cache::Game::Climate::EventStream::Type eType, uint uiID) {
-    if (eType <= static_cast<GameCore::Cache::Game::Climate::EventStream::Type>(1158933001)) {
-        if (eType != static_cast<GameCore::Cache::Game::Climate::EventStream::Type>(-1129745441)) {
-            if (eType != static_cast<GameCore::Cache::Game::Climate::EventStream::Type>(30713988)) {
-                if (eType == static_cast<GameCore::Cache::Game::Climate::EventStream::Type>(200534196)) {
-                    GameCore::Cache::EventStreamPolicy::FreeNode<GameCore::Cache::KeyedBlockContainer<GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::Game::Climate::EventStream::CarbonSequesteredEntry>, 512> >(ms_aCarbonSequesteredInstances, uiID);
-                    return;
-                }
-                return;
-            }
-            GameCore::Cache::EventStreamPolicy::FreeNode<GameCore::Cache::KeyedBlockContainer<GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::Game::Climate::EventStream::ResourceConsumedEntry>, 768> >(ms_aResourceConsumedInstances, uiID);
-            return;
-        }
+    if (eType == static_cast<GameCore::Cache::Game::Climate::EventStream::Type>(0xbca973dfu)) {
         GameCore::Cache::EventStreamPolicy::FreeNode<GameCore::Cache::KeyedBlockContainer<GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::Game::Climate::EventStream::ClimateEventEntry>, 1152> >(ms_aClimateEventInstances, uiID);
-        return;
-    }
-    if (eType != static_cast<GameCore::Cache::Game::Climate::EventStream::Type>(1158933002)) {
-        if (eType != static_cast<GameCore::Cache::Game::Climate::EventStream::Type>(1965328811)) {
-            if (eType == static_cast<GameCore::Cache::Game::Climate::EventStream::Type>(1988864317)) {
-                GameCore::Cache::EventStreamPolicy::FreeNode<GameCore::Cache::KeyedBlockContainer<GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::Game::Climate::EventStream::StormEntry>, 2176> >(ms_aStormInstances, uiID);
-                return;
-            }
-            return;
-        }
+    } else if (eType == static_cast<GameCore::Cache::Game::Climate::EventStream::Type>(0x1d4a884u)) {
+        GameCore::Cache::EventStreamPolicy::FreeNode<GameCore::Cache::KeyedBlockContainer<GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::Game::Climate::EventStream::ResourceConsumedEntry>, 768> >(ms_aResourceConsumedInstances, uiID);
+    } else if (eType == static_cast<GameCore::Cache::Game::Climate::EventStream::Type>(0x768ba93du)) {
+        GameCore::Cache::EventStreamPolicy::FreeNode<GameCore::Cache::KeyedBlockContainer<GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::Game::Climate::EventStream::StormEntry>, 2176> >(ms_aStormInstances, uiID);
+    } else if (eType == static_cast<GameCore::Cache::Game::Climate::EventStream::Type>(0x752489abu)) {
         GameCore::Cache::EventStreamPolicy::FreeNode<GameCore::Cache::KeyedBlockContainer<GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::Game::Climate::EventStream::DroughtEntry>, 1664> >(ms_aDroughtInstances, uiID);
-        return;
+    } else if (eType == static_cast<GameCore::Cache::Game::Climate::EventStream::Type>(0xbf3e8b4u)) {
+        GameCore::Cache::EventStreamPolicy::FreeNode<GameCore::Cache::KeyedBlockContainer<GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::Game::Climate::EventStream::CarbonSequesteredEntry>, 512> >(ms_aCarbonSequesteredInstances, uiID);
+    } else if (eType == static_cast<GameCore::Cache::Game::Climate::EventStream::Type>(0x4513ea0au)) {
+        GameCore::Cache::EventStreamPolicy::FreeNode<GameCore::Cache::KeyedBlockContainer<GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::Game::Climate::EventStream::OneOffEntry>, 1408> >(ms_aOneOffInstances, uiID);
     }
-    GameCore::Cache::EventStreamPolicy::FreeNode<GameCore::Cache::KeyedBlockContainer<GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::Game::Climate::EventStream::OneOffEntry>, 1408> >(ms_aOneOffInstances, uiID);
 }
 
 // Linux XP2 RVA 0x273ce90

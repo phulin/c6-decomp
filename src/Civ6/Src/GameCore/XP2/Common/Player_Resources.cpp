@@ -1502,8 +1502,10 @@ ResourceTypes Resources::GetResourceExtractableAt(const Map::Plot::Instance * pl
     const auto* improvement = Definitions::GetImprovementDefinitions().At(static_cast<uint>(assumedImprovement));
     if (improvement) {
         for (const auto* entry : improvement->GetValidResources()) {
-            const auto* valid = entry ? entry->GetResourceReference() : nullptr;
-            if (valid && resource == ResourceTypes(valid->GetCollectionIndex())) return resource;
+            if (entry) {
+                const Definition::ResourceReference valid = entry->GetResourceReference();
+                if (valid && resource == ResourceTypes(valid->GetCollectionIndex())) return resource;
+            }
         }
     }
     return ResourceTypes(-1);
@@ -1511,17 +1513,19 @@ ResourceTypes Resources::GetResourceExtractableAt(const Map::Plot::Instance * pl
 
 // Linux XP2 RVA 0x2b6cc50
 ResourceTypes Resources::GetResourceExtractableAt(const Map::Plot::Instance * plot) const {
-    if (!plot) return ResourceTypes(-1);
-    auto assumedImprovement = ImprovementTypes(-1);
-    if (plot->GetImprovementType() != ImprovementTypes(-1) && !plot->IsImprovementPillaged()) {
-        assumedImprovement = plot->GetImprovementType();
+    if (plot) {
+        auto assumedImprovement = ImprovementTypes(-1);
+        if (plot->GetImprovementType() != ImprovementTypes(-1) && !plot->IsImprovementPillaged()) {
+            assumedImprovement = plot->GetImprovementType();
+        }
+        auto assumedDistrict = DistrictTypes(-1);
+        if (plot->GetCityAttributes().GetDistrictType() != DistrictTypes(-1) && plot->GetCityAttributes().IsDistrictComplete()) {
+            const auto* district = City::CManager::GetDistrictAt(plot->GetLocation());
+            if (district && !district->IsPillaged()) assumedDistrict = district->GetType();
+        }
+        return GetResourceExtractableAt(plot, assumedImprovement, assumedDistrict);
     }
-    auto assumedDistrict = DistrictTypes(-1);
-    if (plot->GetCityAttributes().GetDistrictType() != DistrictTypes(-1) && plot->GetCityAttributes().IsDistrictComplete()) {
-        const auto* district = City::CManager::GetDistrictAt(plot->GetLocation());
-        if (district && !district->IsPillaged()) assumedDistrict = district->GetType();
-    }
-    return GetResourceExtractableAt(plot, assumedImprovement, assumedDistrict);
+    return ResourceTypes(-1);
 }
 
 // Linux XP2 RVA 0x2b6ce30

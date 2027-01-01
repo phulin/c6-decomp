@@ -364,14 +364,11 @@ void Improvements::RemoveImprovement(int iPlotID) {
 
 // Linux XP2 RVA 0x2b1d110
 void Improvements::GetImprovementPlots(int * pkBuffer, uint uiBufferSize) const {
-    if (!pkBuffer || uiBufferSize == 0) return;
-    const auto& plots = m_aiImprovements.get();
-    uint i = 0;
-    do {
-        if (i >= plots.size()) break;
-        pkBuffer[i] = plots[i];
-        ++i;
-    } while (i < uiBufferSize);
+    if (pkBuffer) {
+        for (uint i = 0; i < uiBufferSize && i < m_aiImprovements.get().size(); ++i) {
+            *pkBuffer++ = m_aiImprovements.get()[i];
+        }
+    }
 }
 
 // Linux XP2 RVA 0x2b1d1d0

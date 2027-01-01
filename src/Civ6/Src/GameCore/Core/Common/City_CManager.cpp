@@ -155,9 +155,11 @@ GameCore::City::Instance * CManager::EditCityAt(uint uiPlotIndex) {
 
 // Linux XP2 RVA 0x286e0b0
 const GameCore::District::Instance * CManager::GetDistrict(const GameCore::Player::ComponentID & kDistrictID) {
-    if (!kDistrictID.IsValid()) return nullptr;
-    const auto* player = Player::Manager::Get().GetValidPlayer(kDistrictID.GetOwner());
-    return player ? player->GetDistricts().Find(kDistrictID.GetID()) : nullptr;
+    if (kDistrictID.IsValid()) {
+        const auto* player = Player::Manager::Get().GetValidPlayer(kDistrictID.GetOwner());
+        if (player) return player->GetDistricts().Find(kDistrictID.GetID());
+    }
+    return nullptr;
 }
 
 // Linux XP2 RVA 0x286e110

@@ -309,18 +309,17 @@ int32 IMap::lGetAdjacentPlots(lua_State * L) {
     const auto value = lua_tointeger(L, 1);
     const auto value2 = lua_tointeger(L, 2);
     lua_createtable(L, 6, 0);
-    int i2 = 1;
-    do {
+    int index = 1;
+    for (int direction = 0; direction < 6; ++direction) {
         auto* map = GameCore::Context::Globals::GetMap();
-        auto* adjacentPlot = map->GetAdjacentPlot(value, value2, static_cast<GameCore::DirectionTypes>(i2 - 1));
+        auto* adjacentPlot = map->GetAdjacentPlot(value, value2, static_cast<GameCore::DirectionTypes>(direction));
         if (adjacentPlot) {
             GameCore::Lua::IMapPlot::Push(L, const_cast<GameCore::Map::Plot::Instance *>(adjacentPlot));
         } else {
             lua_pushnil(L);
         }
-        lua_rawseti(L, -2, i2);
-        ++i2;
-    } while (i2 != 7);
+        lua_rawseti(L, -2, index++);
+    }
     return 1;
 }
 
@@ -469,7 +468,12 @@ int32 IMap::lGetNeighborPlots(lua_State* L) {
     const int y = lua_tointeger(L, 2);
     const int range = lua_tointeger(L, 3);
     lua_createtable(L, 0, 0);
-    Context::Globals::GetMap()->IterateNeighbors(x, y, range, GameCore::Lua::PushNeighborPlot{L});
+    int index = 1;
+    auto pushPlot = [L, &index](const Map::Plot::Instance* plot) {
+        GameCore::Lua::IMapPlot::Push(L, const_cast<Map::Plot::Instance*>(plot));
+        lua_rawseti(L, -2, index++);
+    };
+    Context::Globals::GetMap()->IterateNeighbors(x, y, range, pushPlot);
     return 1;
 }
 
@@ -483,7 +487,12 @@ int32 IMap::lGetRingPlots(lua_State* L) {
     const int y = lua_tointeger(L, 2);
     const int range = lua_tointeger(L, 3);
     lua_createtable(L, 0, 0);
-    Context::Globals::GetMap()->IterateRing(x, y, range, GameCore::Lua::PushNeighborPlot{L});
+    int index = 1;
+    auto pushPlot = [L, &index](const Map::Plot::Instance* plot) {
+        GameCore::Lua::IMapPlot::Push(L, const_cast<Map::Plot::Instance*>(plot));
+        lua_rawseti(L, -2, index++);
+    };
+    Context::Globals::GetMap()->IterateRing(x, y, range, pushPlot);
     return 1;
 }
 

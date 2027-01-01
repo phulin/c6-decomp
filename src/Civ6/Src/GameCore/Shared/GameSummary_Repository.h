@@ -29,10 +29,10 @@ class GameSummaryRepository {
     struct Moment;
     struct PlotState;
     enum class CollectionType : uint { NO_COLLECTION = 0, DATA_TOTAL = 1, DATA_DELTA = 2, };
-    using DataSet = std::vector<std::tuple<unsigned int, unsigned int, FixedPointT<8> >, std::allocator<std::tuple<unsigned int, unsigned int, FixedPointT<8> > > >;
     using DisplayInfo = std::tuple<std::basic_string<char>, std::basic_string<char>, bool, GameCore::Shared::GameSummaryRepository::CollectionType>;
     enum class MomentType : uint { None = 0, CityFounded = static_cast<uint>(-1052160711), CityCaptured = static_cast<uint>(-1618035741), CityDestroyed = static_cast<uint>(-1091249775), UnitKilled = static_cast<uint>(-1816174380), WonderConstructed = static_cast<uint>(-1806289306), NaturalWonderDiscovered = static_cast<uint>(-920625115), ReligionFounded = 476079650, PantheonFounded = static_cast<uint>(-698018375), };
 public:
+    using DataSet = std::vector<std::tuple<unsigned int, unsigned int, FixedPointT<8> >, std::allocator<std::tuple<unsigned int, unsigned int, FixedPointT<8> > > >;
     static const unsigned int InvalidDataSet = 4294967295;
     static const unsigned short NoPlayer = 65535;
     static const unsigned int NoPlot = 4294967295;

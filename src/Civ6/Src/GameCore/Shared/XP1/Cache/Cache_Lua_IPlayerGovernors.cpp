@@ -106,9 +106,11 @@ int32 IPlayerGovernors::lGetTurnsToEstablish(lua_State * L) {
 
 // Linux XP2 RVA 0x27a3ef0
 int32 IPlayerGovernors::lIsGovernorEstablished(lua_State * L) {
+    bool established = false;
     GetInstance(L, 1, true);
     auto* instance = GameCore::Cache::Lua::IGovernor::GetInstance(L, 2, true);
-    lua_pushboolean(L, instance ? instance->IsEstablished() : false);
+    if (instance) established = instance->IsEstablished();
+    lua_pushboolean(L, established);
     return 1;
 }
 
@@ -145,17 +147,21 @@ int32 IPlayerGovernors::lCanAssignGovernor(lua_State * L) {
 
 // Linux XP2 RVA 0x27a3fa0
 int32 IPlayerGovernors::lGetAssignedCity(lua_State * L) {
+    const GameCore::Cache::City::Instance * pkResult = nullptr;
     auto* instance = GetInstance(L, 1, true);
     auto* instance2 = GameCore::Cache::Lua::IGovernor::GetInstance(L, 2, true);
-    GameCore::Cache::Lua::ICity::Push(L, const_cast<GameCore::Cache::City::Instance *>((instance2 ? instance->GetAssignedCity(instance2) : nullptr)));
+    if (instance2) pkResult = instance->GetAssignedCity(instance2);
+    GameCore::Cache::Lua::ICity::Push(L, const_cast<GameCore::Cache::City::Instance *>(pkResult));
     return 1;
 }
 
 // Linux XP2 RVA 0x27a3f40
 int32 IPlayerGovernors::lGetAssignedGovernor(lua_State * L) {
+    const GameCore::Cache::Governor::Instance * pkResult = nullptr;
     auto* instance = GetInstance(L, 1, true);
     auto* instance2 = GameCore::Cache::Lua::ICity::GetInstance(L, 2, true);
-    GameCore::Cache::Lua::IGovernor::Push(L, const_cast<GameCore::Cache::Governor::Instance *>((instance2 ? instance->GetAssignedGovernor(instance2) : nullptr)));
+    if (instance2) pkResult = instance->GetAssignedGovernor(instance2);
+    GameCore::Cache::Lua::IGovernor::Push(L, const_cast<GameCore::Cache::Governor::Instance *>(pkResult));
     return 1;
 }
 

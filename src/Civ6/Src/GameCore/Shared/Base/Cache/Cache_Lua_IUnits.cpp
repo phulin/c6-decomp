@@ -212,7 +212,10 @@ int32 IUnits::lGetUnitByIndexInPlot(lua_State* L) {
         const auto& ids = Context::GetMap().GetUnits().GetUnits(location, 0u);
         if (static_cast<uint>(index) < ids.size()) {
             const auto& id = ids.at(index);
-            if (id.IsValid()) unit = Context::GetPlayer(id.GetOwner()).GetUnits().Find(id.GetID());
+            if (id.IsValid()) {
+                auto& kPlayer = Context::GetPlayer(id.GetOwner());
+                unit = kPlayer.GetUnits().Find(id.GetID());
+            }
         }
     }
     IUnit::Push(L, unit);

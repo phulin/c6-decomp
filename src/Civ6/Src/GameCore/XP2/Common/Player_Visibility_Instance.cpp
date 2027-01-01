@@ -423,14 +423,13 @@ Instance::Layer & Instance::EditLayer(VisibilityGroup eGroup, uint uiLayerID) {
 
 // Linux XP2 RVA 0x2bbb630
 Instance::Layer * Instance::FindLayer(VisibilityGroup eGroup, uint uiLayerID) {
-    if (eGroup != EXPLICIT) {
-        if (eGroup != COMBINED) return nullptr;
+    if (eGroup == COMBINED) {
         for (auto it = m_aCombinedLayers.edit().begin(); it != m_aCombinedLayers.edit().end(); ++it)
             if (it->m_id == uiLayerID) return it;
-        return nullptr;
+    } else if (eGroup == EXPLICIT) {
+        for (auto it = m_aExplicitLayers.edit().begin(); it != m_aExplicitLayers.edit().end(); ++it)
+            if (it->m_id == uiLayerID) return it;
     }
-    for (auto it = m_aExplicitLayers.edit().begin(); it != m_aExplicitLayers.edit().end(); ++it)
-        if (it->m_id == uiLayerID) return it;
     return nullptr;
 }
 

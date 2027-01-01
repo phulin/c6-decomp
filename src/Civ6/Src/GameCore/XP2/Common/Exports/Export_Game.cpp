@@ -216,8 +216,7 @@ const GameCore::Interfaces::IMap1 * Game::GetMap() const {
         auto& value = m_pkGame->GetMap();
         return new Map(&value);
     }
-    auto& map = m_pkCacheGame->GetMap();
-    return new Map(&map);
+    return new Map(&m_pkCacheGame->GetMap());
 }
 
 // Linux XP2 RVA 0x2c86460
@@ -358,7 +357,11 @@ namespace GameCore::Exports {
 
 // Linux XP2 RVA 0x2c85ce0
 Game::Game(GameCore::Game::Instance* game)
-    : m_pkGame(game), m_pkCacheGame(nullptr), m_uiRefCount(1) {}
+    : m_pkGame(game), m_pkCacheGame(nullptr), m_uiRefCount(1) {
+    if (m_pkGame && GameCore::Context::Globals::GetEngineUtility()) {
+        GameCore::Context::Globals::GetEngineUtility()->GetGameCoreLock();
+    }
+}
 
 } // namespace GameCore::Exports
 
@@ -378,7 +381,12 @@ namespace GameCore::Exports {
 
 void Game::operator delete(void* p) { Context::Free(p); }
 
-Game::~Game() = default;
+// Linux XP2 RVA 0x2c85d80
+Game::~Game() {
+    if (m_pkGame && GameCore::Context::Globals::GetEngineUtility()) {
+        GameCore::Context::Globals::GetEngineUtility()->ReleaseGameCoreLock();
+    }
+}
 
 // Linux XP2 RVA 0x2c85cd0
 void* Game::operator new(size_t bytes) { return Context::Allocate(bytes); }

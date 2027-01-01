@@ -225,29 +225,25 @@ GameCore::IntRange IGame::GetRandNum(GameCore::IntRange iNum, const char * pszLo
 
 // Linux XP2 RVA 0x2787900
 int32 IGame::lGetGreatWorkPlayer(lua_State * L) {
-    int result;
-    const auto value = lua_tointeger(L, 1);
-    auto& value2 = GameCore::Game::Culture::Get();
-    if (value >= 0) {
-        result = static_cast<int>((value < value2.GetGreatWorks().size() ? value2.GetGreatWorks()[value].m_ePlayer : static_cast<GameCore::PlayerTypes>(-1)));
-    } else {
-        result = -1;
+    const int iGWIndex = lua_tointeger(L, 1);
+    auto eType = GameCore::PlayerTypes(-1);
+    const auto& kCulture = GameCore::Game::Culture::Get();
+    if (iGWIndex >= 0 && iGWIndex < static_cast<int>(kCulture.GetGreatWorks().size())) {
+        eType = kCulture.GetGreatWorks()[iGWIndex].m_ePlayer;
     }
-    lua_pushinteger(L, result);
+    lua_pushinteger(L, static_cast<int>(eType));
     return 1;
 }
 
 // Linux XP2 RVA 0x2787890
 int32 IGame::lGetGreatWorkType(lua_State * L) {
-    int result;
-    const auto value = lua_tointeger(L, 1);
-    auto& value2 = GameCore::Game::Culture::Get();
-    if (value >= 0) {
-        result = static_cast<int>((value < value2.GetGreatWorks().size() ? value2.GetGreatWorks()[value].m_eType : static_cast<GameCore::GreatWorkTypes>(-1)));
-    } else {
-        result = -1;
+    const int iGWIndex = lua_tointeger(L, 1);
+    auto eType = GameCore::GreatWorkTypes(-1);
+    const auto& kCulture = GameCore::Game::Culture::Get();
+    if (iGWIndex >= 0 && iGWIndex < static_cast<int>(kCulture.GetGreatWorks().size())) {
+        eType = kCulture.GetGreatWorks()[iGWIndex].m_eType;
     }
-    lua_pushinteger(L, result);
+    lua_pushinteger(L, static_cast<int>(eType));
     return 1;
 }
 
@@ -602,14 +598,13 @@ int32 IGame::lGetVictoryRequirements(lua_State* L) {
 }
 
 int32 IGame::lGetVictoryProgressForTeam(lua_State* L) {
-    VictoryTypes eVictoryType;
+    VictoryTypes eVictoryType = VictoryTypes(-1);
     if (lua_isnumber(L, 1)) {
         eVictoryType = VictoryTypes(lua_tointeger(L, 1));
     } else if (lua_isstring(L, 1)) {
         eVictoryType = VictoryTypes(Utilities::MakeHash(lua_tostring(L, 1)));
     } else {
         luaL_error(L, "Invalid argument type.  Expected number or string.");
-        eVictoryType = VictoryTypes(-1);
     }
 
     const TeamTypes iTeamType = TeamTypes(luaL_checkinteger(L, 2));

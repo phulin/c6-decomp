@@ -68,17 +68,15 @@ namespace GameCore::Map {
 
 // Linux XP2 RVA 0x2a4ddc0
 void SparseComponentIDGrid::Clear() {
-    auto remaining = m_uiWidth * m_uiHeight;
-    if (remaining != 0) {
-        auto** entry = m_paEntries;
-        do {
-            auto* cell = *entry;
-            if (cell) {
-                m_pkAllocator->Free(cell);
-                *entry = nullptr;
-            }
-            ++entry;
-        } while (--remaining != 0);
+    uint uiCount = m_uiWidth * m_uiHeight;
+    auto** ppkEntry = m_paEntries;
+    while (uiCount-- > 0) {
+        auto* pkEntry = *ppkEntry;
+        if (pkEntry) {
+            m_pkAllocator->Free(pkEntry);
+            *ppkEntry = nullptr;
+        }
+        ++ppkEntry;
     }
     m_uiNumAllocated = 0;
 }

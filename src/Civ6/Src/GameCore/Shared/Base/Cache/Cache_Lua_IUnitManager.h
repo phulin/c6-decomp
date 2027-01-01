@@ -99,9 +99,14 @@ namespace Action {
 
 template<class T>
 T ReadType(lua_State* L, int index = 2) {
-    if (lua_isnumber(L, index)) return static_cast<T>(lua_tointeger(L, index));
-    if (lua_isstring(L, index)) return static_cast<T>(Utilities::MakeHash(lua_tostring(L, index)));
-    return static_cast<T>(0);
+    T type = static_cast<T>(0);
+    if (lua_isnumber(L, index)) {
+        type = static_cast<T>(lua_tointeger(L, index));
+    } else if (lua_isstring(L, index)) {
+        const char* name = lua_tostring(L, index);
+        if (name) type = static_cast<T>(Utilities::MakeHash(name));
+    }
+    return type;
 }
 
 inline int32 Invalid(lua_State* L) {

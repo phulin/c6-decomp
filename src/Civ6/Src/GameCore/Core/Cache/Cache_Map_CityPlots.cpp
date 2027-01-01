@@ -187,12 +187,10 @@ void CityPlots::DeallocateAttributes(uint uiIndex) {
 const GameCore::Cache::City::Instance * CityPlots::GetPurchasedByCity(const GameCore::PlotCoord & kLocation) const {
     auto* plot = m_pkParent->GetPlot(kLocation.x, kLocation.y);
     if (plot) {
-        auto owningCity = plot->GetCityAttributes().GetOwningCity();
-        if (owningCity.IsValid()) {
-            auto& cities = GameCore::Cache::Context::GetPlayer(owningCity.GetOwner()).GetCities();
-            return cities.Find(owningCity.GetID());
+        const auto kCityID = plot->GetCityAttributes().GetOwningCity();
+        if (kCityID.IsValid()) {
+            return GameCore::Cache::Context::GetPlayer(kCityID.GetOwner()).GetCities().Find(kCityID.GetID());
         }
-        return nullptr;
     }
     return nullptr;
 }
@@ -201,12 +199,10 @@ const GameCore::Cache::City::Instance * CityPlots::GetPurchasedByCity(const Game
 const GameCore::Cache::City::Instance * CityPlots::GetWorkingCity(const GameCore::PlotCoord & kLocation) const {
     auto* plot = m_pkParent->GetPlot(kLocation.x, kLocation.y);
     if (plot) {
-        auto workingCity = plot->GetCityAttributes().GetWorkingCity();
-        if (workingCity.IsValid()) {
-            auto& cities = GameCore::Cache::Context::GetPlayer(workingCity.GetOwner()).GetCities();
-            return cities.Find(workingCity.GetID());
+        const auto kCityID = plot->GetCityAttributes().GetWorkingCity();
+        if (kCityID.IsValid()) {
+            return GameCore::Cache::Context::GetPlayer(kCityID.GetOwner()).GetCities().Find(kCityID.GetID());
         }
-        return nullptr;
     }
     return nullptr;
 }

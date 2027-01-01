@@ -90,11 +90,14 @@ bool Route::Portal::Instance::AddSourceAt(int iSourcePlot) {
 
 // Linux XP2 RVA 0x2bcf7d0
 bool Route::Portal::Instance::RemoveSourceAt(int iSourcePlot) {
-    if (iSourcePlot == -1) return false;
-    const auto it = std::find(m_aSourcePlots.begin(), m_aSourcePlots.end(), iSourcePlot);
-    if (it == m_aSourcePlots.end()) return false;
-    m_aSourcePlots.erase(it);
-    return true;
+    if (iSourcePlot != -1) {
+        const auto it = std::find(m_aSourcePlots.begin(), m_aSourcePlots.end(), iSourcePlot);
+        if (it != m_aSourcePlots.end()) {
+            m_aSourcePlots.erase(it);
+            return true;
+        }
+    }
+    return false;
 }
 
 } // namespace GameCore::Map

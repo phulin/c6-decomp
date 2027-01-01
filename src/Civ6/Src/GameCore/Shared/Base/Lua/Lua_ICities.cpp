@@ -91,8 +91,7 @@ int32 ICities::lGetPlotPurchaseCity(lua_State* L) {
     City::Instance* city = nullptr;
     const Map::Plot::Instance* plot;
     if (Utility::GetPlotInstance(L, &plot, 1, 0, nullptr)) {
-        const auto id = plot->GetCityAttributes().GetOwningCity();
-        if (id.IsValid()) city = City::CManager::EditCity(id);
+        if (plot->GetCityAttributes().GetOwningCity().IsValid()) city = City::CManager::EditCity(plot->GetCityAttributes().GetOwningCity());
     }
     ICity::Push(L, city);
     return 1;
@@ -102,8 +101,7 @@ int32 ICities::lGetPlotWorkingCity(lua_State* L) {
     City::Instance* city = nullptr;
     const Map::Plot::Instance* plot;
     if (Utility::GetPlotInstance(L, &plot, 1, 0, nullptr)) {
-        const auto id = plot->GetCityAttributes().GetWorkingCity();
-        if (id.IsValid()) city = City::CManager::EditCity(id);
+        if (plot->GetCityAttributes().GetWorkingCity().IsValid()) city = City::CManager::EditCity(plot->GetCityAttributes().GetWorkingCity());
     }
     ICity::Push(L, city);
     return 1;

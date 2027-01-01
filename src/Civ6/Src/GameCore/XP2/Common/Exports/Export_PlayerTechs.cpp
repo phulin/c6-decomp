@@ -106,15 +106,12 @@ uint PlayerTechs::GetResearchQueueSize() const {
 // Linux XP2 RVA 0x2c90870
 void PlayerTechs::GetBoostList(bool * pkBuffer, uint uiBufferSize) const {
     if (m_pkPlayerTechs) {
-        const auto size2 = m_pkPlayerTechs->m_abBoostTriggered.get().size();
-        if ((size2 <= uiBufferSize ? m_pkPlayerTechs->m_abBoostTriggered.get().size() : uiBufferSize) != 0) {
-            memcpy(pkBuffer, &m_pkPlayerTechs->m_abBoostTriggered.get().front(), (size2 <= uiBufferSize ? m_pkPlayerTechs->m_abBoostTriggered.get().size() : uiBufferSize));
-            return;
-        }
-        return;
+        const uint uiCount = uiBufferSize < m_pkPlayerTechs->m_abBoostTriggered.get().size() ? uiBufferSize : m_pkPlayerTechs->m_abBoostTriggered.get().size();
+        if (uiCount != 0) memcpy(pkBuffer, &m_pkPlayerTechs->m_abBoostTriggered.get().front(), uiCount);
+    } else {
+        const uint uiCount = uiBufferSize < m_pkCachePlayerTechs->m_kValues.m_abBoostTriggered.size() ? uiBufferSize : m_pkCachePlayerTechs->m_kValues.m_abBoostTriggered.size();
+        if (uiCount != 0) memcpy(pkBuffer, &m_pkCachePlayerTechs->m_kValues.m_abBoostTriggered.front(), uiCount);
     }
-    const auto size3 = m_pkCachePlayerTechs->m_kValues.m_abBoostTriggered.size();
-    if ((size3 <= uiBufferSize ? m_pkCachePlayerTechs->m_kValues.m_abBoostTriggered.size() : uiBufferSize) != 0) memcpy(pkBuffer, &m_pkCachePlayerTechs->m_kValues.m_abBoostTriggered.front(), (size3 <= uiBufferSize ? m_pkCachePlayerTechs->m_kValues.m_abBoostTriggered.size() : uiBufferSize));
 }
 
 // Linux XP2 RVA 0x2c90820
@@ -126,15 +123,12 @@ uint PlayerTechs::GetBoostListSize() const {
 // Linux XP2 RVA 0x2c90ab0
 void PlayerTechs::GetResearchProgressList(GameCore::FixedPoint * pkBuffer, uint uiBufferSize) const {
     if (m_pkPlayerTechs) {
-        const auto size2 = m_pkPlayerTechs->m_axResearchProgress.get().size();
-        if ((size2 <= uiBufferSize ? m_pkPlayerTechs->m_axResearchProgress.get().size() : uiBufferSize) != 0) {
-            memcpy(pkBuffer, &m_pkPlayerTechs->m_axResearchProgress.get().front(), (size2 <= uiBufferSize ? m_pkPlayerTechs->m_axResearchProgress.get().size() : uiBufferSize) << 2);
-            return;
-        }
-        return;
+        const uint uiCount = uiBufferSize < m_pkPlayerTechs->m_axResearchProgress.get().size() ? uiBufferSize : m_pkPlayerTechs->m_axResearchProgress.get().size();
+        if (uiCount != 0) memcpy(pkBuffer, &m_pkPlayerTechs->m_axResearchProgress.get().front(), uiCount * sizeof(FixedPoint));
+    } else {
+        const uint uiCount = uiBufferSize < m_pkCachePlayerTechs->m_kValues.m_axResearchProgress.size() ? uiBufferSize : m_pkCachePlayerTechs->m_kValues.m_axResearchProgress.size();
+        if (uiCount != 0) memcpy(pkBuffer, &m_pkCachePlayerTechs->m_kValues.m_axResearchProgress.front(), uiCount * sizeof(FixedPoint));
     }
-    const auto size3 = m_pkCachePlayerTechs->m_kValues.m_axResearchProgress.size();
-    if ((size3 <= uiBufferSize ? m_pkCachePlayerTechs->m_kValues.m_axResearchProgress.size() : uiBufferSize) != 0) memcpy(pkBuffer, &m_pkCachePlayerTechs->m_kValues.m_axResearchProgress.front(), (size3 <= uiBufferSize ? m_pkCachePlayerTechs->m_kValues.m_axResearchProgress.size() : uiBufferSize) << 2);
 }
 
 // Linux XP2 RVA 0x2c90a80
@@ -146,15 +140,12 @@ uint PlayerTechs::GetResearchProgressListSize() const {
 // Linux XP2 RVA 0x2c909f0
 void PlayerTechs::GetResearchedList(bool * pkBuffer, uint uiBufferSize) const {
     if (m_pkPlayerTechs) {
-        const auto size2 = m_pkPlayerTechs->m_abHasTech.get().size();
-        if ((size2 <= uiBufferSize ? m_pkPlayerTechs->m_abHasTech.get().size() : uiBufferSize) != 0) {
-            memcpy(pkBuffer, &m_pkPlayerTechs->m_abHasTech.get().front(), (size2 <= uiBufferSize ? m_pkPlayerTechs->m_abHasTech.get().size() : uiBufferSize));
-            return;
-        }
-        return;
+        const uint uiCount = uiBufferSize < m_pkPlayerTechs->m_abHasTech.get().size() ? uiBufferSize : m_pkPlayerTechs->m_abHasTech.get().size();
+        if (uiCount != 0) memcpy(pkBuffer, &m_pkPlayerTechs->m_abHasTech.get().front(), uiCount);
+    } else {
+        const uint uiCount = uiBufferSize < m_pkCachePlayerTechs->m_kValues.m_abHasTech.size() ? uiBufferSize : m_pkCachePlayerTechs->m_kValues.m_abHasTech.size();
+        if (uiCount != 0) memcpy(pkBuffer, &m_pkCachePlayerTechs->m_kValues.m_abHasTech.front(), uiCount);
     }
-    const auto size3 = m_pkCachePlayerTechs->m_kValues.m_abHasTech.size();
-    if ((size3 <= uiBufferSize ? m_pkCachePlayerTechs->m_kValues.m_abHasTech.size() : uiBufferSize) != 0) memcpy(pkBuffer, &m_pkCachePlayerTechs->m_kValues.m_abHasTech.front(), (size3 <= uiBufferSize ? m_pkCachePlayerTechs->m_kValues.m_abHasTech.size() : uiBufferSize));
 }
 
 // Linux XP2 RVA 0x2c909c0

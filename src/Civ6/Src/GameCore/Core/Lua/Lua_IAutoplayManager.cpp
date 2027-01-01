@@ -83,14 +83,14 @@ int32 IAutoplayManager::lSetReturnAsPlayer(lua_State * L) {
 
 // Linux XP2 RVA 0x2ca0680
 int32 IAutoplayManager::lSetObserveAsPlayer(lua_State * L) {
-    GameCore::PlayerTypes result;
     auto* playerInstance = GameCore::Lua::Utility::GetPlayerInstance(L, 1);
     if (playerInstance) {
-        result = playerInstance->GetID();
+        GameCore::Game::Autoplay::Manager::SetObserveAsPlayer(playerInstance->GetID());
+    } else if (lua_tointeger(L, 1) == 1000) {
+        GameCore::Game::Autoplay::Manager::SetObserveAsPlayer(static_cast<GameCore::PlayerTypes>(1000));
     } else {
-        result = static_cast<GameCore::PlayerTypes>((lua_tointeger(L, 1) == 1000 ? 1000 : -1));
+        GameCore::Game::Autoplay::Manager::SetObserveAsPlayer(static_cast<GameCore::PlayerTypes>(-1));
     }
-    GameCore::Game::Autoplay::Manager::SetObserveAsPlayer(result);
     return 0;
 }
 

@@ -140,12 +140,13 @@ inline GameCore::DirectionTypes IInstance::GetDirectionToPlot(int iSourceX, int 
     const int dx = WrapCoordDifference(x2 - x1, GetGridWidth(), IsWrapX());
     using D = DirectionTypes;
     const int yDifference = iDestY - iSourceY;
-    D direction;
-    if (yDifference > 0) direction = dx < 0 ? D::DIRECTION_NORTHWEST : D::DIRECTION_NORTHEAST;
-    else if (yDifference != 0) direction = dx > 0 ? D::DIRECTION_SOUTHEAST : D::DIRECTION_SOUTHWEST;
-    else if (dx > 0) direction = D::DIRECTION_EAST;
-    else direction = dx < 0 ? D::DIRECTION_WEST : D::NO_DIRECTION;
-    return direction;
+    if (yDifference > 0) {
+        return dx >= 0 ? D::DIRECTION_NORTHEAST : D::DIRECTION_NORTHWEST;
+    } else if (yDifference == 0) {
+        if (dx > 0) return D::DIRECTION_EAST;
+        return dx == 0 ? D::NO_DIRECTION : D::DIRECTION_WEST;
+    }
+    return dx > 0 ? D::DIRECTION_SOUTHEAST : D::DIRECTION_SOUTHWEST;
 }
 }
 namespace GameCore::Map {
@@ -155,12 +156,13 @@ inline GameCore::DirectionTypes IInstance::GetDirectionToPlot(const GameCore::Pl
     const int dx = WrapCoordDifference(x2 - x1, GetGridWidth(), IsWrapX());
     using D = DirectionTypes;
     const int yDifference = kDest.y - kSource.y;
-    D direction;
-    if (yDifference > 0) direction = dx < 0 ? D::DIRECTION_NORTHWEST : D::DIRECTION_NORTHEAST;
-    else if (yDifference != 0) direction = dx > 0 ? D::DIRECTION_SOUTHEAST : D::DIRECTION_SOUTHWEST;
-    else if (dx > 0) direction = D::DIRECTION_EAST;
-    else direction = dx < 0 ? D::DIRECTION_WEST : D::NO_DIRECTION;
-    return direction;
+    if (yDifference > 0) {
+        return dx >= 0 ? D::DIRECTION_NORTHEAST : D::DIRECTION_NORTHWEST;
+    } else if (yDifference == 0) {
+        if (dx > 0) return D::DIRECTION_EAST;
+        return dx == 0 ? D::NO_DIRECTION : D::DIRECTION_WEST;
+    }
+    return dx > 0 ? D::DIRECTION_SOUTHEAST : D::DIRECTION_SOUTHWEST;
 }
 }
 namespace GameCore::Map {

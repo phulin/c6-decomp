@@ -74,7 +74,8 @@ int32 IGovernor::lHasPromotion(lua_State * L) {
 
 // Linux XP2 RVA 0x27971f0
 int32 IGovernor::lGetComponentID(lua_State * L) {
-    ::Lua::Details::Push(L, GetInstance(L, 1, true)->GetComponentID());
+    const auto* governor = GetInstance(L, 1, true);
+    ::Lua::Details::Push(L, governor->GetComponentID());
     return 1;
 }
 

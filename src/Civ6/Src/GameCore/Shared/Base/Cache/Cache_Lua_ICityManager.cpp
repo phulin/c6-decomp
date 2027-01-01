@@ -92,11 +92,11 @@ static GameCore::Player::ComponentID GetComponentID(lua_State* L, int iStackPosi
     const int count = lua_gettop(L);
     GameCore::Player::ComponentID id;
     if (count >= iStackPosition) {
-        if (GameCore::Lua::CheckScopedInstanceType(L, iStackPosition, ICity::GetTypeName())) {
-            const auto* city = ICity::GetInstance(L, iStackPosition, true);
+        if (GameCore::Lua::CheckScopedInstanceType(L, 1, ICity::GetTypeName())) {
+            const auto* city = ICity::GetInstance(L, 1, true);
             if (city) id = city->GetComponentID();
-        } else if (GameCore::Lua::CheckScopedInstanceType(L, iStackPosition, IDistrict::GetTypeName())) {
-            const auto* district = IDistrict::GetInstance(L, iStackPosition, true);
+        } else if (GameCore::Lua::CheckScopedInstanceType(L, 1, IDistrict::GetTypeName())) {
+            const auto* district = IDistrict::GetInstance(L, 1, true);
             if (district) id = district->GetComponentID();
         }
     }

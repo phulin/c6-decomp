@@ -231,25 +231,15 @@ uint Manager::Add(GameCore::Cache::Map::EventStream::Type eType, GameCore::Cache
 
 // Linux XP2 RVA 0x27bca90
 void Manager::Destroy(GameCore::Cache::Map::EventStream::Type eType, uint uiID) {
-    if (eType <= static_cast<GameCore::Cache::Map::EventStream::Type>(-320260490)) {
-        if (eType != static_cast<GameCore::Cache::Map::EventStream::Type>(-1511087680)) {
-            if (eType == static_cast<GameCore::Cache::Map::EventStream::Type>(-1160119847)) {
-                GameCore::Cache::EventStreamPolicy::FreeNode<GameCore::Cache::KeyedBlockContainer<GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::Map::EventStream::PlotAppealEntry>, 512> >(ms_aPlotAppealEventInstances, uiID);
-                return;
-            }
-            return;
-        }
+    if (eType == static_cast<GameCore::Cache::Map::EventStream::Type>(0x77d19dc2u)) {
+        GameCore::Cache::EventStreamPolicy::FreeNode<GameCore::Cache::KeyedBlockContainer<GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::Map::EventStream::PlotEntry>, 1408> >(ms_aPlotEventInstances, uiID);
+    } else if (eType == static_cast<GameCore::Cache::Map::EventStream::Type>(0xece93677u)) {
+        GameCore::Cache::EventStreamPolicy::FreeNode<GameCore::Cache::KeyedBlockContainer<GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::Map::EventStream::PlotPropertiesEntry>, 768> >(ms_aPlotPropertiesEventInstances, uiID);
+    } else if (eType == static_cast<GameCore::Cache::Map::EventStream::Type>(0xa5eea1c0u)) {
         GameCore::Cache::EventStreamPolicy::FreeNode<GameCore::Cache::KeyedBlockContainer<GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::Map::EventStream::VisibilityEntry>, 640> >(ms_aVisibilityEventInstances, uiID);
-        return;
+    } else if (eType == static_cast<GameCore::Cache::Map::EventStream::Type>(0xbad9f9d9u)) {
+        GameCore::Cache::EventStreamPolicy::FreeNode<GameCore::Cache::KeyedBlockContainer<GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::Map::EventStream::PlotAppealEntry>, 512> >(ms_aPlotAppealEventInstances, uiID);
     }
-    if (eType != Type::PLOT_PROPERTIES) {
-        if (eType == static_cast<GameCore::Cache::Map::EventStream::Type>(2010226114)) {
-            GameCore::Cache::EventStreamPolicy::FreeNode<GameCore::Cache::KeyedBlockContainer<GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::Map::EventStream::PlotEntry>, 1408> >(ms_aPlotEventInstances, uiID);
-            return;
-        }
-        return;
-    }
-    GameCore::Cache::EventStreamPolicy::FreeNode<GameCore::Cache::KeyedBlockContainer<GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::Map::EventStream::PlotPropertiesEntry>, 768> >(ms_aPlotPropertiesEventInstances, uiID);
 }
 
 // Linux XP2 RVA 0x27bc490

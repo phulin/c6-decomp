@@ -146,18 +146,19 @@ Instance::Instance()
 
 // Linux XP2 RVA 0x2c67f50
 Instance& Instance::operator=(const Instance& rhs) {
-    if (&rhs == this) return *this;
-    ClearItems();
-    m_id = rhs.m_id;
-    m_ePlayer1 = rhs.m_ePlayer1;
-    m_ePlayer2 = rhs.m_ePlayer2;
-    m_bIsDemand = rhs.m_bIsDemand;
-    m_bIsGift = rhs.m_bIsGift;
-    m_bEnacted = rhs.m_bEnacted;
-    for (const auto& item : rhs.m_Items) {
-        auto copy = Manager::CreateDealItem(static_cast<Item::Types>(item->GetType()));
-        *copy = *item;
-        AddItem(copy);
+    if (&rhs != this) {
+        ClearItems();
+        m_id = rhs.m_id;
+        m_ePlayer1 = rhs.m_ePlayer1;
+        m_ePlayer2 = rhs.m_ePlayer2;
+        m_bIsDemand = rhs.m_bIsDemand;
+        m_bIsGift = rhs.m_bIsGift;
+        m_bEnacted = rhs.m_bEnacted;
+        for (const auto& item : rhs.m_Items) {
+            auto copy = Manager::CreateDealItem(static_cast<Item::Types>(item->GetType()));
+            *copy = *item;
+            AddItem(copy);
+        }
     }
     return *this;
 }
@@ -339,16 +340,18 @@ ItemArray::iterator Instance::RemoveItem(ItemArray::iterator item) {
 
 // Linux XP2 RVA 0x2c683d0
 Item::Instance* Instance::AddItem(Item::Instance* item) {
-    if (!item) return nullptr;
+    if (item) {
 
-    const Item::Instance* old = FindEquivalent(*item, nullptr);
-    if (old && !old->IsBidirectional()) RemoveItemByID(old->GetID());
+        const Item::Instance* old = FindEquivalent(*item, nullptr);
+        if (old && !old->IsBidirectional()) RemoveItemByID(old->GetID());
 
-    m_Items.push_back(ItemRef(item));
-    item->SetDeal(this);
-    (void)GetItemCount();
-    if (!m_Items.back()->GetID()) m_Items.back()->SetID(GetNextItemID());
-    return m_Items.back().get();
+        m_Items.push_back(ItemRef(item));
+        item->SetDeal(this);
+        (void)GetItemCount();
+        if (!m_Items.back()->GetID()) m_Items.back()->SetID(GetNextItemID());
+        return m_Items.back().get();
+    }
+    return nullptr;
 }
 
 // Linux XP2 RVA 0x2c684d0

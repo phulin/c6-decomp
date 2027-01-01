@@ -304,16 +304,19 @@ void NationalParks::DesignatePark(PlayerTypes ePlayer, PlotCoord kBaseTile) {
 
 // Linux XP2 RVA 0x2a051f0
 bool NationalParks::RestoreVisualState(const ParkData * pkPark) {
-    if (!pkPark || pkPark->m_aPlotIndices.size() == 0) return true;
-    const PlotCoord kBaseTile = Map::GetInstance().GetPlotXY(pkPark->m_aPlotIndices[0]);
-    if (kBaseTile.IsValid()) {
-        const Map::Player::Visibility::Manager & kVisManager = Map::GetInstance().GetPlayerVisibility();
-        if (!kVisManager.AreVisibilityUpdateMessagesDisabled()) {
-            Reporting::Event::Send(0xbe698d56,
-                Reporting::Value(0x8c468e3c, kBaseTile),
-                Reporting::Value(0xf06a2af2, static_cast<int>(pkPark->m_eFounder)),
-                Reporting::Value(0x1c6a0a9e, pkPark->GetID()));
-            RestoreVisibility(pkPark);
+    if (pkPark) {
+        if (pkPark->m_aPlotIndices.size() > 0) {
+            const PlotCoord kBaseTile = Map::GetInstance().GetPlotXY(pkPark->m_aPlotIndices[0]);
+            if (kBaseTile.IsValid()) {
+                const Map::Player::Visibility::Manager & kVisManager = Map::GetInstance().GetPlayerVisibility();
+                if (!kVisManager.AreVisibilityUpdateMessagesDisabled()) {
+                    Reporting::Event::Send(0xbe698d56,
+                        Reporting::Value(0x8c468e3c, kBaseTile),
+                        Reporting::Value(0xf06a2af2, static_cast<int>(pkPark->m_eFounder)),
+                        Reporting::Value(0x1c6a0a9e, pkPark->GetID()));
+                    RestoreVisibility(pkPark);
+                }
+            }
         }
     }
     return true;

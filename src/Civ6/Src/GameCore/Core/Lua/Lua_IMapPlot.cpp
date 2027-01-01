@@ -698,15 +698,15 @@ bool IMapPlot::EditPlotInstance(lua_State* L, GameCore::Map::Plot::Instance ** p
         if (CheckScopedInstanceType(L, iParamIndex, GetTypeName())) {
             *ppkPlot = GetInstance(L, iParamIndex, true);
             if (piNextParamIndex) *piNextParamIndex = iParamIndex + 1;
-        } else {
-            if (top <= iParamIndex) return false;
-            const int next = iParamIndex + 1;
-            const int x = int(lua_tointeger(L, iParamIndex));
-            const int y = int(lua_tointeger(L, next));
+            return true;
+        }
+        if (top >= iParamIndex + 1) {
+            const int x = lua_tointeger(L, iParamIndex);
+            const int y = lua_tointeger(L, iParamIndex + 1);
             *ppkPlot = Context::Globals::EditMap()->EditPlot(x, y);
             if (piNextParamIndex) *piNextParamIndex = iParamIndex + 2;
+            return true;
         }
-        return true;
     }
     return false;
 }

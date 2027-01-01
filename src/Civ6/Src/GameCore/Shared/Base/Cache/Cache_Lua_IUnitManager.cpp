@@ -240,16 +240,13 @@ int32 IUnitManager::lGetUnitCorpsMaintenance(lua_State * L) {
 
 // Linux XP2 RVA 0x27b22b0
 int32 IUnitManager::lGetUnitMaintenance(lua_State * L) {
-    int result;
+    int iMaintenance = 0;
     const auto typeHash = GameCore::Cache::Lua::Utility::GetTypeHash(L, 1);
     if (typeHash != 0xffffffff) {
-        auto& unitDefinitions = GameCore::Definitions::GetUnitDefinitions();
-        auto* value = unitDefinitions.Find(typeHash);
-        result = (value ? value->GetMaintenance() : 0);
-    } else {
-        result = 0;
+        const auto* pkDefinition = GameCore::Definitions::GetUnitDefinitions().Find(typeHash);
+        if (pkDefinition) iMaintenance = pkDefinition->GetMaintenance();
     }
-    lua_pushinteger(L, result);
+    lua_pushinteger(L, iMaintenance);
     return 1;
 }
 
