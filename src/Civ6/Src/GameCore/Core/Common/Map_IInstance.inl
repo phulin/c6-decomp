@@ -27,16 +27,19 @@ inline int IInstance::GetPlotIndexFromDeltaWithRangeCheck(GameCore::PlotCoord kL
 
 // Linux XP2 RVA 0x2004e60
 inline int IInstance::GetPlotDistance(int iX1, int iY1, int iX2, int iY2) const {
-    int dy = iY2;
-    const int start = Hexspace::PlotXToX(iX1, iY1);
-    const int dx = Hexspace::PlotXToX(iX2, iY2) - start;
-    dy -= iY1;
-    const int direct = Hexspace::Distance(dx, dy);
-    if (!IsWrapX()) return direct;
-    const int width = GetGridWidth();
-    const int left = Hexspace::Distance(dx - width, dy);
-    const int right = Hexspace::Distance(dx + width, dy);
-    return std::min(std::min(right, left), direct);
+    const int iHexX1 = Hexspace::PlotXToX(iX1, iY1);
+    const int iHexX2 = Hexspace::PlotXToX(iX2, iY2);
+    const int iDX = iHexX2 - iHexX1;
+    const int iDY = iY2 - iY1;
+    int iDistance = Hexspace::Distance(iDX, iDY);
+    if (IsWrapX()) {
+        const int iGridWidth = GetGridWidth();
+        const int iWrappedDistanceL = Hexspace::Distance(iDX - iGridWidth, iDY);
+        int iWrappedDistanceR = Hexspace::Distance(iDX + iGridWidth, iDY);
+        if (iWrappedDistanceL < iWrappedDistanceR) iWrappedDistanceR = iWrappedDistanceL;
+        if (iDistance >= iWrappedDistanceR) iDistance = iWrappedDistanceR;
+    }
+    return iDistance;
 }
 
 // Linux XP2 RVA 0x2003680

@@ -118,12 +118,15 @@ namespace GameCore::Map::Hexspace {
 
 // Linux XP2 RVA 0x2004ef0
 inline int Distance(int iDX, int iDY) {
-    const int dx = std::abs(iDX);
-    const int dy = std::abs(iDY);
-    const int sum = dx + dy;
-    const int maximum = dx < dy ? dy : dx;
-    const bool oppositeSigns = (iDX ^ iDY) < 0;
-    return oppositeSigns ? maximum : sum;
+    if ((iDX >= 0) == (iDY >= 0)) {
+        const int iAbsDX = std::abs(iDX);
+        const int iAbsDY = std::abs(iDY);
+        return iAbsDX + iAbsDY;
+    } else {
+        const int iAbsDX = std::abs(iDX);
+        const int iAbsDY = std::abs(iDY);
+        return iAbsDX >= iAbsDY ? iAbsDX : iAbsDY;
+    }
 }
 
 // Linux XP2 RVA 0x2166b00
@@ -216,7 +219,7 @@ inline int GetPlotDistance(int iX1, int iY1, int iX2, int iY2,
         const int iWrappedDistanceL = Hexspace::Distance(iDX - iMapWidth, iDY);
         int iWrappedDistanceR = Hexspace::Distance(iDX + iMapWidth, iDY);
         if (iWrappedDistanceL < iWrappedDistanceR) iWrappedDistanceR = iWrappedDistanceL;
-        if (iDistance > iWrappedDistanceR) iDistance = iWrappedDistanceR;
+        if (iDistance >= iWrappedDistanceR) iDistance = iWrappedDistanceR;
     }
     return iDistance;
 }
