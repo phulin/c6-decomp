@@ -15,14 +15,14 @@ namespace GameCore::Cache::City {
 
 class Power {
 public:
+    using FreePowerSourceFixedList = eastl::fixed_vector<GameCore::CityPower::Reflection::FreePowerSource1, 5, true, eastl::allocator>;
+    using GeneratedPowerSourceFixedList = eastl::fixed_vector<GameCore::CityPower::Reflection::GeneratedPowerSource1, 1, true, eastl::allocator>;
     struct Values;
 private:
     using FreePowerSourceList = eastl::vector<GameCore::CityPower::Reflection::FreePowerSource1, eastl::allocator>;
-    using FreePowerSourceFixedList = eastl::fixed_vector<GameCore::CityPower::Reflection::FreePowerSource1, 5, true, eastl::allocator>;
     using TemporaryPowerSourceList = eastl::vector<GameCore::CityPower::Reflection::TemporaryPowerSource1, eastl::allocator>;
     using RequiredPowerSourceList = eastl::vector<GameCore::CityPower::Reflection::RequiredPowerSource1, eastl::allocator>;
     using GeneratedPowerSourceList = eastl::vector<GameCore::CityPower::Reflection::GeneratedPowerSource1, eastl::allocator>;
-    using GeneratedPowerSourceFixedList = eastl::fixed_vector<GameCore::CityPower::Reflection::GeneratedPowerSource1, 1, true, eastl::allocator>;
 public:
     struct Values {
         GameCore::CityPower::Reflection::Variants1 m_kVariants;
