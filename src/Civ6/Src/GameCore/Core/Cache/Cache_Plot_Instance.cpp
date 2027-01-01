@@ -501,11 +501,10 @@ void Instance::Update(const GameCore::Map::Plot::Instance * pkPlot, bool bUpdate
 
 // Linux XP2 RVA 0x27f8250
 void Instance::Update(const GameCore::Cache::Map::EventStream::PlotEntry & kEventData, bool bUpdateChildObjects) {
-    GameCore::Cache::Context::EditMap().Update(kEventData, *this);
-    m_kConstants.m_cRiverCrossing = kEventData.m_kConstants.m_cRiverCrossing;
-    m_kConstants.m_iX = kEventData.m_kConstants.m_iX;
-    m_kVariants.m_cUnitCount = kEventData.m_kVariants.m_cUnitCount;
-    m_kVariants.m_eFeatureType = kEventData.m_kVariants.m_eFeatureType;
+    auto& kMap = GameCore::Cache::Context::EditMap();
+    kMap.Update(kEventData, *this);
+    m_kConstants = kEventData.m_kConstants;
+    m_kVariants = kEventData.m_kVariants;
     m_kCacheVariants = kEventData.m_kCacheVariants;
     if (kEventData.m_kCityAttributes.IsValid()) {
         EditCityAttributes().Update(kEventData.m_kCityAttributes);

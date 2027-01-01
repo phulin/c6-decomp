@@ -1641,7 +1641,8 @@ FixedPoint Instance::GetDefenseStrengthModifier(
 
     const PlotCoord location = pkLocation ? pkLocation->GetLocation() : PlotCoord();
     FixedPoint xPenalty(0);
-    if (!pkDefender->GetCombatModifiers().IsNoReductionForDamage()) {
+    const auto& kCombatModifiers = pkDefender->GetCombatModifiers();
+    if (!kCombatModifiers.IsNoReductionForDamage()) {
         const int iMaxHitPoints =
             Context::Globals::GetParameters()->COMBAT_MAX_HIT_POINTS();
         if (iMaxHitPoints > 0) {
@@ -2526,20 +2527,20 @@ bool Instance::CanUseWMD(const Unit::Instance* pkUnit, ::GameCore::Combat::Resul
 bool Instance::CanDeployWMD(const District::Instance* pkAttacker,
                             int iInitialDamage,
                             ::GameCore::Combat::Results* pkResults) {
-    bool bCanDeployWMD = false;
-    if (pkAttacker) {
+    if (!pkAttacker) {
+        if (pkResults) pkResults->SetWMDStatus(WMD_FAIL_NO_ATTACKER);
+        return false;
+    }
+    {
         const int iMinHealthPercent = Context::Globals::GetParameters()->COMBAT_MIN_HEALTH_PERCENT_TO_AIR_PILLAGE();
         const int iMaxHitPoints = Context::Globals::GetParameters()->COMBAT_MAX_HIT_POINTS();
-        if (100 - iInitialDamage >= iMinHealthPercent || iMaxHitPoints <= 0) {
-            bCanDeployWMD = true;
-            if (pkResults) pkResults->SetWMDStatus(WMD_OK);
-        } else if (pkResults) {
-            pkResults->SetWMDStatus(WMD_FAIL_ATTACKER_LOW_HEALTH);
+        if (iMaxHitPoints > 0 && 100 - iInitialDamage < iMinHealthPercent) {
+            if (pkResults) pkResults->SetWMDStatus(WMD_FAIL_ATTACKER_LOW_HEALTH);
+            return false;
         }
-    } else if (pkResults) {
-        pkResults->SetWMDStatus(WMD_FAIL_NO_ATTACKER);
+        if (pkResults) pkResults->SetWMDStatus(WMD_OK);
+        return true;
     }
-    return bCanDeployWMD;
 }
 
 // Linux XP2 RVA 0x2be0cb0

@@ -481,19 +481,18 @@ bool Manager::CanStart(BaseHandler * pkHandler, const bool bIsExclusionTest, Res
 // Linux XP2 RVA 0x2b57830
 static bool GetInsertMode(const Data::TypedVariantVectorMap & kParameters, Request * pkRequest) {
     const Data::TypedVariant * pkMode = kParameters.FindVariant(0xac2fdc09u);
-    if (!pkMode) return true;
-    const int mode = *pkMode;
-    switch (static_cast<unsigned int>(mode)) {
-    case 0x1609071a:
-        pkRequest->m_eInsertMode = Request::APPEND;
-        break;
-    case 0x97fea5c6u:
-        pkRequest->m_eInsertMode = Request::EXCLUSIVE;
-        break;
-    case 0x39d9fbb1:
-        pkRequest->m_eInsertMode = Request::PREPEND;
-        break;
-    default:
+    if (pkMode) {
+        const int mode = *pkMode;
+        if (mode == 0x1609071a) {
+            pkRequest->m_eInsertMode = Request::APPEND;
+            return true;
+        } else if (mode == 0x39d9fbb1) {
+            pkRequest->m_eInsertMode = Request::PREPEND;
+            return true;
+        } else if (mode == static_cast<int>(0x97fea5c6u)) {
+            pkRequest->m_eInsertMode = Request::EXCLUSIVE;
+            return true;
+        }
         return false;
     }
     return true;

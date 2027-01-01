@@ -643,9 +643,8 @@ int Manager::GetTravelTime(GameCore::Cache::Unit::Instance * pkUnit, GameCore::C
     auto* value = units.Find(pkUnit->GetID());
     auto& cities = GameCore::Context::Globals::GetPlayer(pkCity->GetOwner()).GetCities();
     auto* value2 = cities.Find(pkCity->GetID());
-    if (value && value2) {
-        auto& value3 = GameCore::Rules::Espionage::Get();
-        return value3.GetTravelTime(value, value2);
+    if (value2) {
+        if (value) return GameCore::Rules::Espionage::Get().GetTravelTime(value, value2);
     }
     return 0;
 }
@@ -656,9 +655,8 @@ int Manager::GetEstablishInCityTime(GameCore::Cache::Unit::Instance * pkUnit, Ga
     auto* value = units.Find(pkUnit->GetID());
     auto& cities = GameCore::Context::Globals::GetPlayer(pkCity->GetOwner()).GetCities();
     auto* value2 = cities.Find(pkCity->GetID());
-    if (value && value2) {
-        auto& value3 = GameCore::Rules::Espionage::Get();
-        return value3.GetEstablishInCityTime(value, value2);
+    if (value2) {
+        if (value) return GameCore::Rules::Espionage::Get().GetEstablishInCityTime(value, value2);
     }
     return 0;
 }

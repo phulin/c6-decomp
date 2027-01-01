@@ -719,8 +719,8 @@ GameCore::Unit::Placement::PLACEMENT_RESULT GameCore::Unit::Placement::IsValidLo
     auto& player = GameCore::Context::Globals::GetPlayer(owner);
     const uint count = formation->GetUnitCount();
     for (uint index = 0; index < count; ++index) {
-        const auto& kHoisted = player.GetUnits();
-        unit = kHoisted.Find(formation->GetUnitID(index));
+        const auto& kUnits = player.GetUnits();
+        unit = kUnits.Find(formation->GetUnitID(index));
         if (unit) {
             const auto result = IsValidLocation(unit, where, options, output, range, check);
             if (result != VALID_LOCATION) return result;

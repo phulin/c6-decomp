@@ -1662,19 +1662,20 @@ bool Movement::IsSlowedByZOC(const Formation::Instance * formation,
                               const Map::Plot::Instance *,
                               const Map::Plot::Instance * to,
                               const Map::Plot::Instance * finalDestination) {
-    if (formation->IgnoresZOC()) return false;
-    const PlayerTypes player = formation->GetOwner();
-    const DomainTypes domain = formation->GetDomain();
-    const ReligionTypes religion = formation->GetReligionType();
-    const PlotCoord location = to->GetLocation();
-    const uint layer = formation->GetLocationLayer();
-    const LayeredPlotCoord layeredLocation(location, layer);
-    auto * map = Context::Globals::GetMap();
-    const auto & occupants = map->GetUnits().GetUnits(layeredLocation);
-    const bool full = Unit::Placement::GetFriendlyUnitsOfTypeCount(formation, occupants, false) >=
-                      Context::Globals::GetParameters()->PLOT_UNIT_LIMIT();
-    return Rules::Movement::Get().IsInEnemyZOC(
-        player, domain, religion, layeredLocation, finalDestination, full);
+    if (!formation->IgnoresZOC()) {
+        const PlayerTypes player = formation->GetOwner();
+        const DomainTypes domain = formation->GetDomain();
+        const ReligionTypes religion = formation->GetReligionType();
+        const PlotCoord location = to->GetLocation();
+        const uint layer = formation->GetLocationLayer();
+        const LayeredPlotCoord layeredLocation(location, layer);
+        const bool full = Unit::Placement::GetFriendlyUnitsOfTypeCount(formation,
+                              Context::Globals::GetMap()->GetUnits().GetUnits(layeredLocation), false) >=
+                          Context::Globals::GetParameters()->PLOT_UNIT_LIMIT();
+        return Rules::Movement::Get().IsInEnemyZOC(
+            player, domain, religion, layeredLocation, finalDestination, full);
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x2949060
@@ -1684,15 +1685,16 @@ bool Movement::IsSlowedByZOC(const Formation::Instance * formation,
                               const Map::Plot::Instance * finalDestination,
                               GameCore::Pathfinder::Instance * finder) {
     auto * cache = static_cast<UnitPathCacheData *>(finder->GetScratchBuffer());
-    if (cache->IgnoresZOC()) return false;
-    const auto location = to->GetLocation();
-    const LayeredPlotCoord layeredLocation(location, cache->m_uiLayerID);
-    auto * map = Context::Globals::GetMap();
-    const auto & occupants = map->GetUnits().GetUnits(layeredLocation);
-    const bool full = Unit::Placement::GetFriendlyUnitsOfTypeCount(formation, occupants, false) >=
-                      Context::Globals::GetParameters()->PLOT_UNIT_LIMIT();
-    return Rules::Movement::Get().IsInEnemyZOC(cache->GetOwner(), cache->GetDomainType(),
-        cache->GetReligion(), layeredLocation, finalDestination, full);
+    if (!cache->IgnoresZOC()) {
+        const auto location = to->GetLocation();
+        const LayeredPlotCoord layeredLocation(location, cache->m_uiLayerID);
+        const bool full = Unit::Placement::GetFriendlyUnitsOfTypeCount(formation,
+                              Context::Globals::GetMap()->GetUnits().GetUnits(layeredLocation), false) >=
+                          Context::Globals::GetParameters()->PLOT_UNIT_LIMIT();
+        return Rules::Movement::Get().IsInEnemyZOC(cache->GetOwner(), cache->GetDomainType(),
+            cache->GetReligion(), layeredLocation, finalDestination, full);
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x29487d0

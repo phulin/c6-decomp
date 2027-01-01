@@ -1825,7 +1825,9 @@ void ResolutionDistrictTarget::SetPossibleResolutionTargetsByHashFor(PlayerTypes
 void ResolutionDistrictTarget::GetChosenTargetNames(::Types::StaticArray<String::Basic, 64>& output) const {
     const auto& districtDefs = Definitions::GetDistrictDefinitions();
     for (uint i = 0; i < m_chosenTargets.size(); ++i) {
-        if (static_cast<int>(m_chosenTargets[i]) != -1) {
+        if (static_cast<int>(m_chosenTargets[i]) == -1) {
+            output[i].Empty();
+        } else {
             const int id = static_cast<int>(m_chosenTargets[i]);
             const Definition::District* const kDef = districtDefs.At(id);
             if (kDef) {
@@ -1833,8 +1835,6 @@ void ResolutionDistrictTarget::GetChosenTargetNames(::Types::StaticArray<String:
             } else {
                 output[i].Empty();
             }
-        } else {
-            output[i].Empty();
         }
     }
 }

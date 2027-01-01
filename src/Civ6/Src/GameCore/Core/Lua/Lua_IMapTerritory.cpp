@@ -135,7 +135,7 @@ int32 IMapTerritory::lGetTotalFeatures(lua_State * L) {
 
 // Linux XP2 RVA 0x2ccf420
 int32 IMapTerritory::lGetBoundaries(lua_State * L) {
-    auto& boundaries = GetInstance(L, 1, true)->GetBoundaries();
+    auto boundaries = GetInstance(L, 1, true)->GetBoundaries();
     lua_pushinteger(L, boundaries.m_iNorthEdge);
     lua_pushinteger(L, boundaries.m_iEastEdge);
     lua_pushinteger(L, boundaries.m_iSouthEdge);

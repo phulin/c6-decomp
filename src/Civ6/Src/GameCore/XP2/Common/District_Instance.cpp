@@ -1488,14 +1488,15 @@ GameCore::BuildingTypes Instance::GetFirstPillagableBuilding() const {
                 if (!pkCity->GetBuildings().IsPillaged(eBuilding)) {
                     int iCost = buildings.At(uint(eBuilding))->GetCost();
                     if (iCost > iMaxCost) {
-                        iMaxCost = iCost;
                         eReturnValue = eBuilding;
+                        iMaxCost = iCost;
                     }
                 }
             }
         }
+        return eReturnValue;
     }
-    return eReturnValue;
+    return static_cast<BuildingTypes>(-1);
 }
 
 // Linux XP2 RVA 0x29207a0

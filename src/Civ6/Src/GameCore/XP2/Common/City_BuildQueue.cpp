@@ -5808,10 +5808,14 @@ bool BuildQueue::ProductionHashToOrderType(GameCore::HashID eProductionHash, Gam
 
 // Linux XP2 RVA 0x285df80
 bool BuildQueue::HasBeenPlaced(GameCore::HashID eProductionHash) const {
-    if (const auto* def = Definitions::GetBuildingDefinitions().Find(eProductionHash))
+    const auto& kBuildings = Definitions::GetBuildingDefinitions();
+    if (const auto* def = kBuildings.Find(eProductionHash)) {
         return HasBeenPlaced(BuildingTypes(def->GetCollectionIndex()));
-    if (const auto* def = Definitions::GetDistrictDefinitions().Find(eProductionHash))
-        return HasBeenPlaced(DistrictTypes(def->GetCollectionIndex()));
+    } else {
+        const auto& kDistricts = Definitions::GetDistrictDefinitions();
+        if (const auto* def = kDistricts.Find(eProductionHash))
+            return HasBeenPlaced(DistrictTypes(def->GetCollectionIndex()));
+    }
     return false;
 }
 

@@ -412,7 +412,15 @@ int GreatPerson::GetGreatPersonEraChronologyIndex() const {
 
 // Linux XP2 RVA 0x2c19960
 bool GreatPerson::CanActivate(GameCore::PlotCoord loc, GameCore::Requirements::Results & res) const {
-    if (m_pUnit->IsDelayedDeath() || !m_pUnit->IsGreatPerson() || !m_pUnit->GetDefinition()) {
+    if (m_pUnit->IsDelayedDeath()) {
+        res.FullFailure = true;
+        return false;
+    }
+    if (!m_pUnit->IsGreatPerson()) {
+        res.FullFailure = true;
+        return false;
+    }
+    if (!m_pUnit->GetDefinition()) {
         res.FullFailure = true;
         return false;
     }

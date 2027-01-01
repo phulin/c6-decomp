@@ -33,13 +33,11 @@ bool TurnDataProvider::IsValidPlayer(const GameCore::Player::Instance & player) 
 
 // Linux XP2 RVA 0x2d345f0
 bool TurnDataProvider::IsValidPlayer(GameCore::PlayerTypes ePlayer) const {
-    if (ePlayer != static_cast<GameCore::PlayerTypes>(-1)) {
-        auto* game = GameCore::Context::Globals::GetGame();
-        if (game) {
-            auto* validPlayer = game->GetPlayerManager().GetValidPlayer(ePlayer);
-            if (validPlayer) return IsValidPlayer(*validPlayer);
-            return false;
-        }
+    if (ePlayer == static_cast<GameCore::PlayerTypes>(-1)) return false;
+    auto* game = GameCore::Context::Globals::GetGame();
+    if (game) {
+        auto* validPlayer = game->GetPlayerManager().GetValidPlayer(ePlayer);
+        if (validPlayer) return IsValidPlayer(*validPlayer);
         return false;
     }
     return false;

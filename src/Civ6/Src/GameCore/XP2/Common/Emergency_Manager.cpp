@@ -1030,7 +1030,8 @@ bool Manager::GetNextEmergencyThatNeedsPlayerAttention(
 // Linux XP2 RVA 0x292f2c0
 void Manager::FillEmergency(Instance * pEmergency) {
     if (!pEmergency) return;
-    const auto * definition = Definitions::GetEmergencyAllianceDefinitions().At(
+    const auto& kEmergencyAllianceDefinitions = Definitions::GetEmergencyAllianceDefinitions();
+    const auto * definition = kEmergencyAllianceDefinitions.At(
         static_cast<uint>(pEmergency->eEmergencyType));
     switch (definition->GetTriggerHash()) {
     case 0xa4fb4f0f: case 0x61a4d669:
@@ -1055,11 +1056,12 @@ void Manager::FillEmergency(Instance * pEmergency) {
             pEmergency->m_Data[0] = index;
             pEmergency->m_Success.resize(1);
             pEmergency->m_Success[0] = false;
+            pEmergency->m_DataType = Instance::CITY_ID;
         } else {
             pEmergency->m_Data.resize(0);
             pEmergency->m_Success.resize(0);
+            pEmergency->m_DataType = Instance::CITY_ID;
         }
-        pEmergency->m_DataType = Instance::CITY_ID;
         break;
     }
     case 0x193aa34e:

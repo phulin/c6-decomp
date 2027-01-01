@@ -313,9 +313,8 @@ const GameCore::Player::ComponentID& Manager::GetParent(
 // Linux XP2 RVA 0x2696c70
 const IDArray& Manager::GetChildren(const GameCore::Player::ComponentID& kParent) const {
     if (kParent != GameCore::Player::ComponentID(nullptr)) {
-        const auto& childLists = m_ChildLists.get();
-        auto childList = childLists.find(kParent);
-        if (childList != childLists.end()) return childList->second;
+        auto childList = m_ChildLists.get().find(kParent);
+        if (childList != m_ChildLists.get().end()) return childList->second;
     }
     static const IDArray kEmpty;
     return kEmpty;

@@ -967,13 +967,11 @@ void NameManager::RemoveCityNamesInUse(
 
 // Linux XP2 RVA 0x2a00980
 bool NameManager::CityNameWasUsed(const GameCore::LocalizationString & cityName) const {
-    if (cityName.GetLength() != 0) {
-        const auto & collection = m_UsedCityNames.get();
-        const auto it = std::find_if(collection.cbegin(), collection.cend(), [&cityName](
-            const GameCore::LocalizationString & name) { return name == cityName; });
-        return it != collection.cend();
-    }
-    return false;
+    if (cityName.GetLength() == 0) return false;
+    const auto & collection = m_UsedCityNames.get();
+    const auto it = std::find_if(collection.cbegin(), collection.cend(), [&cityName](
+        const GameCore::LocalizationString & name) { return name == cityName; });
+    return it != collection.cend();
 }
 
 // Linux XP2 RVA 0x2a00150

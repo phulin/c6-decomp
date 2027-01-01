@@ -179,35 +179,32 @@ int32 IWorldCongress::lGetPreviousVotesOnResolution(lua_State * L) {
     if (instance) {
         auto singleReviewItem = instance->GetSingleReviewItem(static_cast<GameCore::ResolutionTypes>(value));
         if (singleReviewItem.ePlayer.size() != 0) {
-            auto resolutionSummary = instance->GetResolutionSummary(static_cast<GameCore::ResolutionTypes>(value), true);
-            if (resolutionSummary.size() == 5) {
-                auto create = ::Lua::Table::Create(L, 0, 9);
-                create["Type"] = static_cast<GameCore::ResolutionTypes>(value);
-                create["ChosenOption"] = resolutionSummary[0].c_str();
-                create["TargetType"] = instance->GetResolutionTypeString(static_cast<GameCore::ResolutionTypes>(value));
-                create["RejectedOption"] = resolutionSummary[1].c_str();
-                create["ChosenLabel"] = resolutionSummary[2].c_str();
-                create["RejectedLabel"] = resolutionSummary[3].c_str();
-                create["ChosenThing"] = resolutionSummary[4].c_str();
-                create["Winner"] = instance->GetResolutionWinningPlayer(static_cast<GameCore::ResolutionTypes>(value));
-                auto create2 = ::Lua::Table::Create(L, 0, singleReviewItem.ePlayer.size());
-                for (int i2 = 0; i2 < singleReviewItem.ePlayer.size(); ++i2) {
-                    auto create3 = ::Lua::Table::Create(L, 6, 0);
-                    create3["PlayerID"] = singleReviewItem.ePlayer[i2];
-                    create3["Votes"] = singleReviewItem.NumVotes[i2];
-                    create3["OptionChosen"] = singleReviewItem.OptionChosen[i2];
-                    create3["OptionChosenLabel"] = singleReviewItem.OptionChosenLabel[i2].c_str();
-                    create3["OptionChosenDescription"] = singleReviewItem.OptionChosenDescription[i2].c_str();
-                    create3["ResolutionTarget"] = singleReviewItem.ResolutionTarget[i2].c_str();
-                    create2[i2] = create3;
-                }
-                create["PlayerSelections"] = create2;
-                create.Push();
-                return 1;
-            }
-            return 0;
+        auto resolutionSummary = instance->GetResolutionSummary(static_cast<GameCore::ResolutionTypes>(value), true);
+        if (resolutionSummary.size() != 5) return 0;
+        auto create = ::Lua::Table::Create(L, 0, 9);
+        create["Type"] = static_cast<GameCore::ResolutionTypes>(value);
+        create["ChosenOption"] = resolutionSummary[0].c_str();
+        create["TargetType"] = instance->GetResolutionTypeString(static_cast<GameCore::ResolutionTypes>(value));
+        create["RejectedOption"] = resolutionSummary[1].c_str();
+        create["ChosenLabel"] = resolutionSummary[2].c_str();
+        create["RejectedLabel"] = resolutionSummary[3].c_str();
+        create["ChosenThing"] = resolutionSummary[4].c_str();
+        create["Winner"] = instance->GetResolutionWinningPlayer(static_cast<GameCore::ResolutionTypes>(value));
+        auto create2 = ::Lua::Table::Create(L, 0, singleReviewItem.ePlayer.size());
+        for (uint i2 = 0; i2 < singleReviewItem.ePlayer.size(); ++i2) {
+            auto create3 = ::Lua::Table::Create(L, 6, 0);
+            create3["PlayerID"] = singleReviewItem.ePlayer[i2];
+            create3["Votes"] = singleReviewItem.NumVotes[i2];
+            create3["OptionChosen"] = singleReviewItem.OptionChosen[i2];
+            create3["OptionChosenLabel"] = singleReviewItem.OptionChosenLabel[i2].c_str();
+            create3["OptionChosenDescription"] = singleReviewItem.OptionChosenDescription[i2].c_str();
+            create3["ResolutionTarget"] = singleReviewItem.ResolutionTarget[i2].c_str();
+            create2[i2] = create3;
         }
-        return 0;
+        create["PlayerSelections"] = create2;
+        create.Push();
+        return 1;
+        }
     }
     return 0;
 }

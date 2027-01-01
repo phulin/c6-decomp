@@ -584,7 +584,6 @@ bool Builder::RestoreVisibility() {
 
 // Linux XP2 RVA 0x2bce390
 bool Builder::SwapVisibility(GameCore::PlayerTypes ePrevPlayer) {
-    bool bResult = true;
     if (ePrevPlayer == static_cast<GameCore::PlayerTypes>(-1))
         return RestoreVisibility();
 
@@ -592,13 +591,13 @@ bool Builder::SwapVisibility(GameCore::PlayerTypes ePrevPlayer) {
     const GameCore::Map::Player::Visibility::Manager& kPlayerVisManager =
         kMap.GetPlayerVisibility();
     const GameCore::PlayerTypes ePlayer = Context::Globals::GetLocalObserver();
-    if (ePlayer == ePrevPlayer) return bResult;
+    if (ePlayer != ePrevPlayer) {
 
     const GameCore::Map::Player::Visibility::Instance& kPlayerVis =
         Context::Globals::GetPlayerVisibility(ePlayer);
     const GameCore::Map::Player::Visibility::Instance& kPrevPlayerVis =
         Context::Globals::GetPlayerVisibility(ePrevPlayer);
-    for (int iI = 0, n_end = kMap.GetPlotCount(); iI < n_end; ++iI) {
+    for (int iI = 0; iI < kMap.GetPlotCount(); ++iI) {
         const GameCore::Map::Plot::Instance* pkPlot =
             kMap.GetPlotUnchecked(iI);
         const GameCore::RouteTypes eRoute = pkPlot->GetRouteType();
@@ -618,7 +617,8 @@ bool Builder::SwapVisibility(GameCore::PlayerTypes ePrevPlayer) {
                 pkPlot->GetLocation(), static_cast<int>(eRevealedState));
         }
     }
-    return bResult;
+    }
+    return true;
 }
 
 // Linux XP2 RVA 0x2bce500

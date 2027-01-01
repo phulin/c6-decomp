@@ -563,8 +563,7 @@ int Instance::ComputeCostEscalation(GameCore::CostProgressionModels eModel, int 
                 iReturnValue, Context::Globals::GetParameters()->GAME_COST_ESCALATION(), iPercentResearched, pkPlayer);
         }
     } else if (eModel == GameCore::CostProgressionModels::COST_PROGRESSION_NUM_OVER_AVG_PLUS_TECH) {
-        const double dGrowthRate = iParam1 / 100.0;
-        iReturnValue = static_cast<int>(iBaseCost * std::exp(dGrowthRate * (iData1 / 100.0f)));
+        iReturnValue = static_cast<int>(iBaseCost * std::exp((iParam1 / 100.0) * (iData1 / 100.0f)));
         if (iData1 > 0) {
             const int iPercentResearched = std::max(pkPlayer->GetTechs().GetPercentCompleteAllTechs(),
                                                 pkPlayer->GetCulture().GetPercentCompleteAllCivics());

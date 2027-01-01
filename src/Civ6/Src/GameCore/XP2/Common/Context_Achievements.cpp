@@ -3653,9 +3653,10 @@ void Achievements::OnPlayerGoldenAgeChanged(PlayerTypes ePlayer, bool bStarted) 
 
 // Linux XP2 RVA 0x2900b00
 void Achievements::OnPlayerDarkAgeChanged(PlayerTypes ePlayer, bool) {
-    if (Game::Capabilities::Manager::Get().HasCapability(
+    const auto& kCapabilities = Game::Capabilities::Manager::Get();
+    if (kCapabilities.HasCapability(
             static_cast<uint32_t>(GameCore::Game::CapabilityTypes::Types::CAPABILITY_DRAMATICAGES)) &&
-        Globals::GetLocalPlayer() == ePlayer) {
+        ePlayer == Globals::GetLocalPlayer()) {
         m_iPlayerCitiesLostInDarkAge = 0;
     }
 }

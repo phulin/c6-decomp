@@ -485,8 +485,8 @@ int32 IUnitManager::lCanFormMilitaryFormation(lua_State * L) {
     const auto value2 = lua_tointeger(L, 2);
     const auto value3 = lua_tointeger(L, 3);
     const auto value4 = lua_isnil(L, 4);
-    auto& value5 = GameCore::Rules::Units::Get();
-    lua_pushboolean(L, value5.CanFormMilitaryFormation(static_cast<GameCore::PlayerTypes>(value), static_cast<GameCore::DomainTypes>(value2), static_cast<GameCore::MilitaryFormationTypes>(value3), (value4 != 0 ? nullptr : GameCore::Lua::IUnit::GetInstance(L, 4, true))));
+    const bool canForm = GameCore::Rules::Units::Get().CanFormMilitaryFormation(static_cast<GameCore::PlayerTypes>(value), static_cast<GameCore::DomainTypes>(value2), static_cast<GameCore::MilitaryFormationTypes>(value3), (value4 != 0 ? nullptr : GameCore::Lua::IUnit::GetInstance(L, 4, true)));
+    lua_pushboolean(L, canForm ? 1 : 0);
     return 1;
 }
 
