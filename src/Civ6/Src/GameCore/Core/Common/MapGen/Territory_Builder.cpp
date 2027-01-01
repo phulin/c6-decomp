@@ -287,8 +287,8 @@ inline GameCore::Map::Territory::OceanSplitter::OceanSplitter(GameCore::Map::Ter
     m_kTempGridA.SetWrapX(wrapX);
     m_kTempGridB.Resize(dimensions);
     m_kTempGridB.SetWrapX(wrapX);
-    m_aStack.resize(static_cast<size_t>(static_cast<std::int64_t>(dimensions.j) * dimensions.i));
-    m_aSingularPoints.resize(static_cast<size_t>(static_cast<std::int64_t>(dimensions.j) * dimensions.i));
+    m_aStack.resize(dimensions.i * dimensions.j);
+    m_aSingularPoints.resize(dimensions.i * dimensions.j);
 }
 
 inline uint GameCore::Map::Territory::OceanSplitter::AppendFloodfillSeedLocationsFromMarkBoundary(

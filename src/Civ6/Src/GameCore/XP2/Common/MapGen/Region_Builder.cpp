@@ -281,7 +281,7 @@ inline RegionSplitter::RegionSplitter(GameCore::Map::Instance *pMap)
     m_kTempGridA.SetWrapX(m_pMap->IsWrapX());
     m_kTempGridB.Resize(dimensions);
     m_kTempGridB.SetWrapX(m_pMap->IsWrapX());
-    m_aStack.resize(static_cast<size_t>(dimensions.j) * dimensions.i);
+    m_aStack.resize(dimensions.i * dimensions.j);
 }
 
 inline void RegionSplitter::AssignAreasToContinents(

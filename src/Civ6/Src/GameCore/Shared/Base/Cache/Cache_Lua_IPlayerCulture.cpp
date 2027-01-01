@@ -417,7 +417,7 @@ int32 IPlayerCulture::lRequestPolicyChanges(lua_State* L) {
             }
         }
 
-        if (kAdd.size() > 0 || kClear.size() > 0) {
+        if (kAdd.size() > 0 && kClear.size() > 0) {
             bResult = pkInstance->RequestPolicyChanges(kClear, kAdd);
         }
     }
