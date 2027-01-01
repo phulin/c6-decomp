@@ -874,34 +874,34 @@ void DiplomaticRelations::Initialize(GameCore::Game::IInstance * pkParent) {
     m_isInDefensivePact.edit().assign(relationshipCount, noRelationship);
 
     GameCore::Game::DiplomaticRelationship<GameCore::TechTypes> noResearchAgreement;
-    noResearchAgreement.Value = static_cast<GameCore::TechTypes>(-1);
     noResearchAgreement.GameTurn = -1;
+    noResearchAgreement.Value = static_cast<GameCore::TechTypes>(-1);
     m_researchAgreementTech.edit().assign(relationshipCount, noResearchAgreement);
 
     GameCore::Game::DiplomaticRelationship<GameCore::WarTypes> noWar;
-    noWar.Value = static_cast<GameCore::WarTypes>(-1);
     noWar.GameTurn = -1;
+    noWar.Value = static_cast<GameCore::WarTypes>(-1);
     m_atWar.edit().assign(relationshipCount, noWar);
 
     GameCore::Game::DiplomaticRelationship<GameCore::PlayerTypes> noPlayer;
-    noPlayer.Value = static_cast<GameCore::PlayerTypes>(-1);
     noPlayer.GameTurn = -1;
+    noPlayer.Value = static_cast<GameCore::PlayerTypes>(-1);
     m_warInitiator.edit().assign(relationshipCount, noPlayer);
     m_jointWarTarget.edit().assign(relationshipCount, noPlayer);
 
     GameCore::Game::DiplomaticRelationship<GameCore::AllianceTypes> noAlliance;
-    noAlliance.Value = static_cast<GameCore::AllianceTypes>(-1);
     noAlliance.GameTurn = -1;
+    noAlliance.Value = static_cast<GameCore::AllianceTypes>(-1);
     m_TypeofAlliance.edit().assign(relationshipCount, noAlliance);
 
     GameCore::Game::DiplomaticRelationship<GameCore::AllianceTypes> noAmountofAlliance;
-    noAmountofAlliance.Value = static_cast<GameCore::AllianceTypes>(-1);
     noAmountofAlliance.GameTurn = 0;
+    noAmountofAlliance.Value = static_cast<GameCore::AllianceTypes>(-1);
     m_AmountOfAlliance.edit().assign(relationshipCount, noAmountofAlliance);
 
     GameCore::Game::DiplomaticRelationship<int> noCount;
-    noCount.Value = 0;
     noCount.GameTurn = -1;
+    noCount.Value = 0;
     m_numGrievances.edit().assign(relationshipCount, noCount);
     m_grievanceHolder.edit().assign(relationshipCount, noPlayer);
     m_TensionScore.edit().assign(relationshipCount, noCount);
@@ -1965,10 +1965,10 @@ int DiplomaticRelations::ComputeGrievanceChangePerTurn(GameCore::PlayerTypes eTa
         ::String::Basic szOutputString;
         if (iReturnValue < 0) {
             szOutputString = Localization::Lookup("LOC_DIPLO_GRIEVANCE_TOOLTIP_LOSING").toUTF8();
-        } else if (iReturnValue > 0) {
-            szOutputString = Localization::Lookup("LOC_DIPLO_GRIEVANCE_TOOLTIP_GAINING").toUTF8();
-        } else {
+        } else if (iReturnValue == 0) {
             szOutputString = Localization::Lookup("LOC_DIPLO_GRIEVANCE_TOOLTIP_UNCHANGED").toUTF8();
+        } else {
+            szOutputString = Localization::Lookup("LOC_DIPLO_GRIEVANCE_TOOLTIP_GAINING").toUTF8();
         }
         szOutputString += szLineItems;
         *szString = szOutputString;
@@ -2155,7 +2155,12 @@ void DiplomaticRelations::LogTeamWarDeclaration(const Player::Instance* initiato
     auto* log = Context::Globals::GetLogging()->GetLogFile(0xb9fc3e2eu);
     if (!log || !log->IsEnabled()) return;
     const int turn = Context::Globals::GetGame()->GetCurrentGameTurn();
+#ifdef _MSC_VER
+    const AI::GlobalAi& kGlobalAi = Context::Globals::GetGame()->GetGlobalAi();
+    const float fMayhem = kGlobalAi.GetMayhemTracker().GetMayhem();
+#else
     const float fMayhem = Context::Globals::GetGame()->GetGlobalAi().GetMayhemTracker().GetMayhem();
+#endif
     ::String::Basic warString = GetWarTypeString(warType);
     ::String::Basic event("");
     event.Format("%d, %d, Team %d, %s %s, %s, %6.1f", turn, initiator->GetID(), eTargetTeam,
@@ -2216,7 +2221,12 @@ void DiplomaticRelations::LogDiplomaticEvent(PlayerTypes eInitiator, PlayerTypes
     auto* log = Context::Globals::GetLogging()->GetLogFile(0xb9fc3e2e);
     if (log && log->IsEnabled()) {
         const int turn = Context::Globals::GetGame()->GetCurrentGameTurn();
+#ifdef _MSC_VER
+        const AI::GlobalAi& kGlobalAi = Context::Globals::GetGame()->GetGlobalAi();
+        const float fMayhem = kGlobalAi.GetMayhemTracker().GetMayhem();
+#else
         const float fMayhem = Context::Globals::GetGame()->GetGlobalAi().GetMayhemTracker().GetMayhem();
+#endif
         const int iVisibility = static_cast<int>(
             Context::Globals::GetPlayer(eInitiator).GetDiplomacy().GetVisibilityOn(eRecipient));
         ::String::Basic event("");

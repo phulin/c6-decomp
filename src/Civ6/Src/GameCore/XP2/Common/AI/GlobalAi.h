@@ -247,6 +247,7 @@ public:
     GameCore::AI::GameEffectAnalyzer & GetEffectAnalyzer();
     // XP2 declaration 0x28e1440
     GameCore::AI::MayhemTracker & GetMayhemTracker();
+    const GameCore::AI::MayhemTracker & GetMayhemTracker() const;
     // XP2 declaration 0x21c1230
     const GameCore::AI::UnitEfficiencyManager & GetUnitEfficiencyManager() const;
     // XP2 declaration 0x201cd20
@@ -708,6 +709,10 @@ inline GameCore::AI::Control::Factory & GlobalAi::GetControlFactory() {
 // Linux XP2 RVA 0x28e1440
 inline GameCore::AI::MayhemTracker & GlobalAi::GetMayhemTracker() {
     return m_mayhemTracker.edit();
+}
+
+inline const GameCore::AI::MayhemTracker & GlobalAi::GetMayhemTracker() const {
+    return m_mayhemTracker.get();
 }
 
 // Linux XP2 RVA 0x21c1230
