@@ -2945,25 +2945,25 @@ void GameEraChangedMomentDispatcher::OnSignal(GameCore::EraTypes,
 
     const auto* configuration = GameCore::Context::Globals::GetConfiguration();
     if (!configuration) return;
-    if (eNewEra == GameCore::Types::GetIndex(configuration->GetStartEra())) return;
+    if (eNewEra != GameCore::Types::GetIndex(configuration->GetStartEra())) {
+        for (GameCore::PlayerTypes ePlayer :
+             GameCore::Context::Globals::GetPlayerManager().GetAliveMajorIDs()) {
+            GameCore::MomentTypes eMoment;
+            if (GameCore::Game::Eras::Get().HasHeroicGoldenAge(ePlayer)) {
+                eMoment = GameCore::MomentTypes::MOMENT_GAME_ERA_STARTED_WITH_HEROIC_AGE;
+            } else if (GameCore::Game::Eras::Get().HasGoldenAge(ePlayer)) {
+                eMoment = GameCore::MomentTypes::MOMENT_GAME_ERA_STARTED_WITH_GOLDEN_AGE;
+            } else if (GameCore::Game::Eras::Get().HasDarkAge(ePlayer)) {
+                eMoment = GameCore::MomentTypes::MOMENT_GAME_ERA_STARTED_WITH_DARK_AGE;
+            } else {
+                eMoment = GameCore::MomentTypes::MOMENT_GAME_ERA_STARTED_WITH_NORMAL_AGE;
+            }
 
-    for (GameCore::PlayerTypes ePlayer :
-         GameCore::Context::Globals::GetPlayerManager().GetAliveMajorIDs()) {
-        GameCore::MomentTypes eMoment;
-        if (GameCore::Game::Eras::Get().HasHeroicGoldenAge(ePlayer)) {
-            eMoment = GameCore::MomentTypes::MOMENT_GAME_ERA_STARTED_WITH_HEROIC_AGE;
-        } else if (GameCore::Game::Eras::Get().HasGoldenAge(ePlayer)) {
-            eMoment = GameCore::MomentTypes::MOMENT_GAME_ERA_STARTED_WITH_GOLDEN_AGE;
-        } else if (GameCore::Game::Eras::Get().HasDarkAge(ePlayer)) {
-            eMoment = GameCore::MomentTypes::MOMENT_GAME_ERA_STARTED_WITH_DARK_AGE;
-        } else {
-            eMoment = GameCore::MomentTypes::MOMENT_GAME_ERA_STARTED_WITH_NORMAL_AGE;
+            GameCore::Game::History::Moment moment(eMoment, ePlayer, GameCore::PlotCoord());
+            moment.SetExtraData(GameCore::MomentDataTypes::MOMENT_DATA_PLAYER_ERA,
+                                static_cast<int>(eNewEra));
+            HandleMoment(moment);
         }
-
-        GameCore::Game::History::Moment moment(eMoment, ePlayer, GameCore::PlotCoord());
-        moment.SetExtraData(GameCore::MomentDataTypes::MOMENT_DATA_PLAYER_ERA,
-                            static_cast<int>(eNewEra));
-        HandleMoment(moment);
     }
 }
 

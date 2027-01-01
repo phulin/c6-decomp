@@ -2556,32 +2556,34 @@ void Culture::SetCivic(GameCore::CivicTypes eCivic, bool bValue) {
 
     const bool bWasOwned = m_abHasCivic.get()[static_cast<size_t>(eCivicIndex)];
     m_abHasCivic.edit()[static_cast<size_t>(eCivicIndex)] = bValue;
-    if (!GameCore::Game::Culture::Get().HasCivic(eCivicIndex) || !bValue) return;
-
-    if (bWasOwned) {
-        const auto* civic = GameCore::Definitions::GetCivicDefinitions().At(
-            static_cast<unsigned int>(eCivicIndex));
-        if (civic && civic->IsRepeatable()) ++m_iNumCivicsRepeated;
-    }
-
-    EditPlayer().GetSignals().OnCivicCompleted.Dispatch(eCivicIndex);
-    EditPlayer().GetSignals().OnAiUnitEvent.Dispatch(GameCore::AI::AI_EVENT_GAIN_CIVIC, nullptr);
-    EditPlayer().EditUnits().RecomputeAllCosts();
-    EditPlayer().EditDistricts().RecomputeAllCosts();
-
-    const auto& aliveMajors = GameCore::Context::Globals::GetPlayerManager().EditAliveMajors();
-    for (GameCore::Player::Instance* const otherPlayer : aliveMajors) {
-        if (otherPlayer->GetID() == m_pPlayer->GetID()
-            || otherPlayer->GetTeam() != m_pPlayer->GetTeam()) continue;
-        if (!otherPlayer->GetCulture().HasBoostBeenTriggered(eCivicIndex)) {
-            otherPlayer->EditCulture().TriggerBoost(eCivicIndex,
-                static_cast<GameCore::BoostSource>(6));
+    const auto& gameCulture = GameCore::Game::Culture::Get();
+    if (gameCulture.HasCivic(eCivicIndex) && bValue) {
+        if (bWasOwned) {
+            const auto* civic = GameCore::Definitions::GetCivicDefinitions().At(
+                static_cast<unsigned int>(eCivicIndex));
+            if (civic && civic->IsRepeatable()) ++m_iNumCivicsRepeated;
         }
-    }
 
-    GameCore::Game::Instance* pGame = GameCore::Context::Globals::GetGame();
-    auto& civicCulturevated = pGame->GetSignals().OnCivicCulturevated;
-    civicCulturevated.Dispatch(m_pPlayer.edit(), eCivicIndex);
+        EditPlayer().GetSignals().OnCivicCompleted.Dispatch(eCivicIndex);
+        EditPlayer().GetSignals().OnAiUnitEvent.Dispatch(GameCore::AI::AI_EVENT_GAIN_CIVIC, nullptr);
+        EditPlayer().EditUnits().RecomputeAllCosts();
+        EditPlayer().EditDistricts().RecomputeAllCosts();
+
+        const auto& aliveMajors = GameCore::Context::Globals::GetPlayerManager().EditAliveMajors();
+        for (GameCore::Player::Instance* const otherPlayer : aliveMajors) {
+            if (otherPlayer->GetID() != m_pPlayer->GetID()
+                && otherPlayer->GetTeam() == m_pPlayer->GetTeam()) {
+                if (!otherPlayer->GetCulture().HasBoostBeenTriggered(eCivicIndex)) {
+                    otherPlayer->EditCulture().TriggerBoost(eCivicIndex,
+                        static_cast<GameCore::BoostSource>(6));
+                }
+            }
+        }
+
+        GameCore::Game::Instance* pGame = GameCore::Context::Globals::GetGame();
+        auto& civicCulturevated = pGame->GetSignals().OnCivicCulturevated;
+        civicCulturevated.Dispatch(m_pPlayer.edit(), eCivicIndex);
+    }
 }
 
 // Linux XP2 RVA 0x2a76c10

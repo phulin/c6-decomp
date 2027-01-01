@@ -1943,29 +1943,32 @@ GameCore::PlayerTypes Manager::GetResourceMonopolyPlayer(GameCore::ResourceTypes
 
 // Linux XP2 RVA 0x264b8e0
 int Manager::GetGoldFromMonopolies(GameCore::PlayerTypes player) const {
-    if (player == GameCore::PlayerTypes::NO_PLAYER) return 0;
     int goldAmount = 0;
-    for (uint i = 0; i < m_aResourceMonopolies.get().size(); ++i) {
-        const ResourceMonopolySummary & summary =
-            m_aResourceMonopolies.get()[i];
-        if (summary.m_ePlayer != player) continue;
-        int baseAmount = Context::Globals::GetParameters()->MONOPOLY_GOLD_BASE_AMOUNT();
-        const int resourceAmount = m_aResourceMonopolies.get()[i].m_iResourceAmount;
-        const int worldAmount = GetNumResourceType(static_cast<GameCore::ResourceTypes>(i));
-        if (worldAmount <= 0) continue;
-        const int percent = resourceAmount * 100 / worldAmount;
-        if (percent >= Context::Globals::GetParameters()->MONOPOLY_REQUIRED_RESOURCE_CONTROL_PERCENTAGE_MED())
-            baseAmount = Context::Globals::GetParameters()->MONOPOLY_GOLD_MED_AMOUNT();
-        if (percent >= Context::Globals::GetParameters()->MONOPOLY_REQUIRED_RESOURCE_CONTROL_PERCENTAGE_MAX())
-            baseAmount = Context::Globals::GetParameters()->MONOPOLY_GOLD_MAX_AMOUNT();
-        goldAmount += baseAmount;
+    if (player != GameCore::PlayerTypes::NO_PLAYER) {
+        for (uint i = 0; i < m_aResourceMonopolies.get().size(); ++i) {
+            const ResourceMonopolySummary & summary =
+                m_aResourceMonopolies.get()[i];
+            if (summary.m_ePlayer == player) {
+                int baseAmount = Context::Globals::GetParameters()->MONOPOLY_GOLD_BASE_AMOUNT();
+                const int resourceAmount = m_aResourceMonopolies.get()[i].m_iResourceAmount;
+                const int worldAmount = GetNumResourceType(static_cast<GameCore::ResourceTypes>(i));
+                if (worldAmount > 0) {
+                    const int percent = resourceAmount * 100 / worldAmount;
+                    if (percent >= Context::Globals::GetParameters()->MONOPOLY_REQUIRED_RESOURCE_CONTROL_PERCENTAGE_MED())
+                        baseAmount = Context::Globals::GetParameters()->MONOPOLY_GOLD_MED_AMOUNT();
+                    if (percent >= Context::Globals::GetParameters()->MONOPOLY_REQUIRED_RESOURCE_CONTROL_PERCENTAGE_MAX())
+                        baseAmount = Context::Globals::GetParameters()->MONOPOLY_GOLD_MAX_AMOUNT();
+                    goldAmount += baseAmount;
+                }
+            }
+        }
+        int partners = 0;
+        const GameCore::Player::Manager & players = GameCore::Player::Manager::GetInstance();
+        for (GameCore::PlayerTypes major : players.GetAliveMajorIDs())
+            if (major != player && GameCore::Trade::Manager::Get().HasRouteTo(player, major)) ++partners;
+        if (goldAmount > 0)
+            goldAmount += partners * Context::Globals::GetParameters()->MONOPOLY_GOLD_FROM_FOREIGN_TRADE();
     }
-    int partners = 0;
-    const GameCore::Player::Manager & players = GameCore::Player::Manager::GetInstance();
-    for (GameCore::PlayerTypes major : players.GetAliveMajorIDs())
-        if (major != player && GameCore::Trade::Manager::Get().HasRouteTo(player, major)) ++partners;
-    if (goldAmount > 0)
-        goldAmount += partners * Context::Globals::GetParameters()->MONOPOLY_GOLD_FROM_FOREIGN_TRADE();
     return goldAmount;
 }
 

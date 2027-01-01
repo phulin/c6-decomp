@@ -206,8 +206,9 @@ bool SpyTravelNewCity::CanStart(const GameCore::Unit::Instance * pkUnit,
     const GameCore::Map::Plot::Instance * pkPlot, bool bIsExclusionTest,
     GameCore::Unit::Operations::ResultsType * pkResults) const {
     if (!pkUnit->GetLocation().IsValid()) return false;
-    if (!CanUnitEverTeleport(pkUnit)) return false;
-    if (!bIsExclusionTest) {
+    if (CanUnitEverTeleport(pkUnit)) {
+        if (bIsExclusionTest) return true;
+
         if (!pkUnit->CanMove()) return false;
         if (!pkPlot->IsCity()) return false;
         if (pkUnit->GetEspionage().GetOperation() !=
@@ -215,8 +216,10 @@ bool SpyTravelNewCity::CanStart(const GameCore::Unit::Instance * pkUnit,
 
         const auto * pkUnitInfo = Definitions::GetUnitDefinitions().At(
             static_cast<uint>(pkUnit->GetType()));
-        if (pkUnitInfo && !pkUnitInfo->IsSpy()) {
-            if (pkPlot->GetOwner() != pkUnit->GetOwner()) return false;
+        if (pkUnitInfo) {
+            if (!pkUnitInfo->IsSpy()) {
+                if (pkPlot->GetOwner() != pkUnit->GetOwner()) return false;
+            }
         }
 
         auto kTargetLocation = kRequest.pkParameters != nullptr
@@ -249,9 +252,8 @@ bool SpyTravelNewCity::CanStart(const GameCore::Unit::Instance * pkUnit,
                     pkUnit->GetOwner())) return false;
             if (IsValidTeleportDestination(pkUnit, kTargetLocation)) return true;
         }
-        return false;
     }
-    return true;
+    return false;
 }
 
 // Linux XP2 RVA 0x2dc1a00

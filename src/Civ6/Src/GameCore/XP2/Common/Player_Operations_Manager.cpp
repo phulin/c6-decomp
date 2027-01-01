@@ -1204,19 +1204,20 @@ void Manager::RegisterHandler(Types::TypeHash eType, CreateHandlerFunc kFunc) {
 
 // Linux XP2 RVA 0x2b56c40
 void Manager::RegisterHandler(const char * pszName, CreateHandlerFunc kFunc) {
-    if (!pszName || !*pszName) return;
-    RegisterName(pszName);
-    const Types::TypeHash type = static_cast<Types::TypeHash>(Utilities::MakeHash(pszName));
-    auto it = ms_kHandlerRegistry.find(type);
-    if (it != ms_kHandlerRegistry.end()) {
-        (*it).second.m_kCreator = kFunc;
-        return;
+    if (pszName != nullptr && *pszName) {
+        RegisterName(pszName);
+        const Types::TypeHash type = static_cast<Types::TypeHash>(Utilities::MakeHash(pszName));
+        auto it = ms_kHandlerRegistry.find(type);
+        if (it != ms_kHandlerRegistry.end()) {
+            (*it).second.m_kCreator = kFunc;
+        } else {
+            HandlerEntry entry;
+            entry.m_uiID = type;
+            entry.m_szID = pszName;
+            entry.m_kCreator = kFunc;
+            ms_kHandlerRegistry[type] = entry;
+        }
     }
-    HandlerEntry entry;
-    entry.m_uiID = type;
-    entry.m_szID = pszName;
-    entry.m_kCreator = kFunc;
-    ms_kHandlerRegistry[type] = entry;
 }
 
 // Linux XP2 RVA 0x2b577c0

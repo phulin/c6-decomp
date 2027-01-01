@@ -209,14 +209,17 @@ namespace GameCore::Reporting::Notification {
 
 // Linux XP2 RVA 0x2d2bf40
 void DiplomacySession::ExpireIfSupersededBy(const Instance& entry) {
-    if (Notifications::Types::NOTIFICATION_DIPLOMACY_SESSION != entry.GetType()) return;
-    const auto& other = static_cast<const DiplomacySession&>(entry);
-    const auto statement = other.GetStatementType();
-    if (other.GetFromPlayer() != GetFromPlayer()) return;
-    const auto group = Diplomacy::Statement::Groups::Group(0x54a5044);
-    if (!Diplomacy::Manager::IsStatementTypeInGroup(statement, group) ||
-        !Diplomacy::Manager::IsStatementTypeInGroup(GetStatementType(), group) ||
-        GetAddedTurn() < other.GetAddedTurn()) m_bIsExpired = true;
+    if (entry.GetType() == Notifications::Types::NOTIFICATION_DIPLOMACY_SESSION) {
+        const auto& other = static_cast<const DiplomacySession&>(entry);
+        const auto statement = other.GetStatementType();
+        if (other.GetFromPlayer() == GetFromPlayer()) {
+            const auto group = Diplomacy::Statement::Groups::Group(0x54a5044);
+            if (!Diplomacy::Manager::IsStatementTypeInGroup(statement, group) || !Diplomacy::Manager::IsStatementTypeInGroup(GetStatementType(), group) ||
+                GetAddedTurn() < other.GetAddedTurn()) {
+                m_bIsExpired = true;
+            }
+        }
+    }
 }
 
 // Linux XP2 RVA 0x2d2bfd0

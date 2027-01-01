@@ -190,30 +190,33 @@ SpySiphonFunds::SpySiphonFunds() {
 bool SpySiphonFunds::CanStart(const GameCore::Unit::Instance * pkUnit,
     const GameCore::Unit::Operations::Operation &, const GameCore::Map::Plot::Instance * pkPlot,
     bool, GameCore::Unit::Operations::ResultsType * pkResults) const {
-    if (!pkUnit) return false;
+    if (pkUnit != nullptr) {
+        const auto * pkUnitInfo = GameCore::Definitions::GetUnitDefinitions().At(
+            static_cast<uint>(pkUnit->GetType()));
+        if (pkUnitInfo) {
+            if (!pkUnitInfo->IsSpy()) return false;
+        }
+        if (!pkUnit->GetLocation().IsValid()) return false;
+        if (!pkPlot->GetLocation().IsValid()) return false;
+        if (pkPlot->GetOwner() == pkUnit->GetOwner()) return false;
+        if (!pkPlot->IsCity()) return false;
+        if (GameCore::Context::Globals::GetPlayer(pkPlot->GetOwner()).GetDiplomacy().HasAllied(
+                pkUnit->GetOwner())) return false;
+        if (pkUnit->GetEspionage().GetOperation() != static_cast<GameCore::UnitOperationTypes>(-1)) return false;
+        if (GameCore::Context::Globals::GetPlayer(pkPlot->GetOwner()).GetLevel() ==
+            GameCore::CivilizationLevelTypes::CIVILIZATION_LEVEL_CITY_STATE) return false;
 
-    const auto * pkUnitInfo = GameCore::Definitions::GetUnitDefinitions().At(
-        static_cast<uint>(pkUnit->GetType()));
-    if (pkUnitInfo && !pkUnitInfo->IsSpy()) return false;
-    if (!pkUnit->GetLocation().IsValid()) return false;
-    if (!pkPlot->GetLocation().IsValid()) return false;
-    if (pkPlot->GetOwner() == pkUnit->GetOwner()) return false;
-    if (!pkPlot->IsCity()) return false;
-    if (GameCore::Context::Globals::GetPlayer(pkPlot->GetOwner()).GetDiplomacy().HasAllied(
-            pkUnit->GetOwner())) return false;
-    if (pkUnit->GetEspionage().GetOperation() != static_cast<GameCore::UnitOperationTypes>(-1)) return false;
-    if (GameCore::Context::Globals::GetPlayer(pkPlot->GetOwner()).GetLevel() ==
-        GameCore::CivilizationLevelTypes::CIVILIZATION_LEVEL_CITY_STATE) return false;
-
-    const auto * pkCity = GameCore::City::CManager::GetCity(
-        pkPlot->GetCityAttributes().GetOwningCity());
-    const auto & kOperations = GameCore::Definitions::GetUnitOperationDefinitions();
-    const GameCore::Definition::DistrictReference pDistrict =
-        kOperations.Find(GetHash())->GetTargetDistrictReference();
-    if (pDistrict) {
-        const auto eDistrict = static_cast<GameCore::DistrictTypes>(pDistrict->GetCollectionIndex());
-        if (pkCity->GetDistricts().HasDistrict(eDistrict, true, true) &&
-                !GameCore::Rules::Espionage::Get().IsRequiredDistrictContaminated(pkCity, eDistrict)) {
+        const auto * pkCity = GameCore::City::CManager::GetCity(
+            pkPlot->GetCityAttributes().GetOwningCity());
+        const auto & kOperations = GameCore::Definitions::GetUnitOperationDefinitions();
+        const GameCore::Definition::DistrictReference pDistrict =
+            kOperations.Find(GetHash())->GetTargetDistrictReference();
+        if (pDistrict) {
+            const auto eDistrict = static_cast<GameCore::DistrictTypes>(pDistrict->GetCollectionIndex());
+            if (!pkCity->GetDistricts().HasDistrict(eDistrict, true, true) ||
+                GameCore::Rules::Espionage::Get().IsRequiredDistrictContaminated(pkCity, eDistrict)) {
+                return false;
+            }
             if (pkResults) {
                 using DestinationFixedArray = ::Types::Vector<unsigned int,
                     ::Types::LinearAlloc::DefaultInline<unsigned int, 128, 51, 0>>;

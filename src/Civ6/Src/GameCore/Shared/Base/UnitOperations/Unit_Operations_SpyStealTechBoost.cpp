@@ -218,7 +218,9 @@ bool SpyStealTechBoost::CanStart(const Unit::Instance * pkUnit, const Operation 
     if (pkUnit) {
         const auto * pkUnitInfo = Definitions::GetUnitDefinitions().At(
             static_cast<uint>(pkUnit->GetType()));
-        if (pkUnitInfo && !pkUnitInfo->IsSpy()) return false;
+        if (pkUnitInfo) {
+            if (!pkUnitInfo->IsSpy()) return false;
+        }
         if (!pkUnit->GetLocation().IsValid()) return false;
         if (!pkPlot->GetLocation().IsValid()) return false;
         if (pkPlot->GetOwner() == pkUnit->GetOwner()) return false;
@@ -233,29 +235,31 @@ bool SpyStealTechBoost::CanStart(const Unit::Instance * pkUnit, const Operation 
         const auto * pkCity = City::CManager::GetCity(pkPlot->GetCityAttributes().GetOwningCity());
         const auto & kOperations = Definitions::GetUnitOperationDefinitions();
         const auto * pDistrict = kOperations.Find(GetHash())->GetTargetDistrictReference();
-        if (!pDistrict) return false;
-        const auto eDistrict = static_cast<DistrictTypes>(pDistrict->GetCollectionIndex());
-        if (!pkCity->GetDistricts().HasDistrict(eDistrict, true, true)) return false;
-        if (Rules::Espionage::Get().IsRequiredDistrictContaminated(pkCity, eDistrict)) return false;
-
-        if (pkResults) {
-            using DestinationFixedArray = ::Types::Vector<unsigned int,
-                ::Types::LinearAlloc::DefaultInline<unsigned int, 128, 51, 0>>;
-            DestinationFixedArray kDestinations;
-            const auto * pkDistrict = pkCity->GetDistricts().GetDistrict(eDistrict, true);
-            kDestinations.push_back(pkDistrict->GetPlot()->GetIndex());
-            pkResults->SetVariant(0x7341ab55u, kDestinations.begin(), kDestinations.size());
-        }
-        if (_FindBestBoostToSteal(pkUnit->GetOwner(), pkPlot->GetOwner()) ==
-                static_cast<TechTypes>(-1)) {
-            if (pkResults) {
-
-                const auto szString = Localization::Lookup("LOC_ESPIONAGE_NO_TECH_BOOST_TO_STEAL");
-                Reporting::AddString(*pkResults, 0x87150719u, szString);
+        if (pDistrict != nullptr) {
+            const auto eDistrict = static_cast<DistrictTypes>(pDistrict->GetCollectionIndex());
+            if (!pkCity->GetDistricts().HasDistrict(eDistrict, true, true) ||
+                Rules::Espionage::Get().IsRequiredDistrictContaminated(pkCity, eDistrict)) {
+                return false;
             }
-            return false;
+            if (pkResults) {
+                using DestinationFixedArray = ::Types::Vector<unsigned int,
+                    ::Types::LinearAlloc::DefaultInline<unsigned int, 128, 51, 0>>;
+                DestinationFixedArray kDestinations;
+                const auto * pkDistrict = pkCity->GetDistricts().GetDistrict(eDistrict, true);
+                kDestinations.push_back(pkDistrict->GetPlot()->GetIndex());
+                pkResults->SetVariant(0x7341ab55u, kDestinations.begin(), kDestinations.size());
+            }
+            if (_FindBestBoostToSteal(pkUnit->GetOwner(), pkPlot->GetOwner()) ==
+                    static_cast<TechTypes>(-1)) {
+                if (pkResults) {
+
+                    const auto szString = Localization::Lookup("LOC_ESPIONAGE_NO_TECH_BOOST_TO_STEAL");
+                    Reporting::AddString(*pkResults, 0x87150719u, szString);
+                }
+                return false;
+            }
+            return true;
         }
-        return true;
     }
     return false;
 }

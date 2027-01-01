@@ -933,20 +933,21 @@ __declspec(noinline) void Manager::AttemptNewQuests(PlayerTypes eClient, PlayerT
                 vCandidates.push_back(pQuestLogic->GetType(), 1);
         }
 
-        if (vCandidates.size() <= 0) return;
-        GameCore::Random::RandomNumberDelegate fcn = fastdelegate::MakeDelegate(
-            &EditParent(), &GameCore::Game::Instance::GetRandNum);
-        for (int i = 0; i < iMissingQuests && vCandidates.size() > 0; ++i) {
-            const QuestTypes eNewQuest = vCandidates.RemoveAtRandom(
-                &fcn, "Selecting a random new quest");
-            auto pQuestLogic = eastl::find_if(m_vpQuestLogic.get().begin(), m_vpQuestLogic.get().end(),
-                [eNewQuest](const std::unique_ptr<Logic::BaseQuest>& quest) {
-                    return quest && quest->GetType() == eNewQuest;
-                });
-            if (pQuestLogic == m_vpQuestLogic.get().end() || !*pQuestLogic) break;
-            QuestData kData;
-            (*pQuestLogic)->StartQuest(kData, eClient, eActor, m_iNumQuestsEverAssigned++);
-            m_vCurrentQuestData.edit().push_back(kData);
+        if (vCandidates.size() > 0) {
+            GameCore::Random::RandomNumberDelegate fcn = fastdelegate::MakeDelegate(
+                &EditParent(), &GameCore::Game::Instance::GetRandNum);
+            for (int i = 0; i < iMissingQuests && vCandidates.size() > 0; ++i) {
+                const QuestTypes eNewQuest = vCandidates.RemoveAtRandom(
+                    &fcn, "Selecting a random new quest");
+                auto pQuestLogic = eastl::find_if(m_vpQuestLogic.get().begin(), m_vpQuestLogic.get().end(),
+                    [eNewQuest](const std::unique_ptr<Logic::BaseQuest>& quest) {
+                        return quest && quest->GetType() == eNewQuest;
+                    });
+                if (pQuestLogic == m_vpQuestLogic.get().end() || !*pQuestLogic) break;
+                QuestData kData;
+                (*pQuestLogic)->StartQuest(kData, eClient, eActor, m_iNumQuestsEverAssigned++);
+                m_vCurrentQuestData.edit().push_back(kData);
+            }
         }
     }
 }

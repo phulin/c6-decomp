@@ -1148,35 +1148,37 @@ void Techs::SetTech(GameCore::TechTypes eTech, bool bValue) {
     auto& techResearchedEvent = pGame->GetSignals().OnTechnologyResearched;
     const auto index = static_cast<uint>(eTech);
     if (index >= Definitions::GetTechnologyDefinitions().GetCount()) return;
-    if (!Game::Techs::Get().HasTech(eTech)) return;
+    const auto& gameTechs = Game::Techs::Get();
+    if (!gameTechs.HasTech(eTech)) return;
 
     bool bAlreadyHadTech = m_abHasTech.get()[static_cast<std::ptrdiff_t>(eTech)];
     m_abHasTech.edit()[static_cast<std::ptrdiff_t>(eTech)] = bValue;
-    if (!bValue) return;
-
-    if (bAlreadyHadTech) {
-        const auto* const pkTechInfo = Definitions::GetTechnologyDefinitions().At(index);
-        if (pkTechInfo && pkTechInfo->IsRepeatable()) {
-            ++m_iNumTechsRepeated;
+    if (bValue) {
+        if (bAlreadyHadTech) {
+            const auto* const pkTechInfo = Definitions::GetTechnologyDefinitions().At(index);
+            if (pkTechInfo && pkTechInfo->IsRepeatable()) {
+                ++m_iNumTechsRepeated;
+            }
         }
-    }
 
-    EditPlayer().GetSignals().OnTechAdded.Dispatch(eTech);
-    EditPlayer().GetSignals().OnAiUnitEvent.Dispatch(GameCore::AI::AI_EVENT_GAIN_TECH, nullptr);
-    EditPlayer().EditUnits().RecomputeAllCosts();
-    EditPlayer().EditUnits().DoTechUpdates();
-    EditPlayer().EditDistricts().RecomputeAllCosts();
-    m_pPlayer->EditDiplomacy().CheckForEarlyResearchAgreementTrigger(eTech);
+        EditPlayer().GetSignals().OnTechAdded.Dispatch(eTech);
+        EditPlayer().GetSignals().OnAiUnitEvent.Dispatch(GameCore::AI::AI_EVENT_GAIN_TECH, nullptr);
+        EditPlayer().EditUnits().RecomputeAllCosts();
+        EditPlayer().EditUnits().DoTechUpdates();
+        EditPlayer().EditDistricts().RecomputeAllCosts();
+        m_pPlayer->EditDiplomacy().CheckForEarlyResearchAgreementTrigger(eTech);
 
-    for (GameCore::Player::Instance* const otherPlayer : Context::Globals::GetPlayerManager().EditAliveMajors()) {
-        if (otherPlayer->GetID() == m_pPlayer->GetID() ||
-            otherPlayer->GetTeam() != m_pPlayer->GetTeam()) continue;
-        if (!otherPlayer->GetTechs().HasBoostBeenTriggered(eTech)) {
-            otherPlayer->EditTechs().TriggerBoost(eTech, static_cast<GameCore::BoostSource>(6));
+        for (GameCore::Player::Instance* const otherPlayer : Context::Globals::GetPlayerManager().EditAliveMajors()) {
+            if (otherPlayer->GetID() != m_pPlayer->GetID() &&
+                otherPlayer->GetTeam() == m_pPlayer->GetTeam()) {
+                if (!otherPlayer->GetTechs().HasBoostBeenTriggered(eTech)) {
+                    otherPlayer->EditTechs().TriggerBoost(eTech, static_cast<GameCore::BoostSource>(6));
+                }
+            }
         }
-    }
 
-    techResearchedEvent.Dispatch(m_pPlayer.edit(), eTech);
+        techResearchedEvent.Dispatch(m_pPlayer.edit(), eTech);
+    }
 }
 
 // Linux XP2 RVA 0x2b8c6b0

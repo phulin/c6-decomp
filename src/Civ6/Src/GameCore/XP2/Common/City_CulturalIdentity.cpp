@@ -1549,7 +1549,7 @@ GameCore::FixedPoint CulturalIdentity::GetIdentityPressureFromPopulation(
             Context::Globals::GetParameters()->CITIZEN_IDENTITY_PRESSURE_RADIUS_CUTOFF());
         if (xDistance <= xMaxDistance && xMaxDistance != FixedPoint(0)) {
             xPressure *= (xMaxDistance - xDistance) / xMaxDistance;
-            if (xPressure > FixedPoint(0)) return xPressure;
+            return xPressure > FixedPoint(0) ? xPressure : FixedPoint(0);
         }
     }
     return FixedPoint(0);
@@ -1904,11 +1904,12 @@ void CulturalIdentity::RecalculateConversionTrends() {
         m_eConversionOutcome = GameCore::IdentityConversionOutcome::STABLE;
         m_iTurnsToConversion = -1;
     }
-    if ((eOldConversionOutcome != m_eConversionOutcome || iOldTurnsToConversion != m_iTurnsToConversion) &&
-        GetLoyalty() > FixedPoint(0)) {
-        GameCore::Reporting::Event::Send(
-            0x0242e68c, GetCity().GetComponentID(),
-            static_cast<int>(m_eConversionOutcome));
+    if (eOldConversionOutcome != m_eConversionOutcome || iOldTurnsToConversion != m_iTurnsToConversion) {
+        if (GetLoyalty() > FixedPoint(0)) {
+            GameCore::Reporting::Event::Send(
+                0x0242e68c, GetCity().GetComponentID(),
+                static_cast<int>(m_eConversionOutcome));
+        }
     }
 }
 

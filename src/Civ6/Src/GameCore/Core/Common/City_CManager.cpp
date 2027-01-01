@@ -195,22 +195,20 @@ GameCore::City::IInstancePtr CManager::GetCity(const GameCore::Interfaces::ICore
                                                 const GameCore::Player::ComponentID & kCityID) {
     if (kCityID.IsValid()) {
         if (kParent.IsFinalKindOf(0)) {
-            GameCore::City::Instance * city = nullptr;
             const auto* player = Player::Manager::Get().GetValidPlayer(kCityID.GetOwner());
             if (player != nullptr) {
-                city = player->GetCities().Find(kCityID.GetID());
-            }
-            if (city != nullptr) {
-                return GameCore::City::IInstancePtr(new GameCore::Exports::City(city));
+                auto* city = player->GetCities().Find(kCityID.GetID());
+                if (city != nullptr) {
+                    return GameCore::City::IInstancePtr(new GameCore::Exports::City(city));
+                }
             }
         } else {
-            const GameCore::Cache::City::Instance * city = nullptr;
             const auto* player = GameCore::Cache::Player::Manager::GetInstance().GetValidPlayer(kCityID.GetOwner());
             if (player != nullptr) {
-                city = player->GetCities().Find(kCityID.GetID());
-            }
-            if (city != nullptr) {
-                return GameCore::City::IInstancePtr(new GameCore::Exports::City(city));
+                auto* city = player->GetCities().Find(kCityID.GetID());
+                if (city != nullptr) {
+                    return GameCore::City::IInstancePtr(new GameCore::Exports::City(city));
+                }
             }
         }
     }

@@ -1551,17 +1551,19 @@ void Manager::CheckUnitAndImprovement(PlayerTypes ePlayer,
     auto& kPlayer = Context::Globals::GetPlayer(ePlayer);
     const auto actualUnit = kPlayer.GetUnits().GetBuildUnit(static_cast<UnitTypes>(
         kBoost->GetUnit1Reference()->GetCollectionIndex()));
-    if (kPlayer.GetUnits().GetNumUnitsOfType(actualUnit) <= 0) return;
-    for (int iX = 0; iX < Context::Globals::GetMap()->GetGridWidth(); ++iX) {
-        for (int iY = 0; iY < Context::Globals::GetMap()->GetGridHeight(); ++iY) {
-            const auto* pkPlot = Context::Globals::GetMap()->GetPlot(iX, iY);
-            if (pkPlot->GetOwner() != ePlayer) continue;
-            const auto eImprovement = pkPlot->GetImprovementType();
-            if (static_cast<ImprovementTypes>(kBoost->GetImprovementReference()->GetCollectionIndex()) != eImprovement)
-                continue;
-            if (!kBoost->GetResourceReference() ||
-                kBoost->GetResourceReference()->GetCollectionIndex() == static_cast<uint32_t>(pkPlot->GetResourceType()))
-                TriggerBoost(kBoost, &kPlayer);
+    if (kPlayer.GetUnits().GetNumUnitsOfType(actualUnit) > 0) {
+        for (int iX = 0; iX < Context::Globals::GetMap()->GetGridWidth(); ++iX) {
+            for (int iY = 0; iY < Context::Globals::GetMap()->GetGridHeight(); ++iY) {
+                const auto* pkPlot = Context::Globals::GetMap()->GetPlot(iX, iY);
+                if (pkPlot->GetOwner() == ePlayer) {
+                    const auto eImprovement = pkPlot->GetImprovementType();
+                    if (static_cast<ImprovementTypes>(kBoost->GetImprovementReference()->GetCollectionIndex()) == eImprovement) {
+                        if (!kBoost->GetResourceReference() ||
+                            kBoost->GetResourceReference()->GetCollectionIndex() == static_cast<uint32_t>(pkPlot->GetResourceType()))
+                            TriggerBoost(kBoost, &kPlayer);
+                    }
+                }
+            }
         }
     }
 }

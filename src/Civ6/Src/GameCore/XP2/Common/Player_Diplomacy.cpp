@@ -4469,31 +4469,37 @@ void Diplomacy::OnCityBuilt(const City::Instance* city, bool) {
     if (city->IsOccupied(true)) return;
     if (city->GetTurnCityFounded() != Context::Globals::GetGame()->GetCurrentGameTurn()) return;
 
+    bool bInPrimaryRegion = false;
     for (const unsigned int& region : regions) {
-        if (region == static_cast<unsigned int>(-1)) continue;
-        const Map::Plot::Instance* plot = city->GetPlot();
-        if (!plot) continue;
-        const Map::Region::Instance* cityRegion = plot->GetRegion();
-        if (!cityRegion) continue;
-        const unsigned int cityRegionID = cityRegion->GetID();
-        if (cityRegionID != region) continue;
-
-        for (const City::Instance& myCity : GetPlayer().GetCities()) {
-            if (map->GetPlotDistance(city->GetLocation(), myCity.GetLocation()) >
-                Context::Globals::GetParameters()->CITY_MIN_DISTANCE_FOR_INCURSION()) {
-                continue;
+        if (region != static_cast<unsigned int>(-1)) {
+            const Map::Plot::Instance* plot = city->GetPlot();
+            if (plot != nullptr) {
+                const Map::Region::Instance* cityRegion = plot->GetRegion();
+                if (cityRegion != nullptr) {
+                    const unsigned int cityRegionID = cityRegion->GetID();
+                    if (cityRegionID == region) {
+                        bInPrimaryRegion = true;
+                        break;
+                    }
+                }
             }
-            const PlayerTypes otherPlayer = GetPlayer().GetID();
-            const PlayerTypes owningCityPlayer = city->GetOwner();
-            const int currentTurn = Context::Globals::GetGame()->GetCurrentGameTurn();
-            EditPlayer().EditDiplomacy().AddIncursionData(
-                city->GetOwner(), PromiseTypes::PROMISE_DONT_SETTLE_NEAR_ME, currentTurn);
-            EditPlayer().EditDiplomacy().UpdatePromise(
-                city->GetOwner(), PromiseTypes::PROMISE_DONT_SETTLE_NEAR_ME);
-            (void)otherPlayer;
-            (void)owningCityPlayer;
-            return;
         }
+    }
+    if (!bInPrimaryRegion) return;
+    for (const City::Instance& myCity : GetPlayer().GetCities()) {
+        if (map->GetPlotDistance(city->GetLocation(), myCity.GetLocation()) >
+            Context::Globals::GetParameters()->CITY_MIN_DISTANCE_FOR_INCURSION()) {
+            continue;
+        }
+        const PlayerTypes otherPlayer = GetPlayer().GetID();
+        const PlayerTypes owningCityPlayer = city->GetOwner();
+        const int currentTurn = Context::Globals::GetGame()->GetCurrentGameTurn();
+        EditPlayer().EditDiplomacy().AddIncursionData(
+            city->GetOwner(), PromiseTypes::PROMISE_DONT_SETTLE_NEAR_ME, currentTurn);
+        EditPlayer().EditDiplomacy().UpdatePromise(
+            city->GetOwner(), PromiseTypes::PROMISE_DONT_SETTLE_NEAR_ME);
+        (void)otherPlayer;
+        (void)owningCityPlayer;
         return;
     }
 }

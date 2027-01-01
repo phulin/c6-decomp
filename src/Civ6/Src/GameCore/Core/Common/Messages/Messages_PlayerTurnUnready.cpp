@@ -173,29 +173,26 @@ void PlayerTurnUnready::Execute() const {
 
     auto* player = GameCore::Context::Globals::FindPlayer(m_ePlayer);
     if (player && player->CanUnreadyTurn()) {
-        if (!GameCore::Player::Processor::RequestTurnUnready(
+        if (GameCore::Player::Processor::RequestTurnUnready(
                 *player, GameCore::Events::TurnRequest::RequestSubTypes::MESSAGE_UNREADY)) {
-            return;
-        }
+            GameCore::Player::Processor::SetTurnComplete(
+                *player, false, GameCore::Events::TurnRequest::RequestSubTypes::NONE);
+            GameCore::Player::Processor::SetTurnActive(*player, true);
 
-        GameCore::Player::Processor::SetTurnComplete(
-            *player, false, GameCore::Events::TurnRequest::RequestSubTypes::NONE);
-        GameCore::Player::Processor::SetTurnActive(*player, true);
-
-        if (player->GetID() == GameCore::Context::Globals::GetLocalPlayer()) {
-            GameCore::Reporting::Event::Send(
-                0x1100e2cbu,
-                static_cast<int>(player->GetID()));
-        } else {
-            GameCore::Reporting::Event::Send(
-                0x24e93f28u,
-                static_cast<int>(player->GetID()));
+            if (player->GetID() == GameCore::Context::Globals::GetLocalPlayer()) {
+                GameCore::Reporting::Event::Send(
+                    0x1100e2cbu,
+                    static_cast<int>(player->GetID()));
+            } else {
+                GameCore::Reporting::Event::Send(
+                    0x24e93f28u,
+                    static_cast<int>(player->GetID()));
+            }
         }
-        return;
+    } else {
+        LOG_EVENT(L"net_message_debug.log", kSourceFile, 76,
+                  "PlayerTurnReady: Unable to unready player %i's turn.\r\n", static_cast<int>(m_ePlayer));
     }
-
-    LOG_EVENT(L"net_message_debug.log", kSourceFile, 76,
-              "PlayerTurnReady: Unable to unready player %i's turn.\r\n", static_cast<int>(m_ePlayer));
 }
 
 // Linux XP2 RVA 0x2d28470
