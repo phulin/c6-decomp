@@ -2803,7 +2803,8 @@ bool Culture::HasBoostBeenTriggered(CivicTypes eCivic) const {
 // Linux XP2 RVA 0x2a77600
 bool Culture::CanTriggerBoost(GameCore::CivicTypes eCivic) const {
     const auto civicIndex = GameCore::Types::GetIndex(eCivic);
-    if (!GameCore::Game::Culture::Get().HasCivic(civicIndex)) return false;
+    const auto& kCulture = GameCore::Game::Culture::Get();
+    if (!kCulture.HasCivic(civicIndex)) return false;
     const auto& civicDefinitions = GameCore::Definitions::GetCivicDefinitions();
     const auto& boostDefinitions = GameCore::Definitions::GetBoostDefinitions();
     for (const auto& boost : boostDefinitions) {

@@ -1312,7 +1312,8 @@ bool Techs::CanTriggerBoost(GameCore::TechTypes eTech) const {
 // Linux XP2 RVA 0x2b8c1c0
 
 void Techs::TriggerBoost(GameCore::TechTypes eTech, GameCore::BoostSource eSource) {
-    if (Game::Techs::Get().HasTech(eTech) && !HasBoostBeenTriggered(eTech) && !HasTech(eTech)) {
+    const auto& kTechs = Game::Techs::Get();
+    if (kTechs.HasTech(eTech) && !HasBoostBeenTriggered(eTech) && !HasTech(eTech)) {
         m_abBoostTriggered.edit()[static_cast<std::ptrdiff_t>(eTech)] = true;
         const auto& technologies = Definitions::GetTechnologyDefinitions();
         const auto& kBoostDefinitions = Definitions::GetBoostDefinitions();
