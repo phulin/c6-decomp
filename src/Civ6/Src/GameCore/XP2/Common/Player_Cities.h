@@ -287,7 +287,7 @@ inline BuildingTypes Cities::GetBuildBuilding(BuildingTypes eBuilding) const {
 namespace GameCore::Player {
 inline bool Cities::CanEverConstruct(BuildingTypes eBuilding) const {
     const int index = static_cast<int>(eBuilding);
-    return index >= 0 && m_buildingBuildMap.get()[index] == eBuilding;
+    return index >= 0 ? m_buildingBuildMap.get()[index] == eBuilding : false;
 }
 }
 #include "Civ6/Src/GameCore/XP2/Common/Definitions/Definition_Discussion.h"

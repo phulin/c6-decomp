@@ -106,7 +106,7 @@ int32 IPlayerResources::lGetResourceAllocationCities(lua_State * L) {
     instance->GetResourceAllocationCities(GameCore::Types::GetIndex(static_cast<GameCore::ResourceTypes>(hashID.ID)), vector);
     lua_createtable(L, vector.size(), 0);
     int i2 = 1;
-    for (auto& value : vector) {
+    for (auto value : vector) {
         lua_createtable(L, 0, 2);
         lua_pushinteger(L, value);
         lua_setfield(L, -2, "CityID");
@@ -126,7 +126,7 @@ int32 IPlayerResources::lGetCityResourceAllocations(lua_State * L) {
     instance->GetCityResourceAllocations(value, vector);
     lua_createtable(L, vector.size(), 0);
     int i2 = 1;
-    for (auto& value : vector) {
+    for (auto value : vector) {
         lua_createtable(L, 0, 2);
         lua_pushinteger(L, static_cast<int>(value));
         lua_setfield(L, -2, "Resource");

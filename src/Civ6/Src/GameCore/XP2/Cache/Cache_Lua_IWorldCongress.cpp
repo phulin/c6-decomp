@@ -89,11 +89,11 @@ int32 IWorldCongress::lGetResolutions(lua_State * L) {
             instance->GetResolutionFavored(resolutions[i], favored, disfavored);
             auto favoredTable = ::Lua::Table::Create(L, favored.size(), 0);
             k = 1;
-            for (auto id : favored) favoredTable[k++] = id;
+            for (auto & id : favored) favoredTable[k++] = id;
             entry["FavoredPlayerIDs"] = favoredTable;
             auto disfavoredTable = ::Lua::Table::Create(L, disfavored.size(), 0);
             k = 1;
-            for (auto id : disfavored) disfavoredTable[k++] = id;
+            for (auto & id : disfavored) disfavoredTable[k++] = id;
             entry["DisfavoredPlayerIDs"] = disfavoredTable;
             entry["TargetType"] = instance->GetResolutionTypeString(resolutions[i]);
             entry["Type"] = resolutions[i];

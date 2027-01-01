@@ -1488,13 +1488,15 @@ void Influence::UpdateSuzerain() {
     PlayerTypes newSuzerain = PlayerTypes::NO_PLAYER;
     if (GetPlayer().IsAlive()) {
         if (!CanReceiveInfluence()) return;
+        const int minimumTokensRequired =
+            Context::Globals::GetParameters()->INFLUENCE_TOKENS_MINIMUM_FOR_SUZERAIN();
         int highestTokenAmount = -1;
         for (const PlayerTypes playerID : Context::Globals::GetPlayerManager().GetAliveIDs()) {
             int tokenAmount = GetTokensReceived(playerID);
-            if (tokenAmount < Context::Globals::GetParameters()->INFLUENCE_TOKENS_MINIMUM_FOR_SUZERAIN()) continue;
+            if (tokenAmount < minimumTokensRequired) continue;
             if (tokenAmount > highestTokenAmount) {
-                newSuzerain = playerID;
                 highestTokenAmount = tokenAmount;
+                newSuzerain = playerID;
             } else if (tokenAmount == highestTokenAmount) {
                 newSuzerain = PlayerTypes::NO_PLAYER;
             }
@@ -1547,11 +1549,11 @@ void Influence::UpdateSuzerain() {
     }
 
     for (const auto * resourceInfo : Definitions::GetResourceDefinitions()) {
-        if (!resourceInfo) continue;
+        if (resourceInfo == nullptr) continue;
         const ResourceTypes resource = ResourceTypes(resourceInfo->GetCollectionIndex());
-        if (Definitions::GetResource_ConsumptionDefinitions().Find(
-            resourceInfo->GetTypeHash()) && Definitions::GetResource_ConsumptionDefinitions().Find(
-            resourceInfo->GetTypeHash())->IsAccumulate()) continue;
+        const auto * resourceConsumption =
+            Definitions::GetResource_ConsumptionDefinitions().Find(resourceInfo->GetTypeHash());
+        if (resourceConsumption != nullptr && resourceConsumption->IsAccumulate()) continue;
         if (oldSuzerain != PlayerTypes::NO_PLAYER) {
             auto & oldPlayer = Context::Globals::EditPlayer(oldSuzerain);
             const int owned = GetPlayer().GetResources().GetResourceAmount(

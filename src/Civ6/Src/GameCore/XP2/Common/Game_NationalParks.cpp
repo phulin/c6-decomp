@@ -441,11 +441,12 @@ void NationalParks::RemoveParks(City::Instance * pkCity) {
 
 // Linux XP2 RVA 0x2a057e0
 void NationalParks::RemovePark(int iPlot) {
+    Map::Instance * pkMap = Context::Globals::EditMap();
     bool bFound = false;
     for (ParkData & kPark : m_kParks.edit()) {
         for (int pkPlotIndex : kPark.m_aPlotIndices) {
-            if (pkPlotIndex == iPlot) {
-                const Map::Plot::Instance * pPlot = Context::Globals::EditMap()->GetPlot(iPlot);
+            if (iPlot == pkPlotIndex) {
+                const Map::Plot::Instance * pPlot = pkMap->GetPlot(iPlot);
                 Reporting::Event::Send(0x83aca6da,
                     Reporting::Value(0x8c468e3c, pPlot->GetLocation()),
                     Reporting::Value(0xf06a2af2, static_cast<int>(pPlot->GetOwner())),
@@ -454,36 +455,34 @@ void NationalParks::RemovePark(int iPlot) {
             }
         }
     }
-    if (!bFound) {
-        return;
-    }
-
-    ParkList kTempParks = m_kParks.edit();
-    ParkList kRemovedParks;
-    m_kParks.edit().clear();
-    for (ParkData & kPark : kTempParks) {
-        bool bInPlotList = false;
-        for (int iPlotIndex : kPark.m_aPlotIndices) {
-            if (iPlotIndex == iPlot) {
-                kRemovedParks.push_back(kPark);
-                bInPlotList = true;
-                break;
+    if (bFound) {
+        ParkList kTempParks = m_kParks.edit();
+        ParkList kRemovedParks;
+        m_kParks.edit().clear();
+        for (ParkData & kPark : kTempParks) {
+            bool bInPlotList = false;
+            for (int iPlotIndex : kPark.m_aPlotIndices) {
+                if (iPlot == iPlotIndex) {
+                    kRemovedParks.push_back(kPark);
+                    bInPlotList = true;
+                    break;
+                }
             }
+            if (!bInPlotList)
+                m_kParks.edit().push_back(kPark);
         }
-        if (!bInPlotList)
-            m_kParks.edit().push_back(kPark);
-    }
 
-    for (ParkData & kPark : kRemovedParks) {
-        int iFirstPlot = kPark.m_aPlotIndices[0];
-        const Map::Plot::Instance * pkPlot = Context::Globals::EditMap()->GetPlot(iFirstPlot);
-        PlayerTypes eOwner = pkPlot->GetOwner();
-        PlotCoord kLocation = pkPlot->GetLocation();
-        Reporting::Event::Send(0x6359a82c,
-            Reporting::Value(0x8c468e3c, kLocation),
-            Reporting::Value(0xf06a2af2, static_cast<int>(eOwner)),
-            Reporting::Value(0x1c6a0a9e, kPark.GetID()));
-        Context::Globals::GetGame()->GetSignals().OnNationalParkDestroyed.Dispatch(eOwner, kLocation);
+        for (ParkData & kPark : kRemovedParks) {
+            int iFirstPlot = kPark.m_aPlotIndices[0];
+            const Map::Plot::Instance * pkPlot = pkMap->GetPlot(iFirstPlot);
+            PlayerTypes eOwner = pkPlot->GetOwner();
+            PlotCoord kLocation = pkPlot->GetLocation();
+            Reporting::Event::Send(0x6359a82c,
+                Reporting::Value(0x8c468e3c, kLocation),
+                Reporting::Value(0xf06a2af2, static_cast<int>(eOwner)),
+                Reporting::Value(0x1c6a0a9e, kPark.GetID()));
+            Context::Globals::GetGame()->GetSignals().OnNationalParkDestroyed.Dispatch(eOwner, kLocation);
+        }
     }
 }
 

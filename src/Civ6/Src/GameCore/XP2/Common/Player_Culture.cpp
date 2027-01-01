@@ -1752,11 +1752,14 @@ bool Culture::CanChangeGovernment(GovernmentTypes eGovernment) const {
 
 // Linux XP2 RVA 0x2a74490
 bool Culture::CanChangeGovernmentAtAll() const {
-    int any = 0;
-    for (const auto* government : Definitions::GetGovernmentDefinitions()) {
-        any += CanChangeGovernment(GovernmentTypes(government->GetCollectionIndex()));
+    int iNumAvailable = 0;
+    const auto& kGovs = Definitions::GetGovernmentDefinitions();
+    for (const auto* const& kGov : kGovs) {
+        if (CanChangeGovernment(GovernmentTypes(kGov->GetCollectionIndex()))) {
+            ++iNumAvailable;
+        }
     }
-    return any == 0 ? false : true;
+    return iNumAvailable > 0;
 }
 
 // Linux XP2 RVA 0x2a74500

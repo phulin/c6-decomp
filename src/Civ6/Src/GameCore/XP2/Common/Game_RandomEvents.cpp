@@ -1541,19 +1541,19 @@ int RandomEvents::KillCivilian(int iPlotIndex, GameCore::RandomEventTypes eEvent
     for (auto itr = kPlotUnits.begin(); itr != kPlotUnits.end(); ++itr) {
         const auto& kUnitID = *itr;
         auto* pkUnit = GameCore::Unit::CManager::EditUnit(kUnitID);
-        if (!pkUnit || pkUnit->IsDelayedDeath() || pkUnit->GetFormationClass() != GameCore::FormationClassTypes(2) ||
-            pkUnit->GetDefinition()->IsCanRetreatWhenCaptured())
-            continue;
-        const auto& kEvents = Definitions::GetRandomEventDefinitions();
-        const auto* pkEventDef = kEvents.Find(static_cast<unsigned int>(eEvent));
-        if (!pkEventDef)
-            continue;
-        const auto eEventIndex = static_cast<GameCore::RandomEventTypes>(pkEventDef->GetCollectionIndex());
-        auto& kPlayer = Context::Globals::GetPlayer(pkUnit->GetOwner());
-        if (kPlayer.GetRandomEventNoUnitDamage(eEventIndex))
-            continue;
-        aUnitsToKill.push_back(kUnitID);
-        iAffectedPlayer = pkUnit->GetOwner();
+        if (pkUnit && !pkUnit->IsDelayedDeath() && pkUnit->GetFormationClass() == GameCore::FormationClassTypes(2) &&
+            !pkUnit->GetDefinition()->IsCanRetreatWhenCaptured()) {
+            const auto& kEvents = Definitions::GetRandomEventDefinitions();
+            const auto* pkEventDef = kEvents.Find(static_cast<unsigned int>(eEvent));
+            if (pkEventDef) {
+                const auto eEventIndex = static_cast<GameCore::RandomEventTypes>(pkEventDef->GetCollectionIndex());
+                auto& kPlayer = Context::Globals::GetPlayer(pkUnit->GetOwner());
+                if (!kPlayer.GetRandomEventNoUnitDamage(eEventIndex)) {
+                    aUnitsToKill.push_back(kUnitID);
+                    iAffectedPlayer = pkUnit->GetOwner();
+                }
+            }
+        }
     }
     for (const auto& kUnitID : aUnitsToKill)
         GameCore::Unit::Manager::Edit().Kill(GameCore::Unit::CManager::EditUnit(kUnitID), true,
@@ -1591,9 +1591,11 @@ int RandomEvents::DamageUnit(int iPlotIndex, GameCore::DomainTypes eDomain, int 
                 iDamage = 0;
             if (pkLoopUnit->GetDisasterCharges() > 0)
                 iDamage = 0;
-            const auto* pUnitDef = Definitions::GetUnitDefinitions().At(static_cast<unsigned int>(pkLoopUnit->GetType()));
+            const auto& rUnitRetreatDefs = Definitions::GetUnitRetreat_XP1Definitions();
+            const auto& UnitDefs = Definitions::GetUnitDefinitions();
+            const auto* pUnitDef = UnitDefs.At(static_cast<unsigned int>(pkLoopUnit->GetType()));
             if (pUnitDef) {
-                for (const auto* pRetreatDef : Definitions::GetUnitRetreat_XP1Definitions()) {
+                for (const auto* pRetreatDef : rUnitRetreatDefs) {
                     if (pRetreatDef->GetUnitTypeHash() == pUnitDef->GetTypeHash()) {
                         iDamage = 0;
                         break;

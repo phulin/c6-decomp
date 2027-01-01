@@ -228,7 +228,7 @@ inline bool Manager::IsInitialized() const {
 namespace GameCore::Cache::Player {
 
 inline Instance* Manager::EditValidPlayer(PlayerTypes player) {
-    return IsValid(player) ? m_aIDToPlayer[static_cast<unsigned>(player)] : nullptr;
+    return IsValid(player) ? m_aIDToPlayer[static_cast<int>(player)] : nullptr;
 }
 
 } // namespace GameCore::Cache::Player

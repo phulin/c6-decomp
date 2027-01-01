@@ -445,9 +445,12 @@ MergeRegion::MergeRegion(const GameCore::Map::PlotList & verts, MergeRegion & le
     uint rightVert = 0;
     while (leftVert < leftVertsFromBottom.size() &&
            rightVert < rightVertsFromBottom.size()) {
+        const PlotCoord& leftSide = verts[leftVertsFromBottom[leftVert]];
+        const PlotCoord& rightSide = verts[rightVertsFromBottom[rightVert]];
+
         bool validEdge = true;
         for (Edge edge : left.m_edges) {
-            if (MapAnalysis::intersects(verts[leftVertsFromBottom[leftVert]], verts[rightVertsFromBottom[rightVert]],
+            if (MapAnalysis::intersects(leftSide, rightSide,
                                         verts[left.m_vertIndices[edge.verts[0]]],
                                         verts[left.m_vertIndices[edge.verts[1]]])) {
                 validEdge = false;
@@ -456,7 +459,7 @@ MergeRegion::MergeRegion(const GameCore::Map::PlotList & verts, MergeRegion & le
         }
         if (validEdge) {
             for (Edge edge : right.m_edges) {
-                if (MapAnalysis::intersects(verts[leftVertsFromBottom[leftVert]], verts[rightVertsFromBottom[rightVert]],
+                if (MapAnalysis::intersects(leftSide, rightSide,
                                             verts[right.m_vertIndices[edge.verts[0]]],
                                             verts[right.m_vertIndices[edge.verts[1]]])) {
                     validEdge = false;
@@ -502,8 +505,8 @@ MergeRegion::MergeRegion(const GameCore::Map::PlotList & verts, MergeRegion & le
     }
 
     uint numLeftIndices = left.m_vertIndices.size();
-    uint numLrEdges = m_lrEdges.size();
     uint numLeftEdges = left.m_edges.size();
+    uint numLrEdges = m_lrEdges.size();
     std::swap(m_vertIndices, left.m_vertIndices);
     std::swap(m_edges, left.m_edges);
     std::swap(m_triangles, left.m_triangles);
@@ -864,20 +867,30 @@ void MergeRegion::PruneUnitFaces() {
 
 // Linux XP2 RVA 0x2cf3c50
 void MergeRegion::LogRegion() {
-    if (!Context::Globals::GetLogging()->GetLogFile(0x94ee4ab3u)) return;
-    for (uint i = 0; i < m_triangles.size(); ++i) {
-        const int a = m_edges[m_triangles[i].edges[0]].verts[0];
-        const int b = m_edges[m_triangles[i].edges[0]].verts[1];
-        int c = m_edges[m_triangles[i].edges[1]].verts[0];
-        const int other = m_edges[m_triangles[i].edges[1]].verts[1];
-        if (c == a || c == b) c = other;
-        m_edges[m_triangles[i].edges[2]].verts[0];
-        m_edges[m_triangles[i].edges[2]].verts[1];
-        const PlotCoord& plotA = m_pVerts->at(m_vertIndices[a]);
-        const PlotCoord& plotB = m_pVerts->at(m_vertIndices[b]);
-        const PlotCoord& plotC = m_pVerts->at(m_vertIndices[c]);
-        Context::Globals::GetLogging()->GetLogFile(0x94ee4ab3u)->Message(", %d:%d, %d:%d, %d:%d", Hexspace::XToPlotX(plotA.x, plotA.y), plotA.y,
-                     Hexspace::XToPlotX(plotB.x, plotB.y), plotB.y, Hexspace::XToPlotX(plotC.x, plotC.y), plotC.y);
+    Interfaces::ILogFile1* log = Context::Globals::GetLogging()->GetLogFile(0x94ee4ab3u);
+    if (log) {
+        for (uint i = 0; i < m_triangles.size(); ++i) {
+            int vertA = m_edges[m_triangles[i].edges[0]].verts[0];
+            int vertB = m_edges[m_triangles[i].edges[0]].verts[1];
+            int vertC = -1;
+            int vertA2 = m_edges[m_triangles[i].edges[1]].verts[0];
+            int vertB2 = m_edges[m_triangles[i].edges[1]].verts[1];
+            if (vertA2 != vertA && vertA2 != vertB) {
+                vertC = vertA2;
+            } else {
+                vertC = vertB2;
+            }
+            int vertA3 = m_edges[m_triangles[i].edges[2]].verts[0];
+            int vertB3 = m_edges[m_triangles[i].edges[2]].verts[1];
+            static_cast<void>(vertA3);
+            static_cast<void>(vertB3);
+
+            const PlotCoord& a = m_pVerts->at(m_vertIndices[vertA]);
+            const PlotCoord& b = m_pVerts->at(m_vertIndices[vertB]);
+            const PlotCoord& c = m_pVerts->at(m_vertIndices[vertC]);
+            log->Message(", %d:%d, %d:%d, %d:%d", Hexspace::XToPlotX(a.x, a.y), a.y,
+                         Hexspace::XToPlotX(b.x, b.y), b.y, Hexspace::XToPlotX(c.x, c.y), c.y);
+        }
     }
 }
 

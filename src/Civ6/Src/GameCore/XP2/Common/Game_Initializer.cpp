@@ -687,7 +687,8 @@ bool Initializer::InitializePlayersFromStartPositions(GameCore::Game::Instance* 
     if (!GameCore::WorldBuilder::Manager::GetInstance().IsActive()) {
         GameCore::UnitTypes eSettlerType = static_cast<GameCore::UnitTypes>(
             GameCore::Utilities::MakeHash("UNIT_SETTLER"));
-        const GameCore::Map::StartPositioner& kStartPositioner = GameCore::Map::GetInstance().GetStartPositioner();
+        const GameCore::Map::Instance& kMap = GameCore::Map::GetInstance();
+        const GameCore::Map::StartPositioner& kStartPositioner = kMap.GetStartPositioner();
         const bool bPredefinedStartPositions = kStartPositioner.GetStartPositions().size() != 0;
         bool bMissingStartingPosition = false;
         for (GameCore::Player::Instance* pkPlayer :
@@ -733,36 +734,42 @@ bool Initializer::InitializePlayersFromStartPositions(GameCore::Game::Instance* 
                             iStartPositionIndex, kPlayerConfig.GetLeaderTypeID());
                     }
                     if (iStartPos == -1) {
-                        int iCivilizationStartPositionCount =
+                        iStartPositionCount =
                             kStartPositioner.GetStartPositionCount(kPlayerConfig.GetCivilizationTypeID());
-                        if (iCivilizationStartPositionCount > 0) {
-                            const int iStartPositionIndex = iCivilizationStartPositionCount == 1 ? 0 :
+                        if (iStartPositionCount > 0) {
+                            const int iStartPositionIndex = iStartPositionCount == 1 ? 0 :
                                 static_cast<int>(GameCore::Game::GetInstance().GetRandNum(
-                                    static_cast<unsigned short>(iCivilizationStartPositionCount), "Civ Start Position"));
+                                    static_cast<unsigned short>(iStartPositionCount), "Civ Start Position"));
                             iStartPos = kStartPositioner.GetStartPositionByIndex(
                                 iStartPositionIndex, kPlayerConfig.GetCivilizationTypeID());
                         }
                     }
+                    bool bAllowedToHaveNoStartPostion = false;
                     if (iStartPos == -1) {
-                        if (pkPlayer->IsFreeCities()) continue;
-                        GameCore::Map::StartPosInfo kInfo = pkPlayer->IsMajor()
-                            ? GameCore::Map::StartPosInfo::RandomMajor()
-                            : GameCore::Map::StartPosInfo::RandomMinor();
-                        const int iRandomStartPositionCount = kStartPositioner.GetStartPositionCount(kInfo);
-                        if (iRandomStartPositionCount > 0) {
-                            const int iStartPositionIndex = iRandomStartPositionCount == 1 ? 0 :
-                                static_cast<int>(GameCore::Game::GetInstance().GetRandNum(
-                                    static_cast<unsigned short>(iRandomStartPositionCount), "Civ Type Start Position"));
-                            iStartPos = kStartPositioner.GetStartPositionByIndex(iStartPositionIndex, kInfo);
+                        if (pkPlayer->IsFreeCities()) {
+                            bAllowedToHaveNoStartPostion = true;
+                        } else {
+                            GameCore::Map::StartPosInfo kInfo = pkPlayer->IsMajor()
+                                ? GameCore::Map::StartPosInfo::RandomMajor()
+                                : GameCore::Map::StartPosInfo::RandomMinor();
+                            iStartPositionCount = kStartPositioner.GetStartPositionCount(kInfo);
+                            if (iStartPositionCount > 0) {
+                                const int iStartPositionIndex = iStartPositionCount == 1 ? 0 :
+                                    static_cast<int>(GameCore::Game::GetInstance().GetRandNum(
+                                        static_cast<unsigned short>(iStartPositionCount), "Civ Type Start Position"));
+                                iStartPos = kStartPositioner.GetStartPositionByIndex(iStartPositionIndex, kInfo);
+                            }
                         }
                     }
 
-                    if (GameCore::Map::GetInstance().IsPlot(static_cast<unsigned int>(iStartPos))) {
-                        pkPlayer->EditStartingValues().SetLocation(*pkPlayer, GameCore::Map::GetInstance().GetPlotXY(iStartPos));
-                    } else {
-                        bMissingStartingPosition = true;
-                        GameCore::Interfaces::ILogFile1* log = GameCore::Context::Globals::GetLogFile();
-                        if (log) log->Message("Player %i lacks a starting location", pkPlayer->GetID());
+                    if (!bAllowedToHaveNoStartPostion) {
+                        if (kMap.IsPlot(static_cast<unsigned int>(iStartPos))) {
+                            pkPlayer->EditStartingValues().SetLocation(*pkPlayer, kMap.GetPlotXY(iStartPos));
+                        } else {
+                            bMissingStartingPosition = true;
+                            GameCore::Interfaces::ILogFile1* log = GameCore::Context::Globals::GetLogFile();
+                            if (log) log->Message("Player %i lacks a starting location", pkPlayer->GetID());
+                        }
                     }
                 }
             }

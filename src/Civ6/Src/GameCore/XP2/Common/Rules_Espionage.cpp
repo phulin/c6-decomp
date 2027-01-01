@@ -839,57 +839,67 @@ Instance::ResultsArray Instance::GetResultsArray(UnitOperationTypes operation, c
 // Linux XP2 RVA 0x2be9530
 int Instance::ComputeNeededDieRoll(UnitOperationTypes operation, const Unit::Instance* spy,
                                    const Unit::Instance* counter, const PlotCoord& location) {
-    int result = 0;
-    if (spy->GetPlot()) {
-        const auto* definition = Definitions::GetUnitOperationDefinitions().Find(static_cast<uint>(operation));
-        if (definition) {
-            const int base = definition->GetBaseProbability();
-            int operationBonus = spy->GetExperience().GetLevel() - 1;
-            operationBonus *= definition->GetLevelProbChange();
-            operationBonus += spy->GetEspionage().GetEspionageBonus(operation, true);
-            if (const auto* plot = Context::Globals::GetMap()->GetPlot(location)) {
-                if (Context::Globals::GetPlayer(spy->GetOwner()).GetEspionage().IsCityWithSources(plot->GetCityAttributes().GetOwningCity()))
-                    operationBonus += Context::Globals::GetParameters()->ESPIONAGE_BONUS_GAIN_SOURCES();
+    if (spy->GetPlot() == nullptr) {
+        return 0;
+    }
+
+    const Player::Instance& kSpyPlayer = Context::Globals::GetPlayer(spy->GetOwner());
+    const auto& kOperations = Definitions::GetUnitOperationDefinitions();
+    const auto* rOperationDef = kOperations.Find(static_cast<uint>(operation));
+    if (rOperationDef) {
+        const int iBaseChance = rOperationDef->GetBaseProbability();
+        int iDieRollModifiers = 0;
+        const int iSpyLevel = spy->GetExperience().GetLevel();
+        iDieRollModifiers += (iSpyLevel - 1) * rOperationDef->GetLevelProbChange();
+        iDieRollModifiers += spy->GetEspionage().GetEspionageBonus(operation, true);
+        const auto* pkTargetPlot = Context::Globals::GetMap()->GetPlot(location);
+        if (pkTargetPlot && kSpyPlayer.GetEspionage().IsCityWithSources(pkTargetPlot->GetCityAttributes().GetOwningCity())) {
+            iDieRollModifiers += Context::Globals::GetParameters()->ESPIONAGE_BONUS_GAIN_SOURCES();
+        }
+        iDieRollModifiers += kSpyPlayer.GetEspionage().GetGlobalOffenseBonus();
+        iDieRollModifiers += kSpyPlayer.GetEspionage().GetPromotionGlobalOffenseBonus();
+
+        if (counter) {
+            int iCounterSpyLevel = counter->GetExperience().GetLevel();
+            const int iPossibleLevelBoost = counter->GetEspionage().GetCounterSpyAdjacentLevelBoost();
+            if (iPossibleLevelBoost > 0) {
+                if (Context::Globals::GetMap()->GetPlotDistance(location, counter->GetLocation()) <= 1) {
+                    iCounterSpyLevel += iPossibleLevelBoost;
+                }
             }
-            int bonus = Context::Globals::GetPlayer(spy->GetOwner()).GetEspionage().GetGlobalOffenseBonus();
-            bonus += operationBonus;
-            bonus += Context::Globals::GetPlayer(spy->GetOwner()).GetEspionage().GetPromotionGlobalOffenseBonus();
-            if (counter) {
-                int counterLevel = counter->GetExperience().GetLevel();
-                const int adjacentBoost = counter->GetEspionage().GetCounterSpyAdjacentLevelBoost();
-                if (adjacentBoost > 0 &&
-                    Context::Globals::GetMap()->GetPlotDistance(location, counter->GetLocation()) <= 1)
-                    counterLevel += adjacentBoost;
-                bonus -= definition->GetEnemyProbChange();
-                bonus -= counter->GetEspionage().GetEspionageBonus(operation, false);
-                --counterLevel;
-                bonus -= counterLevel * definition->GetEnemyLevelProbChange();
-            }
-            const auto* defender = Player::Manager::Get().GetValidPlayer(spy->GetPlot()->GetOwner());
-            if (defender) {
-                bonus -= defender->GetEspionage().GetPromotionGlobalDefenseBonus();
-                if (const auto* targetPlot = Context::Globals::GetMap()->GetPlot(location)) {
-                    const auto targetOwner = targetPlot->GetOwner();
-                    if (targetOwner != PlayerTypes::NO_PLAYER) {
-                        bonus -= Context::Globals::GetPlayer(targetOwner).GetEspionage().GetGlobalDefenseBonus();
-                        for (auto district = defender->GetDistricts().Begin();
-                             district != defender->GetDistricts().End(); ++district) {
-                            if (district.operator->()->IsComplete() && !district.operator->()->IsPillaged() &&
-                                district.operator->()->GetWithinOneHexEspionageDefenseBonus() > 0) {
-                                const auto& candidate = district.operator*();
-                                if (Context::Globals::GetMap()->GetPlotDistance(location, candidate.GetLocation()) <= 1)
-                                    bonus -= candidate.GetWithinOneHexEspionageDefenseBonus();
+            const int iCounterSpySubtraction = rOperationDef->GetEnemyProbChange();
+            iDieRollModifiers -= iCounterSpySubtraction;
+            iDieRollModifiers -= counter->GetEspionage().GetEspionageBonus(operation, false);
+            iDieRollModifiers -= (iCounterSpyLevel - 1) * rOperationDef->GetEnemyLevelProbChange();
+        }
+
+        const Player::Instance* pkTargetPlayer = Player::Manager::Get().GetValidPlayer(spy->GetPlot()->GetOwner());
+        if (pkTargetPlayer) {
+            iDieRollModifiers -= pkTargetPlayer->GetEspionage().GetPromotionGlobalDefenseBonus();
+            const auto* pkPlot = Context::Globals::GetMap()->GetPlot(location);
+            if (pkPlot) {
+                const PlayerTypes eTargetPlotOwner = pkPlot->GetOwner();
+                if (eTargetPlotOwner != PlayerTypes::NO_PLAYER) {
+                    iDieRollModifiers -= Context::Globals::GetPlayer(eTargetPlotOwner).GetEspionage().GetGlobalDefenseBonus();
+                    for (auto it = pkTargetPlayer->GetDistricts().Begin(); it != pkTargetPlayer->GetDistricts().End(); ++it) {
+                        if (it->IsComplete() && !it->IsPillaged() && it->GetWithinOneHexEspionageDefenseBonus() > 0) {
+                            const District::Instance& kDistrict = *it;
+                            if (Context::Globals::GetMap()->GetPlotDistance(location, kDistrict.GetLocation()) <= 1) {
+                                iDieRollModifiers -= kDistrict.GetWithinOneHexEspionageDefenseBonus();
                             }
                         }
                     }
-                    const auto* city = City::CManager::GetCity(targetPlot->GetCityAttributes().GetOwningCity());
-                    if (city) bonus -= city->GetEspionageDefenseBonus();
                 }
-                result = base - bonus;
+                const City::Instance* pkCity = City::CManager::GetCity(pkPlot->GetCityAttributes().GetOwningCity());
+                if (pkCity) {
+                    iDieRollModifiers -= pkCity->GetEspionageDefenseBonus();
+                }
             }
+            return iBaseChance - iDieRollModifiers;
         }
+        return 0;
     }
-    return result;
+    return 0;
 }
 
 // Linux XP2 RVA 0x2be98f0

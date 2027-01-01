@@ -5489,14 +5489,12 @@ void Diplomacy::UpdateIncursionData() {
 
 // Linux XP2 RVA 0x2aaf220
 void Diplomacy::AddEspionageIncursion(PlayerTypes otherPlayer) {
-    if (GetPlayer().IsAtWarWith(otherPlayer)) return;
-
-    const PromiseTypes promiseType = PromiseTypes::PROMISE_DONT_SPY_ON_ME;
-    const int turn = Context::Globals::GetGame()->GetCurrentGameTurn();
-    AddIncursionData(otherPlayer, promiseType, turn);
-
-    const auto* other = &Manager::GetInstance().GetPlayer(otherPlayer);
-    Context::Globals::GetGame()->GetSignals().OnSpyDetected.Dispatch(&GetPlayer(), other);
+    if (!GetPlayer().IsAtWarWith(otherPlayer)) {
+        const int turn = Context::Globals::GetGame()->GetCurrentGameTurn();
+        AddIncursionData(otherPlayer, PromiseTypes::PROMISE_DONT_SPY_ON_ME, turn);
+        Context::Globals::GetGame()->GetSignals().OnSpyDetected.Dispatch(
+            &GetPlayer(), &Manager::GetInstance().GetPlayer(otherPlayer));
+    }
 }
 
 // Linux XP2 RVA 0x2aaf2a0

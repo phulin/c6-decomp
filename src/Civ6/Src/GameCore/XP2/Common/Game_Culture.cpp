@@ -1274,7 +1274,8 @@ CivicNode * Culture::EditCivicNode(CivicTypes eCivic) {
 // Linux XP2 RVA 0x2977ab0
 void Culture::BuildCivics() {
     ClearCivics();
-    if (!Context::Globals::EditGame()) return;
+    Game::Instance* pkGame = Context::Globals::EditGame();
+    if (!pkGame) return;
 
     const uint uiMaxNodesPerCostColumn = 5;
     eastl::vector<eastl::pair<FixedPoint,
@@ -1305,7 +1306,7 @@ void Culture::BuildCivics() {
 
         if (vRandomCosts.size() != 0) {
             Random::RandomNumberDelegate fcn = fastdelegate::MakeDelegate(
-                Context::Globals::EditGame(), &Game::Instance::GetRandNum);
+                pkGame, &Game::Instance::GetRandNum);
             xCost = vRandomCosts.ChooseAtRandom(&fcn, "Choosing a random cost for a civic to have");
         }
 
@@ -1362,12 +1363,12 @@ void Culture::BuildCivics() {
                     static_cast<float>(vPreviousColumnCivics.size()) /
                     vCostColumns[static_cast<uint>(iColumnIndex)].second.size());
                 if (xEqualShareNumPrereqs > FixedPoint(0)) {
-                    int iNumPrereqs = Context::Globals::EditGame()->GetRandNum(xEqualShareNumPrereqs.Ceil(),
+                    int iNumPrereqs = pkGame->GetRandNum(xEqualShareNumPrereqs.Ceil(),
                         "Choosing how many prerequisites for a civic to have");
                     iNumPrereqs = vPreviousColumnCivics.size() > iNumPrereqs
                         ? iNumPrereqs + 1 : vPreviousColumnCivics.size();
                     Random::RandomNumberDelegate fcn = fastdelegate::MakeDelegate(
-                        Context::Globals::EditGame(), &Game::Instance::GetRandNum);
+                        pkGame, &Game::Instance::GetRandNum);
                     for (int iPrereq = 0; iPrereq < iNumPrereqs; ++iPrereq) {
                         CivicTypes ePrereq = vPreviousColumnCivics.ChooseByWeight(
                             &fcn, "Choosing a random prerequisite for a civic to have");

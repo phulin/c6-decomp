@@ -1508,12 +1508,18 @@ void Instance::SetMilitaryFormation(GameCore::MilitaryFormationTypes eMilitaryFo
     if (m_eMilitaryFormation != eMilitaryFormation) {
         m_eMilitaryFormation = eMilitaryFormation;
         GameCore::Game::Instance* game = Context::Globals::GetGame();
-        if (eMilitaryFormation == static_cast<GameCore::MilitaryFormationTypes>(1)) {
+        auto& gameSignals = game->GetSignals();
+        switch (eMilitaryFormation) {
+        case static_cast<GameCore::MilitaryFormationTypes>(1):
             Reporting::Event::Send(0x577efb25u, GetComponentID());
-            game->GetSignals().OnUnitCorpsFormed.Dispatch(this);
-        } else if (eMilitaryFormation == static_cast<GameCore::MilitaryFormationTypes>(2)) {
+            gameSignals.OnUnitCorpsFormed.Dispatch(this);
+            break;
+        case static_cast<GameCore::MilitaryFormationTypes>(2):
             Reporting::Event::Send(0x1c3f4eb5u, GetComponentID());
-            game->GetSignals().OnUnitArmyFormed.Dispatch(this);
+            gameSignals.OnUnitArmyFormed.Dispatch(this);
+            break;
+        default:
+            break;
         }
     }
 }

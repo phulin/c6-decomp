@@ -135,7 +135,7 @@ void Manager::DeallocateInstance(GameCore::PlayerTypes ePlayer, GameCore::Cache:
 void Manager::Update(const GameCore::Player::Manager * pkManager, bool bUpdateChildObjects, bool bSyncCheck) {
     m_eLocalPlayer = pkManager->GetLocalPlayer();
     m_eLocalObserver = pkManager->GetLocalObserver();
-    for (auto& wasEverAliveID : pkManager->GetWasEverAliveIDs()) {
+    for (auto wasEverAliveID : pkManager->GetWasEverAliveIDs()) {
         auto& player = EditPlayer(wasEverAliveID);
         player.Update(&pkManager->GetPlayer(wasEverAliveID), bUpdateChildObjects, bSyncCheck);
     }

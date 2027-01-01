@@ -544,15 +544,22 @@ static uint MoveOptionsToPlacementValidateOptions(uint flags) {
 
 // Linux XP2 RVA 0x2947680
 int Movement::MoveTo(Formation::Instance * formation, const PlotCoord destination, uint modifiers) {
-    int result = 0;
-    if (!TestMoveTo(formation, destination, modifiers)) return result;
+    if (TestMoveTo(formation, destination, modifiers) == 0) {
+        return 0;
+    }
+
     auto * map = Context::Globals::GetMap();
     const auto * target = map->GetPlot(destination);
     const auto * fromPlot = map->GetPlot(formation->GetLocation());
     const bool air = formation->IncludesUnitOfDomain(static_cast<DomainTypes>(1));
     const auto * first = target;
-    if (!air) first = formation->GetPathFirstPlot();
-    if (!first) return result;
+    if (!air) {
+        first = formation->GetPathFirstPlot();
+    }
+    if (!first) {
+        return 0;
+    }
+
     auto & path = formation->m_kLastPath.edit();
     bool requeue = false;
     uint pathSize = path.size();
@@ -613,28 +620,30 @@ int Movement::MoveTo(Formation::Instance * formation, const PlotCoord destinatio
                 auto & unitManager = Unit::Manager::Edit();
                 for (int i = static_cast<int>(unitsAtPlot.size() - 1); i >= 0; --i) {
                     auto * unit = unitManager.EditUnit(unitsAtPlot[i]);
-                    if (unit && !unit->IsDelayedDeath() && !unit->IsCombat() && !unit->GetDefinition()->IsSpy() ||
-                        !Context::Globals::GetPlayer(formation->GetOwner()).IsAtWarWith(unit->GetOwner())) {
-                        if (!formation->EditCombatUnit() || static_cast<int>(Combat::Manager::TryCaptureUnit(
-                                unit, formation->EditCombatUnit(), unit->GetLocation(), static_cast<UnitTypes>(-1), false,
-                                Player::CityID())) != 0) continue;
-                        unitManager.Kill(unit, true, formation->GetOwner());
-                        Localization::String message;
-                        message = Localization::Lookup("LOC_NOTIFICATION_UNIT_DIED");
-                        Localization::String summary;
-                        summary = Localization::Lookup("LOC_COMBAT_YOUR_UNIT_DIED_DEFENDING");
-                        summary << Unit::CManager::GetOwnerCivilizationAdjective(unit)
-                                << Unit::CManager::GetTypeName(unit);
-                        summary << Unit::CManager::GetOwnerCivilizationAdjective(formation->EditCombatUnit())
-                                << Unit::CManager::GetTypeName(formation->EditCombatUnit()) << 0;
-                        Reporting::Notification::Send(
-                            unit->GetOwner(), 0x3f11d594, destination,
-                            message, summary);
-                        if (unit->GetReligion().GetReligiousStrength() > 0) {
-                            auto & player = Context::Globals::EditPlayer(formation->GetOwner());
-                            player.EditReligion().ApplyReligiousCombatImpact(
-                                static_cast<ReligionTypes>(-1), unit->GetReligion().GetReligionType(),
-                                formation->GetLocation(), formation->GetOwner(), true);
+                    if (unit && !unit->IsDelayedDeath() && !unit->IsCombat() && !unit->GetDefinition()->IsSpy() &&
+                        Context::Globals::GetPlayer(formation->GetOwner()).IsAtWarWith(unit->GetOwner())) {
+                        auto * capturingUnit = formation->EditCombatUnit();
+                        if (capturingUnit && static_cast<int>(Combat::Manager::TryCaptureUnit(
+                                unit, capturingUnit, unit->GetLocation(), static_cast<UnitTypes>(-1), false,
+                                Player::CityID())) == 0) {
+                            unitManager.Kill(unit, true, formation->GetOwner());
+                            Localization::String message;
+                            message = Localization::Lookup("LOC_NOTIFICATION_UNIT_DIED");
+                            Localization::String summary;
+                            summary = Localization::Lookup("LOC_COMBAT_YOUR_UNIT_DIED_DEFENDING");
+                            summary << Unit::CManager::GetOwnerCivilizationAdjective(unit)
+                                    << Unit::CManager::GetTypeName(unit);
+                            summary << Unit::CManager::GetOwnerCivilizationAdjective(capturingUnit)
+                                    << Unit::CManager::GetTypeName(capturingUnit) << 0;
+                            Reporting::Notification::Send(
+                                unit->GetOwner(), 0x3f11d594, destination,
+                                message, summary);
+                            if (unit->GetReligion().GetReligiousStrength() > 0) {
+                                auto & player = Context::Globals::EditPlayer(formation->GetOwner());
+                                player.EditReligion().ApplyReligiousCombatImpact(
+                                    static_cast<ReligionTypes>(-1), unit->GetReligion().GetReligionType(),
+                                    formation->GetLocation(), formation->GetOwner(), true);
+                            }
                         }
                     }
                 }
@@ -661,33 +670,40 @@ int Movement::MoveTo(Formation::Instance * formation, const PlotCoord destinatio
             }
             if (moveComplete) Unit::Placement::CompleteMovement(formation);
         }
+
+        int iETA = 0;
         pathSize = path.size();
-        if (!pathSize) return 1;
-        const auto & goal = path[0];
-        if (placed == 1) {
-            result = goal.m_iData2;
-            if (pathSize >= 3) path.pop_back();
-            else formation->ClearPathCache();
-        } else {
-            formation->ClearPathCache();
-        }
-        return result;
-    } else {
-        Unit::Placement::CompleteMovement(formation);
-        result = -1;
-        if (requeue) {
-            Unit::InstanceArray units;
-            formation->GetUnits(&units);
-            for (auto * const & unit : units) {
-                auto request = Unit::Operations::MoveTo::MakeRequest(
-                    destination.x, destination.y, static_cast<int>(modifiers));
-                Unit::Operations::Manager::Edit().Add(
-                    unit, request, static_cast<Unit::Operations::InsertMode>(0));
-                break;
+        if (pathSize > 0) {
+            const auto & goal = path[0];
+            if (placed == 1) {
+                iETA = goal.m_iData2;
+                if (pathSize >= 3) {
+                    path.pop_back();
+                } else {
+                    formation->ClearPathCache();
+                }
+            } else {
+                formation->ClearPathCache();
             }
+        } else {
+            iETA = 1;
         }
-        return result;
+        return iETA;
     }
+
+    Unit::Placement::CompleteMovement(formation);
+    if (requeue) {
+        Unit::InstanceArray units;
+        formation->GetUnits(&units);
+        for (auto * const & unit : units) {
+            auto request = Unit::Operations::MoveTo::MakeRequest(
+                destination.x, destination.y, static_cast<int>(modifiers));
+            Unit::Operations::Manager::Edit().Add(
+                unit, request, static_cast<Unit::Operations::InsertMode>(0));
+            break;
+        }
+    }
+    return -1;
 }
 
 // Linux XP2 RVA 0x29482c0
@@ -749,9 +765,10 @@ int Movement::TestMoveTo(const Formation::Instance * formation, const PlotCoord 
 bool Movement::MoveChildren(Formation::Instance * formation, const PlotCoord,
                             const PlotCoord & destination, bool moveComplete) {
     bool bChildMoved = false;
-    auto & kPlayer = Context::Globals::GetPlayer(formation->GetOwner());
     const auto * pkMap = Context::Globals::GetMap();
-    for (uint uiIndex = 0; uiIndex < formation->GetUnitCount(); ++uiIndex) {
+    auto & kPlayer = Context::Globals::GetPlayer(formation->GetOwner());
+    const uint uiCount = formation->GetUnitCount();
+    for (uint uiIndex = 0; uiIndex < uiCount; ++uiIndex) {
         auto * pkParentUnit = kPlayer.GetUnits().Find(formation->GetUnitID(uiIndex));
         if (pkParentUnit) {
             const ObjectPairing::IDArray kChildArray =
@@ -1119,12 +1136,15 @@ void Movement::CalculateMovementPoints(GameCore::Pathfinder::WorkingNode * paren
         if (remaining < GameCore::FixedPoint(0)) {
             remaining = 0;
             exit = 0;
-            if (PlotCoord(parent->m_iX, parent->m_iY) != formation->GetLocation() &&
-                 (finder->GetInfo() & 0x100) && parent->m_iData2 == turns) {
-                ++turns;
+            if ((PlotCoord(parent->m_iX, parent->m_iY) == formation->GetLocation() && (finder->GetInfo() & 0x100)) ||
+                parent->m_iData2 != turns) {
+                if (available > GameCore::FixedPoint(0)) {
+                    cost = available;
+                } else if (cost <= GameCore::FixedPoint(0)) {
+                    cost = 1;
+                }
             } else {
-                if (available > GameCore::FixedPoint(0)) cost = available;
-                else if (cost <= GameCore::FixedPoint(0)) cost = 1;
+                ++turns;
             }
         }
     }
@@ -1214,6 +1234,7 @@ void Movement::PathNodeInitializeCache(GameCore::Pathfinder::WorkingNode * paren
     const PlotCoord location(node->m_iX, node->m_iY);
     const auto * plot = m_pkParent->GetPlotUnchecked(location);
     const auto * formation = static_cast<const Formation::Instance *>(pointer);
+    const PlotCoord kFormationLocation = formation->GetLocation();
     auto * cache = static_cast<UnitPathCacheData *>(finder->GetScratchBuffer());
     const PlayerTypes owner = cache->GetOwner();
     const auto & units = m_pkParent->GetUnits().GetUnits(location, cache->m_uiLayerID);
@@ -1221,7 +1242,7 @@ void Movement::PathNodeInitializeCache(GameCore::Pathfinder::WorkingNode * paren
     nodeCache.bPlotVisibleToTeam = cache->GetPlayerVisibility().IsVisible(
         static_cast<uint>(plot->GetIndex()));
     nodeCache.SetNumFriendlyUnitsOfType(Unit::Placement::GetFriendlyUnitsOfTypeCount(formation, units, false) -
-                                        (plot->GetLocation() == formation->GetLocation() ? 1 : 0));
+                                        (plot->GetLocation() == kFormationLocation ? 1 : 0));
     nodeCache.bIsMountain = plot->IsMountain();
     nodeCache.bIsCanyon = plot->IsImpassable() && !plot->IsMountain();
     nodeCache.bIsWater = plot->IsWater();
@@ -1263,11 +1284,14 @@ void Movement::PathNodeInitializeCache(GameCore::Pathfinder::WorkingNode * paren
         if (featureType != static_cast<decltype(featureType)>(-1)) {
             const auto * definition = Definitions::GetFeatureDefinitions().At(static_cast<uint>(featureType));
             if (definition) {
-                if (definition->GetUnitMovements().GetCount()) {
-                    if (!definition->GetUnitMovements().At(0)->IsAllowPassthrough() &&
-                        !(definition->GetUnitMovements().At(0)->IsAllowDestination() &&
-                          finder->GetDestX() == location.x && finder->GetDestY() == location.y))
-                        nodeCache.bBlockEntry = true;
+                if (definition->GetUnitMovements().GetCount() > 0) {
+                    const auto * const unitMovement = definition->GetUnitMovements().At(0);
+                    if (!unitMovement->IsAllowPassthrough()) {
+                        if (!(unitMovement->IsAllowDestination() &&
+                              finder->GetDestX() == location.x && finder->GetDestY() == location.y)) {
+                            nodeCache.bBlockEntry = true;
+                        }
+                    }
                 } else if (definition->GetDangerValue() > 0 &&
                            finder->GetDestX() != location.x &&
                            finder->GetDestY() != location.y) {

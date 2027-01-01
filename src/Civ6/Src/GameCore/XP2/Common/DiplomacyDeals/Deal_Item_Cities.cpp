@@ -565,9 +565,11 @@ City::Instance* Cities::EditCity() {
 void Cities::MakeAssociated(GameCore::Diplomacy::Deal::ItemArray& kList) const {
     if (GetSubType() == 1) return;
 
+    Player::Instance& kPlayer = Player::Manager::GetInstance().GetPlayer(GetFromPlayer());
     {
+        const Player::Resources& kPlayerResources = kPlayer.GetResources();
         Player::ResourceSourceSummaryArray kResources;
-        Player::Manager::GetInstance().GetPlayer(GetFromPlayer()).GetResources().GetResourcesExtractedByCity(GetCityID(), kResources);
+        kPlayerResources.GetResourcesExtractedByCity(GetCityID(), kResources);
         if (kResources.size()) {
             for (Player::ResourceSourceSummary& kResource : kResources) {
                 if (Resources::CanTrade(kResource.m_eResource)) {
@@ -587,19 +589,21 @@ void Cities::MakeAssociated(GameCore::Diplomacy::Deal::ItemArray& kList) const {
         }
     }
 
-    Player::Culture::GreatWorkList kGreatWorks;
-    Player::Manager::GetInstance().GetPlayer(GetFromPlayer()).GetCulture().GetGreatWorksInCity(GetCityID(), kGreatWorks);
-    if (kGreatWorks.size()) {
-        for (GameCore::GreatWorkListIndex& eGreatWorkIndex : kGreatWorks) {
-            GameCore::Diplomacy::Deal::ItemRef kItem =
-                GameCore::Diplomacy::Deal::Manager::CreateDealItem(Types::GREATWORK);
-            if (kItem) {
-                kItem->SetPlayers(GetFromPlayer(), GetToPlayer());
-                kItem->SetLocked(true);
-                kItem->SetParentID(GetID());
-                static_cast<GreatWork&>(*kItem).SetGreatWorkIndex(eGreatWorkIndex);
-                ValidateAssociated(*kItem);
-                kList.push_back(GameCore::Diplomacy::Deal::ItemRef(kItem.release()));
+    {
+        Player::Culture::GreatWorkList kGreatWorks;
+        kPlayer.GetCulture().GetGreatWorksInCity(GetCityID(), kGreatWorks);
+        if (kGreatWorks.size()) {
+            for (GameCore::GreatWorkListIndex& eGreatWorkIndex : kGreatWorks) {
+                GameCore::Diplomacy::Deal::ItemRef kItem =
+                    GameCore::Diplomacy::Deal::Manager::CreateDealItem(Types::GREATWORK);
+                if (kItem) {
+                    kItem->SetPlayers(GetFromPlayer(), GetToPlayer());
+                    kItem->SetLocked(true);
+                    kItem->SetParentID(GetID());
+                    static_cast<GreatWork&>(*kItem).SetGreatWorkIndex(eGreatWorkIndex);
+                    ValidateAssociated(*kItem);
+                    kList.push_back(GameCore::Diplomacy::Deal::ItemRef(kItem.release()));
+                }
             }
         }
     }

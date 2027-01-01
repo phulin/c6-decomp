@@ -960,7 +960,10 @@ void BuildQueue::DoBuilds() {
     EditCity().m_aProjectYield.edit().Reset(FixedPoint(0));
     EditCity().m_uiProjectYieldProjectHash.edit() = uint(-1);
 
-    AddProgress(kProgress.Value(), kUnmodifiedProgress.Value(), true);
+    const FixedPoint xModifiedProgress = kProgress.Value();
+    const FixedPoint xUnmodifiedProgress = kUnmodifiedProgress.Value();
+
+    AddProgress(xModifiedProgress, xUnmodifiedProgress, true);
 }
 
 // Linux XP2 RVA 0x284e390
@@ -1058,101 +1061,116 @@ void BuildQueue::FinishProgress() {
 // Linux XP2 RVA 0x284f8c0
 void BuildQueue::UpdateUnitProgress(const GameCore::City::BuildQueueNode * pFront,
     GameCore::City::BuildQueue::ProgressUpdateParameters & kParams) {
-    if (pFront->eDirective != OrderTypes::ORDER_TRAIN) return;
+    if (pFront->eDirective == OrderTypes::ORDER_TRAIN) {
+        const UnitTypes eUnitType = pFront->GetUnitType();
+        if (eUnitType == UnitTypes::NO_UNIT) {
+            PopFront();
+        } else {
+            auto& kPlayer = Player::Manager::GetInstance().GetPlayer(GetCity().GetOwner());
 
-    auto eUnitType = pFront->GetUnitType();
-    if (eUnitType == UnitTypes::NO_UNIT) {
-        PopFront();
-        return;
-    }
+            const bool bHasProgress = m_axUnitProgress[int(eUnitType)] > 0;
 
-    auto& kPlayer = Player::Manager::GetInstance().GetPlayer(GetCity().GetOwner());
-    bool bHasProgress = m_axUnitProgress[int(eUnitType)] > FixedPoint(0);
-    auto eMilitaryFormation = pFront->GetMilitaryFormationType();
-    if (CanTrain(eUnitType, false, nullptr, eMilitaryFormation, false, true) == true) {
-        auto iOverallBonus = Player::Bonuses::Get(kPlayer).GetTotalBonus(
-            GovernmentBonusTypes::GOVERNMENTBONUS_OVERALL_PRODUCTION);
-        auto iUnitBonus = Player::Bonuses::Get(kPlayer).GetTotalBonus(
-            GovernmentBonusTypes::GOVERNMENTBONUS_UNIT_PRODUCTION);
-        FixedPoint xGovernmentBonus(1.0f + float(iOverallBonus + iUnitBonus) * 0.01f);
-        kParams.xTotalBonuses *= GetUnitProductionMultiplier(eUnitType) * xGovernmentBonus;
+            const auto eMilitaryFormation = pFront->GetMilitaryFormationType();
+            if (CanTrain(eUnitType, false, nullptr, eMilitaryFormation, false, true)) {
+                const FixedPoint xGovernmentBonus = 1 + 0.01f * (
+                    Player::Bonuses::Get(kPlayer).GetTotalBonus(GovernmentBonusTypes::GOVERNMENTBONUS_OVERALL_PRODUCTION) +
+                    Player::Bonuses::Get(kPlayer).GetTotalBonus(GovernmentBonusTypes::GOVERNMENTBONUS_UNIT_PRODUCTION));
+                kParams.xTotalBonuses *= GetUnitProductionMultiplier(eUnitType) * xGovernmentBonus;
 
-        const GameCore::Definition::UnitReference pUnitInfo =
-            Definitions::GetUnitDefinitions().At(uint(eUnitType));
-        if (kPlayer.IsMajor() && !bHasProgress && !CanIgnoreStrategicResourceRequirements() && pUnitInfo) {
-            const auto* pResourceInfo = pUnitInfo->GetStrategicResourceReference();
-            if (pResourceInfo) {
-                auto& kPlayerResources = kPlayer.EditResources();
-                int iRequiredResourceAmount = GetUnitResourceCost(eUnitType, eMilitaryFormation);
-                kPlayerResources.ChangeReservedResourceAmount(
-                    ResourceTypes(pResourceInfo->GetCollectionIndex()), -iRequiredResourceAmount);
-                kPlayerResources.ChangeResourceAmount(ResourceTypes(pResourceInfo->GetCollectionIndex()),
-                    ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, -iRequiredResourceAmount);
-                Game::Climate::Manager::Edit().ConsumeResource(kPlayer.GetID(),
-                    ResourceTypes(pResourceInfo->GetCollectionIndex()), iRequiredResourceAmount, ResourceUsageType::RESOURCE_USAGE_UNIT);
+                const GameCore::Definition::UnitReference pUnitInfo =
+                    Definitions::GetUnitDefinitions().At(uint(eUnitType));
+
+                if (kPlayer.IsMajor() && !bHasProgress) {
+                    if (!CanIgnoreStrategicResourceRequirements()) {
+                        if (pUnitInfo) {
+                            const auto strategicResource = pUnitInfo->GetStrategicResourceReference();
+                            if (strategicResource) {
+                                auto& kPlayerResources = kPlayer.EditResources();
+                                const int iRequiredResourceAmount = GetUnitResourceCost(eUnitType, eMilitaryFormation);
+                                kPlayerResources.ChangeReservedResourceAmount(
+                                    ResourceTypes(strategicResource->GetCollectionIndex()), -iRequiredResourceAmount);
+                                kPlayerResources.ChangeResourceAmount(ResourceTypes(strategicResource->GetCollectionIndex()),
+                                    ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, -iRequiredResourceAmount);
+                                Game::Climate::Manager::Edit().ConsumeResource(kPlayer.GetID(),
+                                    ResourceTypes(strategicResource->GetCollectionIndex()), iRequiredResourceAmount,
+                                    ResourceUsageType::RESOURCE_USAGE_UNIT);
+                            }
+                        }
+                    }
+                }
+
+                kParams.xProgress *= kParams.xTotalBonuses;
+                m_axUnitProgress[int(eUnitType)] += kParams.xProgress;
+
+                if (pUnitInfo) {
+                    kParams.itemBeingBuilt = pUnitInfo->GetUnitType();
+                }
+                kParams.xCurrentProgress = m_axUnitProgress[int(eUnitType)];
+
+                Reporting::Event::Send(Reporting::Event::Type(0x4d2a6519, 0x15d11e18),
+                    GetCity().GetComponentID(), int(eUnitType), int(eMilitaryFormation));
+            } else {
+                FixedPoint xCarryoverProgress = 0;
+                UnitTypes eUpgradeUnit = UnitTypes::NO_UNIT;
+
+                const GameCore::Definition::Unit* const kUnitRef =
+                    Definitions::GetUnitDefinitions().At(uint(eUnitType));
+                eUpgradeUnit = Rules::Units::Get().GetAvailableUpgrade(kUnitRef, &kPlayer);
+
+                if (eUpgradeUnit != UnitTypes::NO_UNIT) {
+                    xCarryoverProgress = m_axUnitProgress[int(eUnitType)];
+
+                    const FixedPoint xGovernmentBonus = 1 + 0.01f * (
+                        Player::Bonuses::Get(kPlayer).GetTotalBonus(GovernmentBonusTypes::GOVERNMENTBONUS_OVERALL_PRODUCTION) +
+                        Player::Bonuses::Get(kPlayer).GetTotalBonus(GovernmentBonusTypes::GOVERNMENTBONUS_UNIT_PRODUCTION));
+                    kParams.xTotalBonuses *= GetUnitProductionMultiplier(eUpgradeUnit) * xGovernmentBonus;
+                    kParams.xProgress *= kParams.xTotalBonuses;
+                    xCarryoverProgress += kParams.xProgress;
+
+                    if (CanTrain(eUpgradeUnit, false, nullptr, MilitaryFormationTypes::STANDARD_MILITARY_FORMATION, false, false)) {
+                        PopFront();
+
+                        Operations::Request kRequest;
+                        Operations::Build::MakeRequest(eUpgradeUnit, eMilitaryFormation, &kRequest);
+                        kRequest.eInsertMode = Operations::Request::PREPEND;
+                        Add(kRequest);
+
+                        m_axUnitProgress[int(eUpgradeUnit)] = xCarryoverProgress;
+                        m_axUnitProgress[int(eUnitType)] -= xCarryoverProgress;
+
+                        if (kPlayer.IsMajor() && xCarryoverProgress > 0) {
+                            if (!CanIgnoreStrategicResourceRequirements()) {
+                                const GameCore::Definition::UnitReference pUnitInfo =
+                                    Definitions::GetUnitDefinitions().At(uint(eUpgradeUnit));
+                                if (pUnitInfo) {
+                                    const auto strategicResource = pUnitInfo->GetStrategicResourceReference();
+                                    if (strategicResource) {
+                                        auto& kPlayerResources = kPlayer.EditResources();
+                                        const int iRequiredResourceAmount = GetUnitResourceCost(eUpgradeUnit, eMilitaryFormation);
+                                        kPlayerResources.ChangeReservedResourceAmount(
+                                            ResourceTypes(strategicResource->GetCollectionIndex()), -iRequiredResourceAmount);
+                                        kPlayerResources.ChangeResourceAmount(ResourceTypes(strategicResource->GetCollectionIndex()),
+                                            ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, -iRequiredResourceAmount);
+                                        Game::Climate::Manager::Edit().ConsumeResource(kPlayer.GetID(),
+                                            ResourceTypes(strategicResource->GetCollectionIndex()), iRequiredResourceAmount,
+                                            ResourceUsageType::RESOURCE_USAGE_UNIT);
+                                    }
+                                }
+                            }
+                        }
+
+                        kParams.itemBeingBuilt = Definitions::GetUnitDefinitions().At(uint(eUpgradeUnit))->GetUnitType();
+                        kParams.xCurrentProgress = m_axUnitProgress[int(eUpgradeUnit)];
+
+                        Reporting::Event::Send(Reporting::Event::Type(0x4d2a6519, 0x15d11e18),
+                            GetCity().GetComponentID(), int(eUpgradeUnit), int(eMilitaryFormation));
+                    }
+                } else {
+                    PopFront();
+                }
             }
         }
-
-        kParams.xProgress *= kParams.xTotalBonuses;
-        m_axUnitProgress[int(eUnitType)] += kParams.xProgress;
-        if (pUnitInfo) kParams.itemBeingBuilt = pUnitInfo->GetUnitType();
-        kParams.xCurrentProgress = m_axUnitProgress[int(eUnitType)];
-        Reporting::Event::Send(Reporting::Event::Type(0x4d2a6519, 0x15d11e18),
-            GetCity().GetComponentID(), int(eUnitType), int(eMilitaryFormation));
-        return;
     }
-
-    FixedPoint xCarryoverProgress(0);
-    const GameCore::Definition::UnitReference kUnitRef =
-        Definitions::GetUnitDefinitions().At(uint(eUnitType));
-    auto eUpgradeUnit = Rules::Units::Get().GetAvailableUpgrade(kUnitRef, &kPlayer);
-    if (eUpgradeUnit == UnitTypes::NO_UNIT) {
-        PopFront();
-        return;
-    }
-    xCarryoverProgress = m_axUnitProgress[int(eUnitType)];
-
-    auto iUnitBonus = Player::Bonuses::Get(kPlayer).GetTotalBonus(
-        GovernmentBonusTypes::GOVERNMENTBONUS_UNIT_PRODUCTION);
-    FixedPoint xGovernmentBonus(1.0f + float(Player::Bonuses::Get(kPlayer).GetTotalBonus(
-        GovernmentBonusTypes::GOVERNMENTBONUS_OVERALL_PRODUCTION) + iUnitBonus) * 0.01f);
-    kParams.xTotalBonuses *= GetUnitProductionMultiplier(eUpgradeUnit) * xGovernmentBonus;
-    kParams.xProgress *= kParams.xTotalBonuses;
-    xCarryoverProgress += kParams.xProgress;
-    if (!CanTrain(eUpgradeUnit, false, nullptr, MilitaryFormationTypes::STANDARD_MILITARY_FORMATION,
-            false, false)) return;
-
-    PopFront();
-    Operations::Request kRequest;
-    Operations::Build::MakeRequest(eUpgradeUnit, eMilitaryFormation, &kRequest);
-    kRequest.eInsertMode = Operations::Request::PREPEND;
-    Add(kRequest);
-    m_axUnitProgress[int(eUpgradeUnit)] = xCarryoverProgress;
-    m_axUnitProgress[int(eUnitType)] -= xCarryoverProgress;
-
-    if (kPlayer.IsMajor() && xCarryoverProgress > FixedPoint(0) &&
-        !CanIgnoreStrategicResourceRequirements()) {
-        const GameCore::Definition::UnitReference pUnitInfo =
-            Definitions::GetUnitDefinitions().At(uint(eUpgradeUnit));
-        if (pUnitInfo) {
-            const auto* pResourceInfo = pUnitInfo->GetStrategicResourceReference();
-            if (pResourceInfo) {
-                int iRequiredResourceAmount = GetUnitResourceCost(eUpgradeUnit, eMilitaryFormation);
-                kPlayer.EditResources().ChangeReservedResourceAmount(
-                    ResourceTypes(pResourceInfo->GetCollectionIndex()), -iRequiredResourceAmount);
-                kPlayer.EditResources().ChangeResourceAmount(ResourceTypes(pResourceInfo->GetCollectionIndex()),
-                    ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, -iRequiredResourceAmount);
-                Game::Climate::Manager::Edit().ConsumeResource(kPlayer.GetID(),
-                    ResourceTypes(pResourceInfo->GetCollectionIndex()),
-                    iRequiredResourceAmount, ResourceUsageType::RESOURCE_USAGE_UNIT);
-            }
-        }
-    }
-
-    kParams.itemBeingBuilt = Definitions::GetUnitDefinitions().At(uint(eUpgradeUnit))->GetUnitType();
-    kParams.xCurrentProgress = m_axUnitProgress[int(eUpgradeUnit)];
-    Reporting::Event::Send(Reporting::Event::Type(0x4d2a6519, 0x15d11e18),
-        GetCity().GetComponentID(), int(eUpgradeUnit), int(eMilitaryFormation));
 }
 
 // Linux XP2 RVA 0x284ff30
@@ -2003,7 +2021,7 @@ bool BuildQueue::CanTrain(UnitTypes eUnit, bool bIsExclusionTest,
 
     if (Rules::Units::Get().IsUnitObsolete(eUnit, kPlayer) && !ignorePrereqs) return false;
 
-    for (const auto * pkUpgradeInfo : pUnitInfo->GetUpgradeUnitCollection()) {
+    for (const auto * const & pkUpgradeInfo : pUnitInfo->GetUpgradeUnitCollection()) {
         if (!pkUpgradeInfo) continue;
         const auto * pUpgradeUnitReference = pkUpgradeInfo->GetUpgradeUnitReference();
         auto eUpgradeUnit = UnitTypes(pUpgradeUnitReference->GetCollectionIndex());
@@ -2011,8 +2029,8 @@ bool BuildQueue::CanTrain(UnitTypes eUnit, bool bIsExclusionTest,
         const auto eReplacementUnit = Rules::Units::Get().HasAvailableReplacementForUnit(eUpgradeUnit, kPlayer);
         const bool bReplacementAvailable = eReplacementUnit != UnitTypes(-1);
         if (bReplacementAvailable) {
-            eUpgradeUnit = eReplacementUnit;
             pUpgradeUnitInfo = Definitions::GetUnitDefinitions().At(uint(eReplacementUnit));
+            eUpgradeUnit = eReplacementUnit;
         }
 
         const auto * prereqUpgradeTech = pUpgradeUnitInfo->GetPrereqTechReference();
@@ -2027,35 +2045,36 @@ bool BuildQueue::CanTrain(UnitTypes eUnit, bool bIsExclusionTest,
             const auto eCivic = CivicTypes(prereqUpgradeCivic->GetCollectionIndex());
             bUpgradeCivicValid = kPlayer.GetCulture().HasCivic(eCivic);
         }
-        const bool bUpgradeUnitCanEverTrain = kPlayer.GetUnits().CanEverTrain(eUpgradeUnit);
-        if (!bUpgradeCivicValid) continue;
-        if (!bUpgradeTechValid || !bUpgradeUnitCanEverTrain) continue;
-        if (!kPlayer.IsMajor()) continue;
+        if (kPlayer.GetUnits().CanEverTrain(eUpgradeUnit) && bUpgradeTechValid && bUpgradeCivicValid) {
+            if (kPlayer.IsMajor()) {
+                const auto * strategicResource = pUpgradeUnitInfo->GetStrategicResourceReference();
+                if (!strategicResource || CanIgnoreStrategicResourceRequirements()) return false;
 
-        const auto * strategicResource = pUpgradeUnitInfo->GetStrategicResourceReference();
-        if (!strategicResource || CanIgnoreStrategicResourceRequirements()) return false;
-        const auto & kPlayerResources = kPlayer.GetResources();
-        const auto eResource = ResourceTypes(strategicResource->GetCollectionIndex());
-        const int iAvailableAmount = kPlayerResources.GetResourceAmount(eResource,
-            ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, true);
-        if (iAvailableAmount >= GetUnitResourceCost(eUpgradeUnit, eMilitaryFormation)) return false;
+                const auto & kPlayerResources = kPlayer.GetResources();
+                const auto eResource = ResourceTypes(strategicResource->GetCollectionIndex());
+                const int iAvailableAmount = kPlayerResources.GetResourceAmount(eResource,
+                    ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, true);
+                if (iAvailableAmount >= GetUnitResourceCost(eUpgradeUnit, eMilitaryFormation)) return false;
+            }
+        }
     }
 
     bool bPrereqBuildingOK = pUnitInfo->GetPrereqBuildingCollection().GetCount() == 0 || ignorePrereqs;
-    for (const auto * pBuildingInfo : pUnitInfo->GetPrereqBuildingCollection()) {
-        if (!pBuildingInfo || ignorePrereqs) continue;
-        const auto ePrereqBuilding = BuildingTypes(pBuildingInfo->GetCollectionIndex());
-        if (!GetCity().GetBuildings().HasBuilding(ePrereqBuilding) ||
-            GetCity().GetBuildings().IsPillaged(ePrereqBuilding)) continue;
-        const int iNumSupported = GetCity().GetBuildings().GetNumUnitsSupported(ePrereqBuilding);
-        if (iNumSupported == -1) {
-            bPrereqBuildingOK = true;
-            continue;
+    for (const auto * const & pBuildingInfo : pUnitInfo->GetPrereqBuildingCollection()) {
+        if (pBuildingInfo && !ignorePrereqs) {
+            const auto ePrereqBuilding = BuildingTypes(pBuildingInfo->GetCollectionIndex());
+            if (GetCity().GetBuildings().HasBuilding(ePrereqBuilding) &&
+                !GetCity().GetBuildings().IsPillaged(ePrereqBuilding)) {
+                const int iNumSupported = GetCity().GetBuildings().GetNumUnitsSupported(ePrereqBuilding);
+                if (iNumSupported == -1) {
+                    bPrereqBuildingOK = true;
+                } else if (iNumSupported > kPlayer.GetUnits().GetNumUnitsFromCity(eUnit, GetCity().GetID()) &&
+                    (GetCity().GetBuildings().GetNumGreatWorkSlots(ePrereqBuilding) == 0 ||
+                        GetCity().GetBuildings().GetFreeSlot(ePrereqBuilding) != -1)) {
+                    bPrereqBuildingOK = true;
+                }
+            }
         }
-        if (iNumSupported <= kPlayer.GetUnits().GetNumUnitsFromCity(eUnit, GetCity().GetID())) continue;
-        if (GetCity().GetBuildings().GetNumGreatWorkSlots(ePrereqBuilding) != 0 &&
-            GetCity().GetBuildings().GetFreeSlot(ePrereqBuilding) == -1) continue;
-        bPrereqBuildingOK = true;
     }
     if (!bPrereqBuildingOK) return false;
 
@@ -2068,11 +2087,11 @@ bool BuildQueue::CanTrain(UnitTypes eUnit, bool bIsExclusionTest,
         if (kReligion.GainsAllFollowerBeliefs()) {
             bool bReligionFound = false;
             const auto & kCollection = Definitions::GetReligionDefinitions();
-            for (const auto * pkReligionInfo : kCollection) {
+            for (const auto * const & pkReligionInfo : kCollection) {
                 const auto eReligion = ReligionTypes(pkReligionInfo->GetCollectionIndex());
                 if (!Game::Religion::Get().IsEnabledByThisReligion(eReligion, eUnit)) continue;
-                if (m_pCity->GetReligion().GetNumFollowers(eReligion) <= 0) return false;
                 bReligionFound = true;
+                if (m_pCity->GetReligion().GetNumFollowers(eReligion) < 1) return false;
             }
             if (!bReligionFound) return false;
         } else {
@@ -2087,8 +2106,8 @@ bool BuildQueue::CanTrain(UnitTypes eUnit, bool bIsExclusionTest,
 
     if (pUnitInfo->IsSpy()) {
         const int spiesAllowed = kPlayer.GetEspionage().GetSpyCapacity();
-        int otherSpies = kPlayer.GetStats().GetNumUnitsOfType(eUnit, MilitaryFormationTypes(0), false, true);
-        otherSpies += kPlayer.GetEspionage().GetNumSpiesOffMap();
+        int otherSpies = kPlayer.GetStats().GetNumUnitsOfType(eUnit, MilitaryFormationTypes(0), false, true) +
+            kPlayer.GetEspionage().GetNumSpiesOffMap();
         const auto currentProduction = GetCurrentProductionUnit();
         if (currentProduction != UnitTypes(-1) && currentProduction == eUnit) --otherSpies;
         if (spiesAllowed <= otherSpies) return false;
@@ -2113,11 +2132,13 @@ bool BuildQueue::CanTrain(UnitTypes eUnit, bool bIsExclusionTest,
 
     const bool bHasBuildCharges = pUnitInfo->GetBuildCharges() > 0;
     const auto & pCityDistricts = GetCity().GetDistricts();
+    bool bDistrictValid = false;
     bool bDistrictIsPillaged = false;
     bool bDistrictIsContaminated = false;
     bool bDistrictOccupied = false;
-    if (pUnitInfo->GetPrereqDistrictReference()) {
-        const auto eDistrict = DistrictTypes(pUnitInfo->GetPrereqDistrictReference()->GetCollectionIndex());
+    const auto * prereqDistrict = pUnitInfo->GetPrereqDistrictReference();
+    if (prereqDistrict) {
+        const auto eDistrict = DistrictTypes(prereqDistrict->GetCollectionIndex());
         if (pCityDistricts.HasDistrict(eDistrict, true, false)) {
             if (pCityDistricts.AreAllPillaged(eDistrict)) {
                 if (pkResults) {
@@ -2140,10 +2161,12 @@ bool BuildQueue::CanTrain(UnitTypes eUnit, bool bIsExclusionTest,
                 }
                 bDistrictOccupied = true;
             }
-            const bool bDistrictValid = !bDistrictIsPillaged && !bDistrictIsContaminated && !bDistrictOccupied;
+            if (!bDistrictIsPillaged && !bDistrictIsContaminated && !bDistrictOccupied) {
+                bDistrictValid = true;
+            }
             if (std::strcmp(pUnitInfo->GetDomain(), "DOMAIN_AIR") == 0 && bDistrictValid) {
                 const auto * pkDistrict = pCityDistricts.GetDistrict(
-                    DistrictTypes(pUnitInfo->GetPrereqDistrictReference()->GetCollectionIndex()), false);
+                    DistrictTypes(prereqDistrict->GetCollectionIndex()), false);
                 if (pkDistrict) {
                     const int iSlotsOccupied =
                         ObjectPairing::Manager::GetInstance().GetChildren(pkDistrict->GetComponentID()).size();
@@ -2158,7 +2181,7 @@ bool BuildQueue::CanTrain(UnitTypes eUnit, bool bIsExclusionTest,
         } else {
             if (!pkResults) return false;
             Localization::String szString = Localization::Lookup("LOC_UNIT_TRAIN_REQUIRES_DISTRICT");
-            szString << Definitions::GetDistrictDefinitions().At(pUnitInfo->GetPrereqDistrictReference()->GetCollectionIndex())->GetName();
+            szString << Definitions::GetDistrictDefinitions().At(prereqDistrict->GetCollectionIndex())->GetName();
             Reporting::AddString(*pkResults, 0x87150719u, szString);
             return false;
         }
@@ -2204,31 +2227,31 @@ bool BuildQueue::CanTrain(UnitTypes eUnit, bool bIsExclusionTest,
 
                         if (bMilitaryDistrictPillaged &&
                                 (bCityCenterPillaged || bOnlyConsiderMilitaryDistrict)) {
-                            bDistrictIsPillaged = true;
                             if (pkResults) {
                                 const char * szKey = bOnlyConsiderMilitaryDistrict ?
                                     "LOC_UNIT_TRAIN_REQUIRED_DISTRICT_DESTROYED" : "LOC_UNIT_TRAIN_REQUIRED_DISTRICTS_DESTROYED";
                                 Localization::String szString = Localization::Lookup(szKey);
                                 Reporting::AddString(*pkResults, 0x87150719u, szString);
                             }
+                            bDistrictIsPillaged = true;
                         }
                         if (bMilitaryDistrictContaminated &&
                                 (bCityCenterContaminated || bOnlyConsiderMilitaryDistrict)) {
-                            bDistrictIsContaminated = true;
                             if (pkResults) {
                                 Localization::String szString = Localization::Lookup(
                                     "LOC_UNIT_TRAIN_REQUIRED_DISTRICTS_CONTAMINATED");
                                 Reporting::AddString(*pkResults, 0x87150719u, szString);
                             }
+                            bDistrictIsContaminated = true;
                         }
                         if (bMilitaryDistrictOccupied &&
                                 (bCityCenterOccupied || bOnlyConsiderMilitaryDistrict)) {
-                            bDistrictOccupied = true;
                             if (pkResults) {
                                 Localization::String szString = Localization::Lookup(
                                     "LOC_UNIT_TRAIN_REQUIRED_DISTRICTS_OCCUPIED_BY_ENEMY");
                                 Reporting::AddString(*pkResults, 0x87150719u, szString);
                             }
+                            bDistrictOccupied = true;
                         }
                     }
                 }
@@ -2237,18 +2260,18 @@ bool BuildQueue::CanTrain(UnitTypes eUnit, bool bIsExclusionTest,
 
         if (!bHasMilitaryDistrict) {
             if (bCityCenterPillaged) {
-                bDistrictIsPillaged = true;
                 if (!bHasBuildCharges && pkResults) {
                     Localization::String szString = Localization::Lookup("LOC_UNIT_TRAIN_REQUIRED_DISTRICT_DESTROYED");
                     Reporting::AddString(*pkResults, 0x87150719u, szString);
                 }
+                bDistrictIsPillaged = true;
             }
             if (bCityCenterContaminated) {
-                bDistrictIsContaminated = true;
                 if (!bHasBuildCharges && pkResults) {
                     Localization::String szString = Localization::Lookup("LOC_UNIT_TRAIN_REQUIRED_DISTRICT_CONTAMINATED");
                     Reporting::AddString(*pkResults, 0x87150719u, szString);
                 }
+                bDistrictIsContaminated = true;
             }
         }
     }
@@ -2260,7 +2283,7 @@ bool BuildQueue::CanTrain(UnitTypes eUnit, bool bIsExclusionTest,
         pUnitInfo->GetPrereqPopulation().Get() : 0;
     if (pUnitInfo->GetPopulationCost().IsValid()) {
         const int iPopulationCost = pUnitInfo->GetPopulationCost().Get();
-        if (iPopulationCost >= iPopulationNeeded) iPopulationNeeded = iPopulationCost + 1;
+        if (iPopulationCost + 1 > iPopulationNeeded) iPopulationNeeded = iPopulationCost + 1;
     }
     if (iPopulationNeeded > GetCity().GetPopulation()) {
         if (!pkResults) return false;
@@ -2278,7 +2301,7 @@ bool BuildQueue::CanTrain(UnitTypes eUnit, bool bIsExclusionTest,
             const int iUnitResourceCost = GetUnitResourceCost(eUnit, eMilitaryFormation);
             const int iAvailableResourceAmount = kPlayerResources.GetResourceAmount(eResource,
                 ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, true);
-            if (iUnitResourceCost > iAvailableResourceAmount) {
+            if (iAvailableResourceAmount < iUnitResourceCost) {
                 if (!pkResults) return false;
                 Localization::String szString;
                 if (iAvailableResourceAmount > 0) {
@@ -2308,7 +2331,11 @@ bool BuildQueue::CanTrain(UnitTypes eUnit, bool bIsExclusionTest,
         const auto eDomain = Definition::Utility::NameToDomainType(pUnitInfo->GetDomainHash());
         const auto * pUnitXP2Info =
             Definitions::GetUnit_XP2Definitions().Find(pUnitInfo->GetTypeHash());
-        if (pUnitXP2Info) bCorpsArmiesEnabled = pUnitXP2Info->IsCanFormMilitaryFormation();
+        if (pUnitXP2Info) {
+            if (!pUnitXP2Info->IsCanFormMilitaryFormation()) {
+                bCorpsArmiesEnabled = false;
+            }
+        }
 
         if (bCorpsArmiesEnabled) {
             const auto * pFormCorpsCommandInfo =
@@ -3412,23 +3439,27 @@ bool BuildQueue::CanAdvance(GameCore::ProjectTypes eProject, bool bIsExclusionTe
         if (pProjectXP2Info->IsUnlocksFromEffect() && !kPlayer.GetSpecialAllowedProject(eProject))
             return false;
         if (pProjectXP2Info->GetMaxSimultaneousInstances().IsValid()) {
+            bool bNumActiveValid = true;
             int iNumInstances = 0;
             for (const auto & kCity : kPlayer.GetCities()) {
                 if (kCity.GetComponentID() != GetCity().GetComponentID() &&
                     kCity.GetBuildQueue().GetCurrentProductionProject() == eProject) ++iNumInstances;
             }
-            if (iNumInstances >= pProjectXP2Info->GetMaxSimultaneousInstances().Get()) return false;
+            bNumActiveValid = iNumInstances < pProjectXP2Info->GetMaxSimultaneousInstances().Get();
+            if (!bNumActiveValid) return false;
         }
     }
 
+    bool bNumCompletionsValid = true;
     if (pProjectInfo->GetMaxPlayerInstances().IsValid()) {
         int iNumInstances = kPlayer.GetStats().GetNumProjectsAdvanced(eProject);
         for (const auto & kCity : kPlayer.GetCities()) {
             if (kCity.GetComponentID() != GetCity().GetComponentID() &&
                 kCity.GetBuildQueue().GetCurrentProductionProject() == eProject) ++iNumInstances;
         }
-        if (iNumInstances >= pProjectInfo->GetMaxPlayerInstances().Get()) return false;
+        bNumCompletionsValid = iNumInstances < pProjectInfo->GetMaxPlayerInstances().Get();
     }
+    if (!bNumCompletionsValid) return false;
 
     const auto & kHeroesManager = Game::HeroesManager::Get();
     if (kHeroesManager.IsHeroProject(eProject) &&
@@ -3448,22 +3479,30 @@ bool BuildQueue::CanAdvance(GameCore::ProjectTypes eProject, bool bIsExclusionTe
     }
     if (!bPrereqProjectsValid) return false;
 
+    bool bTechValid = true;
     const GameCore::Definition::Technology *const prereqTech = pProjectInfo->GetPrereqTechReference();
     if (prereqTech) {
         const auto eTech = TechTypes(prereqTech->GetCollectionIndex());
-        if (!kPlayer.GetTechs().HasTech(eTech)) return false;
+        bTechValid = kPlayer.GetTechs().HasTech(eTech);
     }
+    if (!bTechValid) return false;
+    bool bCivicValid = true;
     const GameCore::Definition::Civic *const prereqCivic = pProjectInfo->GetPrereqCivicReference();
     if (prereqCivic) {
         const auto eCivic = CivicTypes(prereqCivic->GetCollectionIndex());
-        if (!kPlayer.GetCulture().HasCivic(eCivic)) return false;
+        bCivicValid = kPlayer.GetCulture().HasCivic(eCivic);
     }
+    if (!bCivicValid) return false;
 
+    bool bDistrictValid = true;
     DistrictTypes ePrereqDistrict = DistrictTypes(-1);
     const GameCore::Definition::District *const prereqDistrict = pProjectInfo->GetPrereqDistrictReference();
     if (prereqDistrict) {
         ePrereqDistrict = DistrictTypes(prereqDistrict->GetCollectionIndex());
-        if (!GetCity().GetDistricts().HasDistrict(ePrereqDistrict, true, false)) {
+        bDistrictValid = false;
+        if (GetCity().GetDistricts().HasDistrict(ePrereqDistrict, true, false)) {
+            bDistrictValid = true;
+        } else {
             const GameCore::Definition::DistrictReplaceReferenceCollection & replacementDistricts =
                 prereqDistrict->GetReplacedByCollection();
             for (const GameCore::Definition::DistrictReplace *const & replacementDistrictRef : replacementDistricts) {
@@ -3477,9 +3516,12 @@ bool BuildQueue::CanAdvance(GameCore::ProjectTypes eProject, bool bIsExclusionTe
                     break;
                 }
             }
-            if (!GetCity().GetDistricts().HasDistrict(ePrereqDistrict, true, false)) return false;
+            if (GetCity().GetDistricts().HasDistrict(ePrereqDistrict, true, false)) {
+                bDistrictValid = true;
+            }
         }
     }
+    if (!bDistrictValid) return false;
 
     const auto & kCityBuildings = GetCity().GetBuildings();
     bool bConsumeBuildingValid = true;
@@ -3543,15 +3585,16 @@ bool BuildQueue::CanAdvance(GameCore::ProjectTypes eProject, bool bIsExclusionTe
     }
     if (bIsExclusionTest) return true;
 
+    const auto & kCityDistricts = GetCity().GetDistricts();
     if (ePrereqDistrict == DistrictTypes(-1) && GetCity().HasDistrict())
         ePrereqDistrict = GetCity().GetDistrict().GetType();
-    if (GetCity().GetDistricts().AreAllPillaged(ePrereqDistrict)) {
+    if (kCityDistricts.AreAllPillaged(ePrereqDistrict)) {
         if (!pkResults) return false;
         Localization::String szString = Localization::Lookup("LOC_PROJECT_ADVANCE_LOCATION_PILLAGED");
         Reporting::AddString(*pkResults, 0x87150719u, szString);
         return false;
     }
-    if (GetCity().GetDistricts().IsContaminated(ePrereqDistrict)) {
+    if (kCityDistricts.IsContaminated(ePrereqDistrict)) {
         if (!pkResults) return false;
         Localization::String szString = Localization::Lookup("LOC_PROJECT_ADVANCE_LOCATION_CONTAMINATED");
         Reporting::AddString(*pkResults, 0x87150719u, szString);
@@ -4480,19 +4523,20 @@ bool BuildQueue::OnNewFrontDistrict() {
 
 // Linux XP2 RVA 0x285b3a0
 bool BuildQueue::OnNewFrontProject() {
+    bool bResult = false;
     const auto* pFront = Front();
     const auto eProject = pFront->GetProjectType();
     const auto eDirective = pFront->eDirective;
-    bool bResult = false;
     const auto* pProjectInfo = Definitions::GetProjectDefinitions().At(uint(eProject));
     if (pProjectInfo) {
+        bResult = true;
         if (!CanAdvance(eProject, false, nullptr, true)) {
             JustPopFront();
+            bResult = false;
         } else {
             auto& kPlayer = Player::Manager::GetInstance().GetPlayer(GetCity().GetOwner());
-            const auto& kResourceCosts = Definitions::GetProject_ResourceCostDefinitions();
-            bResult = true;
-            for (const auto* pResourceCostInfo : kResourceCosts) {
+            auto& kPlayerResources = kPlayer.EditResources();
+            for (const auto* pResourceCostInfo : Definitions::GetProject_ResourceCostDefinitions()) {
                 if (!pResourceCostInfo || !pResourceCostInfo->GetProjectReference() ||
                     !pResourceCostInfo->GetResourceReference()) continue;
                 if (uint(eProject) != pResourceCostInfo->GetProjectReference()->GetCollectionIndex()) continue;
@@ -4500,9 +4544,9 @@ bool BuildQueue::OnNewFrontProject() {
                 const auto eResource = ResourceTypes(pResourceCostInfo->GetResourceReference()->GetCollectionIndex());
                 const int iStartProductionCost = pResourceCostInfo->GetStartProductionCost();
                 const int iRequiredResourceAmount = Rules::Economic::Get().AdjustForGameSpeed(iStartProductionCost);
-                if (kPlayer.EditResources().GetResourceAmount(eResource,
+                if (kPlayerResources.GetResourceAmount(eResource,
                         ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, true) >= iRequiredResourceAmount) {
-                    kPlayer.EditResources().ChangeReservedResourceAmount(eResource, iRequiredResourceAmount);
+                    kPlayerResources.ChangeReservedResourceAmount(eResource, iRequiredResourceAmount);
                 } else {
                     JustPopFront();
                     bResult = false;
@@ -4637,7 +4681,7 @@ bool BuildQueue::PreCreateBuilding(const GameCore::Definition::Building & kBuild
         const GameCore::PlotCoord plotXY = pkMap->GetPlotXY(iPlotIndex);
         BuildingTypes eExclusiveBuildingToRemove = BuildingTypes(-1);
         const auto& kMutuallyExclusiveBuildings = pBuildingInfo->GetMutuallyExclusiveBuildingReference();
-        for (const auto* sharedIt : kMutuallyExclusiveBuildings) {
+        for (const auto* const & sharedIt : kMutuallyExclusiveBuildings) {
             if (!sharedIt) continue;
             const auto* pBuildingToCheck = sharedIt->GetMutuallyExclusiveBuildingReference();
             const auto eExclusiveBuilding = BuildingTypes(pBuildingToCheck->GetCollectionIndex());

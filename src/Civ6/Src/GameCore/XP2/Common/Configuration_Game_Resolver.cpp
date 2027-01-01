@@ -554,30 +554,29 @@ static void AddCityStates(GameCore::Configuration::Game::Instance& kConfig, unsi
 
 // Linux XP2 RVA 0x28e7180
 bool CITY_STATE_COUNT(GameCore::Configuration::Game::Instance& kConfig) {
-    if (kConfig.IsWorldBuilderEditor()) return true;
+    if (!kConfig.IsWorldBuilderEditor()) {
+        bool bHasPredefinedCityStates = false;
+        int iCityStateCount = 0;
 
-    int iCityStateCount;
-    if (kConfig.GetGameValues().FindVariant(
-        GameCore::Utilities::MakeHash("CITY_STATE_COUNT"))) {
-        iCityStateCount = static_cast<int>(*kConfig.GetGameValues().FindVariant(
-        GameCore::Utilities::MakeHash("CITY_STATE_COUNT")));
-    } else {
-        iCityStateCount = 0;
-        if (!kConfig.GetMapConfiguration().IsWorldBuilder()) {
-            iCityStateCount = (kConfig.GetParticipatingPlayerCount(false) - kConfig.GetHiddenPlayerCount()) * 150 / 100;
+        const Data::TypedVariant* pkCityStateCount =
+            kConfig.GetGameValues().FindVariant(GameCore::Utilities::MakeHash("CITY_STATE_COUNT"));
+        if (pkCityStateCount) {
+            iCityStateCount = static_cast<int>(*pkCityStateCount);
+        } else if (!kConfig.GetMapConfiguration().IsWorldBuilder()) {
+            iCityStateCount =
+                (kConfig.GetParticipatingPlayerCount(false) - kConfig.GetHiddenPlayerCount()) * 150 / 100;
         }
-    }
 
-    bool bFound = false;
-    for (auto itr = kConfig.EditPlayers().begin(); itr != kConfig.EditPlayers().end(); ++itr) {
-        GameCore::Configuration::Player::Instance& kPlayerConfig = *itr;
-        if (!kPlayerConfig.IsInUse()) continue;
-        if (kPlayerConfig.GetCivilizationLevelTypeID() == GameCore::CivilizationLevelTypes::CIVILIZATION_LEVEL_CITY_STATE) {
-            --iCityStateCount;
-            bFound = true;
+        for (auto itr = kConfig.EditPlayers().begin(); itr != kConfig.EditPlayers().end(); ++itr) {
+            GameCore::Configuration::Player::Instance& kPlayerConfig = *itr;
+            if (kPlayerConfig.IsInUse() &&
+                kPlayerConfig.GetCivilizationLevelTypeID() == GameCore::CivilizationLevelTypes::CIVILIZATION_LEVEL_CITY_STATE) {
+                bHasPredefinedCityStates = true;
+                --iCityStateCount;
+            }
         }
+        if (!bHasPredefinedCityStates && iCityStateCount > 0) AddCityStates(kConfig, static_cast<unsigned int>(iCityStateCount));
     }
-    if (iCityStateCount > 0 && !bFound) AddCityStates(kConfig, static_cast<unsigned int>(iCityStateCount));
     return true;
 }
 

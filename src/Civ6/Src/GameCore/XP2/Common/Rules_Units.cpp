@@ -734,9 +734,7 @@ GameCore::UnitTypes Instance::HasAvailableReplacementForUnit(
                 static_cast<GameCore::UnitTypes>(pkReplacementUnit->GetCollectionIndex());
             const auto* pkReplacementDefinition =
                 GameCore::Definitions::GetUnitDefinitions().At(static_cast<uint>(eReplacement));
-            const bool bCanEverTrain = kPlayer.GetUnits().CanEverTrain(eReplacement);
-            if (!bCanEverTrain) continue;
-            if (!pkReplacementDefinition) continue;
+            if (!kPlayer.GetUnits().CanEverTrain(eReplacement) || !pkReplacementDefinition) continue;
 
             const auto* pkTechnology = pkReplacementDefinition->GetPrereqTechReference();
             if (pkTechnology) {

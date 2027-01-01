@@ -1667,7 +1667,7 @@ void Achievements::OnGreatPersonActivated(Unit::Instance* pkUnit, GreatPersonInd
                         int index = 0;
                         uint activated = 0;
                         bool isNew = false;
-                        for (const char* commandante : pCommandantes) {
+                        for (const char* & commandante : pCommandantes) {
                             int count = 0;
                             eastl::string stat;
                             eastl::string name;
@@ -1676,8 +1676,8 @@ void Achievements::OnGreatPersonActivated(Unit::Instance* pkUnit, GreatPersonInd
                             achievements->GetStat(stat.c_str(), count);
                             if (Platform::strcmp(person->GetGreatPersonIndividualType(), name.c_str()) == 0) {
                                 if (count == 0) {
-                                    isNew = true;
                                     achievements->SetStat(stat.c_str(), 1);
+                                    isNew = true;
                                 }
                                 ++activated;
                             } else if (count > 0) {

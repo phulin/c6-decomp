@@ -31,6 +31,23 @@ def xp2_map_assignment(header):
     header.write_text(text[:start] + body.replace(move, "") + text[end:])
 
 
+def xp2_map_index(header):
+    """No XP2 map uses operator[](Key&&). Temporary keys such as plot indices
+    (0x295f060) go through the const reference overload."""
+    original = text = header.read_text()
+    for body in ("\t\t\tT& operator[](Key&& key); \n",
+                 "\t\ttemplate <typename Key, typename T, typename Compare, typename Allocator>\n"
+                 "\t\tinline T& map<Key, T, Compare, Allocator>::operator[](Key&& key)\n"):
+        if text.count(body) != 1:
+            raise ValueError("Unexpected EASTL map index operator")
+        guard = "#if EASTL_MOVE_SEMANTICS_ENABLED\n" + body
+        text = text.replace(guard, "#if 0\n" + body)
+        if "#if 0\n" + body not in text:
+            raise ValueError("Unexpected EASTL map index guard")
+    if text != original:
+        header.write_text(text)
+
+
 def xp2_vector_capacity(header):
     """Allow set_capacity to shrink vectors of non-default-constructible elements."""
     # XP2 0x2cfc550 destroys the discarded range directly. Calling resize
@@ -628,5 +645,6 @@ if __name__ == "__main__":
     xp2_min(INCLUDE / "EASTL/algorithm.h")
     xp2_sort(INCLUDE / "EASTL/sort.h")
     xp2_list(INCLUDE / "EASTL/list.h")
+    xp2_map_index(INCLUDE / "EASTL/map.h")
     xp2_string_view(INCLUDE / "EASTL/string_view.h")
     print(INCLUDE)

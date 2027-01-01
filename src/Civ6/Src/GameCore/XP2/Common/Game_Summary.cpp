@@ -954,7 +954,7 @@ void Instance::TransferDataToHallofFame() {
                 }
 
                 if (iDataset != 0) {
-                    for (const auto& value : dataSet.Values) {
+                    for (const auto value : dataSet.Values) {
                         const int x = value.first;
                         const int y = value.second;
                         pHallofFame->SetDatasetValue(iDataset, x, y);

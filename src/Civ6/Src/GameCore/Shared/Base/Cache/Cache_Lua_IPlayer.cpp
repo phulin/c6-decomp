@@ -199,7 +199,7 @@ int IPlayer::pRegister(lua_State * L) {
         lua_createtable(L, 0, 0);
         lua_pushvalue(L, -1);
         lua_setglobal(L, "Teams");
-        for (auto* instance : GameCore::Cache::Player::Manager::GetInstance().GetWasEverAlive()) {
+        for (auto* const & instance : GameCore::Cache::Player::Manager::GetInstance().GetWasEverAlive()) {
             const auto team = instance->GetTeam();
             lua_rawgeti(L, -1, static_cast<int>(team));
             if (lua_isnil(L, -1)) {
@@ -569,7 +569,7 @@ int32 IPlayer::lGetAgendaTypes(lua_State * L) {
     lua_createtable(L, vector.size(), 0);
     GameCore::Cache::Player::Manager::GetInstance();
     int i2 = 1;
-    for (auto& value : vector) {
+    for (auto value : vector) {
         if (value != static_cast<GameCore::AgendaTypes>(-1)) {
             lua_pushinteger(L, static_cast<int>(value));
             lua_rawseti(L, -2, i2);

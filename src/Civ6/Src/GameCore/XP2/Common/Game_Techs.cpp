@@ -886,7 +886,8 @@ TechNode * Techs::EditTechNode(TechTypes eTech) {
 // Linux XP2 RVA 0x2a2c8e0
 void Techs::BuildTechs() {
     ClearTechs();
-    if (!Context::Globals::EditGame()) return;
+    Game::Instance* pkGame = Context::Globals::EditGame();
+    if (!pkGame) return;
 
     const uint uiMaxNodesPerCostColumn = 6;
     eastl::vector<eastl::pair<FixedPoint,
@@ -917,7 +918,7 @@ void Techs::BuildTechs() {
 
         if (vRandomCosts.size() != 0) {
             Random::RandomNumberDelegate fcn = fastdelegate::MakeDelegate(
-                Context::Globals::EditGame(), &Game::Instance::GetRandNum);
+                pkGame, &Game::Instance::GetRandNum);
             xCost = vRandomCosts.ChooseAtRandom(&fcn, "Choosing a random cost for a tech to have");
         }
 
@@ -974,12 +975,12 @@ void Techs::BuildTechs() {
                     static_cast<float>(vPreviousColumnTechs.size()) /
                     vCostColumns[static_cast<uint>(iColumnIndex)].second.size());
                 if (xEqualShareNumPrereqs > FixedPoint(0)) {
-                    int iNumPrereqs = Context::Globals::EditGame()->GetRandNum(xEqualShareNumPrereqs.Ceil(),
+                    int iNumPrereqs = pkGame->GetRandNum(xEqualShareNumPrereqs.Ceil(),
                         "Choosing how many prerequisites for a tech to have");
                     iNumPrereqs = vPreviousColumnTechs.size() > iNumPrereqs
                         ? iNumPrereqs + 1 : vPreviousColumnTechs.size();
                     Random::RandomNumberDelegate fcn = fastdelegate::MakeDelegate(
-                        Context::Globals::EditGame(), &Game::Instance::GetRandNum);
+                        pkGame, &Game::Instance::GetRandNum);
                     for (int iPrereq = 0; iPrereq < iNumPrereqs; ++iPrereq) {
                         TechTypes ePrereq = vPreviousColumnTechs.ChooseByWeight(
                             &fcn, "Choosing a random prerequisite for a tech to have");

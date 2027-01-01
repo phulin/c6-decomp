@@ -1225,7 +1225,7 @@ bool Builder::CanHaveFeature(const Map::Plot::Instance* pkPlot, FeatureParam kFe
     }
     const auto& kNotNearFeatures = pkFeature->GetNotNearFeatures();
     if (kNotNearFeatures.GetCount()) {
-        for (const auto* const& pkNearFeature : kNotNearFeatures) {
+        for (const auto* pkNearFeature : kNotNearFeatures) {
             const FeatureTypes eExclude = FeatureTypes(static_cast<int>(pkNearFeature->GetCollectionIndex()));
             if (eExclude != static_cast<FeatureTypes>(-1) && IsNearFeature(pkPlot, eExclude)) return false;
         }

@@ -277,7 +277,7 @@ GameSummaryRepository::DataSet GameSummaryRepository::CoalesceDataSet(
     const auto& data = m_DataSets[index];
     const auto type = std::get<3>(std::get<1>(data));
     std::map<uint, std::pair<uint, FixedPoint>> previous;
-    for (const auto& sample : std::get<2>(data)) {
+    for (const auto sample : std::get<2>(data)) {
         const auto player = std::get<0>(sample);
         const auto turn = std::get<1>(sample);
         auto& last = previous.emplace(player, std::make_pair(initialTurn, FixedPoint(0))).first->second;
@@ -290,7 +290,7 @@ GameSummaryRepository::DataSet GameSummaryRepository::CoalesceDataSet(
             last.second = std::get<2>(sample);
         result.emplace_back(player, turn, last.second);
     }
-    for (const auto& entry : previous) {
+    for (const auto entry : previous) {
         const auto& last = entry.second;
         for (uint t = last.first; t < finalTurn; ++t)
             result.emplace_back(entry.first, t, last.second);

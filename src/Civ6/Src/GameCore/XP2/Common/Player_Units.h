@@ -465,17 +465,15 @@ inline bool Units::IsUpgradeMilitaryFormationOnCityConquest() const {
 }
 namespace GameCore::Player {
 inline FixedPoint Units::GetUnitProductionMultiplier(UnitTypes eUnit) const {
-    return m_axUnitProductionMultiplier.get()[static_cast<int>(eUnit)];
+    if (!CheckModifierIndices || static_cast<uint>(eUnit) < m_axUnitProductionMultiplier.get().size())
+        return m_axUnitProductionMultiplier.get()[static_cast<int>(eUnit)];
+    return FixedPoint(0);
 }
 }
 namespace GameCore::Player {
 inline int Units::GetExtraUnitCopy(UnitTypes eUnit) const {
     if (!CheckModifierIndices || static_cast<uint>(eUnit) < m_aiExtraUnitCopy.get().size())
-        if (!CheckModifierIndices || static_cast<uint>(eUnit) < m_aiExtraUnitCopy.get().size())
-        if (!CheckModifierIndices || static_cast<uint>(eUnit) < m_aiExtraUnitCopy.get().size())
         return m_aiExtraUnitCopy.get()[static_cast<int>(eUnit)];
-    return 0;
-    return 0;
     return 0;
 }
 }
@@ -564,7 +562,7 @@ inline UnitTypes Units::GetBuildUnit(UnitTypes eUnit) const {
 namespace GameCore::Player {
 inline bool Units::CanEverTrain(UnitTypes eUnit) const {
     const int index = static_cast<int>(eUnit);
-    return index >= 0 && m_unitBuildMap.get()[index] == eUnit;
+    return index >= 0 ? m_unitBuildMap.get()[index] == eUnit : false;
 }
 }
 namespace GameCore::Player {
