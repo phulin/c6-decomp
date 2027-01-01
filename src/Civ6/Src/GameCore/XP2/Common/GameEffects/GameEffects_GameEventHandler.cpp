@@ -1173,7 +1173,7 @@ void GameEventHandler::OnAllianceEnded_DetachGameEffects(const GameEffects::Alli
     const auto& first = std::get<0>(alliance);
     const auto& second = std::get<1>(alliance);
     const auto& type = std::get<2>(alliance);
-    if (second == GameCore::PlayerTypes::NO_PLAYER || first == GameCore::PlayerTypes::NO_PLAYER
+    if (first == GameCore::PlayerTypes::NO_PLAYER || second == GameCore::PlayerTypes::NO_PLAYER
         || type == GameCore::AllianceTypes(-1)) return;
 
     auto object = MakeObject(alliance);

@@ -3486,7 +3486,11 @@ void Culture::ChangeTourismModifier(int iDelta) {
 FixedPoint Culture::GetTourismOn(PlayerTypes ePlayer) const {
     const int index = static_cast<int>(ePlayer);
     if (index > 63 || index < 0) return FixedPoint(0);
+#ifdef _MSC_VER
+    if (static_cast<uint>(index) > 21) return FixedPoint(0);
+#else
     if (index > 21 || index < 0) return FixedPoint(0);
+#endif
     return m_axTourismOn.get()[index];
 }
 

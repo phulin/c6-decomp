@@ -637,9 +637,13 @@ inline const GameCore::Map::River::RiverIDVector & River::Manager::GetRiverIDs(i
 // Linux XP2 RVA 0x2dea1a0
 inline bool River::Manager::HasWonderOnFloodplain(
     GameCore::BuildingTypes eBuilding, GameCore::NamedRiverTypes eRiver,
-    bool, GameCore::PlayerTypes eFilterByPlayer, GameCore::PlayerTypes & eOwningPlayer) const {
+    bool bMustBeCompleted, GameCore::PlayerTypes eFilterByPlayer, GameCore::PlayerTypes & eOwningPlayer) const {
+#ifndef _MSC_VER
+    // The Linux release ignores the caller's choice here. The 2024 game fixed it.
+    bMustBeCompleted = false;
+#endif
     return GetRiverModel().River::RiverDataModel::HasWonderOnFloodplain(
-        eBuilding, eRiver, false, eFilterByPlayer, eOwningPlayer);
+        eBuilding, eRiver, bMustBeCompleted, eFilterByPlayer, eOwningPlayer);
 }
 
 } // namespace GameCore::Map

@@ -2051,13 +2051,13 @@ void Manager::FoundCorporation(GameCore::PlayerTypes player, GameCore::PlotCoord
                     const GameCore::ImprovementTypes improvement =
                         map->GetPlot(previousLocation)->GetImprovementType();
                     if (improvement != GameCore::ImprovementTypes::NO_IMPROVEMENT) {
-                        // The callback removes the current corporation.
-                        mustIncrementIterator = false;
                         GameCore::Map::Improvement::Builder & builder =
                             Context::Globals::EditMap()->GetImprovementBuilder();
                         builder.SetImprovementType(previousLocation.x, previousLocation.y,
                                                    GameCore::ImprovementTypes::NO_IMPROVEMENT, previousOwner,
                                                    GameCore::DirectionTypes::NO_DIRECTION, false);
+                        // The callback removes the current corporation.
+                        mustIncrementIterator = false;
                         const int controlled = GetNumControlledResources(previousOwner, resource);
                         Reporting::Event::Send(0x92fe2b1fu,
                                                previousLocation, static_cast<int>(previousOwner),

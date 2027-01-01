@@ -312,7 +312,7 @@ inline AutoVariableString PlayerIdentityPresence::toString() const {
     AutoVariableString text;
     text.reserve(0x80);
     text.sprintf("ePlayer=%i, xIdentityTotal=%d, bRejectedCity=%d",
-        ePlayer, xIdentityTotal.AsFloat(), bRejectedCity);
+        ePlayer, xIdentityTotal.AsFloat(), bRejectedCity ? 1 : 0);
     return text;
 }
 }
