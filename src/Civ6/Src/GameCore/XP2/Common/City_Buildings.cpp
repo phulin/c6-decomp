@@ -415,8 +415,8 @@ OStream& operator<<(OStream& stream, const GameCore::City::Buildings& value) {
         for (uint i = 0; i < count; ++i) {
             GameCore::BuildingTypes building = value.m_aYieldModifiers[i].m_eBuilding;
             stream << building;
-            uint yieldHash = GameCore::Types::GetHash(value.m_aYieldModifiers[i].m_eYield);
-            stream << yieldHash;
+            GameCore::YieldTypes yield = value.m_aYieldModifiers[i].m_eYield;
+            stream << static_cast<uint>(GameCore::Types::GetHash(yield));
             stream << value.m_aYieldModifiers[i].m_iModifier;
         }
     }
@@ -427,8 +427,8 @@ OStream& operator<<(OStream& stream, const GameCore::City::Buildings& value) {
         for (uint i = 0; i < count; ++i) {
             GameCore::BuildingTypes building = value.m_aYieldChanges[i].m_eBuilding;
             stream << building;
-            uint yieldHash = GameCore::Types::GetHash(value.m_aYieldChanges[i].m_eYield);
-            stream << yieldHash;
+            GameCore::YieldTypes yield = value.m_aYieldChanges[i].m_eYield;
+            stream << static_cast<uint>(GameCore::Types::GetHash(yield));
             stream << value.m_aYieldChanges[i].m_iModifier;
         }
     }
@@ -439,8 +439,8 @@ OStream& operator<<(OStream& stream, const GameCore::City::Buildings& value) {
         for (uint i = 0; i < count; ++i) {
             GameCore::BuildingTypes building = value.m_aYieldChangesCityStates[i].m_eBuilding;
             stream << building;
-            uint yieldHash = GameCore::Types::GetHash(value.m_aYieldChangesCityStates[i].m_eYield);
-            stream << yieldHash;
+            GameCore::YieldTypes yield = value.m_aYieldChangesCityStates[i].m_eYield;
+            stream << static_cast<uint>(GameCore::Types::GetHash(yield));
             stream << value.m_aYieldChangesCityStates[i].m_iModifier;
         }
     }
@@ -449,8 +449,8 @@ OStream& operator<<(OStream& stream, const GameCore::City::Buildings& value) {
         uint count = value.m_aWonderYieldChanges.size();
         stream << count;
         for (uint i = 0; i < count; ++i) {
-            uint yieldHash = GameCore::Types::GetHash(value.m_aWonderYieldChanges[i].m_eYield);
-            stream << yieldHash;
+            GameCore::YieldTypes yield = value.m_aWonderYieldChanges[i].m_eYield;
+            stream << static_cast<uint>(GameCore::Types::GetHash(yield));
             stream << value.m_aWonderYieldChanges[i].m_iModifier;
         }
     }

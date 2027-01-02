@@ -1430,13 +1430,9 @@ const int CurrentGossipTypeCountListVersion = 1;
 Serialization::OStream& operator<<(Serialization::OStream& saveTo,
     const GameCore::Player::GossipTypeCountList& readFrom) {
     saveTo.operator<<(Serialization::CurrentGossipTypeCountListVersion);
-    const unsigned int count = readFrom.size();
-    saveTo.operator<<(count);
-    auto current = readFrom.begin();
-    const auto end = readFrom.end();
-    while (current != end) {
-        Serialization::operator<<(saveTo, *current);
-        ++current;
+    saveTo.operator<<(static_cast<uint>(readFrom.size()));
+    for (const auto& entry : readFrom) {
+        Serialization::operator<<(saveTo, entry);
     }
     return saveTo;
 }
@@ -1478,13 +1474,9 @@ const int CurrentOldPromiseTypeMadeListVersion = 1;
 Serialization::OStream& operator<<(Serialization::OStream& saveTo,
     const GameCore::Player::OldPromiseTypeMadeList& readFrom) {
     saveTo.operator<<(Serialization::CurrentOldPromiseTypeMadeListVersion);
-    const unsigned int count = readFrom.size();
-    saveTo.operator<<(count);
-    auto current = readFrom.begin();
-    const auto end = readFrom.end();
-    while (current != end) {
-        Serialization::operator<<(saveTo, *current);
-        ++current;
+    saveTo.operator<<(static_cast<uint>(readFrom.size()));
+    for (const auto& entry : readFrom) {
+        Serialization::operator<<(saveTo, entry);
     }
     return saveTo;
 }
@@ -1526,13 +1518,9 @@ const int CurrentPromiseTypeMadeListVersion = 1;
 Serialization::OStream& operator<<(Serialization::OStream& saveTo,
     const GameCore::Player::PromiseTypeMadeList& readFrom) {
     saveTo.operator<<(Serialization::CurrentPromiseTypeMadeListVersion);
-    const unsigned int count = readFrom.size();
-    saveTo.operator<<(count);
-    auto current = readFrom.begin();
-    const auto end = readFrom.end();
-    while (current != end) {
-        Serialization::operator<<(saveTo, *current);
-        ++current;
+    saveTo.operator<<(static_cast<uint>(readFrom.size()));
+    for (const auto& entry : readFrom) {
+        Serialization::operator<<(saveTo, entry);
     }
     return saveTo;
 }
@@ -1574,13 +1562,9 @@ const int CurrentIncursionMadeListVersion = 1;
 Serialization::OStream& operator<<(Serialization::OStream& saveTo,
     const GameCore::Player::IncursionMadeList& readFrom) {
     saveTo.operator<<(Serialization::CurrentIncursionMadeListVersion);
-    const unsigned int count = readFrom.size();
-    saveTo.operator<<(count);
-    auto current = readFrom.begin();
-    const auto end = readFrom.end();
-    while (current != end) {
-        Serialization::operator<<(saveTo, *current);
-        ++current;
+    saveTo.operator<<(static_cast<uint>(readFrom.size()));
+    for (const auto& entry : readFrom) {
+        Serialization::operator<<(saveTo, entry);
     }
     return saveTo;
 }

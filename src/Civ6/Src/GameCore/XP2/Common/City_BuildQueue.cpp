@@ -557,13 +557,10 @@ OStream& operator<<(OStream& stream, const GameCore::City::BuildQueue& value) {
     (void)GameCore::Definitions::GetUnitDefinitions();
     stream << CurrentVersion;
 
-    const uint count = value.GetSize();
-    stream << count;
+    stream << static_cast<uint>(value.GetSize());
     for (uint i = 0; i < value.GetSize(); ++i) {
         const GameCore::City::BuildQueueNode* node = value.GetAt(i);
-        const GameCore::City::Operations::Types::TypeHash typeHash =
-            static_cast<GameCore::City::Operations::Types::TypeHash>(0x2c0f4a46u);
-        stream << typeHash;
+        stream << static_cast<GameCore::City::Operations::Types::TypeHash>(0x2c0f4a46u);
         value.Write(stream, *node);
     }
 

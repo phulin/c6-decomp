@@ -237,13 +237,10 @@ OStream& operator<<(OStream& stream, const GameCore::Player::Units& value) {
     stream << value.m_bNoNeutralHeal;
     Serialization::operator<<(stream, value.m_aiAddOnDistrictFounding.get());
 
-    const auto& freePass = value.m_aUnitFreePass.get();
-    const int freePassCount = static_cast<int>(freePass.size());
-    stream << freePassCount;
-    auto unit = freePass.begin();
-    const auto end = freePass.end();
-    for (; unit != end; ++unit) {
-        WriteIndexToHash(stream, static_cast<uint>(*unit),
+    const int iFreePassSize = static_cast<int>(value.m_aUnitFreePass.get().size());
+    stream << iFreePassSize;
+    for (const GameCore::UnitTypes& unitType : value.m_aUnitFreePass.get()) {
+        WriteIndexToHash(stream, static_cast<uint>(unitType),
                          GameCore::Definitions::GetUnitDefinitions());
     }
 

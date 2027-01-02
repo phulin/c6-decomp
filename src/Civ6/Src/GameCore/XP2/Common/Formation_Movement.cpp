@@ -808,7 +808,7 @@ int Movement::BreadthFirstPlanningPathNodeAdd(
     const PlotCoord location(node->m_iX, node->m_iY);
     const PlotCoord parentLocation = node->m_pParent
         ? PlotCoord(node->m_pParent->m_iX, node->m_pParent->m_iY) : location;
-    if (event == 5 || (!parent && event == 3)) {
+    if (event == 5 || (event == 3 && parent == nullptr)) {
         if (output) {
             bool allowed = true;
             const auto & cacheData = node->m_kCostCacheData;
@@ -816,11 +816,11 @@ int Movement::BreadthFirstPlanningPathNodeAdd(
             if (cacheData.bPlotVisibleToTeam) {
                 if (cacheData.bIsMountain || cacheData.bIsCanyon || !cacheData.bCanEnterTerrain)
                     allowed = false;
-                if (allowed && cacheData.GetNumFriendlyUnitsOfType()) {
+                if (allowed && cacheData.GetNumFriendlyUnitsOfType() > 0) {
                     auto * pathCache = static_cast<UnitPathCacheData *>(finder->GetScratchBuffer());
                     const auto & occupants = m_pkParent->GetUnits().GetUnits(
                         PlotCoord(node->m_iX, node->m_iY), pathCache->m_uiLayerID);
-                    if (occupants.size()) {
+                    if (occupants.size() > 0) {
                         if (formation->GetOwner() != occupants[0].GetOwner()) allowed = false;
                     }
                 }

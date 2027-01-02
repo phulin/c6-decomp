@@ -266,13 +266,16 @@ bool Plot::CityAttributes::IsWonderComplete() const {
 // Linux XP2 RVA 0x2bc8170
 bool Plot::CityAttributes::IsCity() const {
     const auto district = GetDistrictType();
-    return district != DistrictTypes::NO_DISTRICT && Definitions::GetDistrictDefinitions().At(static_cast<unsigned>(district))->GetTypeHash() == 0x8a32007d;
+    return district != DistrictTypes::NO_DISTRICT ? Definitions::GetDistrictDefinitions().At(static_cast<unsigned>(district))->GetTypeHash() == 0x8a32007d : false;
 }
 
 // Linux XP2 RVA 0x2bc81b0
 GameCore::DistrictTypes Plot::CityAttributes::GetDistrictType() const {
-    const auto * district = GetDistrict(GetDistrict());
-    return district ? district->GetType() : GameCore::DistrictTypes::NO_DISTRICT;
+    const auto * pkDistrict = GetDistrict(GetDistrict());
+    if (pkDistrict) {
+        return pkDistrict->GetType();
+    }
+    return GameCore::DistrictTypes::NO_DISTRICT;
 }
 
 // Linux XP2 RVA 0x2bc8200

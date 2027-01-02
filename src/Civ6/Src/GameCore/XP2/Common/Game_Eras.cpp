@@ -1149,8 +1149,7 @@ void Eras::DoTurn() {
      if (iPlayer == -1 || iPlayer >= static_cast<int>(m_vCurrentScores.get().size())) return;
      const int iScoreType = static_cast<int>(eScoreType);
      if (static_cast<int>(m_vCurrentScores.get()[iPlayer].vEraScores.size()) <= iScoreType) return;
-     PlayerScores& kScores = m_vCurrentScores.edit()[iPlayer];
-     kScores.vEraScores[iScoreType] += iAmount;
+     m_vCurrentScores.edit()[iPlayer].vEraScores[iScoreType] += iAmount;
      Reporting::Event::Send(0x788b7534u, iPlayer, iAmount);
 
      const char* const ScoreNames[] = {
@@ -2203,7 +2202,7 @@ void Eras::UncommemorateAll(GameCore::PlayerTypes ePlayer) {
              if (!pkUnit) return;
              const GameCore::PlayerTypes ePlayer = pkUnit->GetOwner();
              const int iPlayer = static_cast<int>(ePlayer);
-             if (iLevel < 3 || iPlayer == -1 ||
+             if (iPlayer == -1 || iLevel <= 2 ||
                  iPlayer >= static_cast<int>(m_vCurrentScores.get().size())) return;
              if (!pkUnit->IsCombat()) return;
              const int iAmount = m_vCurrentScores.get()[iPlayer].iEraScorePerUnitPromotionEarned;

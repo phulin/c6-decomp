@@ -95,11 +95,10 @@ Stopwatch::~Stopwatch() {
 
 // Linux XP2 RVA 0x2d52150
 void Stopwatch::Start() {
-    bool disabled = m_bDisable;
-    disabled |= ms_bGlobalDisable;
-    if (disabled) return;
-    m_dStartTime = ms_kTimer.Peek();
-    m_bStarted = true;
+    if (!m_bDisable && !ms_bGlobalDisable) {
+        m_dStartTime = ms_kTimer.Peek();
+        m_bStarted = true;
+    }
 }
 
 // Linux XP2 RVA 0x2d522b0

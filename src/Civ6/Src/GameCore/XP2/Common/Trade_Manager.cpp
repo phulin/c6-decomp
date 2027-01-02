@@ -702,7 +702,11 @@ void Manager::DoTurn() {
 // Linux XP2 RVA 0x2c05a00
 void Manager::StartRoute(Unit::Instance & traderUnit, Player::CityID originCity,
                          Player::CityID destinationCity, ResourceTypes resourceType) {
+#ifdef _MSC_VER // 2024 Windows looks both players up without the game
+    Player::Instance & originPlayer = Context::Globals::GetPlayer(originCity.GetOwner());
+#else
     Player::Instance & originPlayer = Context::Globals::GetGame()->GetPlayer(originCity.GetOwner());
+#endif
     const City::Instance * pOriginCity = City::CManager::GetCity(originCity);
     City::Instance * pDestinationCity = City::CManager::EditCity(destinationCity);
     if (pOriginCity && pDestinationCity && CanStartRouteWithResource(originCity, destinationCity, resourceType)) {
@@ -727,9 +731,15 @@ void Manager::StartRoute(Unit::Instance & traderUnit, Player::CityID originCity,
         Route * rRoute = EditTempRoute(originCity, destinationCity);
         if (rRoute) {
             rRoute->SetFinalizing();
+#ifdef _MSC_VER
+            Context::Globals::GetGame()->GetSignals().OnPotentialTradeRouteEnded.Dispatch(
+                &originPlayer, &Context::Globals::GetPlayer(pDestinationCity->GetOwner()),
+                originCity, destinationCity);
+#else
             Context::Globals::GetGame()->GetSignals().OnPotentialTradeRouteEnded.Dispatch(
                 &originPlayer, &Context::Globals::GetGame()->GetPlayer(pDestinationCity->GetOwner()),
                 originCity, destinationCity);
+#endif
             DestroyTempRoute(*rRoute);
         }
 

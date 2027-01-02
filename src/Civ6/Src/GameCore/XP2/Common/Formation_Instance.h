@@ -249,7 +249,6 @@ inline GameCore::Player::ComponentID Instance::GetComponentID() const {
 }
 namespace GameCore::Formation {
 inline GameCore::IDType Instance::GetUnitID(uint uiIndex) const {
-    const auto & kUnitIDList = m_kUnitIDList.get();
-    return uiIndex < kUnitIDList.size() ? kUnitIDList[uiIndex] : GameCore::Player::ComponentID::INVALID_ID;
+    return (uiIndex < m_kUnitIDList.get().size()) ? m_kUnitIDList.get()[uiIndex] : GameCore::Player::ComponentID::INVALID_ID;
 }
 }

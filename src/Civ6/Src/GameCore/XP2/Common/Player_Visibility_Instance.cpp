@@ -255,7 +255,8 @@ OStream& operator<<(OStream& stream, const GameCore::Map::Player::Visibility::In
     stream << value.m_bCachedNumRevealedHexesOld;
 #else
     stream << value.GetNumRevealedHexes();
-    stream << false;
+    const bool cachedNumRevealedHexesOld = false;
+    stream << cachedNumRevealedHexesOld;
 #endif
     WriteArray(stream, &value.m_pbPlayerRevealed.get().front(), value.m_pbPlayerRevealed.get().size());
     stream << value.m_aExplicitLayers;

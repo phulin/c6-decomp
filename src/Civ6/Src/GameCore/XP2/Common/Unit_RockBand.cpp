@@ -81,13 +81,11 @@ IStream& operator>>(IStream& stream, GameCore::Unit::RockBand& value) {
     ReadVersioned(stream, value.m_iModifiedTourismBombValueAtRange, version, 5, 0);
     ReadVersioned(stream, value.m_iModifiedTourismBombConvertCity, version, 5, 0);
     ReadVersioned(stream, value.m_iModifiedTourismBombValueTargetPeace, version, 9, 0);
-    auto& modifiedYieldPerTourismBomb = value.m_aModifiedYieldPerTourismBomb;
     if (version >= 6) {
         GameCore::IndexSerializer::YieldTypes_ReadArray(
-            stream, modifiedYieldPerTourismBomb, false);
+            stream, value.m_aModifiedYieldPerTourismBomb, false);
     } else {
-        const int zero = 0;
-        modifiedYieldPerTourismBomb.Reset(zero);
+        value.m_aModifiedYieldPerTourismBomb.Reset(0);
     }
     ReadVersioned(stream, value.m_aiConcertPlots, version, 7, value.m_aiConcertPlots);
 

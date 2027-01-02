@@ -388,9 +388,9 @@ OStream& operator<<(OStream& stream, const GameCore::City::Growth& value) {
 
     const unsigned int count = value.m_aFeatureAppealModifiers.size();
     stream << count;
-    for (std::size_t i = 0; i < count; ++i) {
-        stream << features.At(static_cast<unsigned int>(
-            value.m_aFeatureAppealModifiers[i].m_eFeature))->GetTypeHash();
+    for (uint i = 0; i < count; ++i) {
+        const GameCore::FeatureTypes eFeature = value.m_aFeatureAppealModifiers[i].m_eFeature;
+        stream << static_cast<uint>(features.At(static_cast<unsigned int>(eFeature))->GetTypeHash());
         stream << value.m_aFeatureAppealModifiers[i].m_iModifier;
     }
     return stream;
@@ -446,9 +446,9 @@ IStream& operator>>(IStream& stream, GameCore::City::Growth& value) {
         stream >> count;
         value.m_aFeatureAppealModifiers.clear();
         for (unsigned int i = 0; i < count; ++i) {
+            GameCore::City::FeatureAppealModifier modifier;
             unsigned int featureHash;
             stream >> featureHash;
-            GameCore::City::FeatureAppealModifier modifier;
             modifier.m_eFeature = static_cast<GameCore::FeatureTypes>(
                 HashToIndex(featureHash, features));
             stream >> modifier.m_iModifier;

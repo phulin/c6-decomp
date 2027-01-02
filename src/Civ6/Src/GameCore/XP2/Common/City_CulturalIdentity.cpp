@@ -804,7 +804,9 @@ void CulturalIdentity::DoCityTransferred(
     auto& kPlayerManager = Player::Manager::GetInstance();
     if (eTransferType == CityTransferTypes::BY_CULTURAL_IDENTITY)
         Rules::Placement::Get().ExpelFromCity(m_pCity->GetComponentID(), Player::Diplomacy::ExpelReason::CULTURE_FLIP);
+#ifndef _MSC_VER // 2024 Windows dropped this unused lookup
     Context::Globals::GetPlayer(m_pCity->GetOwner());
+#endif
     const auto playerList = kPlayerManager.GetAliveMajorIDs();
     GameCore::PlotCoord kLocation = m_pCity->GetLocation();
     for (auto eOtherPlayer : playerList) {

@@ -16,15 +16,13 @@ static const int CurrentVersion = 1;
 OStream& operator<<(OStream& saveTo, const GameCore::Unit::Operations::OperationQueue& readFrom) {
     saveTo << CurrentVersion;
 
-    const uint uiQueueLength = readFrom.GetSize();
-    saveTo << uiQueueLength;
+    saveTo << static_cast<uint>(readFrom.GetSize());
     for (uint i = 0; i < readFrom.GetSize(); ++i) {
         const GameCore::Unit::Operations::Node* pkNode = readFrom.GetAt(i);
         const GameCore::Unit::Operations::BaseHandler* pkHandler =
             GameCore::Unit::Operations::Manager::Get().GetHandler(pkNode->eOperation);
         if (pkHandler) {
-            const uint uiHandlerHash = pkHandler->GetHash();
-            saveTo << uiHandlerHash;
+            saveTo << static_cast<uint>(pkHandler->GetHash());
             pkHandler->Write(saveTo, *pkNode);
         }
     }
