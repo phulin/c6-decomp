@@ -44,33 +44,20 @@ uses the last full Windows coverage report and checks the selected objects.
 Run the full commands once to initialize that report. The `pch` command
 reuses the precompiled header until its inputs change.
 
-Before every source edit, inspect the current Windows and Linux objects against
-their targets; do not build just to establish a pre-edit baseline. Record the
-source file, target address and expected symbol, compiled symbol, and byte or
-instruction difference on both platforms. Treat missing, ambiguous, or failed
-lookups as unresolved evidence. A symbol absent from one platform is
-version-only only after checking the full original object and the corresponding
-implementation or inline caller there. Run both comparisons again after an edit
-before accepting it.
-Use the newest compiled-object manifest for each affected unit (for example,
-the current `focus` output), not a historical snapshot when the source or PCH
-has moved since it was built. Require an explicit result on both platforms;
-empty filtered output, stale objects and absent or ambiguous lookups are not
-passes.
+`outline` shows the locals, calls and tests on each original source line of a Linux function. `windiff` shows how a
+compiled Windows function differs from the DLL and can list the unmatched functions by distance. Their output helps find
+a difference. Only `linmatch` and `winfocus` decide whether a function matches.
 
-Solve both targets backwards for one shared C++ source. Before editing, write
-down what Clang 6 needs to emit the Linux target and what MSVC needs to emit the
-Windows target, then choose a source form in their intersection and predict
-both results. Explain why any existing match should remain stable. For
-example, in climate notification bounds, spelling the signed check as
-`iCurrentLocation <= -1` instead of `< 0` gives MSVC the DLL predicate while
-Clang 6 canonicalizes both forms to the same Linux code. If both platforms
-miss, use their two target differences to predict one shared change.
+~~~sh
+python3 -B tools/xp2/xp2.py outline 0x2854870
+python3 -B tools/xp2/xp2.py windiff 0xfca00
+python3 -B tools/xp2/xp2.py windiff --rank 40
+~~~
 
-The [paired matching playbook](../../.agents/skills/msvc2015-match/PLAYBOOK.md)
-groups worked examples by the first difference in the assembly.
-
-For compiler-specific investigation, see the [VS2015 matching](../../.agents/skills/msvc2015-match/SKILL.md), [Clang 6 instruction-selection](../../.agents/skills/clang6-isel/SKILL.md), and [Clang 6 register-allocation](../../.agents/skills/clang6-regalloc/SKILL.md) notes.
+The [matching skill](../../.agents/skills/msvc2015-match/SKILL.md) describes the whole method, and its
+[playbook](../../.agents/skills/msvc2015-match/PLAYBOOK.md) maps assembly to the source that produced it. The
+[instruction selection](../../.agents/skills/clang6-isel/SKILL.md) and
+[register allocation](../../.agents/skills/clang6-regalloc/SKILL.md) skills cover Clang 6.
 
 Use the XP2 pass-capture entrypoint for Clang traces. It looks up the Linux
 RVA in `data/ports.tsv`, selects the mapped source and symbol, and uses the
@@ -85,14 +72,6 @@ python3 -B tools/xp2/compiler_passes.py 0x2d2f820 \
 python3 -B tools/xp2/compiler_passes.py 0x2d2f820 \
   --source /tmp/Notification_Manager.cpp --stage schedule --stage greedy
 ~~~
-
-When the Clang mismatch is limited to register placement, trace the target
-values through scheduler, greedy allocation and physical-register output.
-Identify the decisive live-range interference, copy hint/coalescing, or spill
-weight before proposing one source change; compare the stages to determine
-whether divergence starts before allocation. A Linux exact match constrains the
-shared source. Do not infer MSVC decisions from LLVM internals. Recheck both
-platforms after the edit.
 
 To save a comparison between full builds, pass every object changed since
 the last full report to `winfocus` together with `--snapshot matches/progress.gz`.

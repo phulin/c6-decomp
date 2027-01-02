@@ -11,30 +11,18 @@ For stack mismatches, run `python3 -B tools/reconstruction/dwarf_locals.py --fra
 
 ## Capture one method
 
-From the slot root, use its own compiler and native paths. Pass the same `--tree PATH` as the matcher when using shared generated declarations. For a registered RVA, the helper applies the default O1-dwarf flags and automatic includes. It emits the input to each named pass. It does not run tests or update the matching cache.
-
-~~~sh
-python3 -B tools/reconstruction/compiler_passes.py 0x20c4c10 \
-  --stage schedule --stage greedy --stage physical > target/cpp/before.mir
-rg '===|Successors according|COPY|CALL|%stack|fi#' target/cpp/before.mir
-~~~
-
-For XP2, use the repository-backed entrypoint instead of the generic helper.
-It resolves a Linux RVA through `data/ports.tsv` and uses `build_linux.FLAGS`
-and the XP2 source mapping. `--source PATH` substitutes a temporary trial
-translation unit while keeping the target symbol filter and compile context.
+The XP2 entrypoint finds the source and flags for a Linux address in `data/ports.tsv`. Each label denotes the input to a
+pass. `--source PATH` traces a temporary copy of the file.
 
 ~~~sh
 python3 -B tools/xp2/compiler_passes.py 0x2d2f820 \
-  --stage isel --stage copies --stage schedule --stage greedy --stage physical
-python3 -B tools/xp2/compiler_passes.py 0x2d2f820 \
-  --source /tmp/Notification_Manager.cpp --stage schedule --stage greedy
+  --stage isel --stage copies --stage schedule --stage greedy --stage physical > target/xp2/before.mir
+rg '===|Successors according|COPY|CALL|%stack|fi#' target/xp2/before.mir
 ~~~
 
-The generic reconstruction helper uses different flags and include paths; it
-can fail to resolve XP2 headers or produce a trace from the wrong context.
-
-Repeat after one meaningful change with `after.mir`. Compare the same basic blocks by callee, condition and successor. Virtual IDs and block numbers can change. XP2 provides final assembly and DWARF, so compare the **two candidate traces** to see which stage your edit moved. Use the regular grouped matcher for acceptance.
+Repeat after one meaningful change. Compare the same basic blocks by callee, condition and successor. Virtual IDs and block
+numbers can change. The original build gives only final assembly and DWARF, so compare the **two candidate traces** to see
+which stage your edit moved. When comparing dumps, strip only the `; dbg:` annotation, not the whole line.
 
 ## Choose the first relevant stage
 

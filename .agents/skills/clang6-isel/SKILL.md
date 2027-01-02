@@ -9,30 +9,16 @@ Start with the first different branch or computed operand. Follow both successor
 
 ## Locate the change
 
-From the slot root capture a **registered** method. Supply the same `--tree PATH` as the matcher for shared generated headers. The helper uses the default O1-dwarf matcher options and automatic includes. Each label denotes the input to a pass.
-
-~~~sh
-python3 -B tools/reconstruction/compiler_passes.py 0x2d1a4e0 \
-  --stage ir --stage isel --stage fold --stage layout --stage late > target/cpp/branch.mir
-rg '===|icmp |fcmp |br i1|select |Successors according|J[A-Z]+_|CALL|TCRETURN' target/cpp/branch.mir
-~~~
-
-For XP2, use the mapped source and compiler flags from the XP2 entrypoint.
-It resolves a Linux RVA through `data/ports.tsv`; `--source PATH` captures a
-temporary trial file with the same XP2 compile context.
+The XP2 entrypoint finds the source and flags for a Linux address in `data/ports.tsv`. Each label denotes the input to a
+pass. `--source PATH` traces a temporary copy of the file.
 
 ~~~sh
 python3 -B tools/xp2/compiler_passes.py 0x2d2f820 \
-  --stage ir --stage isel --stage fold --stage layout --stage late
-python3 -B tools/xp2/compiler_passes.py 0x2d2f820 \
-  --source /tmp/Notification_Manager.cpp --stage isel --stage late
+  --stage ir --stage isel --stage fold --stage layout --stage late > target/xp2/branch.mir
+rg '===|icmp |fcmp |br i1|select |Successors according|J[A-Z]+_|CALL|TCRETURN' target/xp2/branch.mir
 ~~~
 
-Do not use the generic reconstruction helper for an XP2 source when its
-include context differs; it can fail to resolve XP2 headers or trace the
-wrong source mapping.
-
-Compare two candidate versions at the same stages, using XP2 assembly for the desired final result. `ir` is optimized LLVM IR late in the pipeline. `isel` shows machine instructions immediately after DAG selection, before pseudo expansion. `fold` precedes the control flow optimizer, `layout` precedes block placement, and `late` shows the machine code near emission. The compiler may still shorten jumps or insert padding. Confirm with the grouped matcher.
+Compare two candidate versions at the same stages, using XP2 assembly for the desired final result. `ir` is optimized LLVM IR late in the pipeline. `isel` shows machine instructions immediately after DAG selection, before pseudo expansion. `fold` precedes the control flow optimizer, `layout` precedes block placement, and `late` shows the machine code near emission. The compiler may still shorten jumps or insert padding. Confirm with `linmatch`.
 
 ## Pick the relevant mechanism
 

@@ -11,7 +11,7 @@ def main():
     tests = ROOT / 'tests/xp2'
     commands = {p.stem: p for p in [*TOOLS.glob('win*.py'), *tests.glob('check_*.py'),
                                     *(TOOLS / (n + '.py') for n in (
-                                        'track', 'build_linux', 'build_windows', 'linmatch',
+                                        'track', 'build_linux', 'build_windows', 'linmatch', 'outline',
                                         'pch', 'ub', 'align', 'compare', 'registered', 'ports'))]
                 if 'if __name__' in p.read_text()}
     parser = argparse.ArgumentParser(description=__doc__)
