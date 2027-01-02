@@ -923,7 +923,11 @@ bool Builder::CanHaveDistrict(const GameCore::Map::Plot::Instance* pkPlot,
     if (pkCity) {
         if (pkCity->GetID() != purchaseCityID && !(ignoreOwner && purchaseCityID == 0xffffffffu)) return false;
         int iDistanceFromCity = pkMap->GetPlotDistance(pkCity->GetLocation(), pkPlot->GetLocation());
-        if (static_cast<uint>(iDistanceFromCity) > 3u) return false;
+#ifdef _MSC_VER
+        if (iDistanceFromCity > 3) return false;
+#else
+        if (iDistanceFromCity > City::CityHexspace::CURRENT_CITY_PLOT_RADIUS) return false;
+#endif
     }
 
     const auto& requiredFeatures = pkDistictDefinition->GetRequiredFeatures();
@@ -931,9 +935,9 @@ bool Builder::CanHaveDistrict(const GameCore::Map::Plot::Instance* pkPlot,
     bool bIsDistrictValidPlacement = false;
     bool bIgnoreFeatures = false;
     if (ePlayer != static_cast<GameCore::PlayerTypes>(-1) && !pkDistictDefinition->IsCoast()) {
-        const auto& kPlayer = Context::Globals::GetPlayer(ePlayer);
-        if (kPlayer.GetDistricts().HasAnyRequiredFeatures() == true && GameCore::Rules::Economic::Get().IsSpecialtyDistrict(eDistrict)) {
-            if (!kPlayer.GetDistricts().HasThisRequiredFeatureForSpecialtyDistrict(eFeatureType, eDistrict))
+        const auto* pkPlayer = Context::Globals::FindPlayer(ePlayer);
+        if (pkPlayer && pkPlayer->GetDistricts().HasAnyRequiredFeatures() == true && GameCore::Rules::Economic::Get().IsSpecialtyDistrict(eDistrict)) {
+            if (!pkPlayer->GetDistricts().HasThisRequiredFeatureForSpecialtyDistrict(eFeatureType, eDistrict))
                 return false;
             bIgnoreFeatures = true;
         }
@@ -1008,10 +1012,13 @@ bool Builder::CanHaveDistrict(const GameCore::Map::Plot::Instance* pkPlot,
     const auto eTerrainType = pkPlot->GetTerrainType();
     const auto* terrainInfo = Definitions::GetTerrainDefinitions().At(static_cast<unsigned int>(eTerrainType));
     const auto& validTerrains = pkDistictDefinition->GetValidTerrains();
-    bool bTerrainValid = false;
-    bool bOneMoreTerrainEntries = validTerrains.GetCount() > 0;
-    if (validTerrains.GetCount() == 0 || validTerrains.Contains(terrainInfo)) bTerrainValid = true;
+    bool bTerrainValid = true;
+    bool bOneMoreTerrainEntries = (validTerrains.GetCount() > 0);
+    if (validTerrains.GetCount() > 0) {
+        bTerrainValid = validTerrains.Contains(terrainInfo);
+    }
     if (bOneMoreTerrainEntries && !bTerrainValid) return false;
+
     if ((pkPlot->IsImpassable() || pkPlot->IsMountain() || pkPlot->IsCanyon()) && validTerrains.GetCount() == 0)
         return false;
 
