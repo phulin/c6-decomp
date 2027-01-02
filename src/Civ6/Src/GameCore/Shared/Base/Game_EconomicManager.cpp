@@ -842,17 +842,18 @@ void Manager::OnImprovementConstructed(
     const GameCore::ImprovementInitializationParameters & parameters) {
     RecalculateValues();
     const auto eImprovement = parameters.m_eType;
-    const auto& improvement = Definitions::GetImprovementDefinitions().At(static_cast<unsigned int>(eImprovement));
+    const GameCore::Definition::ImprovementReference& improvement = Definitions::GetImprovementDefinitions().At(static_cast<unsigned int>(eImprovement));
     if (improvement) {
         const auto& improvementModes = Definitions::GetImprovement_MODEDefinitions();
-        const auto& mode = improvementModes.Find(improvement->GetTypeHash());
-        if (mode && mode->IsIndustry()) {
-            EstablishIndustry(parameters.m_eBuilder, plot->GetLocation());
-            return;
-        }
-        if (mode && mode->IsCorporation()) {
-            FoundCorporation(parameters.m_eBuilder, plot->GetLocation());
-            return;
+        const GameCore::Definition::Improvement_MODEReference& mode = improvementModes.Find(improvement->GetTypeHash());
+        if (mode) {
+            if (mode->IsIndustry()) {
+                EstablishIndustry(parameters.m_eBuilder, plot->GetLocation());
+                return;
+            } else if (mode->IsCorporation()) {
+                FoundCorporation(parameters.m_eBuilder, plot->GetLocation());
+                return;
+            }
         }
         const GameCore::ResourceTypes resource = plot->GetResourceType();
         if (resource != GameCore::ResourceTypes::NO_RESOURCE) {
@@ -875,7 +876,9 @@ void Manager::OnImprovementConstructed(
             if (CanHaveCorporation(parameters.m_eBuilder, resource, nullptr)) {
                 const GameCore::PlayerTypes current = GetCorporationPlayer(resource);
                 if (current != GameCore::PlayerTypes::NO_PLAYER) {
-                    if (GetNumControlledResources(current, resource) < GetNumControlledResources(parameters.m_eBuilder, resource)) {
+                    const int iCurrentOwnerControlled = GetNumControlledResources(current, resource);
+                    const int iPotentialOwnerControlled = GetNumControlledResources(parameters.m_eBuilder, resource);
+                    if (iCurrentOwnerControlled < iPotentialOwnerControlled) {
                         const auto* const takeoverResource = Definitions::GetResourceDefinitions().At(static_cast<unsigned int>(resource));
                         Localization::String message;
                         message = Localization::Lookup("LOC_NOTIFICATION_CORPORATION_OPPORTUNITY_TAKEOVER_MESSAGE");
@@ -894,7 +897,8 @@ void Manager::OnImprovementConstructed(
                     message = Localization::Lookup("LOC_NOTIFICATION_CORPORATION_OPPORTUNITY_MESSAGE");
                     Localization::String summary;
                     summary = Localization::Lookup("LOC_NOTIFICATION_CORPORATION_OPPORTUNITY_SUMMARY");
-                    summary << Context::Globals::GetParameters()->CORPORATION_NUM_REQUIRED_RESOURCES();
+                    const int iCorpControlAmount = Context::Globals::GetParameters()->CORPORATION_NUM_REQUIRED_RESOURCES();
+                    summary << iCorpControlAmount;
                     ::String::Basic icon("[ICON_");
                     icon.Append(resourceInfo->GetTypeName());
                     icon.AppendLiteral<2>("]");

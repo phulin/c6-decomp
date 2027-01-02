@@ -1981,73 +1981,66 @@ bool RandomEvents::IsPossibleEventOkayForTile(GameCore::Game::PossibleEvent& kPo
     const auto* pkEvent = pRandomEvents.Find(static_cast<unsigned int>(kPossibleEvent.m_eRandomEvent));
     if (!pkEvent)
         return false;
-    const auto eEffectOperator = static_cast<GameCore::RandomEventEffectOperatorTypes::TypeHash>(
-        pkEvent->GetEffectOperatorTypeHash());
-    switch (eEffectOperator) {
-    case GameCore::RandomEventEffectOperatorTypes::TypeHash::FEATURE: {
-        if (kPossibleEvent.m_eNaturalWonderVolcano == GameCore::FeatureTypes(-1))
-            break;
-        auto iVolcanoPlots = kFeatureManager.GetNaturalWonderVolcanoLocation(
-            kPossibleEvent.m_eNaturalWonderVolcano);
-        const auto* pTile = pkMap->GetPlot(iTileLocation);
-        if (!pTile)
-            break;
-        for (int iVolcanoPlot : iVolcanoPlots) {
-            const auto* pOtherTile = pkMap->GetPlot(iVolcanoPlot);
-            if (pOtherTile && pTile->IsAdjacent(pOtherTile))
-                return true;
+    switch (static_cast<GameCore::RandomEventEffectOperatorTypes::TypeHash>(pkEvent->GetEffectOperatorTypeHash())) {
+    case GameCore::RandomEventEffectOperatorTypes::TypeHash::FEATURE:
+        if (kPossibleEvent.m_eNaturalWonderVolcano != GameCore::FeatureTypes(-1)) {
+            auto iVolcanoPlots = kFeatureManager.GetNaturalWonderVolcanoLocation(
+                kPossibleEvent.m_eNaturalWonderVolcano);
+            const auto* pTile = pkMap->GetPlot(iTileLocation);
+            if (pTile) {
+                for (int iPlot : iVolcanoPlots) {
+                    const auto* pOtherTile = pkMap->GetPlot(iPlot);
+                    if (pOtherTile && pTile->IsAdjacent(pOtherTile))
+                        return true;
+                }
+            }
         }
         break;
-    }
-    case GameCore::RandomEventEffectOperatorTypes::TypeHash::VOLCANO: {
-        if (kPossibleEvent.m_eVolcano == GameCore::NamedVolcanoTypes(-1))
-            break;
-        const auto iVolcanoPlot = kFeatureManager.GetVolcanoLocation(kPossibleEvent.m_eVolcano);
-        const auto* pTile = pkMap->GetPlot(iTileLocation);
-        const auto* pVolcanoTile = pkMap->GetPlot(iVolcanoPlot);
-        if (pTile && pVolcanoTile && pTile->IsAdjacent(pVolcanoTile))
-            return true;
-        break;
-    }
-    case GameCore::RandomEventEffectOperatorTypes::TypeHash::FLOODPLAIN: {
-        if (kPossibleEvent.m_eRiver == GameCore::NamedRiverTypes(-1))
-            break;
-        const auto* pRiver = kRiverManager.GetRiver(kPossibleEvent.m_eRiver);
-        if (!pRiver)
-            break;
-        const auto kRiverFloodplains = pRiver->GetFloodplains();
-        for (const int iFloodplainLocation : kRiverFloodplains) {
-            if (iFloodplainLocation == iTileLocation)
-                return true;
+    case GameCore::RandomEventEffectOperatorTypes::TypeHash::VOLCANO:
+        if (kPossibleEvent.m_eVolcano != GameCore::NamedVolcanoTypes(-1)) {
+            const auto iVolcanoPlot = kFeatureManager.GetVolcanoLocation(kPossibleEvent.m_eVolcano);
+            const auto* pTile = pkMap->GetPlot(iTileLocation);
+            const auto* pVolcanoTile = pkMap->GetPlot(iVolcanoPlot);
+            if (pTile && pVolcanoTile) {
+                if (pTile->IsAdjacent(pVolcanoTile))
+                    return true;
+            }
         }
         break;
-    }
+    case GameCore::RandomEventEffectOperatorTypes::TypeHash::FLOODPLAIN:
+        if (kPossibleEvent.m_eRiver != GameCore::NamedRiverTypes(-1)) {
+            const auto* pRiver = kRiverManager.GetRiver(kPossibleEvent.m_eRiver);
+            if (pRiver) {
+                const auto kRiverFloodplains = pRiver->GetFloodplains();
+                for (const int iFloodplainLocation : kRiverFloodplains) {
+                    if (iFloodplainLocation == iTileLocation)
+                        return true;
+                }
+            }
+        }
+        break;
     case GameCore::RandomEventEffectOperatorTypes::TypeHash::NUCLEAR_ACCIDENT:
         if (kPossibleEvent.m_iLocationPlotIndex != -1 && kPossibleEvent.m_iLocationPlotIndex == iTileLocation)
             return true;
         break;
     case GameCore::RandomEventEffectOperatorTypes::TypeHash::DROUGHT: {
         const auto* pkPlot = pkMap->GetPlot(iTileLocation);
-        if (!pkPlot)
-            break;
-        if (!GameCore::Game::Climate::Manager::Get().IsValidDroughtTile(
-                kPossibleEvent.m_eRandomEvent, pkPlot))
-            break;
-        if (GameCore::Game::Climate::Manager::Get().ScoreDroughtPlot(
-                kPossibleEvent, pkPlot, pkEvent->GetHexes(), 0) != 0)
-            return true;
+        if (pkPlot && GameCore::Game::Climate::Manager::Get().IsValidDroughtTile(
+                          kPossibleEvent.m_eRandomEvent, pkPlot)) {
+            if (GameCore::Game::Climate::Manager::Get().ScoreDroughtPlot(
+                    kPossibleEvent, pkPlot, pkEvent->GetHexes(), 0))
+                return true;
+        }
         break;
     }
     case GameCore::RandomEventEffectOperatorTypes::TypeHash::STORM: {
         const auto* pkPlot = pkMap->GetPlot(iTileLocation);
-        if (!pkPlot)
-            break;
-        if (!GameCore::Game::Climate::Manager::Get().IsTerrainValid(
-                kPossibleEvent.m_eRandomEvent, pkPlot->GetTerrainType()))
-            break;
-        if (GameCore::Game::Climate::Manager::Get().ScoreStormPlot(
-                kPossibleEvent, pkPlot, pkEvent->GetHexes(), 0) != 0)
-            return true;
+        if (pkPlot && GameCore::Game::Climate::Manager::Get().IsTerrainValid(
+                          kPossibleEvent.m_eRandomEvent, pkPlot->GetTerrainType())) {
+            if (GameCore::Game::Climate::Manager::Get().ScoreStormPlot(
+                    kPossibleEvent, pkPlot, pkEvent->GetHexes(), 0))
+                return true;
+        }
         break;
     }
     case GameCore::RandomEventEffectOperatorTypes::TypeHash::FIRE:
@@ -2056,14 +2049,12 @@ bool RandomEvents::IsPossibleEventOkayForTile(GameCore::Game::PossibleEvent& kPo
     case GameCore::RandomEventEffectOperatorTypes::TypeHash::COMET_STRIKE:
     case GameCore::RandomEventEffectOperatorTypes::TypeHash::ONE_OFF: {
         const auto* pkPlot = pkMap->GetPlot(iTileLocation);
-        if (!pkPlot)
-            break;
-        if (!GameCore::Game::Climate::Manager::Get().IsValidOneOffTile(
-                kPossibleEvent.m_eRandomEvent, pkPlot))
-            break;
-        if (GameCore::Game::Climate::Manager::Get().ScoreOneOffPlot(
-                kPossibleEvent, pkPlot, pkEvent->GetHexes(), 0) != 0)
-            return true;
+        if (pkPlot && GameCore::Game::Climate::Manager::Get().IsValidOneOffTile(
+                          kPossibleEvent.m_eRandomEvent, pkPlot)) {
+            if (GameCore::Game::Climate::Manager::Get().ScoreOneOffPlot(
+                    kPossibleEvent, pkPlot, pkEvent->GetHexes(), 0))
+                return true;
+        }
         break;
     }
     }

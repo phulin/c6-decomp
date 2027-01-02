@@ -1321,7 +1321,8 @@ void Manager::RemoveEmergency(Instance * pEmergency, bool bSuccess) {
     if (!pEmergency) return;
     RemoveBuffs(pEmergency);
     ApplyRewards(pEmergency, bSuccess);
-    const auto * const & pDefinition = Definitions::GetEmergencyAllianceDefinitions().At(
+    const auto& kEmergencyDefinitions = Definitions::GetEmergencyAllianceDefinitions();
+    const auto * const & pDefinition = kEmergencyDefinitions.At(
         static_cast<uint>(pEmergency->eEmergencyType));
     if (pDefinition) {
         if (pDefinition->IsOpenBorders()) RemoveOpenBorders(pEmergency);
@@ -1345,9 +1346,8 @@ void Manager::RemoveEmergency(Instance * pEmergency, bool bSuccess) {
                     Reporting::Value(0x876d1a64, static_cast<int>(pEmergency->GetType())));
             } else {
                 if (pPlayer->GetID() != pEmergency->GetTarget()) {
-                    const bool bHasMetTarget = pPlayer->GetDiplomacy().HasMet(pEmergency->GetTarget());
                     if (bSuccess) {
-                        if (bHasMetTarget) {
+                        if (pPlayer->GetDiplomacy().HasMet(pEmergency->GetTarget())) {
                             Data::TypedVariantVectorMap kDummyValues;
                             Localization::String kMessage;
                             Localization::String kSummary;
@@ -1369,7 +1369,7 @@ void Manager::RemoveEmergency(Instance * pEmergency, bool bSuccess) {
                                 Reporting::Value(0xf06a2af2, static_cast<int>(pEmergency->GetTarget())),
                                 Reporting::Value(0x876d1a64, static_cast<int>(pEmergency->GetType())));
                         }
-                    } else if (bHasMetTarget) {
+                    } else if (pPlayer->GetDiplomacy().HasMet(pEmergency->GetTarget())) {
                         Data::TypedVariantVectorMap kDummyValues;
                         Localization::String kMessage;
                         Localization::String kSummary;

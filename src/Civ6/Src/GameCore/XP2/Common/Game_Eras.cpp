@@ -1101,16 +1101,14 @@ void Eras::DoTurn() {
     const auto previous = GetCurrentEra();
     const auto next = Rules::Era::Get().GetNextEra(GetCurrentEra());
     if (previous == next) return;
-    auto& previousScores = m_vPreviousScores;
-    CopyAssignment(m_vPreviousPreviousScores, previousScores.get());
-    CopyAssignment(previousScores, m_vCurrentScores.get());
-    CopyAssignment(m_vPreviousThresholds, m_vCurrentThresholds.get());
+    m_vPreviousPreviousScores = m_vPreviousScores;
+    m_vPreviousScores = m_vCurrentScores;
+    m_vPreviousThresholds = m_vCurrentThresholds;
     History::MomentList moments;
     History::Manager::Get().FindGlobalTopMoments(GetCurrentEra(), 6, moments);
     LogTopGlobalMoments(GetCurrentEra(), moments);
     for (auto player : Context::Globals::GetPlayerManager().GetAliveMajorIDs()) {
-        const int index = static_cast<int>(player);
-        if (index < 0 || index >= static_cast<int>(m_vCurrentChoices.get().size())) continue;
+        if (static_cast<int>(player) < 0 || static_cast<int>(player) >= static_cast<int>(m_vCurrentChoices.get().size())) continue;
         UncommemorateAll(player);
         PlayerChoices choices;
         for (const auto* entry : Definitions::GetCommemorationTypeDefinitions()) {
@@ -1125,11 +1123,10 @@ void Eras::DoTurn() {
             }
             choices.vCommemorateOptions.push_back(type);
         }
-        const auto& options = choices.vCommemorateOptions;
         choices.iNumAllowedCommemorations =
-            static_cast<int>(options.size()) < Context::Globals::GetParameters()->COMMEMORATE_BASE_CHOICES_ALLOWED()
-                ? static_cast<int>(options.size()) : Context::Globals::GetParameters()->COMMEMORATE_BASE_CHOICES_ALLOWED();
-        m_vCurrentChoices.edit()[index] = choices;
+            static_cast<int>(choices.vCommemorateOptions.size()) < Context::Globals::GetParameters()->COMMEMORATE_BASE_CHOICES_ALLOWED()
+                ? static_cast<int>(choices.vCommemorateOptions.size()) : Context::Globals::GetParameters()->COMMEMORATE_BASE_CHOICES_ALLOWED();
+        m_vCurrentChoices.edit()[static_cast<int>(player)] = choices;
         const Player::Instance& kPlayer = Context::Globals::GetPlayer(player);
         if (kPlayer.IsHuman()) {
             Reporting::Notification::Send(player, 0x403ba153u);

@@ -558,9 +558,9 @@ void SecretSocietyManager::AttemptDiscoverSociety(
             }
         }
     }
-    const int proximity = iDiscoverChanceProximity > iDiscoverChanceProximityMin
-        ? iDiscoverChanceProximity : iDiscoverChanceProximityMin;
-    iDiscoverChanceProximity = proximity < iDiscoverChanceProximityMax ? proximity : iDiscoverChanceProximityMax;
+    iDiscoverChanceProximity =
+        (iDiscoverChanceProximity > iDiscoverChanceProximityMin ? iDiscoverChanceProximity : iDiscoverChanceProximityMin) < iDiscoverChanceProximityMax
+            ? (iDiscoverChanceProximity > iDiscoverChanceProximityMin ? iDiscoverChanceProximity : iDiscoverChanceProximityMin) : iDiscoverChanceProximityMax;
 
     const int iDiscoverChanceAwarenessMax = 50;
     const int iDiscoverChanceAwarenessMin = 10;
@@ -576,9 +576,9 @@ void SecretSocietyManager::AttemptDiscoverSociety(
                 (xUnawareRatio * FixedPoint(iDiscoverChanceAwarenessMax)).AsInt();
         }
     }
-    const int awareness = iDiscoverChanceAwareness > iDiscoverChanceAwarenessMin
-        ? iDiscoverChanceAwareness : iDiscoverChanceAwarenessMin;
-    iDiscoverChanceAwareness = awareness < iDiscoverChanceAwarenessMax ? awareness : iDiscoverChanceAwarenessMax;
+    iDiscoverChanceAwareness =
+        (iDiscoverChanceAwareness > iDiscoverChanceAwarenessMin ? iDiscoverChanceAwareness : iDiscoverChanceAwarenessMin) < iDiscoverChanceAwarenessMax
+            ? (iDiscoverChanceAwareness > iDiscoverChanceAwarenessMin ? iDiscoverChanceAwareness : iDiscoverChanceAwarenessMin) : iDiscoverChanceAwarenessMax;
 
     const int iDiscoverChanceMax = 100;
     FixedPoint xDiscoverChance(iDiscoverChanceProximity + iDiscoverChanceAwareness);

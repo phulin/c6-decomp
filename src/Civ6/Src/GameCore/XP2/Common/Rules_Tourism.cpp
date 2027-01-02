@@ -278,8 +278,12 @@ bool Tourism::CanTourismBomb(const Map::Plot::Instance * pkPlot, const Unit::Ins
         return false;
     }
     if (pkPlot->GetOwner() == static_cast<PlayerTypes>(-1) ||
-        pkPlot->GetOwner() == pkUnit->GetOwner() ||
-        !Context::Globals::GetPlayer(pkPlot->GetOwner()).IsMajor()) {
+        pkPlot->GetOwner() == pkUnit->GetOwner()) {
+        res.NeedsDifferentOwnerTile = true;
+        return false;
+    }
+    Player::Instance & kPlotPlayer = Context::Globals::GetPlayer(pkPlot->GetOwner());
+    if (!kPlotPlayer.IsMajor()) {
         res.NeedsDifferentOwnerTile = true;
         return false;
     }
@@ -296,7 +300,8 @@ bool Tourism::CanTourismBomb(const Map::Plot::Instance * pkPlot, const Unit::Ins
     }
     pkCity->GetBuildings().GetBuildingsAtLocation(pkPlot->GetIndex(), kBuildingList);
     pkCity->GetBuildings().GetBuildingsAtLocation(pkPlot->GetIndex(), kBuildingList);
-    for (auto eBuilding : kBuildingList) {
+    for (BuildingTypes it : kBuildingList) {
+        const BuildingTypes eBuilding = it;
         if (pkCity->GetBuildings().IsPillaged(eBuilding) == false) {
             if (GetTourismBombValueBuilding(eBuilding) > 0) {
                 res.MeetsRequirements = true;

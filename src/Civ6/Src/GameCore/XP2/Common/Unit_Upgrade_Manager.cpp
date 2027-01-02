@@ -310,51 +310,53 @@ bool Manager::CanUpgrade(const Instance* pkUnit, bool exclusionTest, Commands::R
     if (pkResults)
         pkResults->SetVariant(0x3c0dec5bu, static_cast<unsigned int>(eUpgradeType));
 
-    bool bCanUpgrade = true;
-    if (exclusionTest) return bCanUpgrade;
+    if (exclusionTest) return true;
 
+    bool bCanUpgrade = true;
     const GameCore::PlayerTypes eOwner = pkUnit->GetOwner();
     const GameCore::Player::Instance* pkPlayer = GameCore::Player::Manager::Get().GetValidPlayer(eOwner);
     if (!pkPlayer) return false;
 
     if (GameCore::FixedPoint(GetUpgradeCost(pkUnit)) > pkPlayer->GetTreasury().GetGoldBalance()) {
-        bCanUpgrade = false;
         if (pkResults) {
             Localization::String kMessage("LOC_UNITOPERATION_UPGRADE_INSUFFICIENT_FUNDS");
             GameCore::Reporting::AddString(*pkResults, 0x87150719u, kMessage);
         }
+        bCanUpgrade = false;
     }
 
     if (!pkUnit->GetPlot()) return false;
     if (GameCore::Rules::Movement::Get().GetDiplomaticTerritory(eOwner, pkUnit->GetPlot()) !=
         static_cast<GameCore::TerritoryTypes>(1)) {
-        bCanUpgrade = false;
         if (pkResults) {
             Localization::String kMessage("LOC_UNITOPERATION_UPGRADE_MUST_BE_IN_TERRITORY");
             GameCore::Reporting::AddString(*pkResults, 0x87150719u, kMessage);
         }
+        bCanUpgrade = false;
     }
 
     const auto& pkUpgradeDefinition =
         GameCore::Definitions::GetUnitDefinitions().At(static_cast<uint>(eUpgradeType));
     const GameCore::Definition::Resource* pkResource = pkUpgradeDefinition->GetStrategicResourceReference();
     if (pkResource) {
-        if (const auto* pkPlot = pkUnit->GetPlot()) {
+        const auto* pkPlot = pkUnit->GetPlot();
+        if (pkPlot) {
             const GameCore::CivilizationLevelTypes ePlayerLevel = pkPlayer->GetLevel();
             const GameCore::Definition::CivilizationLevel* pkCivilizationLevel =
                 GameCore::Definitions::GetCivilizationLevelDefinitions().Find(static_cast<uint>(ePlayerLevel));
             if (!pkCivilizationLevel || !pkCivilizationLevel->IsIgnoresUnitStrategicResourceRequirements()) {
                 const GameCore::Player::CityID kCityID = pkPlot->GetCityAttributes().GetOwningCity();
                 if (kCityID.IsValid()) {
-                    if (const auto* pkCity = GameCore::City::CManager::GetCity(kCityID)) {
+                    const auto* pkCity = GameCore::City::CManager::GetCity(kCityID);
+                    if (pkCity) {
                         const GameCore::Definition::Unit_XP2* pkUpgradeXP2Definition =
                             GameCore::Definitions::GetUnit_XP2Definitions().Find(pkUpgradeDefinition->GetTypeHash());
                         if (pkUpgradeXP2Definition) {
                             if (!pkCity->GetBuildQueue().CanIgnoreStrategicResourceRequirements() &&
                                 !(pkPlayer->GetIgnoreStrategicResourceLevied() && pkUnit->IsLevied())) {
                                 const GameCore::Player::Resources& kResources = pkPlayer->GetResources();
-                                const int iAvailableResource = kResources.GetResourceAmount(
-                                    static_cast<GameCore::ResourceTypes>(pkResource->GetCollectionIndex()),
+                                const auto eResource = static_cast<GameCore::ResourceTypes>(pkResource->GetCollectionIndex());
+                                const int iAvailableResource = kResources.GetResourceAmount(eResource,
                                     static_cast<GameCore::ResourceOwnershipTypes>(0), true);
                                 const int iResourceCost = GetUpgradeResourceCost(pkUnit);
                                 if (iAvailableResource < iResourceCost) {

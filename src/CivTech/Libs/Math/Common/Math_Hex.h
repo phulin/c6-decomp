@@ -174,6 +174,11 @@ inline __attribute__((always_inline)) HEXVec_i HEXVec_i::operator-(const HEXVec_
                     int(unsigned(k) - unsigned(rhs.k)));
 }
 
+// Inlined at Linux XP2 0x2d06920 (Math_Hex.h:445).
+inline __attribute__((always_inline)) bool HEXVec_i::operator==(const HEXVec_i& rhs) const {
+    return i == rhs.i && j == rhs.j && k == rhs.k;
+}
+
 // Inlined at Linux XP2 0x21cece1 (Math_Hex.h:388-391).
 inline __attribute__((always_inline)) int HEXVec_i::hex_length() const {
     const int a = std::abs(i);

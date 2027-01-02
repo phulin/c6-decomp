@@ -601,8 +601,7 @@ ValidationResult Instance::Validate() {
             (*it)->MakeAssociated(generated);
             if (generated.size()) {
                 ItemPtrArray linked;
-                const int size = generated.size();
-                linked.reserve(size);
+                linked.reserve(generated.size());
                 for (const auto& item : generated) linked.push_back(item.get());
                 AddItems(generated);
                 RemoveInvalidItems(&linked);

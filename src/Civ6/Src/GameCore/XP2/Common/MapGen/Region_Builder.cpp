@@ -605,25 +605,26 @@ inline void RegionSplitter::SplitAreaIntoContinents(
     ContinentList &aOutContinentList, GameCore::IDType nAreaID,
     uint nSplits, uint nMinContinentSize,
     const ::Types::ArrayWrapper<GameCore::ContinentTypes> aContinentIndices) {
-    if (nSplits > 253) nSplits = 253;
-    switch (static_cast<uint8>(nSplits)) {
-    case 0: return;
-    case 1:
+    nSplits = nSplits > 253 ? 253 : nSplits;
+    if (nSplits == 0) return;
+    if (nSplits == 1) {
         BuildContinentFromArea(aOutContinentList, nAreaID, aContinentIndices);
         return;
     }
+    const uint8 PASSABLE = 0;
+    const uint8 IMPASSABLE = 255;
 
     m_kTerrainGrid.SetAll(MarkData());
-    MarkPassableAreaTiles_Padded(nAreaID, m_kTerrainGrid, 0);
+    const uint nMarked = MarkPassableAreaTiles_Padded(nAreaID, m_kTerrainGrid, PASSABLE);
 
     HEXVec_i hiSeed;
-    if (!FindMark(hiSeed, m_kTerrainGrid, 0)) {
+    if (!FindMark(hiSeed, m_kTerrainGrid, PASSABLE)) {
         BuildContinentFromArea(aOutContinentList, nAreaID, aContinentIndices);
         return;
     }
-    SetFloodfillSeedLocation(0, hiSeed, m_kTerrainGrid, 255);
-    ExecuteFloodfill(m_kTerrainGrid, 1, 0);
-    if (FindMark(hiSeed, m_kTerrainGrid, 0)) {
+    SetFloodfillSeedLocation(0, hiSeed, m_kTerrainGrid, IMPASSABLE);
+    ExecuteFloodfill(m_kTerrainGrid, 1, PASSABLE);
+    if (FindMark(hiSeed, m_kTerrainGrid, PASSABLE)) {
         BuildContinentFromArea(aOutContinentList, nAreaID, aContinentIndices);
         return;
     }
@@ -633,19 +634,18 @@ inline void RegionSplitter::SplitAreaIntoContinents(
     while (nSingularPoints < nSplits) {
         CopyMarkGrid(m_kTempGridA, m_kTerrainGrid);
         m_kTempGridB.SetAll(MarkData());
-        uint nSeeds = AppendFloodfillSeedLocationsFromMarkBoundary(
-            0, 255, 254, m_kTempGridA, 0);
+        const uint8 SINGULAR_POINT_MARK = 254;
+        uint nSeedLocations = AppendFloodfillSeedLocationsFromMarkBoundary(
+            PASSABLE, IMPASSABLE, SINGULAR_POINT_MARK, m_kTempGridA, 0);
         for (uint i = 0; i < nSingularPoints; ++i) {
-            SetFloodfillSeedLocation(nSeeds++, aSingularPoints[i].hiSingularPoint,
+            SetFloodfillSeedLocation(nSeedLocations++, aSingularPoints[i].hiSingularPoint,
                                      m_kTempGridA, 0);
         }
-        nSeeds = ExecuteFloodfill(m_kTempGridA, nSeeds, 255);
-        HEXVec_i hiLastSeed = m_aStack[nSeeds - 1];
+        const uint nFilled = ExecuteFloodfill(m_kTempGridA, nSeedLocations, IMPASSABLE);
+        const HEXVec_i hiLastSeed = m_aStack[nFilled - 1];
         uint iFound = 0;
         for (; iFound < nSingularPoints; ++iFound) {
-            if (aSingularPoints[iFound].hiSingularPoint.i == hiLastSeed.i &&
-                aSingularPoints[iFound].hiSingularPoint.j == hiLastSeed.j &&
-                aSingularPoints[iFound].hiSingularPoint.k == hiLastSeed.k) {
+            if (aSingularPoints[iFound].hiSingularPoint == hiLastSeed) {
                 break;
             }
         }
@@ -665,7 +665,7 @@ inline void RegionSplitter::SplitAreaIntoContinents(
                     return a.nPlots < b.nPlots;
                 });
     for (uint8 i = 0; i < nSingularPoints; ++i) {
-        static_cast<void>(CountMark(m_kTempGridA, i));
+        const uint nMarked = CountMark(m_kTempGridA, i);
         BuildContinentFromMark(aOutContinentList, aContinentIndices,
                                m_kTempGridA, i);
     }
@@ -690,8 +690,7 @@ inline void RegionSplitter::FillRemainingLandTiles(
                 const HEXVec_i hiCurr = m_kTerrainGrid.ToHexFromGrid(i2Curr);
                 bool bFound = false;
                 for (uint i = 0; i < 6; ++i) {
-                    const HEXVec_i &translation = HEXVec_i::TRANSLATIONS[i];
-                    const HEXVec_i hiNeighbor = hiCurr + translation;
+                    const HEXVec_i hiNeighbor = hiCurr + HEXVec_i::TRANSLATIONS[i];
                     const FGXInt2 i2Neighbor = m_kTerrainGrid.ToIndexFromHex(hiNeighbor);
                     if (m_kTerrainGrid.IsIndexValid(i2Neighbor) &&
                         m_kTerrainGrid.GetValueFromIndex(i2Neighbor.i, i2Neighbor.j).mMark == 254) {

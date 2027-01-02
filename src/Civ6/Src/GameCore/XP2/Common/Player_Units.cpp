@@ -1092,10 +1092,15 @@ bool Units::UnitTypeReceievesUnlimitedPromotionChoices(UnitTypes eUnit) {
 // Linux XP2 RVA 0x2ba6370
 void Units::GenerateRandomPromotions(UnitTypes eUnit, IDType iUnitID) {
     const Definition::UnitCollection& units = Definitions::GetUnitDefinitions();
-    auto random = fastdelegate::MakeDelegate(Context::Globals::GetGame(),
+    Random::RandomNumberDelegate rndFcn = fastdelegate::MakeDelegate(Context::Globals::GetGame(),
                                              &Game::Instance::GetRandNum);
-    const auto* unit = units.At(static_cast<uint>(eUnit));
-    const int numChoices = unit->GetNumRandomChoices();
+#ifdef _MSC_VER // 2024 Windows ignores unknown unit types
+    const auto* const pUnitInfo = Definitions::GetUnitDefinitions().At(static_cast<uint>(eUnit));
+    if (!pUnitInfo) return;
+#else
+    const auto* const pUnitInfo = units.At(static_cast<uint>(eUnit));
+#endif
+    const int numChoices = pUnitInfo->GetNumRandomChoices();
     eastl::vector<UnitPromotionTypes, eastl::allocator> promotions;
 
     if (UnitTypeReceievesUnlimitedPromotionChoices(eUnit)) {
@@ -1114,16 +1119,17 @@ void Units::GenerateRandomPromotions(UnitTypes eUnit, IDType iUnitID) {
 
         eastl::vector<RandomPromotionSelection, eastl::allocator> selected;
         while (weighted.size() != 0) {
-            selected.push_back(weighted.RemoveAtRandom(&random, "Random Promotion"));
+            selected.push_back(weighted.RemoveAtRandom(&rndFcn, "Random Promotion"));
         }
         eastl::sort(selected.begin(), selected.end(),
                     [](RandomPromotionSelection a, RandomPromotionSelection b) {
                         return a.m_iTimesSelected < b.m_iTimesSelected;
                     });
 
-        for (uint i = 0; promotions.size() < static_cast<uint>(numChoices) &&
-                        i < selected.size(); ++i) {
+        uint i = 0;
+        while (promotions.size() < static_cast<uint>(numChoices) && i < selected.size()) {
             promotions.push_back(static_cast<UnitPromotionTypes>(selected[i].m_ePromotion));
+            ++i;
         }
     }
 

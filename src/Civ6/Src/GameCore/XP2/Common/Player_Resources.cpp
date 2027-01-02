@@ -1006,8 +1006,7 @@ void Resources::DoTurnResourceMaintenance() {
 
 // Linux XP2 RVA 0x2b6eee0
 void Resources::PayResourceMaintenanceCosts() {
-    const GameCore::Player::Cities & kPlayerCities = GetPlayer().GetCities();
-    for (const auto & kCity : kPlayerCities) {
+    for (const auto & kCity : GetPlayer().GetCities()) {
         for (const auto * const pkBuildingResourceCostInfo : GameCore::Definitions::GetBuilding_ResourceCostDefinitions()) {
             if (pkBuildingResourceCostInfo && pkBuildingResourceCostInfo->GetBuildingReference()) {
                 const BuildingTypes eBuilding = static_cast<BuildingTypes>(pkBuildingResourceCostInfo->GetBuildingReference()->GetCollectionIndex());
