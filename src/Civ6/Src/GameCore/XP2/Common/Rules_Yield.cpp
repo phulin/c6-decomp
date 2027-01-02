@@ -693,7 +693,7 @@ int Instance::GetYield(const GameCore::Map::Plot::Instance * pkPlot,
         for (const GameCore::Definition::Resource_YieldChange * const & resourceYield : kResourceYieldChanges) {
             if (resourceYield) {
                 const GameCore::Definition::Yield * pYield = resourceYield->GetYieldReference();
-                if (pYield && pYield->GetCollectionIndex() == static_cast<uint>(eYield)) {
+                if (pYield && static_cast<uint>(eYield) == pYield->GetCollectionIndex()) {
                     iYield += resourceYield->GetYieldChange();
                     break;
                 }
@@ -710,7 +710,7 @@ int Instance::GetYield(const GameCore::Map::Plot::Instance * pkPlot,
             pkImprovementDef->GetYieldChanges();
         for (const GameCore::Definition::Improvement_YieldChange * const & improvementYield : kImprovementYieldChanges) {
             const GameCore::Definition::Yield * pYield = improvementYield->GetYieldReference();
-            if (pYield && pYield->GetCollectionIndex() == static_cast<uint>(eYield)) {
+            if (pYield && static_cast<uint>(eYield) == pYield->GetCollectionIndex()) {
                 iYield += kMap.GetImprovementYields().GetYieldFrom(
                     pkPlot->GetImprovementType(), eYield, pkPlot, nullptr);
                 break;
@@ -741,15 +741,9 @@ int Instance::GetYield(const GameCore::Map::Plot::Instance * pkPlot,
     if (!natureOnly) {
         if (pkPlot->IsCity()) {
             if (eYield == GameCore::YIELD_FOOD) {
-                const int iMinimum = GameCore::Context::Globals::GetParameters()->YIELD_FOOD_CITY_TERRAIN_REPLACE();
-                if (iYield < iMinimum) {
-                    iYield = iMinimum;
-                }
+                iYield = std::max(iYield, GameCore::Context::Globals::GetParameters()->YIELD_FOOD_CITY_TERRAIN_REPLACE());
             } else if (eYield == GameCore::YIELD_PRODUCTION) {
-                const int iMinimum = GameCore::Context::Globals::GetParameters()->YIELD_PRODUCTION_CITY_TERRAIN_REPLACE();
-                if (iYield < iMinimum) {
-                    iYield = iMinimum;
-                }
+                iYield = std::max(iYield, GameCore::Context::Globals::GetParameters()->YIELD_PRODUCTION_CITY_TERRAIN_REPLACE());
             }
         }
         const GameCore::Map::CityPlots & cityPlots = kMap.GetCityPlots();
@@ -771,7 +765,7 @@ int Instance::GetYield(const GameCore::Map::Plot::Instance * pkPlot,
                     pkNeighborFeatureDef->GetAdjacentYields();
                 for (const GameCore::Definition::Feature_AdjacentYield * const & featureYield : kAdjacentFeatureYield) {
                     const GameCore::Definition::Yield * pYield = featureYield->GetYieldReference();
-                    if (pYield && pYield->GetCollectionIndex() == static_cast<uint>(eYield)) {
+                    if (pYield && static_cast<uint>(eYield) == pYield->GetCollectionIndex()) {
                         const int iChange = featureYield->GetYieldChange();
                         iYield += iChange;
                     }
@@ -788,7 +782,7 @@ int Instance::GetYield(const GameCore::Map::Plot::Instance * pkPlot,
                 if (pkOwningCity && pkOwningCity->GetOwner() == pkPlot->GetOwner()) {
                     for (const GameCore::Definition::Adjacent_AppealYieldChange * appealYield : kAdjacent_AppealYieldChanges) {
                         const GameCore::Definition::Yield * pYield = appealYield->GetYieldReference();
-                        if (pYield && pYield->GetCollectionIndex() == static_cast<uint>(eYield)) {
+                        if (pYield && static_cast<uint>(eYield) == pYield->GetCollectionIndex()) {
                             if (pkPlot->GetImprovementType() == GameCore::ImprovementTypes::NO_IMPROVEMENT || !appealYield->IsUnimproved()) {
                                 const GameCore::Definition::Building * pReqBuilding =
                                     GameCore::Definitions::GetBuildingDefinitions().Find(appealYield->GetBuildingTypeHash());
@@ -797,7 +791,7 @@ int Instance::GetYield(const GameCore::Map::Plot::Instance * pkPlot,
                                             static_cast<GameCore::BuildingTypes>(pReqBuilding->GetCollectionIndex()))
                                             != neighbor->GetIndex()
                                         || pkOwningCity->GetBuildings().IsPillaged(
-                                            static_cast<GameCore::BuildingTypes>(pReqBuilding->GetCollectionIndex()))) {
+                                            static_cast<GameCore::BuildingTypes>(pReqBuilding->GetCollectionIndex())) == true) {
                                         continue;
                                     }
                                 }
