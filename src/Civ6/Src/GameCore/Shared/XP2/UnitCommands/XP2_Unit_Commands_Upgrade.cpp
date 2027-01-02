@@ -306,7 +306,7 @@ void Upgrade::Start(GameCore::Unit::Instance* pkUnit, const GameCore::Unit::Comm
         player->EditTreasury().ChangeGoldBalance(FixedPoint(-upgradeCost));
         upgraded->SetEmbarked(pkUnit->IsEmbarked());
 
-        if (*veteranName)
+        if (strlen(veteranName) > 0)
             upgraded->EditExperience().SetVeteranName(GameCore::Unit::Experience::NameString(veteranName));
         if (damage > 0)
             upgraded->SetDamage(damage);

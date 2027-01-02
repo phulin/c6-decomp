@@ -172,7 +172,7 @@ void Upgrade::Start(Unit::Instance * pkUnit, const Node &, StartData & kCallerDa
             FixedPoint(-Unit::Upgrade::Manager::Get().GetUpgradeCost(pkUnit)));
         upgraded->SetEmbarked(pkUnit->IsEmbarked());
 
-        if (*veteranName)
+        if (strlen(veteranName) > 0)
             upgraded->EditExperience().SetVeteranName(Unit::Experience::NameString(veteranName));
         if (damage > 0)
             upgraded->SetDamage(damage);
