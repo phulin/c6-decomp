@@ -592,11 +592,8 @@ void GameCore::Pathfinder::Instance::UpdateParents(WorkingNode * node) {
 
 // Linux XP2 RVA 0x2a51bf0
 void GameCore::Pathfinder::Instance::Push(WorkingNode * node) {
-    WorkingNode ** it = m_kStack.begin();
-    WorkingNode ** end = m_kStack.end();
-    while (it != end) {
-        if (*it == node) return;
-        ++it;
+    for (WorkingNode * pkEntry : m_kStack) {
+        if (pkEntry == node) return;
     }
     m_kStack.push_back(node);
 }

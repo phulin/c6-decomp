@@ -386,8 +386,7 @@ inline GameCore::FixedPoint GameCore::Pathfinder::Instance::udFunc(
 inline GameCore::FixedPoint GameCore::Pathfinder::Instance::udFunc(
         GameCore::Pathfinder::ACostDelegate & func, GameCore::Pathfinder::WorkingNode * parent,
         GameCore::Pathfinder::WorkingNode * child, int data, const void * cb) {
-    if (!func.empty()) return func(parent, child, data, cb, this);
-    return GameCore::FixedPoint(1);
+    return !func.empty() ? func(parent, child, data, cb, this) : GameCore::FixedPoint(1);
 }
 
 namespace GameCore::Pathfinder {

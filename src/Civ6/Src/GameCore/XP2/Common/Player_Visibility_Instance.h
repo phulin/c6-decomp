@@ -522,8 +522,8 @@ inline bool Instance::IsValid(int iX, int iY) const {
 }
 namespace GameCore::Map::Player::Visibility {
 inline RevealedState Instance::GetRevealedState(uint uiPlotIndex) const {
-    if (IsVisible(uiPlotIndex)) return RevealedState::VISIBLE;
-    return IsRevealed(uiPlotIndex) ? RevealedState::REVEALED : RevealedState::HIDDEN;
+    return IsVisible(uiPlotIndex) ? RevealedState::VISIBLE
+                                  : (IsRevealed(uiPlotIndex) ? RevealedState::REVEALED : RevealedState::HIDDEN);
 }
 }
 namespace GameCore::Map::Player::Visibility {
