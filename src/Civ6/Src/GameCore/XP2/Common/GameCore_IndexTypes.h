@@ -342,8 +342,7 @@ void IndexList<T, C, F, E>::Reset(const T& value) {
 // Linux XP2 template IndexList.Reset
 template<class T, class C, const C& (*F)(), class E>
 void IndexList<T, C, F, E>::Reset() {
-    C6If(std::is_enum<T>(), [&](auto) { this->Reset(s_Purgatory); },
-        [&](auto id) { this->template DoReset<std::decay_t<decltype(id(std::declval<T>()))>>(); });
+    DoReset<T>();
 }
 
 // Linux XP2 template IndexList.DoReset

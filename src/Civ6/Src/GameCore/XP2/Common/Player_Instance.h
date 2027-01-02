@@ -197,6 +197,17 @@ Serialization::OStream & operator<<(Serialization::OStream &, const GameCore::Pl
 Serialization::IStream & operator>>(Serialization::IStream &, GameCore::Player::Instance &);
 }
 
+namespace GameCore {
+
+// Linux XP2 RVA 0x2b43da0
+template<>
+inline void IndexList<ImprovementTypes, Definition::DefinitionCollectionWithTypeIndex<Definition::Improvement>,
+                      &Definitions::GetImprovementDefinitions, void>::Reset() {
+    Reset(s_Purgatory);
+}
+
+} // namespace GameCore
+
 namespace GameCore::Player {
 
 class Instance : public GameCore::Player::IInstance {
