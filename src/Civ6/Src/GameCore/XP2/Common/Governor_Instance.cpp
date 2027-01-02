@@ -351,7 +351,9 @@ GameCore::City::Instance* Instance::EditAssignedCity() {
 
 // Linux XP2 RVA 0x2a36db0
 const int Instance::GetIdentityPressure() const {
-    return m_iCulturalPressure + GetIdentityPerTitle() * GetNumTitles();
+    int iPressure = m_iCulturalPressure;
+    iPressure += GetIdentityPerTitle() * GetNumTitles();
+    return iPressure;
 }
 
 // Linux XP2 RVA 0x2a36e30

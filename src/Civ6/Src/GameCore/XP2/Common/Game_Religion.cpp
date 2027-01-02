@@ -297,7 +297,8 @@ namespace Serialization {
 // Linux XP2 RVA 0x2a17710
 template<class Container>
 void RemoveNullTypes(Container& values) {
-    values.erase(std::remove(values.begin(), values.end(), -1), values.end());
+    const auto newEnd = std::remove(values.begin(), values.end(), -1);
+    values.erase(newEnd, values.end());
 }
 
 // Linux XP2 RVA 0x2a15560

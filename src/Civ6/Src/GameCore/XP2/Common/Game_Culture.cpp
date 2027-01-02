@@ -1079,20 +1079,9 @@ GreatWorkTypes Culture::AddRelic(City::Instance * pkCity, BuildingTypes eBuildin
 
         const GreatWorkTypes eGreatWork = static_cast<GreatWorkTypes>(iChoice);
         String::Basic sString;
-        switch (eRelicSource) {
-        case RelicSource::RELIC_SOURCE_RELIGIOUS_UNIT:
+        if (eRelicSource == RelicSource::RELIC_SOURCE_RELIGIOUS_UNIT) {
             sString = "LOC_RELIGION_MARTYRED_APOSTLE";
-            break;
-        case RelicSource::RELIC_SOURCE_TRIBAL_VILLAGE:
-            sString = "LOC_RELIC_TRIBAL_VILLAGE";
-            break;
-        case RelicSource::RELIC_SOURCE_CITY_STATE:
-            sString = "LOC_RELIC_CITY_STATE";
-            break;
-        case RelicSource::RELIC_SOURCE_NATURAL_WONDER:
-            sString = "LOC_NATURAL_WONDER_NAME";
-            break;
-        case RelicSource::RELIC_SOURCE_GOVERNOR: {
+        } else if (eRelicSource == RelicSource::RELIC_SOURCE_GOVERNOR) {
             const Definition::GreatWork * const greatWorkInfo =
                 Definitions::GetGreatWorkDefinitions().At(static_cast<uint>(eGreatWork));
             if (greatWorkInfo) {
@@ -1105,10 +1094,12 @@ GreatWorkTypes Culture::AddRelic(City::Instance * pkCity, BuildingTypes eBuildin
                     sString = kGovernor->GetName();
                 }
             }
-            break;
-        }
-        default:
-            break;
+        } else if (eRelicSource == RelicSource::RELIC_SOURCE_TRIBAL_VILLAGE) {
+            sString = "LOC_RELIC_TRIBAL_VILLAGE";
+        } else if (eRelicSource == RelicSource::RELIC_SOURCE_CITY_STATE) {
+            sString = "LOC_RELIC_CITY_STATE";
+        } else if (eRelicSource == RelicSource::RELIC_SOURCE_NATURAL_WONDER) {
+            sString = "LOC_NATURAL_WONDER_NAME";
         }
 
         GreatWork kWork(eGreatWork, pkCity->GetOwner(), sString);

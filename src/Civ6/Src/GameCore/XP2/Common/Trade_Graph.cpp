@@ -704,9 +704,9 @@ static const int CurrentVersion = 1;
 OStream& operator<<(OStream& stream, const GameCore::Trade::Graph& value) {
     stream << CurrentVersion;
     stream << value.m_iTotalEdgesCreated;
-    stream << static_cast<int>(value.m_kOriginMap.size());
-
-    for (auto outer = value.m_kOriginMap.begin(); outer != value.m_kOriginMap.end(); ++outer) {
+    const auto & originMap = value.m_kOriginMap;
+    stream << static_cast<int>(originMap.size());
+    for (auto outer = originMap.begin(); outer != originMap.end(); ++outer) {
         outer->first.Write(stream);
         stream << static_cast<int>(outer->second.size());
         for (auto edge = outer->second.begin(); edge != outer->second.end(); ++edge) {
@@ -965,7 +965,11 @@ void Edge::AddNewPath(const PlotIndexArray & pathPlots) {
 
 // Linux XP2 RVA 0x2bf94a0
 void Edge::AddNewPathFromCacheResult(const Pathfinder::ResultNodeArray & kReversePath) {
+#ifdef _MSC_VER // 2024 Windows rewrites the path in place without recording an edit
+    auto & kOutput = const_cast<eastl::vector<int, eastl::allocator> &>(m_vMostRecentPath.get());
+#else
     auto & kOutput = m_vMostRecentPath.edit();
+#endif
     kOutput.clear();
     if (kReversePath.size() > 1) {
         kOutput.reserve(kReversePath.size() - 1);
