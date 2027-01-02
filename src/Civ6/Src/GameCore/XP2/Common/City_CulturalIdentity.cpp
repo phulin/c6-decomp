@@ -956,7 +956,7 @@ GameCore::FixedPoint CulturalIdentity::CalculateIdentityPerTurn(GameCore::Player
         !Context::Globals::GetPlayer(eIdentityPlayer).IsAlive()) return FixedPoint(0);
 
     FixedPoint xIdentityPerTurn(0);
-    if (GetCity().GetOwner() == eIdentityPlayer) {
+    if (eIdentityPlayer == GetCity().GetOwner()) {
         xIdentityPerTurn += GetIdentityPerTurnFromOwnership(
             GetCity().GetOwner(), GetCity().GetLocation());
         xIdentityPerTurn += GetIdentityPerTurnFromMartialLaw();
@@ -973,9 +973,9 @@ GameCore::FixedPoint CulturalIdentity::CalculateIdentityPerTurn(GameCore::Player
         xIdentityPerTurn += GetIdentityPerTurnFromCityStates(
             GetCity().GetOwner(), GetCity().GetLocation());
     }
-    if (GetCity().GetOriginalOwner() == eIdentityPlayer)
+    if (eIdentityPlayer == GetCity().GetOriginalOwner())
         xIdentityPerTurn += GetIdentityPerTurnFromOriginalOwnership();
-    if (GetCity().GetOwnerBeforeOccupation() == eIdentityPlayer)
+    if (eIdentityPlayer == GetCity().GetOwnerBeforeOccupation())
         xIdentityPerTurn += GetIdentityPerTurnFromOwnershipBeforeOccupation();
     xIdentityPerTurn += GetIdentityPerTurnFromCapitalRadius(
         GetCity().GetOwner(), GetCity().GetLocation(), eIdentityPlayer);

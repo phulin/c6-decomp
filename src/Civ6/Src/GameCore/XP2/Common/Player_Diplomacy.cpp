@@ -4445,44 +4445,39 @@ void Diplomacy::OnCityBuilt(const City::Instance* city, bool) {
     (void)knowledge;
     const Map::Instance* map = Context::Globals::GetMap();
 
-    const PlayerTypes owningPlayer = city->GetOwner();
-    if (owningPlayer == GetPlayer().GetID()) return;
-    if (!city->IsOriginalCapital()) {
-        if (GetPlayer().IsAtWarWith(city->GetOwner())) return;
-        if (HasAllied(city->GetOwner())) return;
-        if (city->IsOccupied(true)) return;
-        if (city->GetTurnCityFounded() != Context::Globals::GetGame()->GetCurrentGameTurn()) return;
+    if (city->GetOwner() == GetPlayer().GetID() || city->IsOriginalCapital()) return;
+    if (GetPlayer().IsAtWarWith(city->GetOwner()) || HasAllied(city->GetOwner())) return;
+    if (city->IsOccupied(true) || city->GetTurnCityFounded() != Context::Globals::GetGame()->GetCurrentGameTurn()) return;
 
-        bool bInPrimaryRegion = false;
-        for (const unsigned int& region : regions) {
-            if (region != static_cast<unsigned int>(-1)) {
-                const Map::Plot::Instance* plot = city->GetPlot();
-                if (plot != nullptr) {
-                    const Map::Region::Instance* cityRegion = plot->GetRegion();
-                    if (cityRegion != nullptr) {
-                        const unsigned int cityRegionID = cityRegion->GetID();
-                        if (cityRegionID == region) {
-                            bInPrimaryRegion = true;
-                            break;
-                        }
+    bool bInPrimaryRegion = false;
+    for (const unsigned int& region : regions) {
+        if (region != static_cast<unsigned int>(-1)) {
+            const Map::Plot::Instance* plot = city->GetPlot();
+            if (plot != nullptr) {
+                const Map::Region::Instance* cityRegion = plot->GetRegion();
+                if (cityRegion != nullptr) {
+                    const unsigned int cityRegionID = cityRegion->GetID();
+                    if (cityRegionID == region) {
+                        bInPrimaryRegion = true;
+                        break;
                     }
                 }
             }
         }
-        if (!bInPrimaryRegion) return;
-        for (const City::Instance& myCity : GetPlayer().GetCities()) {
-            if (map->GetPlotDistance(city->GetLocation(), myCity.GetLocation()) <= Context::Globals::GetParameters()->CITY_MIN_DISTANCE_FOR_INCURSION()) {
-                const PlayerTypes otherPlayer = GetPlayer().GetID();
-                const PlayerTypes owningCityPlayer = city->GetOwner();
-                const int currentTurn = Context::Globals::GetGame()->GetCurrentGameTurn();
-                EditPlayer().EditDiplomacy().AddIncursionData(
-                    city->GetOwner(), PromiseTypes::PROMISE_DONT_SETTLE_NEAR_ME, currentTurn);
-                EditPlayer().EditDiplomacy().UpdatePromise(
-                    city->GetOwner(), PromiseTypes::PROMISE_DONT_SETTLE_NEAR_ME);
-                (void)otherPlayer;
-                (void)owningCityPlayer;
-                return;
-            }
+    }
+    if (!bInPrimaryRegion) return;
+    for (const City::Instance& myCity : GetPlayer().GetCities()) {
+        if (map->GetPlotDistance(city->GetLocation(), myCity.GetLocation()) <= Context::Globals::GetParameters()->CITY_MIN_DISTANCE_FOR_INCURSION()) {
+            const PlayerTypes otherPlayer = GetPlayer().GetID();
+            const PlayerTypes owningCityPlayer = city->GetOwner();
+            const uint currentTurn = Context::Globals::GetGame()->GetCurrentGameTurn();
+            EditPlayer().EditDiplomacy().AddIncursionData(
+                city->GetOwner(), PromiseTypes::PROMISE_DONT_SETTLE_NEAR_ME, currentTurn);
+            EditPlayer().EditDiplomacy().UpdatePromise(
+                city->GetOwner(), PromiseTypes::PROMISE_DONT_SETTLE_NEAR_ME);
+            (void)otherPlayer;
+            (void)owningCityPlayer;
+            return;
         }
     }
 }
@@ -5740,14 +5735,28 @@ int Diplomacy::CalcFavorPerTurnFromAlliances() const {
 
 // Linux XP2 RVA 0x2aaf9a0
 int GetPromiseComplianceAllowanceTurns(GameCore::PromiseTypes ePromiseType) {
+    int iTurns = 0;
     switch (ePromiseType) {
-    case PromiseTypes::PLEDGE_KEEP_TROOPS_AWAY_FROM_ME:
-        return 5;
+    case PromiseTypes::PROMISE_DONT_CONVERT_MY_CITIES:
+        iTurns = 0;
+        break;
+    case PromiseTypes::PROMISE_DONT_SETTLE_NEAR_ME:
+        iTurns = 0;
+        break;
+    case PromiseTypes::PROMISE_DONT_SPY_ON_ME:
+        iTurns = 0;
+        break;
     case PromiseTypes::PROMISE_DONT_DIG_UP_MY_ARTIFACTS:
-        return 0;
+        iTurns = 0;
+        break;
+    case PromiseTypes::PLEDGE_KEEP_TROOPS_AWAY_FROM_ME:
+        iTurns = 5;
+        break;
     default:
-        return 0;
+        iTurns = 0;
+        break;
     }
+    return iTurns;
 }
 
 // Linux XP2 RVA 0x2aaf9b0

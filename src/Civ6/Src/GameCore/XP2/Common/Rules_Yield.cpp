@@ -606,7 +606,7 @@ int Instance::GetYield(const GameCore::Map::Plot::Instance * pkPlot,
         for (const GameCore::Definition::District_CitizenYieldChange * const & yieldChange : kDistrictCitizenYieldChanges) {
             if (yieldChange) {
                 const GameCore::YieldTypes eLoopYield = GameCore::Definition::Utility::NameToYieldType(yieldChange->GetYieldTypeHash());
-                if (eLoopYield == eYield) {
+                if (eYield == eLoopYield) {
                     iValue += yieldChange->GetYieldChange();
                 }
             }
@@ -626,7 +626,7 @@ int Instance::GetYield(const GameCore::Map::Plot::Instance * pkPlot,
                 for (const GameCore::Definition::Building_CitizenYieldChange * const & yieldChange : kBuildingCitizenYieldChanges) {
                     if (yieldChange) {
                         const GameCore::YieldTypes eLoopYield = GameCore::Definition::Utility::NameToYieldType(yieldChange->GetYieldTypeHash());
-                        if (eLoopYield == eYield) {
+                        if (eYield == eLoopYield) {
                             iValue += yieldChange->GetYieldChange();
                         }
                     }
@@ -644,7 +644,7 @@ int Instance::GetYield(const GameCore::Map::Plot::Instance * pkPlot,
         for (auto it = kTerrainYieldChanges.begin(); it != kTerrainYieldChanges.end(); ++it) {
             if (pkTerrainDef->GetTerrainTypeHash() == (*it)->GetTerrainTypeHash()) {
                 const GameCore::YieldTypes eLoopYield = GameCore::Definition::Utility::NameToYieldType((*it)->GetYieldTypeHash());
-                if (eLoopYield == eYield) {
+                if (eYield == eLoopYield) {
                     int iMultiplier = 1;
                     for (int iI = 0; iI < 6; ++iI) {
                         const GameCore::Map::Plot::Instance * pAdjacentPlot =
@@ -675,7 +675,7 @@ int Instance::GetYield(const GameCore::Map::Plot::Instance * pkPlot,
         for (auto featIt = kFeatureYieldChanges.begin(); featIt != kFeatureYieldChanges.end(); ++featIt) {
             if (pkFeatureDef->GetFeatureTypeHash() == (*featIt)->GetFeatureTypeHash()) {
                 const GameCore::YieldTypes eLoopYield = GameCore::Definition::Utility::NameToYieldType((*featIt)->GetYieldTypeHash());
-                if (eLoopYield == eYield) {
+                if (eYield == eLoopYield) {
                     iYield += (*featIt)->GetYieldChange();
                     break;
                 }

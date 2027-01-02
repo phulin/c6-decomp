@@ -1067,11 +1067,13 @@ void Manager::TriggerNuclearAccident(PossibleEvent& kEvent, HistoricalEvent& kTh
         BuildingTypes eReactor = BuildingTypes::NO_BUILDING;
         const auto& buildings = Definitions::GetBuilding_XP2Definitions();
         for (auto* buildingInfo : buildings) {
-            if (!buildingInfo->IsNuclearReactor()) continue;
-            const auto* pBuildingInfo = Definitions::GetBuildingDefinitions().Find(buildingInfo->GetBuildingTypeHash());
-            if (!pBuildingInfo) continue;
-            eReactor = static_cast<BuildingTypes>(pBuildingInfo->GetCollectionIndex());
-            break;
+            if (buildingInfo->IsNuclearReactor()) {
+                const auto* pBuildingInfo = Definitions::GetBuildingDefinitions().Find(buildingInfo->GetBuildingTypeHash());
+                if (pBuildingInfo) {
+                    eReactor = static_cast<BuildingTypes>(pBuildingInfo->GetCollectionIndex());
+                    break;
+                }
+            }
         }
         if (eReactor != BuildingTypes::NO_BUILDING &&
             pkPlot->GetDistrictType() != DistrictTypes::NO_DISTRICT && !pkPlot->IsCity()) {
@@ -1080,14 +1082,11 @@ void Manager::TriggerNuclearAccident(PossibleEvent& kEvent, HistoricalEvent& kTh
         }
 
         const int iDiceRoll = Game::GetInstance().GetRandNum(100, "Pillage Improvement Chance");
-        if (iPercentChance > iDiceRoll)
+        if (iDiceRoll < iPercentChance)
             kRandEvts.DealEventDamage(kDamage->GetCollectionIndex(), iLocationPlotIndex, allDamageDealt);
 
         const int iNumRings = pEvent->GetHexes();
-        if (iNumRings <= 0) continue;
-        int iNumRing = 0;
-        do {
-            ++iNumRing;
+        for (int iNumRing = 1; iNumRing <= iNumRings; ++iNumRing) {
             pkMap->IterateRing(kLocation, iNumRing,
                 [iPercentChance, &kRandEvts, &kDamage, &allDamageDealt](const Map::Plot::Instance* plot) {
                     if (plot->IsImpassable()) return;
@@ -1095,7 +1094,7 @@ void Manager::TriggerNuclearAccident(PossibleEvent& kEvent, HistoricalEvent& kTh
                     if (Game::GetInstance().GetRandNum(100, "Pillage Improvement Chance") >= iPercentChance) return;
                     kRandEvts.DealEventDamage(kDamage->GetCollectionIndex(), plotIndex, allDamageDealt);
                 });
-        } while (iNumRing < iNumRings);
+        }
     }
 
     for (PlayerTypes iPlayerID : Player::Manager::GetInstance().GetAliveIDs()) {
