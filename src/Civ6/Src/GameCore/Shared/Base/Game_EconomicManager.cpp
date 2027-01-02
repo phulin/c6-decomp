@@ -1518,8 +1518,8 @@ bool Manager::CanCreateIndustryAt(
 // Linux XP2 RVA 0x26494f0
 bool Manager::CanHaveCorporation(GameCore::PlayerTypes player, GameCore::ResourceTypes resource,
                                  GameCore::Unit::Operations::ResultsType * results) const {
-    if (player != GameCore::PlayerTypes::NO_PLAYER && resource != GameCore::ResourceTypes::NO_RESOURCE &&
-        IsAllowedToUse(player)) {
+    if (resource == GameCore::ResourceTypes::NO_RESOURCE) return false;
+    if (player != GameCore::PlayerTypes::NO_PLAYER && IsAllowedToUse(player)) {
         for (const PlayerCorporation & corporation : m_aPlayerCorporations.get()) {
             if (corporation.m_eResource == resource) {
                 if (corporation.m_ePlayer == player) {
@@ -1529,19 +1529,19 @@ bool Manager::CanHaveCorporation(GameCore::PlayerTypes player, GameCore::Resourc
                         Reporting::AddString(*results, 0x87150719u, message);
                     }
                     return false;
-                }
-
-                const int iCurrentOwnerControlled = GetNumControlledResources(corporation.m_ePlayer, resource);
-                const int iPotentialOwnerControlled = GetNumControlledResources(player, resource);
-                if (iCurrentOwnerControlled >= iPotentialOwnerControlled) {
-                    if (results) {
-                        Localization::String message = Localization::Lookup(
-                            "LOC_HUD_UNIT_ACTION_CORPORATION_INVALID_RESOURCE_AMOUNT_TO_STEAL");
-                        message << iCurrentOwnerControlled;
-                        message << iPotentialOwnerControlled;
-                        Reporting::AddString(*results, 0x87150719u, message);
+                } else {
+                    const int iCurrentOwnerControlled = GetNumControlledResources(corporation.m_ePlayer, resource);
+                    const int iPotentialOwnerControlled = GetNumControlledResources(player, resource);
+                    if (iCurrentOwnerControlled >= iPotentialOwnerControlled) {
+                        if (results) {
+                            Localization::String message = Localization::Lookup(
+                                "LOC_HUD_UNIT_ACTION_CORPORATION_INVALID_RESOURCE_AMOUNT_TO_STEAL");
+                            message << iCurrentOwnerControlled;
+                            message << iPotentialOwnerControlled;
+                            Reporting::AddString(*results, 0x87150719u, message);
+                        }
+                        return false;
                     }
-                    return false;
                 }
             }
         }
@@ -1578,21 +1578,23 @@ bool Manager::CanHaveCorporation(GameCore::PlayerTypes player, GameCore::Resourc
                 static_cast<GameCore::TechTypes>((*requiredTech)->GetCollectionIndex()));
         if (bHasTech) {
             const auto & controlledResources = m_aPlayerControlledResources.get()[static_cast<unsigned int>(player)];
-            const unsigned int resourceIndex = static_cast<unsigned int>(resource);
-            if (resourceIndex < controlledResources.size()) {
+            if (static_cast<unsigned int>(resource) < controlledResources.size()) {
                 const unsigned int luxuryHash = Utilities::MakeHash("RESOURCECLASS_LUXURY");
                 const unsigned int classHash = Utilities::MakeHash(resourceInfo->GetResourceClassType());
                 if (luxuryHash == classHash) {
                     int iNumResourcesRequired = Context::Globals::GetParameters()->CORPORATION_NUM_REQUIRED_RESOURCES();
                     if (GetNumResourceType(resource) < iNumResourcesRequired)
                         iNumResourcesRequired = GetNumResourceType(resource);
-                    if (controlledResources[resourceIndex] >= iNumResourcesRequired) return true;
-                    if (results) {
-                        Localization::String message = Localization::Lookup(
-                            "LOC_HUD_UNIT_ACTION_CORPORATION_INVALID_RESOURCE_AMOUNT");
-                        message << iNumResourcesRequired;
-                        message << controlledResources[resourceIndex];
-                        Reporting::AddString(*results, 0x87150719u, message);
+                    if (controlledResources[static_cast<unsigned int>(resource)] >= iNumResourcesRequired) {
+                        return true;
+                    } else {
+                        if (results) {
+                            Localization::String message = Localization::Lookup(
+                                "LOC_HUD_UNIT_ACTION_CORPORATION_INVALID_RESOURCE_AMOUNT");
+                            message << iNumResourcesRequired;
+                            message << controlledResources[static_cast<unsigned int>(resource)];
+                            Reporting::AddString(*results, 0x87150719u, message);
+                        }
                     }
                 }
             }

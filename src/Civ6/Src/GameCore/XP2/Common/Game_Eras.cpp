@@ -1870,17 +1870,16 @@ void Eras::UncommemorateAll(GameCore::PlayerTypes ePlayer) {
      const GameCore::Definition::Difficulty* pDifficultyDef =
          Definitions::GetDifficultyDefinitions().At(static_cast<uint>(kPlayer.GetHandicap()));
      if (!pDifficultyDef) return;
-     const uint uiProperty = static_cast<uint>(kPlayer.IsHuman()
-         ? GameCore::Definition::Properties::Types::DARK_AGE_CITIES_LOST_PLAYER
-         : GameCore::Definition::Properties::Types::DARK_AGE_CITIES_LOST_AI);
-     const int numCities = pDifficultyDef->GetProperty(uiProperty);
+     const int numCities = kPlayer.IsHuman()
+         ? pDifficultyDef->GetProperty(static_cast<uint>(GameCore::Definition::Properties::Types::DARK_AGE_CITIES_LOST_PLAYER))
+         : pDifficultyDef->GetProperty(static_cast<uint>(GameCore::Definition::Properties::Types::DARK_AGE_CITIES_LOST_AI));
      const GameCore::Player::Manager& kPlayerManager = GameCore::Player::Manager::GetInstance();
      GameCore::PlayerTypes eFreeCitiesPlayer = GameCore::PlayerTypes::NO_PLAYER;
      for (auto freeCityPlayer : kPlayerManager.GetAliveFreeCityIDs()) {
          eFreeCitiesPlayer = freeCityPlayer;
          break;
      }
-     if (!numCities || eFreeCitiesPlayer == GameCore::PlayerTypes::NO_PLAYER) return;
+     if (numCities != 0 && eFreeCitiesPlayer != GameCore::PlayerTypes::NO_PLAYER) {
 
      ::Types::Vector<GameCore::Player::CityID, ::Types::LinearAlloc::Default<1, 0>> kCities;
      for (GameCore::City::Instance& kCity : kPlayer.EditCities()) {
@@ -1903,20 +1902,20 @@ void Eras::UncommemorateAll(GameCore::PlayerTypes ePlayer) {
          return xFirstLoyalty < xSecondLoyalty;
      });
 
-     uint iCityToFlip = static_cast<int>(std::round(
+     int iNumCitiesToFlip = static_cast<int>(std::round(
          static_cast<float>(numCities * kCities.size()) / 100.0f));
-     if (iCityToFlip == 0 && kCities.size() != 0) iCityToFlip = 1;
-     for (std::uint64_t iCity = 0; iCity < static_cast<std::uint64_t>(iCityToFlip) && iCity < kCities.size(); ++iCity) {
-         GameCore::City::Instance* pFlippingCity = GameCore::City::CManager::EditCity(kCities[iCity]);
+     if (iNumCitiesToFlip == 0 && kCities.size() != 0) iNumCitiesToFlip = 1;
+     for (uint iCityToFlip = 0; iCityToFlip < iNumCitiesToFlip && iCityToFlip < kCities.size(); ++iCityToFlip) {
+         GameCore::City::Instance* pFlippingCity = GameCore::City::CManager::EditCity(kCities[iCityToFlip]);
          if (!pFlippingCity) continue;
          GameCore::Game::Instance* pkGame = Context::Globals::EditGame();
-         if (!pkGame) break;
+         if (!pkGame) return;
          pkGame->GetSignals().OnCityLostToDarkAge.Dispatch(pFlippingCity);
          kPlayer.EditTurnManager().TransferCityByCulturalIdentity(pFlippingCity, eFreeCitiesPlayer);
      }
+      }
  }
-
- // Linux XP2 RVA 0x2995590
+// Linux XP2 RVA 0x2995590
  void Eras::SubscribeToSignals() {
      if (!GetParent()) return;
      GameCore::Game::Signals& kSignals = EditParent()->GetSignals();

@@ -214,8 +214,12 @@ void DiplomacySession::ExpireIfSupersededBy(const Instance& entry) {
         const auto statement = other.GetStatementType();
         if (other.GetFromPlayer() == GetFromPlayer()) {
             const auto group = Diplomacy::Statement::Groups::Group(0x54a5044);
-            if (!Diplomacy::Manager::IsStatementTypeInGroup(statement, group) || !Diplomacy::Manager::IsStatementTypeInGroup(GetStatementType(), group) ||
-                GetAddedTurn() < other.GetAddedTurn()) {
+            if (Diplomacy::Manager::IsStatementTypeInGroup(statement, group)) {
+                if (!Diplomacy::Manager::IsStatementTypeInGroup(GetStatementType(), group) ||
+                    GetAddedTurn() < other.GetAddedTurn()) {
+                    m_bIsExpired = true;
+                }
+            } else {
                 m_bIsExpired = true;
             }
         }
@@ -248,7 +252,8 @@ void DiplomacySession::ActivateStatement() const {
 // Linux XP2 RVA 0x2d2bdd0
 PlayerTypes DiplomacySession::GetFromPlayer() const {
     const auto* value = m_kParameters.FindVariant(0x9c594aff);
-    return value ? PlayerTypes(uint(*value)) : PlayerTypes::NO_PLAYER;
+    if (value) return PlayerTypes(uint(*value));
+    return PlayerTypes::NO_PLAYER;
 }
 
 // Linux XP2 RVA 0x2d2be00
