@@ -13,13 +13,15 @@ import winunits
 
 BUILD = Path(run.R) / 'obj6'
 EASTL = run.ROOT / 'target/reconstruction/EASTL-3.05.02/source'
+WINDOWS_EASTL = run.ROOT / 'third_party/eastl/source'  # bodies that differ in the 2024 library
 EASTL_UNITS = ('allocator_eastl', 'fixed_pool', 'hashtable', 'red_black_tree', 'string')
 
 
 def eastl_objects():
     # Compile the pinned implementation against the same headers and flags as XP2.
     BUILD.mkdir(exist_ok=True)
-    sources = [EASTL / (name + '.cpp') for name in EASTL_UNITS]
+    sources = [WINDOWS_EASTL / (name + '.cpp') for name in EASTL_UNITS]
+    sources = [p if p.exists() else EASTL / p.name for p in sources]
     paths = [BUILD / (name + '.obj') for name in EASTL_UNITS]
     stamp = BUILD / 'eastl.inputs'
     digest = winunits.dh([str(p) for p in sources])

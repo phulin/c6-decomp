@@ -1257,17 +1257,11 @@ namespace eastl
 		const ptrdiff_t n = position - mpBegin; // Save this because we might reallocate.
 
 		#if defined(_MSC_VER) && !EASTL_EXCEPTIONS_ENABLED
-		// XP2 calls the iterator copy overload for plain records. Preserve
-		// construction before moving storage for nontrivial, aliased values.
-		if(eastl::is_trivially_copyable<value_type>::value)
-		{
-			if((mpEnd == mpCapacity) || (position != mpEnd))
-				DoInsertValue(const_cast<iterator>(position), value);
-			else
-				::new((void*)mpEnd++) value_type(value);
-		}
+		if((mpEnd == mpCapacity) || (position != mpEnd))
+			DoInsertValue(const_cast<iterator>(position), value);
 		else
-		#endif
+			::new((void*)mpEnd++) value_type(value);
+		#else
 		if((mpEnd == mpCapacity) || (position != mpEnd))
 			DoInsertValue(position, value);
 		else
@@ -1275,6 +1269,7 @@ namespace eastl
 			::new((void*)mpEnd) value_type(value);
 			++mpEnd; // Increment this after the construction above in case the construction throws an exception.
 		}
+		#endif
 
 		return mpBegin + n;
 	}

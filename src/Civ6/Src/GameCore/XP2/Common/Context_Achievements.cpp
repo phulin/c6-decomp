@@ -1081,7 +1081,7 @@ void Achievements::Check_ExtraLongCanalAchievement(const Map::Plot::Instance* pP
     const auto& canal = districts.Find("DISTRICT_CANAL");
     const auto& cityCenter = districts.Find("DISTRICT_CITY_CENTER");
     const auto& panamaCanal = buildings.Find("BUILDING_PANAMA_CANAL");
-    if (canal != nullptr && panamaCanal != nullptr && cityCenter != nullptr) {
+    if (panamaCanal != nullptr && canal != nullptr && cityCenter != nullptr) {
         // City centers, canals and Panama Canals joined to the plot.
         using Canal = std::tuple<int, int, int>;
         const int cityCenterType = cityCenter->GetCollectionIndex();

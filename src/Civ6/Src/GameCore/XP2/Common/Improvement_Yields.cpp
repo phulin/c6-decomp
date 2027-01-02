@@ -285,47 +285,44 @@ int Yields::GetPlayerYieldFrom(GameCore::PlayerTypes player, GameCore::IDType ci
         currentBonus += GetPlayerYieldFrom(player, change->GetYieldChangeReference(), yield, plot, nullptr, nullptr);
     }
 
-    auto & manager = GameCore::Player::Manager::Get();
-    if (!manager.IsValid(player)) {
-        return currentBonus;
-    }
-    const auto & owner = Context::Globals::GetPlayer(player);
-    const auto * city = owner.GetCities().Find(cityID);
-    if (city) {
-        const auto pkCity = city;
-        auto dynamicBonuses = pkCity->GetDynamicAdjacencyBonuses(district, yield);
-        for (const auto & bonus : dynamicBonuses) {
-            int thisBonus = 0;
-            if (bonus.m_eFeatureType == static_cast<GameCore::FeatureTypes>(-1)
-                && bonus.m_eImprovementType == static_cast<GameCore::ImprovementTypes>(-1)
-                && !bonus.m_bAdjacentDistrict && bonus.m_iAppeal < 0 && !bonus.m_bRiver) {
-                thisBonus += GetYieldFrom(bonus.m_eTerrainType, bonus.m_iAmount, plot);
+    if (GameCore::Player::Manager::Get().IsValid(player)) {
+        const auto * pkCity = Context::Globals::GetPlayer(player).GetCities().Find(cityID);
+        if (pkCity) {
+            auto dynamicBonuses = pkCity->GetDynamicAdjacencyBonuses(district, yield);
+            for (const auto & bonus : dynamicBonuses) {
+                int thisBonus = 0;
+                if (bonus.m_eFeatureType == static_cast<GameCore::FeatureTypes>(-1)
+                    && bonus.m_eImprovementType == static_cast<GameCore::ImprovementTypes>(-1)
+                    && !bonus.m_bAdjacentDistrict && bonus.m_iAppeal < 0 && !bonus.m_bRiver) {
+                    thisBonus += GetYieldFrom(bonus.m_eTerrainType, bonus.m_iAmount, plot);
+                }
+                if (bonus.m_eTerrainType == static_cast<GameCore::TerrainTypes>(-1)
+                    && bonus.m_eImprovementType == static_cast<GameCore::ImprovementTypes>(-1)
+                    && !bonus.m_bAdjacentDistrict && bonus.m_iAppeal < 0 && !bonus.m_bRiver) {
+                    thisBonus += GetYieldFrom(bonus.m_eFeatureType, bonus.m_iAmount, plot);
+                }
+                if (bonus.m_eTerrainType == static_cast<GameCore::TerrainTypes>(-1)
+                    && bonus.m_eFeatureType == static_cast<GameCore::FeatureTypes>(-1)
+                    && !bonus.m_bAdjacentDistrict && bonus.m_iAppeal < 0 && !bonus.m_bRiver) {
+                    thisBonus += GetYieldFrom(bonus.m_eImprovementType, bonus.m_iAmount, plot);
+                }
+                if (plot->GetCityAttributes().GetPlayer() == player) {
+                    if (bonus.m_bAdjacentDistrict) {
+                        thisBonus += GetYieldFromAdjacentDistrict(bonus.m_iAmount, plot, changes);
+                    }
+                }
+                if (bonus.m_iAppeal >= 0 && plot->GetAppeal() >= bonus.m_iAppeal) {
+                    thisBonus += bonus.m_iAmount;
+                }
+                if (bonus.m_bRiver && plot->IsRiver()) {
+                    thisBonus += bonus.m_iAmount;
+                }
+                if (bonus.m_iTilesRequired > 1) {
+                    thisBonus /= bonus.m_iTilesRequired;
+                }
+                currentBonus += thisBonus;
             }
-            if (bonus.m_eTerrainType == static_cast<GameCore::TerrainTypes>(-1)
-                && bonus.m_eImprovementType == static_cast<GameCore::ImprovementTypes>(-1)
-                && !bonus.m_bAdjacentDistrict && bonus.m_iAppeal < 0 && !bonus.m_bRiver) {
-                thisBonus += GetYieldFrom(bonus.m_eFeatureType, bonus.m_iAmount, plot);
-            }
-            if (bonus.m_eTerrainType == static_cast<GameCore::TerrainTypes>(-1)
-                && bonus.m_eFeatureType == static_cast<GameCore::FeatureTypes>(-1)
-                && !bonus.m_bAdjacentDistrict && bonus.m_iAppeal < 0 && !bonus.m_bRiver) {
-                thisBonus += GetYieldFrom(bonus.m_eImprovementType, bonus.m_iAmount, plot);
-            }
-            if (plot->GetCityAttributes().GetPlayer() == player && bonus.m_bAdjacentDistrict) {
-                thisBonus += GetYieldFromAdjacentDistrict(bonus.m_iAmount, plot, changes);
-            }
-            if (bonus.m_iAppeal >= 0 && plot->GetAppeal() >= bonus.m_iAppeal) {
-                thisBonus += bonus.m_iAmount;
-            }
-            if (bonus.m_bRiver && plot->IsRiver()) {
-                thisBonus += bonus.m_iAmount;
-            }
-            if (bonus.m_iTilesRequired > 1) {
-                thisBonus /= bonus.m_iTilesRequired;
-            }
-            currentBonus += thisBonus;
         }
-        return currentBonus;
     }
     return currentBonus;
 }

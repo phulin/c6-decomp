@@ -1167,7 +1167,7 @@ template<class T, int Bytes, class Hook, int Align>
 T* CustomBlockAllocator<T, Bytes, Hook, Align>::AllocRaw() {
     if (!m_pEmptyListHead) AllocateNewBlock();
     T* slot = m_pEmptyListHead;
-    m_pEmptyListHead = slot->ALLOC_GetNext();
+    m_pEmptyListHead = m_pEmptyListHead->ALLOC_GetNext();
     ++m_nElements;
     return slot;
 }
@@ -1289,7 +1289,9 @@ uint CustomIterableBlockAllocator<T, Bytes, Hook, Align>::size() const {
 // Linux XP2 RVA 0x2707240
 template<class T, int Bytes, class Hook, int Align>
 T* CustomIterableBlockAllocator<T, Bytes, Hook, Align>::Alloc() {
-    return ::new (AllocRaw()) T();
+    value_type* pNew = AllocRaw();
+    ::new (pNew) value_type();
+    return pNew;
 }
 
 // Linux XP2 RVA 0x2726900

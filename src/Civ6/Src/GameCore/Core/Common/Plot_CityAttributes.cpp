@@ -266,7 +266,7 @@ bool Plot::CityAttributes::IsWonderComplete() const {
 // Linux XP2 RVA 0x2bc8170
 bool Plot::CityAttributes::IsCity() const {
     const auto district = GetDistrictType();
-    return district != DistrictTypes::NO_DISTRICT ? Definitions::GetDistrictDefinitions().At(static_cast<unsigned>(district))->GetTypeHash() == 0x8a32007d : false;
+    return district != DistrictTypes::NO_DISTRICT && Definitions::GetDistrictDefinitions().At(static_cast<unsigned>(district))->GetTypeHash() == 0x8a32007d;
 }
 
 // Linux XP2 RVA 0x2bc81b0

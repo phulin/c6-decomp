@@ -1569,9 +1569,14 @@ GOSSIP_DESCRIPTION(OtherPlayerData, TRADE_RENEGE) {
 
 GOSSIP_DESCRIPTION(PlayerReligionData, FOUND_RELIGION) {
     const auto* religion = Religion::Get().GetReligionCreatedByPlayer(player.GetID());
-    const auto* def = religion ? Definitions::GetReligionDefinitions().At(static_cast<uint>(religion->m_eReligion)) : nullptr;
-    const char* name = def && def->IsRequiresCustomName() ? religion->m_szCustomName.c_str()
-                                                         : Types::GetDisplayName(data.eReligion);
+    const Definition::Religion* def = nullptr;
+    const char* name;
+    if (religion && (def = Definitions::GetReligionDefinitions().At(static_cast<uint>(religion->m_eReligion))) != nullptr
+        && def->IsRequiresCustomName()) {
+        name = religion->m_szCustomName.c_str();
+    } else {
+        name = Types::GetDisplayName(data.eReligion);
+    }
     text = Localization::Lookup("LOC_GOSSIP_FOUND_RELIGION");
     text << civ << name;
     return true;

@@ -2079,7 +2079,7 @@ void CityBuiltMomentDispatcher::OnSignal(const GameCore::City::Instance* city,
         const auto plotOwnerType = plot->GetOwner();
         if (plotOwnerType == owner) return;
         if (!Context::Globals::GetPlayer(owner)
-                 .GetVisibility().IsRevealed(plot->GetLocation()))
+                 .GetVisibility().IsRevealed(plot->GetX(), plot->GetY()))
             return;
         const auto& plotOwner = Context::Globals::GetPlayer(plot->GetOwner());
         if (!plotOwner.IsMajor() || !plotOwner.GetDiplomacy().HasMet(owner)) return;
