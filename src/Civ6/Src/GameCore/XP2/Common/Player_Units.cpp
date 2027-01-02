@@ -836,8 +836,7 @@ int Units::GetNumUnitsOfPromotionClass(const char* promotionClass) const {
 
 // Linux XP2 RVA 0x2ba5830
 bool Units::FindFreePass(UnitTypes eUnit) const {
-    const auto& entries = m_aUnitFreePass.get();
-    for (auto it = entries.begin(); it != entries.end(); ++it) {
+    for (auto it = m_aUnitFreePass.get().begin(); it != m_aUnitFreePass.get().end(); ++it) {
         if (*it == eUnit) return true;
     }
     return false;
@@ -1692,17 +1691,17 @@ void Units::SetCanEverTrain() {
     m_unitBuildMap.edit().resize(units.GetCount(), UnitTypes::NO_UNIT);
 
     const auto& configuration = Context::Globals::GetContext()->GetConfiguration();
-    const auto& playerConfiguration = configuration.GetPlayerConfiguration(
-        static_cast<uint>(m_pkParent->GetID()));
-    const auto civilizationType = playerConfiguration.GetCivilizationTypeID();
-    const auto* civilization = Definitions::GetCivilizationDefinitions().Find(static_cast<uint>(civilizationType));
-    auto civilizationLevelType = m_pkParent->GetLevel();
-    const auto* civilizationLevel = Definitions::GetCivilizationLevelDefinitions().Find(
-        static_cast<uint>(civilizationLevelType));
-    const auto& leaderConfiguration = configuration.GetPlayerConfiguration(
-        static_cast<uint>(m_pkParent->GetID()));
-    const auto leaderType = leaderConfiguration.GetLeaderTypeID();
-    const auto* leader = Definitions::GetLeaderDefinitions().Find(static_cast<uint>(leaderType));
+    const CivilizationTypes eCivilization =
+        configuration.GetPlayerConfiguration(static_cast<uint>(m_pkParent->GetID())).GetCivilizationTypeID();
+    const auto& kCivs = Definitions::GetCivilizationDefinitions();
+    const auto* civilization = kCivs.Find(static_cast<uint>(eCivilization));
+    const CivilizationLevelTypes civilizationLevelType = m_pkParent->GetLevel();
+    const auto& kCivLevels = Definitions::GetCivilizationLevelDefinitions();
+    const auto* civilizationLevel = kCivLevels.Find(static_cast<uint>(civilizationLevelType));
+    const LeaderTypes eLeader =
+        configuration.GetPlayerConfiguration(static_cast<uint>(m_pkParent->GetID())).GetLeaderTypeID();
+    const auto& kLeaders = Definitions::GetLeaderDefinitions();
+    const auto* leader = kLeaders.Find(static_cast<uint>(eLeader));
 
     for (auto* const& unit : units) {
         if (FindFreePass(static_cast<UnitTypes>(unit->GetCollectionIndex()))) {
@@ -1713,52 +1712,36 @@ void Units::SetCanEverTrain() {
 
         m_unitBuildMap.edit()[unit->GetCollectionIndex()] =
             static_cast<UnitTypes>(unit->GetCollectionIndex());
-        switch (civilizationLevelType) {
-        case CivilizationLevelTypes::CIVILIZATION_LEVEL_TRIBE: {
+        if (civilizationLevelType == CivilizationLevelTypes::CIVILIZATION_LEVEL_TRIBE) {
             const Data::TypedVariant* const pkCanTrainProp = unit->FindProperty(0x36816838u);
             if (pkCanTrainProp && !static_cast<bool>(*pkCanTrainProp)) {
                 m_unitBuildMap.edit()[unit->GetCollectionIndex()] = UnitTypes::NO_UNIT;
             }
-            break;
-        }
-        case CivilizationLevelTypes::CIVILIZATION_LEVEL_CITY_STATE: {
+        } else if (civilizationLevelType == CivilizationLevelTypes::CIVILIZATION_LEVEL_CITY_STATE) {
             const Data::TypedVariant* const pkCanTrainProp = unit->FindProperty(0xcfccbbbeu);
             if (pkCanTrainProp && !static_cast<bool>(*pkCanTrainProp)) {
                 m_unitBuildMap.edit()[unit->GetCollectionIndex()] = UnitTypes::NO_UNIT;
             }
-            break;
-        }
-        case CivilizationLevelTypes::CIVILIZATION_LEVEL_FREE_CITIES: {
+        } else if (civilizationLevelType == CivilizationLevelTypes::CIVILIZATION_LEVEL_FREE_CITIES) {
             const Data::TypedVariant* const pkCanTrainProp = unit->FindProperty(0xa536e7ceu);
             if (pkCanTrainProp && !static_cast<bool>(*pkCanTrainProp)) {
                 m_unitBuildMap.edit()[unit->GetCollectionIndex()] = UnitTypes::NO_UNIT;
             }
-            break;
-        }
-        case CivilizationLevelTypes::CIVILIZATION_LEVEL_FULL_CIV: {
+        } else if (civilizationLevelType == CivilizationLevelTypes::CIVILIZATION_LEVEL_FULL_CIV) {
             const Data::TypedVariant* const pkCanTrainProp = unit->FindProperty(0x29fc499u);
             if (pkCanTrainProp && !static_cast<bool>(*pkCanTrainProp)) {
                 m_unitBuildMap.edit()[unit->GetCollectionIndex()] = UnitTypes::NO_UNIT;
             }
-            break;
-        }
-        default:
-            break;
         }
         if (!unit->IsCanTrain()) {
             m_unitBuildMap.edit()[unit->GetCollectionIndex()] = UnitTypes::NO_UNIT;
-            continue;
-        }
-        if (unit->IsFoundCity() && civilizationLevel &&
+        } else if (unit->IsFoundCity() && civilizationLevel &&
             !civilizationLevel->IsCanFoundCities()) {
             m_unitBuildMap.edit()[unit->GetCollectionIndex()] = UnitTypes::NO_UNIT;
-            continue;
-        }
-
-        if (unit->GetTraitReference()) {
+        } else if (unit->GetTraitReference()) {
             m_unitBuildMap.edit()[unit->GetCollectionIndex()] = UnitTypes::NO_UNIT;
             bool canBuild = m_pkParent->IsBarbarian() && unit->IsAllowBarbarians();
-            if (civilization && !canBuild) {
+            if (!canBuild && civilization) {
                 for (const auto& trait : civilization->GetTraitCollection()) {
                     if (trait == unit->GetTraitReference()) {
                         canBuild = true;
