@@ -42,17 +42,9 @@ PropertyManagerAccessor::~PropertyManagerAccessor() { delete m_pkPropertyManager
 
 #include <cstring>
 
+#include "CivTech/Libs/Platform/Common/Platform_String.h"
 #include "CivTech/Libs/String/Common/String_Buffer.h"
 
-namespace Platform {
-
-int strcmp(const char*, const char*);
-
-double strtod(const char*, char**);
-
-long strtol(const char*, char**, int);
-
-} // namespace Platform
 
 namespace GameCore::Definition {
 
@@ -85,13 +77,16 @@ const GameCore::Definition::Property& IProperties::GetProperty(uint hID) const {
 
 // Linux XP2 RVA 0x2641480
 static bool IsNumber(const char* text, bool* isFloat) {
-    const uint length = String::Length(text);
     bool point = false;
+    const uint length = String::Length(text);
     for (uint i = 0; i < length; ++i) {
-        const char c = text[i];
-        if (!point && c == '.') point = true;
-        else if (i == 0 && (c == '+' || c == '-')) continue;
-        else if (c < '0' || c > '9') return false;
+        if (text[i] == '.' && !point) {
+            point = true;
+        } else if (i == 0 && (text[i] == '+' || text[i] == '-')) {
+            continue;
+        } else if (text[i] < '0' || text[i] > '9') {
+            return false;
+        }
     }
     *isFloat = point;
     return true;
@@ -121,9 +116,9 @@ void IProperties::_ResolveProperties(::Database::IDatabaseQuery1* pQuery,
                     bool isFloat = false;
                     if (IsNumber(szValue, &isFloat)) {
                         if (isFloat) {
-                            m_pkProperties->SetVariant(hID, static_cast<float>(Platform::strtod(szValue, nullptr)));
+                            m_pkProperties->SetVariant(hID, Platform::atof(szValue));
                         } else {
-                            m_pkProperties->SetVariant(hID, static_cast<int>(Platform::strtol(szValue, nullptr, 10)));
+                            m_pkProperties->SetVariant(hID, Platform::atoi(szValue));
                         }
                     } else {
                         m_pkProperties->SetVariant(hID, szValue);

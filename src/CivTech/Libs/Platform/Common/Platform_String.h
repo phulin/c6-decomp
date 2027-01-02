@@ -28,6 +28,12 @@ char* strncpy(char* destination, const char* source, std::size_t count);
 char* strncat(char* destination, const char* source, std::size_t count);
 int _stricmp(const char* left, const char* right);
 int _strnicmp(const char* left, const char* right, std::size_t count);
+double strtod(const char* text, char** end);
+long strtol(const char* text, char** end, int base);
+
+inline __attribute__((always_inline)) int atoi(const char* str) { return static_cast<int>(Platform::strtol(str, nullptr, 10)); }
+
+inline __attribute__((always_inline)) float atof(const char* str) { return static_cast<float>(Platform::strtod(str, nullptr)); }
 
 enum ConvertStringResult { ConvertString_OK = 0, ConvertString_CalcLength = 1, ConvertString_Partial = 2, ConvertString_InvalidChar = 3, ConvertString_InvalidArg = 4, ConvertString_UnknownError = 5, };
 
