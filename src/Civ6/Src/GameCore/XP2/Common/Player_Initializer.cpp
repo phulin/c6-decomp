@@ -264,10 +264,7 @@ void Initializer::InitializeStartingState(GameCore::Player::Instance * pkInstanc
             pkInstance->EditCulture().SetAllCivicsByPreviousEra(eEraType);
         }
 
-        bool bHasUnitOrCity = true;
-        if (pkInstance->GetUnits().GetCount() == 0) {
-            bHasUnitOrCity = pkInstance->GetCities().GetCount() != 0;
-        }
+        const bool bHasUnitOrCity = pkInstance->GetUnits().GetCount() > 0 || pkInstance->GetCities().GetCount() > 0;
 
         if (pkInstance->IsMajor()) {
             if (!bHasUnitOrCity) {
@@ -297,9 +294,7 @@ void Initializer::InitializeStartingState(GameCore::Player::Instance * pkInstanc
                             static_cast<GameCore::DistrictTypes>(startUnit->GetDistrictHash());
                         pkInstance->EditUnits().ChangeAddOnDistrictFounding(
                             static_cast<uint>(foundDistrict), pStartUnitRef->GetUnitTypeHash(), iQuantity);
-                        continue;
-                    }
-                    if (iQuantity > 0) {
+                    } else {
                         for (int iI = 0; iI < iQuantity; ++iI) {
                             const GameCore::Player::Instance & kPlayer =
                                 GameCore::Context::Globals::GetPlayer(pkInstance->GetID());
@@ -318,34 +313,32 @@ void Initializer::InitializeStartingState(GameCore::Player::Instance * pkInstanc
                             if (pUnit) {
                                 if (bFirstUnit) {
                                     bFirstUnit = false;
-                                    continue;
-                                }
-
-                                bool bOverstacked = startUnit->IsNotStartTile();
-                                if (!bOverstacked && !startUnit->GetUnitReference()->IsMakeTradeRoute()) {
-                                    const GameCore::Map::ComponentIDFixedVector & plotUnits =
-                                        GameCore::Context::Globals::GetMap()->GetUnits().GetUnits(
-                                            kStartPlot, pUnit->GetLocationLayer());
-                                    for (const GameCore::Player::ComponentID & plotUnitId : plotUnits) {
-                                        if (plotUnitId.GetOwner() != pkInstance->GetID()) {
-                                            bOverstacked = true;
-                                            break;
-                                        }
-                                        if (plotUnitId != pUnit->GetComponentID() &&
-                                            GameCore::Unit::Placement::AreUnitsOfSameType(
-                                                pUnit, GameCore::Unit::CManager::GetUnit(plotUnitId), false)) {
-                                            bOverstacked = true;
-                                            break;
+                                } else {
+                                    bool bOverstacked = false;
+                                    if (startUnit->IsNotStartTile()) {
+                                        bOverstacked = true;
+                                    } else if (!startUnit->GetUnitReference()->IsMakeTradeRoute()) {
+                                        const GameCore::Map::ComponentIDFixedVector & plotUnits =
+                                            GameCore::Context::Globals::GetMap()->GetUnits().GetUnits(
+                                                kStartPlot, pUnit->GetLocationLayer());
+                                        for (const GameCore::Player::ComponentID & plotUnitId : plotUnits) {
+                                            if (plotUnitId.GetOwner() != pkInstance->GetID() ||
+                                                (plotUnitId != pUnit->GetComponentID() &&
+                                                    GameCore::Unit::Placement::AreUnitsOfSameType(
+                                                        pUnit, GameCore::Unit::CManager::GetUnit(plotUnitId), false))) {
+                                                bOverstacked = true;
+                                                break;
+                                            }
                                         }
                                     }
+                                    if (bOverstacked) {
+                                        GameCore::PlotCoord kNewCoord;
+                                        auto eResult = GameCore::Unit::Placement::IsValidLocation(
+                                            pUnit, kStartPlot, 0x20, &kNewCoord, 2, {});
+                                        if (eResult == 2) GameCore::Unit::Placement::Set(pUnit, kNewCoord, 0, 0);
+                                    }
+                                    GameCore::Context::Globals::GetGame()->GetSignals().OnUnitInitialized.Dispatch(pUnit, nullptr);
                                 }
-                                if (bOverstacked) {
-                                    GameCore::PlotCoord kNewCoord;
-                                    auto eResult = GameCore::Unit::Placement::IsValidLocation(
-                                        pUnit, kStartPlot, 0x20, &kNewCoord, 2, {});
-                                    if (eResult == 2) GameCore::Unit::Placement::Set(pUnit, kNewCoord, 0, 0);
-                                }
-                                GameCore::Context::Globals::GetGame()->GetSignals().OnUnitInitialized.Dispatch(pUnit, nullptr);
                             }
                         }
                     }
@@ -373,37 +366,36 @@ void Initializer::InitializeStartingState(GameCore::Player::Instance * pkInstanc
                     const GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::BonusMinorStartingUnit> & pMinorStartingUnits =
                         eraRef->GetBonusMinorStartingUnitCollection();
                     for (const GameCore::Definition::BonusMinorStartingUnit * bonusUnitRef : pMinorStartingUnits) {
-                        if (!bonusUnitRef) continue;
-                        const GameCore::Definition::Unit * unitRef = bonusUnitRef->GetUnitReference();
-                        if (unitRef) {
-                            const GameCore::UnitTypes eUnit =
-                                static_cast<GameCore::UnitTypes>(unitRef->GetCollectionIndex());
-                            int iQuantity = bonusUnitRef->GetQuantity();
-                            if (bonusUnitRef->GetDifficultyReference()) {
-                                if (static_cast<uint>(pkInstance->GetHandicap()) <
-                                    bonusUnitRef->GetDifficultyReference()->GetCollectionIndex()) continue;
-                                iQuantity += static_cast<int>(std::floor(
-                                    (static_cast<uint>(pkInstance->GetHandicap()) -
-                                        bonusUnitRef->GetDifficultyReference()->GetCollectionIndex()) *
-                                    bonusUnitRef->GetDifficultyDelta()));
-                            }
+                        if (bonusUnitRef) {
+                            const GameCore::Definition::Unit * unitRef = bonusUnitRef->GetUnitReference();
+                            if (unitRef) {
+                                const GameCore::UnitTypes eUnit =
+                                    static_cast<GameCore::UnitTypes>(unitRef->GetCollectionIndex());
+                                int iQuantity = bonusUnitRef->GetQuantity();
+                                if (bonusUnitRef->GetDifficultyReference()) {
+                                    if (static_cast<uint>(pkInstance->GetHandicap()) <
+                                        bonusUnitRef->GetDifficultyReference()->GetCollectionIndex()) continue;
+                                    iQuantity += static_cast<int>(std::floor(
+                                        (static_cast<uint>(pkInstance->GetHandicap()) -
+                                            bonusUnitRef->GetDifficultyReference()->GetCollectionIndex()) *
+                                        bonusUnitRef->GetDifficultyDelta()));
+                                }
 
-                            if (bonusUnitRef->IsOnDistrictCreated()) {
-                                GameCore::DistrictTypes foundDistrict =
-                                    static_cast<GameCore::DistrictTypes>(bonusUnitRef->GetDistrictHash());
-                                pkInstance->EditUnits().ChangeAddOnDistrictFounding(
-                                    static_cast<uint>(foundDistrict), unitRef->GetUnitTypeHash(), iQuantity);
-                                continue;
-                            }
-                            if (iQuantity > 0) {
-                                for (int iI = 0; iI < iQuantity; ++iI) {
-                                    GameCore::Unit::Instance * pUnit = GameCore::Unit::Manager::Edit().InitUnit(
-                                        pkInstance, pkInstance->GetUnits().GetBuildUnit(eUnit), kStartPlot);
-                                    GameCore::PlotCoord kNewCoord;
-                                    auto eResult = GameCore::Unit::Placement::IsValidLocation(
-                                        pUnit, kStartPlot, 0x20, &kNewCoord, 1, {});
-                                    if (eResult == 2) GameCore::Unit::Placement::Set(pUnit, kNewCoord, 0, 0);
-                                    GameCore::Context::Globals::GetGame()->GetSignals().OnUnitInitialized.Dispatch(pUnit, nullptr);
+                                if (bonusUnitRef->IsOnDistrictCreated()) {
+                                    GameCore::DistrictTypes foundDistrict =
+                                        static_cast<GameCore::DistrictTypes>(bonusUnitRef->GetDistrictHash());
+                                    pkInstance->EditUnits().ChangeAddOnDistrictFounding(
+                                        static_cast<uint>(foundDistrict), unitRef->GetUnitTypeHash(), iQuantity);
+                                } else {
+                                    for (int iI = 0; iI < iQuantity; ++iI) {
+                                        GameCore::Unit::Instance * pUnit = GameCore::Unit::Manager::Edit().InitUnit(
+                                            pkInstance, pkInstance->GetUnits().GetBuildUnit(eUnit), kStartPlot);
+                                        GameCore::PlotCoord kNewCoord;
+                                        auto eResult = GameCore::Unit::Placement::IsValidLocation(
+                                            pUnit, kStartPlot, 0x20, &kNewCoord, 1, {});
+                                        if (eResult == 2) GameCore::Unit::Placement::Set(pUnit, kNewCoord, 0, 0);
+                                        GameCore::Context::Globals::GetGame()->GetSignals().OnUnitInitialized.Dispatch(pUnit, nullptr);
+                                    }
                                 }
                             }
                         }
