@@ -232,19 +232,12 @@ inline GameCore::PlotCoord GetPlotDelta(const GameCore::PlotCoord& a, const Game
     return GameCore::PlotCoord(WrapCoordDifference(aX - bX, static_cast<uint>(mapWidth), wrapX), -wrappedDY);
 }
 
-inline float HexMagnitudeSq(const GameCore::PlotCoord& p) {
-    const float x = static_cast<float>(p.x);
-    const float y = static_cast<float>(p.y);
-    const float q = x + 0.5f * y;
-    return 3.0f * q * q + 2.25f * y * y;
+inline float HexMagnitudeSq(const GameCore::PlotCoord & a) {
+    return 3.f * ((a.x + 0.5f * a.y)) * ((a.x + 0.5f * a.y)) + 2.25f * a.y * a.y;
 }
 
-inline float HexDotProduct(const GameCore::PlotCoord& a, const GameCore::PlotCoord& b) {
-    const float aX = static_cast<float>(a.x) + static_cast<float>(a.y) * 0.5f;
-    const float scaledAX = 3.0f * aX;
-    const float bX = static_cast<float>(b.x) + static_cast<float>(b.y) * 0.5f;
-    const float dot = scaledAX * bX;
-    return dot + 2.25f * static_cast<float>(a.y) * static_cast<float>(b.y);
+inline float HexDotProduct(const GameCore::PlotCoord & a, const GameCore::PlotCoord & b) {
+    return 3.f * ((a.x + 0.5f * a.y)) * ((b.x + 0.5f * b.y)) + 2.25f * a.y * b.y;
 }
 
 inline GameCore::PlotCoord GetAdjacentPlotCoord(int iX, int iY, GameCore::DirectionTypes eDirection,
