@@ -2601,40 +2601,45 @@ bool Diplomacy::IsDiplomaticActionValid(GameCore::AI::DiplomaticActions action,
 
     using Action = AI::DiplomaticActions;
     WarTypes warType = WarTypes::NO_WAR;
-    switch (static_cast<Action>(actionRef->GetTypeHash())) {
-    case Action::DIPLOACTION_DECLARE_WAR_MINOR_CIV:
-    case Action::DIPLOACTION_DECLARE_SURPRISE_WAR:
+    switch (actionRef->GetTypeHash()) {
+    case static_cast<uint>(Action::DIPLOACTION_DECLARE_WAR_MINOR_CIV):
+    case static_cast<uint>(Action::DIPLOACTION_DECLARE_SURPRISE_WAR):
         warType = WarTypes::SURPRISE_WAR;
         break;
-    case Action::DIPLOACTION_DECLARE_COLONIAL_WAR:
+    case static_cast<uint>(Action::DIPLOACTION_DECLARE_COLONIAL_WAR):
         warType = WarTypes::COLONIAL_WAR;
         break;
-    case Action::DIPLOACTION_DECLARE_WAR_OF_RETRIBUTION:
+    case static_cast<uint>(Action::DIPLOACTION_DECLARE_WAR_OF_RETRIBUTION):
         warType = WarTypes::WAR_OF_RETRIBUTION;
         break;
-    case Action::DIPLOACTION_DECLARE_LIBERATION_WAR:
+    case static_cast<uint>(Action::DIPLOACTION_DECLARE_LIBERATION_WAR):
         warType = WarTypes::LIBERATION_WAR;
         break;
-    case Action::DIPLOACTION_DECLARE_RECONQUEST_WAR:
+    case static_cast<uint>(Action::DIPLOACTION_DECLARE_RECONQUEST_WAR):
         warType = WarTypes::RECONQUEST_WAR;
         break;
-    case Action::DIPLOACTION_DECLARE_FORMAL_WAR:
+    case static_cast<uint>(Action::DIPLOACTION_DECLARE_FORMAL_WAR):
         warType = WarTypes::FORMAL_WAR;
         break;
-    case Action::DIPLOACTION_DECLARE_PROTECTORATE_WAR:
+    case static_cast<uint>(Action::DIPLOACTION_DECLARE_PROTECTORATE_WAR):
         warType = WarTypes::PROTECTORATE_WAR;
         break;
-    case Action::DIPLOACTION_DECLARE_HOLY_WAR:
+    case static_cast<uint>(Action::DIPLOACTION_DECLARE_HOLY_WAR):
         warType = WarTypes::HOLY_WAR;
         break;
-    case Action::DIPLOACTION_DECLARE_GOLDEN_AGE_WAR:
+    case static_cast<uint>(Action::DIPLOACTION_DECLARE_GOLDEN_AGE_WAR):
         warType = WarTypes::GOLDEN_AGE_WAR;
         break;
-    case Action::DIPLOACTION_DECLARE_TERRITORIAL_WAR:
+    case static_cast<uint>(Action::DIPLOACTION_DECLARE_TERRITORIAL_WAR):
         warType = WarTypes::TERRITORIAL_WAR;
         break;
-    case Action::DIPLOACTION_DECLARE_IDEOLOGICAL_WAR:
+    case static_cast<uint>(Action::DIPLOACTION_DECLARE_IDEOLOGICAL_WAR):
         warType = WarTypes::IDEOLOGICAL_WAR;
+        break;
+    case static_cast<uint>(Action::DIPLOACTION_JOINT_WAR):
+    case 0xb4f62da2u: // DIPLOACTION_THIRD_PARTY_WAR
+        warType = WarTypes::NO_WAR;
+        assumeDenouncement = true;
         break;
     default:
         break;
@@ -2703,30 +2708,32 @@ bool Diplomacy::IsDiplomaticActionValid(GameCore::AI::DiplomaticActions action,
 
     const auto * actionRefForGoldenAge =
         Definitions::GetDiplomaticAction_XP1Definitions().Find(actionRef->GetTypeHash());
-    const auto * goldenAgeType = actionRefForGoldenAge
-        ? actionRefForGoldenAge->GetRequiresGoldenAgeCommemorationTypeReference() : nullptr;
-    if (goldenAgeType &&
-        !HasGoldenAgeWithCommemorationType(static_cast<CommemorationTypes>(
-            goldenAgeType->GetCollectionIndex()))) return false;
+    if (actionRefForGoldenAge) {
+        const auto * goldenAgeType = actionRefForGoldenAge->GetRequiresGoldenAgeCommemorationTypeReference();
+        if (goldenAgeType) {
+            if (!HasGoldenAgeWithCommemorationType(
+                    static_cast<CommemorationTypes>(goldenAgeType->GetCollectionIndex()))) return false;
+        }
+    }
 
     if (GetBannedDiploActions(action) == true) return false;
-    if (GetBannedDiploActionsSpecificCivilizations(action, opponent.GetCivilizationType()))
+    if (GetBannedDiploActionsSpecificCivilizations(action, opponent.GetCivilizationType()) == true)
         return false;
 
     int iTurnPromiseMade = -1;
     bool bPromiseBroken = false;
     PromiseTypes ePromiseType = PromiseTypes::NO_PROMISE;
-    switch (static_cast<Action>(actionRef->GetTypeHash())) {
-    case Action::DIPLOACTION_KEEP_PROMISE_DONT_SPY:
+    switch (actionRef->GetTypeHash()) {
+    case static_cast<uint>(Action::DIPLOACTION_KEEP_PROMISE_DONT_SPY):
         ePromiseType = PromiseTypes::PROMISE_DONT_SPY_ON_ME;
         break;
-    case Action::DIPLOACTION_KEEP_PROMISE_DONT_CONVERT:
+    case static_cast<uint>(Action::DIPLOACTION_KEEP_PROMISE_DONT_CONVERT):
         ePromiseType = PromiseTypes::PROMISE_DONT_CONVERT_MY_CITIES;
         break;
-    case Action::DIPLOACTION_KEEP_PROMISE_DONT_DIG_ARTIFACTS:
+    case static_cast<uint>(Action::DIPLOACTION_KEEP_PROMISE_DONT_DIG_ARTIFACTS):
         ePromiseType = PromiseTypes::PROMISE_DONT_DIG_UP_MY_ARTIFACTS;
         break;
-    case Action::DIPLOACTION_KEEP_PROMISE_DONT_SETTLE_TOO_NEAR:
+    case static_cast<uint>(Action::DIPLOACTION_KEEP_PROMISE_DONT_SETTLE_TOO_NEAR):
         ePromiseType = PromiseTypes::PROMISE_DONT_SETTLE_NEAR_ME;
         break;
     default:
