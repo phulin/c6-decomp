@@ -1736,17 +1736,17 @@ void MapAnalysis::MarkRegions() {
         if (cell.Order() != 2) {
             cell.MakeRegionNode();
         } else {
-            const auto radSq = cell.Radius() * cell.Radius() * FixedPoint(3);
-            bool isRegion = radSq > FixedPoint(12.0f);
+            const FixedPoint radSq = cell.Radius() * cell.Radius() * 3;
+            bool isRegion = radSq > 12.0f;
             if (isRegion) {
                 for (const auto& check : m_graph) {
                     FloatCoord delta;
                     delta.x = cell.Center().x - check.Center().x;
                     delta.y = cell.Center().y - check.Center().y;
-                    const auto distSq = (delta.x + delta.y / FixedPoint(2)) *
-                                        (delta.x + delta.y / FixedPoint(2)) * FixedPoint(3) +
-                                        delta.y * delta.y * FixedPoint(2.25f);
-                    if (distSq > FixedPoint(0.0f) && distSq <= radSq) {
+                    const FixedPoint distSq = (delta.x + delta.y / 2) *
+                                        (delta.x + delta.y / 2) * 3 +
+                                        delta.y * delta.y * 2.25f;
+                    if (distSq > 0.0f && distSq <= radSq) {
                         if (check.Radius() >= cell.Radius()) {
                             isRegion = false;
                             break;

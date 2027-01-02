@@ -1766,9 +1766,8 @@ void Manager::DoTurn() {
             m_kValues.EditValues().m_iLastTurnWorstCO2Footprint = iDelta;
         }
     }
-    const int iAliveMajorCount = GameCore::Player::Manager::GetInstance().GetAliveMajorsCount();
-    m_kValues.EditValues().m_iLastTurnAverageCO2Footprint =
-        iThisTurnTotalCO2Footprint / (iAliveMajorCount > 0 ? iAliveMajorCount : 1);
+    m_kValues.EditValues().m_iLastTurnAverageCO2Footprint = iThisTurnTotalCO2Footprint /
+        std::max(1, GameCore::Player::Manager::GetInstance().GetAliveMajorsCount());
 
     if (m_kValues.GetValues().GetTotalForestedTiles() == -1) {
         int iCount = 0;

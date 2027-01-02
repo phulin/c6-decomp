@@ -1827,7 +1827,7 @@ bool Instance::HasAdjacentMove() const {
         const auto* pkAdjacentPlot = map->GetAdjacentPlot(GetLocation(), static_cast<GameCore::DirectionTypes>(i));
         // Allow attacks, but require the requested plot itself to be valid.
         if (pkAdjacentPlot && pkAdjacentPlot->GetLocation().IsValid() &&
-            Placement::IsValidLocation(this, pkAdjacentPlot->GetLocation(), 1u, nullptr, INT_MAX, {}) == 1) {
+            Placement::IsValidLocation(this, pkAdjacentPlot->GetLocation(), 1u) == 1) {
             if (!HasMoved() || pkAdjacentPlot->GetMovementCost() <= xMovesRemaining.AsInt()) return true;
         }
     }

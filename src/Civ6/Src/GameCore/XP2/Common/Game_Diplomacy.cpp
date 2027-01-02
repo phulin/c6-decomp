@@ -1672,16 +1672,15 @@ void DiplomaticRelations::DecayGrievanceScore(GameCore::PlayerTypes a, GameCore:
 
 // Linux XP2 RVA 0x2985b00
 int DiplomaticRelations::GetGrievanceScore(GameCore::PlayerTypes a, GameCore::PlayerTypes b) const {
-    int result = 0;
-    if (a != b) {
-        const GameCore::PlayerTypes holder =
-            GetSymmetricDealValue(a, b, m_grievanceHolder.get());
-        if (holder != static_cast<GameCore::PlayerTypes>(-1)) {
-            const int score = GetSymmetricDealValue(a, b, m_numGrievances.get());
-            result = (holder == a ? 1 : -1) * score;
-        }
+    if (a == b) {
+        return 0;
     }
-    return result;
+    const GameCore::PlayerTypes relativePlayer = GetSymmetricDealValue(a, b, m_grievanceHolder.get());
+    if (relativePlayer == GameCore::PlayerTypes::NO_PLAYER) {
+        return 0;
+    }
+    const int grievanceScore = GetSymmetricDealValue(a, b, m_numGrievances.get());
+    return grievanceScore * (relativePlayer == a ? 1 : -1);
 }
 
 // Linux XP2 RVA 0x29851e0

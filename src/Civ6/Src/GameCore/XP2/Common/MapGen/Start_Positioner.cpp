@@ -829,7 +829,7 @@ unsigned int StartPositioner::GetPlotFertility(const GameCore::Map::Plot::Instan
         const int rate = i == uint(GameCore::YIELD_GOLD) ? 1 : ms_iGoldExchangeRate;
         total += value * rate;
     }
-    if (penalty > 0) total = total * (100 - penalty) / 100;
+    if (penalty > 0) total = (100 - penalty) * total / 100;
     return total > 0 ? unsigned(total) : 0u;
 }
 

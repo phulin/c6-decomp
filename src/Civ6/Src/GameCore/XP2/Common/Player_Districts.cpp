@@ -997,10 +997,10 @@ int Districts::RecomputeCost(GameCore::DistrictTypes eDistrict) {
         const auto* const pconfig = Context::Globals::GetConfiguration();
         FixedPoint xDistrictProductionRate(GameCore::Player::Initializer::GetDistrictProductionRate(*pconfig));
         xDistrictProductionEraMultiplier =
-            (FixedPoint(100) - xDistrictProductionRate) / FixedPoint(100);
+            (FixedPoint(100) - xDistrictProductionRate) / 100;
     }
-    iUpdatedCost = Rules::Economic::Get().AdjustForGameSpeed(iUpdatedCost);
-    const int iCost = std::max((FixedPoint(iUpdatedCost) * xDistrictProductionEraMultiplier).AsInt(), 1);
+    int iCost = (FixedPoint(Rules::Economic::Get().AdjustForGameSpeed(iUpdatedCost)) * xDistrictProductionEraMultiplier).AsInt();
+    if (iCost < 1) iCost = 1;
     m_aCurrentDistrictCost.edit()[static_cast<size_t>(eDistrict)] = iCost;
     return iCost;
 }

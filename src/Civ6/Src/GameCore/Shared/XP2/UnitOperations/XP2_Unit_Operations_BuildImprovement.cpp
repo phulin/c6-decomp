@@ -293,8 +293,7 @@ bool BuildImprovement::CanStart(const GameCore::Unit::Instance * pkUnit,
             }
 
             const auto & playerResources = GameCore::Player::Manager::GetInstance().GetPlayer(pkUnit->GetOwner()).GetResources();
-            const auto resourceType = pkPlot->GetResourceType();
-            const auto visibleResource = playerResources.GetVisibleResource(resourceType);
+            const auto visibleResource = playerResources.GetVisibleResource(pkPlot->GetResourceType());
             if (visibleResource != static_cast<GameCore::ResourceTypes>(-1)) {
                 const auto * resource = GameCore::Definitions::GetResourceDefinitions().At(
                     static_cast<unsigned>(visibleResource));

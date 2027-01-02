@@ -4010,8 +4010,8 @@ int Diplomacy::ComputeCityWarmongerPoints(const City::Instance* city,
         iWarmongerPercent = raze ? actionRef->GetRazeWarmongerPercent()
                                  : actionRef->GetCaptureWarmongerPercent();
     }
-    const int percent = Context::Globals::GetParameters()->WARMONGER_CITY_PERCENT_OF_DOW();
-    return AdjustCityWarmongerBySize(iWarmongerPercent * percent / 100, city);
+    return AdjustCityWarmongerBySize(
+        iWarmongerPercent * Context::Globals::GetParameters()->WARMONGER_CITY_PERCENT_OF_DOW() / 100, city);
 }
 
 // Linux XP2 RVA 0x2aacc20
@@ -4521,16 +4521,16 @@ void Diplomacy::OnWarDeclared(const Instance* declarer, const Instance* receiver
             m_iTurnLastSurpriseWarInitiated =
                 Context::Globals::GetGame()->GetCurrentGameTurn();
             break;
+        case WarTypes::LIBERATION_WAR:
+            m_iTurnLastLiberationWarInitiated =
+                Context::Globals::GetGame()->GetCurrentGameTurn();
+            break;
         case WarTypes::PROTECTORATE_WAR:
             m_iTurnLastProtectorateWarInitiated =
                 Context::Globals::GetGame()->GetCurrentGameTurn();
             break;
         case WarTypes::TERRITORIAL_WAR:
             m_iTurnLastTerritorialWarInitiated =
-                Context::Globals::GetGame()->GetCurrentGameTurn();
-            break;
-        case WarTypes::LIBERATION_WAR:
-            m_iTurnLastLiberationWarInitiated =
                 Context::Globals::GetGame()->GetCurrentGameTurn();
             break;
         default:

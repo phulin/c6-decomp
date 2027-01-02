@@ -975,8 +975,7 @@ int Manager::PopulatePossibleNuclearAccidents(RealismSettingTypes eRealism, Rand
         const auto* pkPlot = Context::Globals::GetMap()->GetPlot(it->iPlotIndex);
         const City::Instance* city = nullptr;
         if (pkPlot) {
-            const auto owningCityId = pkPlot->GetCityAttributes().GetOwningCity();
-            city = City::CManager::GetCity(owningCityId);
+            city = City::CManager::GetCity(pkPlot->GetCityAttributes().GetOwningCity());
         }
         bool bIsPillaged = false;
         if (city) bIsPillaged = city->GetBuildings().IsPillaged(eReactor);

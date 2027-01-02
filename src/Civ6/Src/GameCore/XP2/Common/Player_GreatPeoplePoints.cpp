@@ -1173,8 +1173,7 @@ void GreatPeoplePoints::OnProjectAdvanced(GameCore::ProjectTypes eProject, GameC
                                                                        : GetPlayer().GetCulture().GetPercentCompleteAllCivics();
                     iPoints = Rules::Economic::Get().ComputeCostEscalation(eModel, iPoints, iParam1, iData1, m_pPlayer.edit());
                 }
-                const GameCore::FixedPoint xPoints(iPoints);
-                m_axPointsEarnedThisTurn.edit()[static_cast<size_t>(eClass)] += xPoints;
+                m_axPointsEarnedThisTurn.edit()[static_cast<size_t>(eClass)] += iPoints;
                 ChangePointsTotal(eClass, GameCore::FixedPoint(iPoints));
             }
         }

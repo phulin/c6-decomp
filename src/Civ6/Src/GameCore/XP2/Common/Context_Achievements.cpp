@@ -3276,7 +3276,7 @@ void Achievements::OnCityConquered(PlayerTypes ePreviousOwner, const City::Insta
             const auto& player = Globals::GetPlayer(pkCity->GetOwner());
             const auto civilizationType = player.GetCivilizationType();
             const auto* civilization = Definitions::GetCivilizationDefinitions().Find(static_cast<uint>(civilizationType));
-            ++m_aiCitiesConquered[static_cast<int>(pkCity->GetOwner())];
+            m_aiCitiesConquered[static_cast<int>(pkCity->GetOwner())]++;
             if (civilization) {
                 if (Platform::strcmp(civilization->GetCivilizationType(), "CIVILIZATION_GERMANY") == 0) {
                     const auto previousType = Globals::GetPlayer(ePreviousOwner).GetCivilizationType();

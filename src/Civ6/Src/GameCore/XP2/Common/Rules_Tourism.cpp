@@ -259,7 +259,7 @@ bool Tourism::CanTourismBomb(const Map::Plot::Instance * pkPlot, const Unit::Ins
     }
     {
         const PlotCoord kLocation = pkPlot->GetLocation();
-        if (!Unit::Placement::IsValidLocation(pkUnit, kLocation, 0, nullptr, INT_MAX, {})) {
+        if (!Unit::Placement::IsValidLocation(pkUnit, kLocation)) {
             res.FullFailure = true;
             return false;
         }

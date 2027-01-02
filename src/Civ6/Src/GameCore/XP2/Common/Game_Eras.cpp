@@ -1905,7 +1905,7 @@ void Eras::UncommemorateAll(GameCore::PlayerTypes ePlayer) {
      });
 
      uint iCityToFlip = static_cast<int>(std::round(
-         static_cast<float>(kCities.size() * numCities) / 100.0f));
+         static_cast<float>(numCities * kCities.size()) / 100.0f));
      if (iCityToFlip == 0 && kCities.size() != 0) iCityToFlip = 1;
      for (std::uint64_t iCity = 0; iCity < static_cast<std::uint64_t>(iCityToFlip) && iCity < kCities.size(); ++iCity) {
          GameCore::City::Instance* pFlippingCity = GameCore::City::CManager::EditCity(kCities[iCity]);

@@ -886,8 +886,8 @@ void Culture::GetBuyablePlotList(::Types::Vector<int, ::Types::LinearAlloc::Defa
                 }
                 if (pLoopPlot->IsNaturalWonder()) iInfluenceCost += iPLOT_INFLUENCE_NW_COST;
                 for (int iYieldLoop = 0; iYieldLoop < GameCore::NUM_YIELD_TYPES; ++iYieldLoop)
-                    iInfluenceCost += pLoopPlot->GetYield(static_cast<YieldTypes>(iYieldLoop), ePlayer, false) *
-                                      iPLOT_INFLUENCE_YIELD_POINT_COST;
+                    iInfluenceCost += iPLOT_INFLUENCE_YIELD_POINT_COST *
+                                      pLoopPlot->GetYield(static_cast<YieldTypes>(iYieldLoop), ePlayer, false);
 
                 bool bUnownedNaturalWonderAdjacentCount = false;
                 for (int iDirectionLoop = 0; iDirectionLoop < 6; ++iDirectionLoop) {

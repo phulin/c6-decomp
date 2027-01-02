@@ -1189,9 +1189,8 @@ void BuildQueue::UpdateBuildingProgress(const GameCore::City::BuildQueueNode * p
     auto& kPlayer = Player::Manager::GetInstance().GetPlayer(GetCity().GetOwner());
     bool bHasProgress = m_axBuildingProgress[int(eBuildingType)] > FixedPoint(0);
     const auto* buildingDef = Definitions::GetBuildingDefinitions().At(uint(eBuildingType));
-    auto iOverallBonus = Player::Bonuses::Get(kPlayer).GetTotalBonus(
-        GovernmentBonusTypes::GOVERNMENTBONUS_OVERALL_PRODUCTION);
-    FixedPoint xGovernmentBonus(1.0f + float(iOverallBonus) * 0.01f);
+    FixedPoint xGovernmentBonus = 1 + 0.01f *
+        Player::Bonuses::Get(kPlayer).GetTotalBonus(GovernmentBonusTypes::GOVERNMENTBONUS_OVERALL_PRODUCTION);
 
     if (buildingDef->IsIsWonder()) {
         kParams.xTotalBonuses *= m_xWonderProductionMultiplier;
@@ -1199,9 +1198,8 @@ void BuildQueue::UpdateBuildingProgress(const GameCore::City::BuildQueueNode * p
             kParams.xTotalBonuses *= m_xRiverWonderProductionMultiplier;
         FixedPoint xBonusModifierValue = IsConstructionPlotValidAdjacentNaturalWonder(eBuildingType);
         if (xBonusModifierValue > FixedPoint(1)) kParams.xTotalBonuses *= xBonusModifierValue;
-        auto iWonderBonus = Player::Bonuses::Get(kPlayer).GetTotalBonus(
-            GovernmentBonusTypes::GOVERNMENTBONUS_WONDER_CONSTRUCTION);
-        xGovernmentBonus += FixedPoint(float(iWonderBonus) * 0.01f);
+        xGovernmentBonus += 0.01f *
+            Player::Bonuses::Get(kPlayer).GetTotalBonus(GovernmentBonusTypes::GOVERNMENTBONUS_WONDER_CONSTRUCTION);
     } else {
         FixedPoint xBonusModifierValue =
             GetAdjacentCityRiverBuildingProductionMultiplierCalclulated(eBuildingType);
@@ -1220,25 +1218,25 @@ void BuildQueue::UpdateBuildingProgress(const GameCore::City::BuildQueueNode * p
     if (!bHasProgress && !CanIgnoreStrategicResourceRequirements()) {
         const auto& kResourceCosts = Definitions::GetBuilding_ResourceCostDefinitions();
         for (auto* const pResourceCostInfo : kResourceCosts) {
-            if (!pResourceCostInfo || !pResourceCostInfo->GetBuildingReference() ||
-                !pResourceCostInfo->GetResourceReference()) continue;
-            if (int(eBuildingType) != pResourceCostInfo->GetBuildingReference()->GetCollectionIndex()) continue;
-
-            GameCore::ResourceTypes eResource =
-                ResourceTypes(pResourceCostInfo->GetResourceReference()->GetCollectionIndex());
-            auto& kPlayerResources = kPlayer.EditResources();
-            int iRequiredResourceAmount = pResourceCostInfo->GetStartProductionCost();
-            kPlayerResources.ChangeReservedResourceAmount(eResource, -iRequiredResourceAmount);
-            kPlayerResources.ChangeResourceAmount(eResource,
-                ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, -iRequiredResourceAmount);
-            Game::Climate::Manager::Edit().ConsumeResource(kPlayer.GetID(), eResource,
-                iRequiredResourceAmount, ResourceUsageType::RESOURCE_USAGE_BUILDING);
+            if (pResourceCostInfo != nullptr && pResourceCostInfo->GetBuildingReference() != nullptr &&
+                pResourceCostInfo->GetResourceReference() != nullptr) {
+                if (int(eBuildingType) == pResourceCostInfo->GetBuildingReference()->GetCollectionIndex()) {
+                    ResourceTypes eResource =
+                        ResourceTypes(pResourceCostInfo->GetResourceReference()->GetCollectionIndex());
+                    Player::Resources & kPlayerResources = kPlayer.EditResources();
+                    int iRequiredResourceAmount = pResourceCostInfo->GetStartProductionCost();
+                    kPlayerResources.ChangeReservedResourceAmount(eResource, -iRequiredResourceAmount);
+                    kPlayerResources.ChangeResourceAmount(eResource,
+                        ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, -iRequiredResourceAmount);
+                    Game::Climate::Manager::Edit().ConsumeResource(kPlayer.GetID(), eResource,
+                        iRequiredResourceAmount, ResourceUsageType::RESOURCE_USAGE_BUILDING);
+                }
+            }
         }
     }
 
- 
     kParams.xProgress *= kParams.xTotalBonuses;
-    m_axBuildingProgress[int(eBuildingType)] +=kParams.xProgress;
+    m_axBuildingProgress[int(eBuildingType)] += kParams.xProgress;
     if (m_aiConstructionPlot[int(eBuildingType)] < 0) {
         GameCore::PlotCoord invalidPlot;
         PreCreateBuilding(*buildingDef, invalidPlot);

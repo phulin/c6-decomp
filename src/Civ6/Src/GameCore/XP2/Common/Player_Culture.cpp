@@ -3822,18 +3822,17 @@ int Culture::GetTourismAt(int iPlotIndex, Localization::String * pkDetailsString
                 if (GameCore::Definitions::GetDistrictDefinitions().At(
                         static_cast<unsigned int>(eDistrict))->IsAllowsHolyCity()
                     && kPlayer.GetReligion().GetHolyCity()
-                    && kPlayer.GetReligion().GetHolyCity()->GetID() == pkCityInstance->GetID()) {
-                    if (kPlayer.GetReligion().GetReligionCreated()) {
-                        int iTourism =
-                            GameCore::Context::Globals::GetParameters()->TOURISM_FROM_HOLY_CITY();
-                        iTourism = iTourism * (100 + iModifier) / 100;
-                        iReturnValue += iTourism;
-                        Localization::String szTemp(szTourismInfoString);
-                        szTourismInfoString = Localization::Lookup("LOC_TOURISM_LENS_HOLY_CITY_LINE_TOOLTIP");
-                        szTourismInfoString << szTemp;
-                        szTourismInfoString << kPlayer.GetReligion().GetReligionCreated()->GetName().c_str();
-                        szTourismInfoString << iTourism;
-                    }
+                    && kPlayer.GetReligion().GetHolyCity()->GetID() == pkCityInstance->GetID()
+                    && kPlayer.GetReligion().GetReligionCreated()) {
+                    int iTourism =
+                        GameCore::Context::Globals::GetParameters()->TOURISM_FROM_HOLY_CITY();
+                    iTourism = iTourism * (100 + iModifier) / 100;
+                    iReturnValue += iTourism;
+                    Localization::String szTemp(szTourismInfoString);
+                    szTourismInfoString = Localization::Lookup("LOC_TOURISM_LENS_HOLY_CITY_LINE_TOOLTIP");
+                    szTourismInfoString << szTemp;
+                    szTourismInfoString << kPlayer.GetReligion().GetReligionCreated()->GetName().c_str();
+                    szTourismInfoString << iTourism;
                 }
 
                 int iDistrictTourism = pkDistrict->GetTourismChange();

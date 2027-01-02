@@ -393,7 +393,7 @@ GameCore::Unit::Placement::PLACEMENT_RESULT GameCore::Unit::Placement::Set(
             const uint mapLayer = previousLayer != UINT_MAX ? previousLayer :
                 GameCore::Rules::Placement::GetInstance().GetDefaultMapLayer(unit);
             mapUnits.AddUnit(unitID, destination.x, destination.y, mapLayer);
-            if (mapLayer == 0) ++map->EditPlot(destination)->m_kVariants.m_cUnitCount;
+            if (mapLayer == 0) map->EditPlot(destination)->m_kVariants.m_cUnitCount++;
 
             const int charges = unit->GetBuildCharges() > unit->GetReligion().GetSpreadCharges()
                 ? unit->GetBuildCharges()
@@ -562,8 +562,7 @@ GameCore::Unit::Placement::PLACEMENT_RESULT GameCore::Unit::Placement::Set(
     GameCore::Formation::Instance* formation, const GameCore::PlotCoord& where,
     uint options, uint validation) {
     GameCore::Unit::Instance* unit = nullptr;
-    const auto owner = formation->GetOwner();
-    auto& player = GameCore::Context::Globals::GetPlayer(owner);
+    auto& player = GameCore::Context::Globals::GetPlayer(formation->GetOwner());
     const uint count = formation->GetUnitCount();
     for (uint index = 0; index < count; ++index) {
         unit = player.GetUnits().Find(formation->GetUnitID(index));
@@ -715,8 +714,7 @@ GameCore::Unit::Placement::PLACEMENT_RESULT GameCore::Unit::Placement::IsValidLo
     const GameCore::Formation::Instance* formation, const GameCore::PlotCoord& where,
     uint options, GameCore::PlotCoord* output, int range, TerritoryCheckFunc check) {
     GameCore::Unit::Instance* unit = nullptr;
-    const auto owner = formation->GetOwner();
-    auto& player = GameCore::Context::Globals::GetPlayer(owner);
+    auto& player = GameCore::Context::Globals::GetPlayer(formation->GetOwner());
     const uint count = formation->GetUnitCount();
     for (uint index = 0; index < count; ++index) {
         const auto& kUnits = player.GetUnits();
@@ -825,8 +823,7 @@ uint GameCore::Unit::Placement::GetFriendlyUnitsOfTypeCount(
     const GameCore::Formation::Instance* formation, const GameCore::Map::ComponentIDFixedVector& units,
     bool pretendEmbarked) {
     uint best = 0;
-    const auto owner = formation->GetOwner();
-    auto& player = GameCore::Context::Globals::GetPlayer(owner);
+    auto& player = GameCore::Context::Globals::GetPlayer(formation->GetOwner());
     const uint count = formation->GetUnitCount();
     for (uint index = 0; index < count; ++index) {
         const uint unitID = formation->GetUnitID(index);
@@ -938,8 +935,7 @@ void GameCore::Unit::Placement::CompleteMovement(GameCore::Unit::Instance* unit)
 
 // Linux XP2 RVA 0x2c438f0
 void GameCore::Unit::Placement::CompleteMovement(GameCore::Formation::Instance* formation) {
-    const auto owner = formation->GetOwner();
-    auto& player = GameCore::Context::Globals::GetPlayer(owner);
+    auto& player = GameCore::Context::Globals::GetPlayer(formation->GetOwner());
     const uint count = formation->GetUnitCount();
     for (uint index = 0; index < count; ++index) {
         auto* unit = player.GetUnits().Find(formation->GetUnitID(index));

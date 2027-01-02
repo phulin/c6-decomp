@@ -371,151 +371,136 @@ int Yields::GetPlayerYieldFrom(GameCore::PlayerTypes player, GameCore::Improveme
 
 // Linux XP2 RVA 0x2a3f150
 int Yields::GetPlayerYieldFrom(GameCore::PlayerTypes player, const GameCore::Definition::Adjacency_YieldChangeReference yieldChange, GameCore::YieldTypes yield, const GameCore::Map::Plot::Instance * plot, const GameCore::AI::AiMapChanges * changes, GameCore::Map::Improvement::Yields::PlotIndexArray * plotArray) const {
-    if (!yieldChange || !plot) {
+    if (yieldChange == nullptr || plot == nullptr) {
         return 0;
     }
-    const auto & resources = GameCore::Definitions::GetResourceDefinitions();
+    const auto & kResources = Definitions::GetResourceDefinitions();
     if (!IsBonusValid(player, yieldChange)) {
         return 0;
     }
-    const auto & playerInstance = Context::Globals::GetPlayer(player);
-    const int amount = yieldChange->GetYieldChange();
-    auto * map = Context::Globals::GetMap();
-    const unsigned int yieldTypeIndex = yieldChange->GetYieldTypeReference()->GetCollectionIndex();
-    if (yield != static_cast<GameCore::YieldTypes>(-1)
-        && yieldTypeIndex != static_cast<unsigned int>(yield)) {
-        return 0;
-    }
 
-    GameCore::FixedPoint total(0);
-    if (yieldChange->IsSelf()) {
-        total += GameCore::FixedPoint(amount);
-    }
-    if (yieldChange->IsAdjacentRiver() && plot->IsRiver()) {
-        total += GameCore::FixedPoint(amount);
-        if (plotArray) {
-            plotArray->push_back(plot->GetIndex());
-        }
-    }
+    const auto & kPlayer = Context::Globals::GetPlayer(player);
+    int totalBonus = 0;
+    const int bonusValue = yieldChange->GetYieldChange();
 
-    const auto location = plot->GetLocation();
-    for (int direction = 0; direction != 6; ++direction) {
-        const auto * adjacent = map->GetAdjacentPlot(location, static_cast<GameCore::DirectionTypes>(direction));
-        if (!adjacent) {
-            continue;
+    const auto * map = Context::Globals::GetMap();
+    if (static_cast<YieldTypes>(yieldChange->GetYieldTypeReference()->GetCollectionIndex()) == yield || yield == YieldTypes::NO_YIELD) {
+        FixedPoint currentBonus = 0;
+        if (yieldChange->IsSelf()) {
+            currentBonus += bonusValue;
         }
 
-        bool includePlot = false;
-        auto & visibility = map->GetPlayerVisibility();
-        const auto resource = visibility.GetRevealedResourceType(playerInstance.GetID(), adjacent->GetIndex());
-        if (yieldChange->IsAdjacentSeaResource() && adjacent->IsWater() && resource != static_cast<GameCore::ResourceTypes>(-1)) {
-            const auto * resourceDefinition = resources.At(static_cast<unsigned int>(resource));
-            if (resourceDefinition->GetResourceClassTypeHash() != Utilities::MakeHash("RESOURCECLASS_ARTIFACT")) {
-                total += GameCore::FixedPoint(amount);
-                includePlot = true;
-            }
-        }
-        if (yieldChange->IsAdjacentResource() && resource != static_cast<GameCore::ResourceTypes>(-1)) {
-            const auto * resourceDefinition = resources.At(static_cast<unsigned int>(resource));
-            if (resourceDefinition->GetResourceClassTypeHash() != Utilities::MakeHash("RESOURCECLASS_ARTIFACT")) {
-                total += GameCore::FixedPoint(amount);
-                includePlot = true;
-            }
-        }
-        if (resource != static_cast<GameCore::ResourceTypes>(-1)) {
-            const auto * resourceDefinition = resources.At(static_cast<unsigned int>(resource));
-            if (std::strcmp(resourceDefinition->GetResourceClassType(), yieldChange->GetAdjacentResourceClass()) == 0) {
-                total += GameCore::FixedPoint(amount);
-                includePlot = true;
+        if (yieldChange->IsAdjacentRiver() && plot->IsRiver()) {
+            currentBonus += bonusValue;
+            if (plotArray) {
+                plotArray->push_back(plot->GetIndex());
             }
         }
 
-        if (yieldChange->IsAdjacentWonder()
-            && static_cast<int>(adjacent->GetCityAttributes().GetWonderType()) != -1
-            && adjacent->GetCityAttributes().IsWonderComplete()) {
-            total += GameCore::FixedPoint(amount);
-            includePlot = true;
-        }
-        if (yieldChange->IsOtherDistrictAdjacent() && adjacent->GetCityAttributes().GetPlayer() == player) {
-            const auto districtType = adjacent->GetCityAttributes().GetDistrictType();
-            if (districtType != static_cast<GameCore::DistrictTypes>(-1)) {
-                if (changes) {
-                    // Linux XP2 RVA 0x2a41070
-                    const auto change = std::find_if(changes->begin(), changes->end(), [adjacent](const GameCore::AI::AiMapChange & row) {
-                        if (row.PlotIndex == adjacent->GetIndex()) return true;
-                        return false;
-                    });
-                    if (change != changes->end() && change->AddedDistrict == districtType) {
-                        total += GameCore::FixedPoint(amount);
-                        includePlot = true;
+        const PlotCoord kCenterLocation = plot->GetLocation();
+        for (int i = 0; i < 6; ++i) {
+            const auto * neighbor = map->GetAdjacentPlot(kCenterLocation, static_cast<DirectionTypes>(i));
+            if (neighbor) {
+                bool bPlotIsContributing = false;
+                const ResourceTypes eResource = map->GetPlayerVisibility().GetRevealedResourceType(kPlayer.GetID(), neighbor->GetIndex());
+                if (yieldChange->IsAdjacentSeaResource() && neighbor->IsWater() && eResource != ResourceTypes::NO_RESOURCE
+                    && kResources.At(static_cast<uint>(eResource))->GetResourceClassTypeHash() != Utilities::MakeHash("RESOURCECLASS_ARTIFACT")) {
+                    currentBonus += bonusValue;
+                    bPlotIsContributing = true;
+                }
+                if (yieldChange->IsAdjacentResource() && eResource != ResourceTypes::NO_RESOURCE
+                    && kResources.At(static_cast<uint>(eResource))->GetResourceClassTypeHash() != Utilities::MakeHash("RESOURCECLASS_ARTIFACT")) {
+                    currentBonus += bonusValue;
+                    bPlotIsContributing = true;
+                }
+                if (eResource != ResourceTypes::NO_RESOURCE
+                    && strcmp(kResources.At(static_cast<uint>(eResource))->GetResourceClassType(), yieldChange->GetAdjacentResourceClass()) == 0) {
+                    currentBonus += bonusValue;
+                    bPlotIsContributing = true;
+                }
+                if (yieldChange->IsAdjacentWonder() && neighbor->GetCityAttributes().GetWonderType() != static_cast<BuildingTypes>(-1)
+                    && neighbor->GetCityAttributes().IsWonderComplete()) {
+                    currentBonus += bonusValue;
+                    bPlotIsContributing = true;
+                }
+                if (yieldChange->IsOtherDistrictAdjacent() && neighbor->GetCityAttributes().GetPlayer() == player) {
+                    const DistrictTypes eAdjacentDistrict = neighbor->GetCityAttributes().GetDistrictType();
+                    if (eAdjacentDistrict != DistrictTypes::NO_DISTRICT) {
+                        if (changes) {
+                            // Linux XP2 RVA 0x2a41070
+                            const auto plotChange = std::find_if(changes->begin(), changes->end(), [neighbor](const AI::AiMapChange & row) {
+                                if (row.PlotIndex == neighbor->GetIndex()) return true;
+                                return false;
+                            });
+                            if (plotChange != changes->end() && plotChange->AddedDistrict == eAdjacentDistrict) {
+                                currentBonus += bonusValue;
+                                bPlotIsContributing = true;
+                            }
+                        }
+                        const auto & districts = Definitions::GetDistrictDefinitions();
+                        if (!districts.At(static_cast<uint>(eAdjacentDistrict))->IsInternalOnly()) {
+                            const IDType districtID = neighbor->GetCityAttributes().GetDistrict().GetID();
+                            const auto * adjacentDistrict = kPlayer.GetDistricts().Find(districtID);
+                            if (adjacentDistrict->IsComplete() && !adjacentDistrict->IsPillaged()) {
+                                currentBonus += bonusValue;
+                                bPlotIsContributing = true;
+                            }
+                        }
                     }
                 }
-                const auto * districtDefinition = GameCore::Definitions::GetDistrictDefinitions().At(static_cast<unsigned int>(districtType));
-                if (!districtDefinition->IsInternalOnly()) {
-                    const auto districtID = adjacent->GetCityAttributes().GetDistrict().GetID();
-                    const auto * districtInstance = playerInstance.GetDistricts().Find(districtID);
-                    if (districtInstance->IsComplete() && !districtInstance->IsPillaged()) {
-                        total += GameCore::FixedPoint(amount);
-                        includePlot = true;
+                if (yieldChange->IsAdjacentNaturalWonder() && neighbor->IsNaturalWonder()) {
+                    currentBonus += bonusValue;
+                    bPlotIsContributing = true;
+                }
+                if (yieldChange->GetFeatureReference() != nullptr
+                    && static_cast<FeatureTypes>(yieldChange->GetFeatureReference()->GetCollectionIndex()) == neighbor->GetFeatureType()) {
+                    currentBonus += bonusValue;
+                    bPlotIsContributing = true;
+                }
+                if (yieldChange->GetImprovementReference() != nullptr
+                    && static_cast<ImprovementTypes>(yieldChange->GetImprovementReference()->GetCollectionIndex()) == neighbor->GetImprovementType()) {
+                    if (!neighbor->IsImprovementPillaged()) {
+                        currentBonus += bonusValue;
+                    }
+                    bPlotIsContributing = true;
+                }
+                if (yieldChange->GetTerrainReference() != nullptr
+                    && static_cast<TerrainTypes>(yieldChange->GetTerrainReference()->GetCollectionIndex()) == neighbor->GetTerrainType()) {
+                    currentBonus += bonusValue;
+                    bPlotIsContributing = true;
+                }
+                if (yieldChange->GetDistrictReference() != nullptr) {
+                    if (changes && changes->size() > 0) {
+                        // Linux XP2 RVA 0x2a41090
+                        const auto plotChange = std::find_if(changes->begin(), changes->end(), [neighbor](const AI::AiMapChange & row) {
+                            if (row.PlotIndex == neighbor->GetIndex()) return true;
+                            return false;
+                        });
+                        if (plotChange != changes->end()
+                            && plotChange->AddedDistrict == static_cast<DistrictTypes>(yieldChange->GetDistrictReference()->GetCollectionIndex())) {
+                            currentBonus += bonusValue;
+                            bPlotIsContributing = true;
+                        }
+                    } else if (static_cast<DistrictTypes>(yieldChange->GetDistrictReference()->GetCollectionIndex()) == neighbor->GetCityAttributes().GetDistrictType()
+                        && neighbor->GetCityAttributes().IsDistrictComplete() && !neighbor->GetCityAttributes().IsDistrictPillaged()) {
+                        currentBonus += bonusValue;
+                        bPlotIsContributing = true;
                     }
                 }
-            }
-        }
-        if (yieldChange->IsAdjacentNaturalWonder() && adjacent->IsNaturalWonder()) {
-            total += GameCore::FixedPoint(amount);
-            includePlot = true;
-        }
-        if (yieldChange->GetFeatureReference()
-            && yieldChange->GetFeatureReference()->GetCollectionIndex() == static_cast<unsigned int>(adjacent->GetFeatureType())) {
-            total += GameCore::FixedPoint(amount);
-            includePlot = true;
-        }
-        if (yieldChange->GetImprovementReference()
-            && yieldChange->GetImprovementReference()->GetCollectionIndex() == static_cast<unsigned int>(adjacent->GetImprovementType())) {
-            includePlot = true;
-            if (!adjacent->IsImprovementPillaged()) {
-                total += GameCore::FixedPoint(amount);
-            }
-        }
-        if (yieldChange->GetTerrainReference()
-            && yieldChange->GetTerrainReference()->GetCollectionIndex() == static_cast<unsigned int>(adjacent->GetTerrainType())) {
-            total += GameCore::FixedPoint(amount);
-            includePlot = true;
-        }
-
-        if (yieldChange->GetDistrictReference()) {
-            if (changes && changes->size() != 0) {
-                // Linux XP2 RVA 0x2a41090
-                const auto change = std::find_if(changes->begin(), changes->end(), [adjacent](const GameCore::AI::AiMapChange & row) {
-                    if (row.PlotIndex == adjacent->GetIndex()) return true;
-                    return false;
-                });
-                if (change != changes->end() && change->AddedDistrict == static_cast<GameCore::DistrictTypes>(
-                        yieldChange->GetDistrictReference()->GetCollectionIndex())) {
-                    total += GameCore::FixedPoint(amount);
-                    includePlot = true;
+                if (bPlotIsContributing && plotArray) {
+                    plotArray->push_back(neighbor->GetIndex());
                 }
-            } else if (static_cast<GameCore::DistrictTypes>(yieldChange->GetDistrictReference()->GetCollectionIndex())
-                           == adjacent->GetCityAttributes().GetDistrictType()
-                && adjacent->GetCityAttributes().IsDistrictComplete()
-                && !adjacent->GetCityAttributes().IsDistrictPillaged()) {
-                total += GameCore::FixedPoint(amount);
-                includePlot = true;
             }
         }
-
-        if (includePlot && plotArray) {
-            plotArray->push_back(adjacent->GetIndex());
+        if (yieldChange->GetTilesRequired() > 1) {
+            currentBonus /= yieldChange->GetTilesRequired();
         }
+        if (yield == YieldTypes::NO_YIELD) {
+            currentBonus = AI::ValueManager::NormalizeYields(currentBonus, yield, nullptr);
+        }
+        totalBonus += currentBonus.AsInt();
     }
-
-    if (yieldChange->GetTilesRequired() > 1) {
-        total /= GameCore::FixedPoint(yieldChange->GetTilesRequired());
-    }
-    if (yield == static_cast<GameCore::YieldTypes>(-1)) {
-        total = GameCore::AI::ValueManager::NormalizeYields(total, yield, nullptr);
-    }
-    return total.AsInt();
+    return totalBonus;
 }
 
 // Linux XP2 RVA 0x2a40190

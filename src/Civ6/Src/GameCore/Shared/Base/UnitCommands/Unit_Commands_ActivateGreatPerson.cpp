@@ -423,18 +423,13 @@ bool ActivateGreatPerson::CanStart(const GameCore::Unit::Instance* pkUnit,
 // Linux XP2 RVA 0x2d7cce0
 void ActivateGreatPerson::Start(GameCore::Unit::Instance* pkUnit, const Command& kCommand) {
     GameCore::Game::Culture& kCulture = GameCore::Game::Culture::Edit();
+    bool bUnitExpended = false;
     GameCore::Player::Instance& kPlayer =
         GameCore::Context::Globals::GetPlayer(pkUnit->GetOwner());
 
-    GameCore::Reporting::Event::Type greatPersonActivatedEvent(0x0379681du);
-    {
-        const auto unitComponentID = pkUnit->GetComponentID();
-        const auto greatPersonClass = pkUnit->GetGreatPerson().GetClass();
-        const auto greatPersonIndividual = pkUnit->GetGreatPerson().GetIndividual();
-        GameCore::Reporting::Event::Send(greatPersonActivatedEvent, unitComponentID,
-                                         static_cast<int>(greatPersonClass),
-                                         static_cast<int>(greatPersonIndividual));
-    }
+    GameCore::Reporting::Event::Send(0x0379681du, pkUnit->GetComponentID(),
+                                     static_cast<int>(pkUnit->GetGreatPerson().GetClass()),
+                                     static_cast<int>(pkUnit->GetGreatPerson().GetIndividual()));
 
     GameCore::Interfaces::ILogFile1* pLog =
         GameCore::Context::Globals::GetLogging()->GetLogFile(0xcfaa18f0u);
@@ -448,22 +443,18 @@ void ActivateGreatPerson::Start(GameCore::Unit::Instance* pkUnit, const Command&
                       "Era TBD", kPlayer.GetID());
     }
 
-    bool bUnitExpended;
     if (pkUnit->GetGreatPerson().GetActionCharges() <= 0) {
-        const auto greatPersonIndividual = pkUnit->GetGreatPerson().GetIndividual();
-        kCulture.AddGreatWorkToTile(pkUnit, greatPersonIndividual, pkUnit->GetLocation());
+        kCulture.AddGreatWorkToTile(pkUnit, pkUnit->GetGreatPerson().GetIndividual(),
+                                    pkUnit->GetLocation());
         bUnitExpended = !kCulture.CanAddGreatWork(
             pkUnit->GetGreatPerson().GetIndividual());
     } else {
         const auto* pkIndividualInfo =
             pkUnit->GetGreatPerson().GetIndividualDefinition();
-        if (pkIndividualInfo) {
-            if (pkIndividualInfo->GetActionRequiresGoldCost().IsValid()) {
-                const GameCore::FixedPoint activationGoldNeeded(
-                    pkIndividualInfo->GetActionRequiresGoldCost().Get());
-                auto& treasury = kPlayer.EditTreasury();
-                treasury.ChangeGoldBalance(-activationGoldNeeded);
-            }
+        if (pkIndividualInfo != nullptr && pkIndividualInfo->GetActionRequiresGoldCost().IsValid()) {
+            const GameCore::FixedPoint activationGoldNeeded =
+                pkIndividualInfo->GetActionRequiresGoldCost().Get();
+            kPlayer.EditTreasury().ChangeGoldBalance(-activationGoldNeeded);
         }
         pkUnit->EditGreatPerson().ChangeActionCharges(-1);
         bUnitExpended = pkUnit->GetGreatPerson().GetActionCharges() <= 0;

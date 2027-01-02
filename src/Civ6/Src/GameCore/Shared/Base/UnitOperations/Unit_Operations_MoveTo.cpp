@@ -381,7 +381,7 @@ bool MoveTo::Update(Unit::Instance * pkUnit, const Node & kNode, ProcessingData 
         const auto & kPlotUnits = Map::GetInstance().GetUnits().GetUnits(pkUnit->GetLayeredLocation());
         const bool bStacked = Unit::Placement::GetFriendlyUnitsOfTypeCount(pkUnit, kPlotUnits, false) >
             Context::Globals::GetParameters()->PLOT_UNIT_LIMIT();
-        if ((!bStacked && Unit::Placement::IsValidLocation(pkUnit, kLocation, 0, nullptr, INT_MAX, {})) ||
+        if ((!bStacked && Unit::Placement::IsValidLocation(pkUnit, kLocation)) ||
             kCallerData.bTeleported) {
             kCallerData.kLastValidLocation = kLocation;
             bLocationValid = true;

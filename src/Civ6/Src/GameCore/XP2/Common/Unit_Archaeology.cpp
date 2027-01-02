@@ -304,18 +304,33 @@ void Archaeology::GetActivationPlots(Movement::PlotList& plotList, int range) co
 
 // Linux XP2 RVA 0x2c12390
 bool Archaeology::GetExtractArtifact(const Map::Plot::Instance* pkPlot) const {
-    if (pkPlot == nullptr || m_pUnit == ParentPtr<Instance>(nullptr)) return false;
-    const auto* unit = m_pUnit.get();
-    const auto location = pkPlot->GetLocation();
-    if (!Placement::IsValidLocation(unit, location, 0, nullptr, INT_MAX, {})) return false;
-    const auto* definition = Definitions::GetUnitDefinitions().Find(static_cast<uint>(m_pUnit->GetType()));
-    if (definition == nullptr || !definition->IsExtractsArtifacts()) return false;
-    const auto& resources = Definitions::GetResourceDefinitions();
-    const auto antiquitySite = resources.Find(Utilities::MakeHash("RESOURCE_ANTIQUITY_SITE"))->GetCollectionIndex();
-    const auto resource = static_cast<uint>(pkPlot->GetResourceType());
-    const bool isAntiquitySite = resource == antiquitySite;
-    const auto shipwreck = resources.Find(Utilities::MakeHash("RESOURCE_SHIPWRECK"))->GetCollectionIndex();
-    return static_cast<uint>(pkPlot->GetResourceType()) == shipwreck ? m_pUnit->GetArchaeology().IsCanExtractSeaArtifacts() || resource == antiquitySite : isAntiquitySite;
+    if (pkPlot == nullptr || m_pUnit == nullptr) {
+        return false;
+    }
+    if (!Unit::Placement::IsValidLocation(m_pUnit.get(), pkPlot->GetLocation())) {
+        return false;
+    }
+    const auto pkUnitInfo = Definitions::GetUnitDefinitions().Find(static_cast<uint>(m_pUnit->GetType()));
+    if (pkUnitInfo == nullptr || !pkUnitInfo->IsExtractsArtifacts()) {
+        return false;
+    }
+
+    bool bResource = false;
+    const auto & kResources = Definitions::GetResourceDefinitions();
+    const ResourceTypes eLandResource = static_cast<ResourceTypes>(
+        kResources.Find(Utilities::MakeHash("RESOURCE_ANTIQUITY_SITE"))->GetCollectionIndex());
+    if (pkPlot->GetResourceType() == eLandResource) {
+        bResource = true;
+    }
+    const ResourceTypes eSeaResource = static_cast<ResourceTypes>(
+        kResources.Find(Utilities::MakeHash("RESOURCE_SHIPWRECK"))->GetCollectionIndex());
+    if (pkPlot->GetResourceType() == eSeaResource && m_pUnit->GetArchaeology().IsCanExtractSeaArtifacts()) {
+        bResource = true;
+    }
+    if (!bResource) {
+        return false;
+    }
+    return true;
 }
 
 Archaeology::Archaeology() = default;

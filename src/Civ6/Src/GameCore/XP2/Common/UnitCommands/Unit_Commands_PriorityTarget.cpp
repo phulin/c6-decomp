@@ -159,8 +159,7 @@ bool PriorityTarget::CanStart(const GameCore::Unit::Instance* pkUnit,
     if (!bIsExclusionTest) {
         const auto& units = Context::Globals::GetMap()->GetUnits().GetUnits(
             pkUnit->GetLayeredLocation());
-        const auto* formation = pkUnit->GetFormation();
-        if (Unit::Placement::GetFriendlyUnitsOfTypeCount(formation, units, false) >
+        if (Unit::Placement::GetFriendlyUnitsOfTypeCount(pkUnit->GetFormation(), units, false) >
             Context::Globals::GetParameters()->PLOT_UNIT_LIMIT()) {
             return false;
         }

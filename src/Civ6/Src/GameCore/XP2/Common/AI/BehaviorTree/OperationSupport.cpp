@@ -954,7 +954,7 @@ void OperationMoveNode::Execute(NodeData & data, BehaviorTree & currentTree, Man
                     UnitProduction::HasUnitAiType(unit->GetType(), myData.LeaderAiType) ? 0 : unit->GetRange();
                 range = std::min(range, groupingDistance);
                 if (unit->GetLocation() != goalPos &&
-                    (!Unit::Placement::IsValidLocation(unit, goalPos, 0x40, nullptr, INT_MAX, {}) ||
+                    (!Unit::Placement::IsValidLocation(unit, goalPos, 0x40) ||
                      Unit::Placement::HasVisibleEnemyUnit(player.GetID(), plotUnits) ||
                      Unit::Placement::GetFriendlyUnitsOfTypeCount(unit->GetFormation(), plotUnits, false))) {
                     range = std::max(range, 1);
@@ -991,7 +991,7 @@ void OperationMoveNode::Execute(NodeData & data, BehaviorTree & currentTree, Man
                                     !unit->GetFormation()->CanAddUnit(other.GetID())) return;
                                 }
                             }
-                            if (!Unit::Placement::IsValidLocation(unit, candidate->GetLocation(), 0, nullptr, INT_MAX, {})) return;
+                            if (!Unit::Placement::IsValidLocation(unit, candidate->GetLocation())) return;
                             closestValidDistance = map->GetPlotDistance(unit->GetLocation(), candidate->GetLocation());
                             goalPos = candidate->GetLocation();
                             hasGoalInRegion = candidateInRegion;

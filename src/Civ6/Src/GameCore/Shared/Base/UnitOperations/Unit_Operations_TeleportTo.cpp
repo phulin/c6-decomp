@@ -226,7 +226,7 @@ bool TeleportTo::IsValidTeleportDestination(const Unit::Instance * pkUnit,
         if (CanUnitEverTeleport(pkUnit) && pkUnit->GetLocation() != destination) {
             if (pkDestination->IsWater() && !pkDestination->IsShallowWater() && !pkDestination->IsLake() &&
                 !pkDestination->IsImpassable() && pkDestination->GetFeatureType() == static_cast<FeatureTypes>(-1)) {
-                if (Placement::IsValidLocation(pkUnit, destination, 0, nullptr, INT_MAX, {}) == 1) {
+                if (Placement::IsValidLocation(pkUnit, destination) == 1) {
                     const auto& units = Context::Globals::GetMap()->GetUnits().GetUnits(
                         destination, pkUnit->GetLocationLayer());
                     if (Placement::GetFriendlyUnitsOfTypeCount(pkUnit, units, false) <

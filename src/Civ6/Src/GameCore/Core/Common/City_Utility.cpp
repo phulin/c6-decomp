@@ -158,13 +158,11 @@ int CityHexspace::GetCityIndexFromPlot(GameCore::PlotCoord kCityLocation, GameCo
     int iWrappedDY = GameCore::Map::WrapCoordDifference(iDY, static_cast<uint>(iMapHeight), bWrapY);
     const int iCityHexX = GameCore::Map::Hexspace::PlotXToX(kCityLocation);
     const int iPlotHexX = GameCore::Map::Hexspace::PlotXToX(kCityLocation.x + iWrappedDX,
-        kCityLocation.y + iWrappedDY) - iCityHexX;
-    int iWrappedHexX = GameCore::Map::WrapCoordDifference(iPlotHexX, static_cast<uint>(iMapWidth), bWrapX);
+        kCityLocation.y + iWrappedDY);
+    int iWrappedHexX = GameCore::Map::WrapCoordDifference(iPlotHexX - iCityHexX, static_cast<uint>(iMapWidth), bWrapX);
     const int iDistance = GameCore::Map::Hexspace::Distance(iWrappedHexX, iWrappedDY);
     if (iDistance > 4) return -1;
-    const uint uiRow = static_cast<uint>(iWrappedHexX + 4);
-    const uint uiColumn = static_cast<uint>(iWrappedDY + 4);
-    return m_aaiXYCityPlot[uiRow][uiColumn];
+    return m_aaiXYCityPlot[iWrappedHexX + 4u][iWrappedDY + 4u];
 }
 
 // Linux XP2 RVA 0x28c9230

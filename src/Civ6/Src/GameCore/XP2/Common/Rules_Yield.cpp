@@ -837,7 +837,7 @@ int Instance::GetYield(const GameCore::Map::Plot::Instance * pkPlot,
                     if (pkRiver) {
                         GameCore::Map::Feature::Manager::Edit();
                         const int iNumFloods = pkRiver->GetFloods(static_cast<GameCore::RandomEventSeverityTypes>(-1));
-                        iYield += iNumFloods * pCity->GetYieldPerFlood(eYield);
+                        iYield += pCity->GetYieldPerFlood(eYield) * iNumFloods;
                     }
                 }
 
@@ -860,10 +860,8 @@ int Instance::GetYield(const GameCore::Map::Plot::Instance * pkPlot,
                     if (pCity->GetYieldPerTerrainClassCitiesImprovement(eYield, eImprovement) > 0) {
                         const GameCore::Player::Instance & kPlayer =
                             GameCore::Context::Globals::GetPlayer(pkPlot->GetOwner());
-                        const int iYieldPerTerrainClassCitiesImprovement =
-                            pCity->GetYieldPerTerrainClassCitiesImprovement(eYield, eImprovement);
-                        iYield += kPlayer.GetStats().GetNumDifferentTerrainTypesForCities()
-                            * iYieldPerTerrainClassCitiesImprovement;
+                        iYield += pCity->GetYieldPerTerrainClassCitiesImprovement(eYield, eImprovement)
+                            * kPlayer.GetStats().GetNumDifferentTerrainTypesForCities();
                     }
                 }
             }
@@ -884,11 +882,7 @@ int Instance::GetYield(const GameCore::Map::Plot::Instance * pkPlot,
             }
         }
         if (!bMitigated) {
-            const int iFoodLoss = GameCore::Context::Globals::GetParameters()->DROUGHT_FOOD_LOSS_PER_TILE();
-            iYield -= iFoodLoss;
-            if (iYield < 0) {
-                iYield = 0;
-            }
+            iYield = std::max(0, iYield - GameCore::Context::Globals::GetParameters()->DROUGHT_FOOD_LOSS_PER_TILE());
         }
     }
     return iYield;

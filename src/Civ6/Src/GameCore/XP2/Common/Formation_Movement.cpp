@@ -1816,9 +1816,7 @@ GameCore::FixedPoint Movement::MovementCost(
          (static_cast<int>(values.eInZOC) == 0 &&
           IsSlowedByZOC(values.pFormation, values.pkFromPlot,
                         values.pkToPlot, finalDestination)))) {
-        const auto & movesRemaining = values.xMovesRemaining;
-        GameCore::FixedPoint zero(0);
-        if (movesRemaining > zero) {
+        if (values.xMovesRemaining > 0) {
             values.UpdateHardMinimumCost(values.xMovesRemaining);
         } else {
             values.UpdateHardMinimumCost(values.xMaxMoves);

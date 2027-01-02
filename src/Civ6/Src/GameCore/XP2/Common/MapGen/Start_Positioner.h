@@ -283,20 +283,17 @@ inline int StartPositioner::GetStartPositionByIndex(int iIndex, GameCore::Civili
 }
 namespace GameCore::Map {
 inline void StartPositioner::SetStartPosition(int iPlot, GameCore::PlayerTypes ePlayer) {
-    const GameCore::Map::StartPosInfo info(ePlayer);
-    SetStartPosition(iPlot, info);
+    SetStartPosition(iPlot, GameCore::Map::StartPosInfo(ePlayer));
 }
 }
 namespace GameCore::Map {
 inline void StartPositioner::SetStartPosition(int iPlot, GameCore::LeaderTypes eLeader) {
-    const GameCore::Map::StartPosInfo info(eLeader);
-    SetStartPosition(iPlot, info);
+    SetStartPosition(iPlot, GameCore::Map::StartPosInfo(eLeader));
 }
 }
 namespace GameCore::Map {
 inline void StartPositioner::SetStartPosition(int iPlot, GameCore::CivilizationTypes eCiv) {
-    const GameCore::Map::StartPosInfo info(eCiv);
-    SetStartPosition(iPlot, info);
+    SetStartPosition(iPlot, GameCore::Map::StartPosInfo(eCiv));
 }
 }
 

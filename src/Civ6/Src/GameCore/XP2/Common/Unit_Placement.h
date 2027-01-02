@@ -45,7 +45,7 @@ public:
     // XP2 declaration 0x2c42d60
     static GameCore::Unit::Placement::PLACEMENT_RESULT ValidateRange(const GameCore::Unit::Instance * pkInstance, int iRange, bool bDeleteIfInvalid);
     // XP2 declaration 0x2c424c0
-    static GameCore::Unit::Placement::PLACEMENT_RESULT IsValidLocation(const GameCore::Unit::Instance * pkInstance, const GameCore::PlotCoord & kLocation, uint eOptions, GameCore::PlotCoord * pkOutputLocation, int iRange, GameCore::Unit::Placement::TerritoryCheckFunc pCheckFunc);
+    static GameCore::Unit::Placement::PLACEMENT_RESULT IsValidLocation(const GameCore::Unit::Instance * pkInstance, const GameCore::PlotCoord & kLocation, uint eOptions = 0, GameCore::PlotCoord * pkOutputLocation = nullptr, int iRange = INT_MAX, GameCore::Unit::Placement::TerritoryCheckFunc pCheckFunc = {});
     // XP2 declaration 0x2c43140
     static GameCore::Unit::Placement::PLACEMENT_RESULT IsValidLocation(const GameCore::Formation::Instance * pkInstance, const GameCore::PlotCoord & kWhere, uint eOptions, GameCore::PlotCoord * pkOuptLocation, int iRange, GameCore::Unit::Placement::TerritoryCheckFunc pCheckFunc);
     // XP2 declaration 0x2c42d70
@@ -98,8 +98,7 @@ public:
 #include "Civ6/Src/GameCore/Shared/Base/Unit_Manager.h"
 inline GameCore::Unit::Placement::PLACEMENT_RESULT GameCore::Unit::Placement::Set(
     GameCore::Unit::Instance* unit, int x, int y, uint options, uint validation) {
-    const GameCore::PlotCoord where(x, y);
-    return Set(unit, where, options, validation);
+    return Set(unit, GameCore::PlotCoord(x, y), options, validation);
 }
 
 namespace GameCore { struct PlotCoord; }

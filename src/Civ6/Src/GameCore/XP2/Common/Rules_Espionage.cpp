@@ -356,7 +356,7 @@ int Instance::GetTimeToComplete(UnitOperationTypes operation, const Unit::Instan
         const PlayerTypes targetPlayer = spy->GetPlot()->GetCityAttributes().GetPlayer();
         if (player.GetCulture().IsDominantOver(targetPlayer))
             timeReduction += Context::Globals::GetParameters()->ESPIONAGE_MISSION_LENGTH_REDUCTION_CULTURAL_DOMINANCE();
-        if (timeReduction > 0) turns = ((100 - timeReduction) * turns) / 100;
+        if (timeReduction > 0) turns = (turns * (100 - timeReduction)) / 100;
         return Rules::Economic::Get().AdjustForGameSpeed(turns);
     }
     return 0;

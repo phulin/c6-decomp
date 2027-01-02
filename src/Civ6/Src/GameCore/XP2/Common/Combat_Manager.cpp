@@ -5779,7 +5779,7 @@ PlotCoord Manager::FindRetreatWhenKilledPlot(const Unit::Instance* pkUnit, bool 
                         if (rCity.GetBuildings().HasBuilding(eBuildingType)) {
                             const auto* pBuildingPlot = pMap->GetPlot(rCity.GetBuildings().GetBuildingLocation(eBuildingType));
                             if (pBuildingPlot->GetLocation() != iCurrentPlot) {
-                                if (Unit::Placement::IsValidLocation(pkUnit, pBuildingPlot->GetLocation(), 8, nullptr, INT_MAX, {}) == 1) {
+                                if (Unit::Placement::IsValidLocation(pkUnit, pBuildingPlot->GetLocation(), 8) == 1) {
                                     if (bExclusionTest) return pBuildingPlot->GetLocation();
                                     int iNewDistance = pMap->GetPlotDistance(pBuildingPlot->GetLocation(), iCurrentPlot);
                                     if (iNewDistance < iBestDistance) {
@@ -5800,7 +5800,7 @@ PlotCoord Manager::FindRetreatWhenKilledPlot(const Unit::Instance* pkUnit, bool 
                         const auto* pImprovementPlot = pMap->GetPlot(rImprovement);
                         if (pImprovementPlot && pImprovementPlot->GetLocation() != iCurrentPlot &&
                             pImprovementPlot->GetImprovementType() == eImprovementType && !pImprovementPlot->IsImprovementPillaged()) {
-                            if (Unit::Placement::IsValidLocation(pkUnit, pImprovementPlot->GetLocation(), 8, nullptr, INT_MAX, {}) == 1) {
+                            if (Unit::Placement::IsValidLocation(pkUnit, pImprovementPlot->GetLocation(), 8) == 1) {
                                 if (bExclusionTest) return pImprovementPlot->GetLocation();
                                 int iNewDistance = pMap->GetPlotDistance(pImprovementPlot->GetLocation(), iCurrentPlot);
                                 if (iNewDistance < iBestDistance) {
