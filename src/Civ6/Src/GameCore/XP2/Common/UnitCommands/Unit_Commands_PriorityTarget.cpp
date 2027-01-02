@@ -153,10 +153,8 @@ bool PriorityTarget::CanStart(const GameCore::Unit::Instance* pkUnit,
     if (!pkUnit->GetCombatModifiers().CanBypassCombatUnits()) {
         return false;
     }
-    if (pkUnit->GetRangedCombat() <= 0 && pkUnit->GetBombardCombat() <= 0) {
-        return false;
-    }
-    if (!bIsExclusionTest) {
+    if (pkUnit->GetRangedCombat() > 0 || pkUnit->GetBombardCombat() > 0) {
+        if (bIsExclusionTest) return true;
         const auto& units = Context::Globals::GetMap()->GetUnits().GetUnits(
             pkUnit->GetLayeredLocation());
         if (Unit::Placement::GetFriendlyUnitsOfTypeCount(pkUnit->GetFormation(), units, false) >
@@ -177,54 +175,55 @@ bool PriorityTarget::CanStart(const GameCore::Unit::Instance* pkUnit,
             target = GetParameters(kRequest.pkParameters)->AsLocation();
         }
 
-        if (target.IsValid()) {
+        if (!target.IsValid()) {
+            if (pkResults != nullptr) {
+                ::Types::Vector<unsigned int,
+                    ::Types::LinearAlloc::DefaultInline<unsigned int, 64, 51, 0>> plotIndices;
+                ::Types::Vector<unsigned int,
+                    ::Types::LinearAlloc::DefaultInline<unsigned int, 64, 51, 0>> attackTypes;
+                bool any = false;
+
+                // Linux XP2 RVA 0x2d8f2a0
+                const auto visit = [pkUnit, &plotIndices, &attackTypes, map, range, rangeGreaterThanTwo,
+                                    &origin, &visibility, &any](const Map::Plot::Instance* plot) {
+                    if (!visibility.IsVisible(plot->GetLocation())) {
+                        return;
+                    }
+                    if (!rangeGreaterThanTwo &&
+                        !Unit::Sight::Manager::CanSeePlot(pkUnit, pkUnit->GetOwner(), range,
+                                                          origin, plot->GetLocation())) {
+                        return;
+                    }
+                    if (map->GetPlotDistance(origin, plot->GetLocation()) > range) {
+                        return;
+                    }
+
+                    plotIndices.push_back(static_cast<unsigned int>(plot->GetIndex()));
+                    if (Combat::Manager::TestPriorityTargetAttackInto(pkUnit, plot->GetLocation())) {
+                        attackTypes.push_back(0x34fec04du);
+                        any |= attackTypes.back() != 0;
+                    } else {
+                        attackTypes.push_back(0u);
+                    }
+                };
+                map->IterateNeighbors(origin, range, visit);
+
+                if (plotIndices.size() != 0) {
+                    pkResults->SetVariant(0x7341ab55u, &plotIndices.front(), plotIndices.size());
+                    pkResults->SetVariant(0x257d8b5fu, &attackTypes.front(), attackTypes.size());
+                }
+                return any;
+            }
+            return true;
+        } else {
             if (map->GetPlotDistance(origin, target) <= range &&
                 visibility.GetRevealedState(target) == GameCore::RevealedState::VISIBLE &&
                 (rangeGreaterThanTwo || Unit::Sight::Manager::CanSeePlot(pkUnit, owner, range, origin, target))) {
                 if (Combat::Manager::TestPriorityTargetAttackInto(pkUnit, target)) return true;
             }
-            return false;
-        }
-        if (pkResults != nullptr) {
-            ::Types::Vector<unsigned int,
-                ::Types::LinearAlloc::DefaultInline<unsigned int, 64, 51, 0>> plotIndices;
-            ::Types::Vector<unsigned int,
-                ::Types::LinearAlloc::DefaultInline<unsigned int, 64, 51, 0>> attackTypes;
-            bool any = false;
-
-            // Linux XP2 RVA 0x2d8f2a0
-            const auto visit = [pkUnit, &plotIndices, &attackTypes, map, range, rangeGreaterThanTwo,
-                                &origin, &visibility, &any](const Map::Plot::Instance* plot) {
-                if (!visibility.IsVisible(plot->GetLocation())) {
-                    return;
-                }
-                if (!rangeGreaterThanTwo &&
-                    !Unit::Sight::Manager::CanSeePlot(pkUnit, pkUnit->GetOwner(), range,
-                                                      origin, plot->GetLocation())) {
-                    return;
-                }
-                if (map->GetPlotDistance(origin, plot->GetLocation()) > range) {
-                    return;
-                }
-
-                plotIndices.push_back(static_cast<unsigned int>(plot->GetIndex()));
-                if (Combat::Manager::TestPriorityTargetAttackInto(pkUnit, plot->GetLocation())) {
-                    attackTypes.push_back(0x34fec04du);
-                    any |= attackTypes.back() != 0;
-                } else {
-                    attackTypes.push_back(0u);
-                }
-            };
-            map->IterateNeighbors(origin, range, visit);
-
-            if (plotIndices.size() != 0) {
-                pkResults->SetVariant(0x7341ab55u, &plotIndices.front(), plotIndices.size());
-                pkResults->SetVariant(0x257d8b5fu, &attackTypes.front(), attackTypes.size());
-            }
-            return any;
         }
     }
-    return true;
+    return false;
 }
 
 // Linux XP2 RVA 0x2d8efd0

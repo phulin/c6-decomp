@@ -223,8 +223,9 @@ Airlift::Airlift() {
 // Linux XP2 RVA 0x2d7d390
 bool Airlift::CanStart(const GameCore::Unit::Instance* pkUnit, const Command& kRequest,
                        bool, ResultsType* pkResults) {
-    Context::Globals::GetPlayer(pkUnit->GetOwner());
-    if (Definitions::GetUnitCommandDefinitions().Find(GetHash())) {
+    const auto& kPlayer = Context::Globals::GetPlayer(pkUnit->GetOwner());
+    const auto* const pUnitCommandInfo = Definitions::GetUnitCommandDefinitions().Find(GetHash());
+    if (pUnitCommandInfo) {
         if (!pkUnit->GetFormation()) return false;
         if (!pkUnit->CanMove()) return false;
         if (static_cast<int>(pkUnit->GetDomain()) == 1 || static_cast<int>(pkUnit->GetDomain()) == 0) return false;
@@ -232,106 +233,109 @@ bool Airlift::CanStart(const GameCore::Unit::Instance* pkUnit, const Command& kR
         if (pkUnit->GetDefinition()->IsMakeTradeRoute()) return false;
         if (pkUnit->IsGreatPerson()) return false;
 
-        GameCore::BuildingTypes requiredBuilding = static_cast<GameCore::BuildingTypes>(-1);
         const GameCore::PlotCoord origin(pkUnit->GetLocation());
-        if (!origin.IsValid()) return false;
-
-        const auto& buildings = Definitions::GetBuildingDefinitions();
-        for (auto buildingIt = buildings.begin(); buildingIt != buildings.end(); ++buildingIt) {
-            const auto* technology = (*buildingIt)->GetPrereqTechReference();
-            if (technology && std::strcmp(technology->GetTypeName(), "TECH_ADVANCED_FLIGHT") == 0) {
-                requiredBuilding = static_cast<GameCore::BuildingTypes>((*buildingIt)->GetCollectionIndex());
-                break;
-            }
-        }
-
-        if (IsValidAirliftLocation(pkUnit, origin, requiredBuilding)) {
-            GameCore::PlotCoord target;
-            if (kRequest.pkParameters) {
-                target = GetParameters(kRequest.pkParameters)->AsLocation();
-            }
-            if (!target.IsValid()) {
-                const auto& player = Context::Globals::GetPlayer(pkUnit->GetOwner());
-                const auto* map = Context::Globals::GetMap();
-                map->GetUnits();
-                const auto locationLayer = pkUnit->GetLocationLayer();
-                eastl::vector<unsigned int> targetPlots;
-                targetPlots.reserve(32);
-
-                const auto& districts = player.GetDistricts().GetList();
-                for (auto district = districts.Begin(); district != districts.End(); district++) {
-                    if (district->IsComplete() && district->GetAirSlots() > 0 && !district->IsCityCenter() &&
-                        map->GetPlotDistance(district->GetLocation(), pkUnit->GetLocation()) > 1 &&
-                        district->GetCity()->GetBuildings().HasBuilding(requiredBuilding) &&
-                        !district->GetCity()->GetBuildings().IsPillaged(requiredBuilding)) {
-                        const auto& districtLocation = district->GetLocation();
-                        // Linux XP2 RVA 0x2d7e000
-                        const auto iterateLocalPlotsFcn =
-                            [pkUnit, &targetPlots, locationLayer](const GameCore::Map::Plot::Instance* plot) {
-                            if (GameCore::Unit::Placement::IsValidLocation(
-                                    pkUnit, plot->GetLocation(), 5, nullptr, 0x7fffffff, {}) != 1) return;
-                            const auto& unitContainer = Context::Globals::GetMap()->GetUnits();
-                            const auto& units = unitContainer.GetUnits(plot->GetLocation(), locationLayer);
-                            const auto count = GameCore::Unit::Placement::GetFriendlyUnitsOfTypeCount(
-                                pkUnit->GetFormation(), units, false);
-                            if (count >= Context::Globals::GetParameters()->PLOT_UNIT_LIMIT()) return;
-                            targetPlots.push_back(plot->GetIndex());
-                        };
-                        map->IterateNeighbors(districtLocation, 1, iterateLocalPlotsFcn);
-                    }
+        GameCore::BuildingTypes requiredBuilding = static_cast<GameCore::BuildingTypes>(-1);
+        if (origin.IsValid()) {
+            const auto& buildings = Definitions::GetBuildingDefinitions();
+            for (auto buildingIt = buildings.begin(); buildingIt != buildings.end(); ++buildingIt) {
+                const auto* technology = (*buildingIt)->GetPrereqTechReference();
+                if (technology && std::strcmp(technology->GetTypeName(), "TECH_ADVANCED_FLIGHT") == 0) {
+                    requiredBuilding = static_cast<GameCore::BuildingTypes>((*buildingIt)->GetCollectionIndex());
+                    break;
                 }
+            }
 
-                for (const int& improvementPlot : player.GetImprovements().GetImprovementPlots()) {
-                    const auto* plot = map->GetPlot(improvementPlot);
-                    if (plot && plot->GetImprovement().IsValid() && !plot->GetImprovement().IsPillaged()) {
-                        const auto* airSlots = plot->GetImprovement().GetProperties().FindVariant(0x65eb5c0du);
-                        if (airSlots && static_cast<int>(*airSlots) > 0) {
-                            const auto& districtLocation = plot->GetLocation();
-                            // Linux XP2 RVA 0x2d7e1d0
+            if (IsValidAirliftLocation(pkUnit, origin, requiredBuilding)) {
+                GameCore::PlotCoord target;
+                if (kRequest.pkParameters) {
+                    target = GetParameters(kRequest.pkParameters)->AsLocation();
+                }
+                if (!target.IsValid()) {
+                    const auto& player = Context::Globals::GetPlayer(pkUnit->GetOwner());
+                    const auto* map = Context::Globals::GetMap();
+                    map->GetUnits();
+                    const auto locationLayer = pkUnit->GetLocationLayer();
+                    eastl::vector<unsigned int> targetPlots;
+                    targetPlots.reserve(32);
+
+                    const auto& districts = player.GetDistricts().GetList();
+                    for (auto district = districts.Begin(); district != districts.End(); district++) {
+                        if (district->IsComplete() && district->GetAirSlots() > 0 && !district->IsCityCenter() &&
+                            map->GetPlotDistance(district->GetLocation(), pkUnit->GetLocation()) > 1 &&
+                            district->GetCity()->GetBuildings().HasBuilding(requiredBuilding) &&
+                            !district->GetCity()->GetBuildings().IsPillaged(requiredBuilding)) {
+                            const auto& districtLocation = district->GetLocation();
+                            // Linux XP2 RVA 0x2d7e000
                             const auto iterateLocalPlotsFcn =
-                                [pkUnit, &targetPlots, locationLayer](const GameCore::Map::Plot::Instance* neighbor) {
+                                [pkUnit, &targetPlots, locationLayer](const GameCore::Map::Plot::Instance* plot) {
                                 if (GameCore::Unit::Placement::IsValidLocation(
-                                        pkUnit, neighbor->GetLocation(), 5, nullptr, 0x7fffffff, {}) != 1) return;
+                                        pkUnit, plot->GetLocation(), 5, nullptr, 0x7fffffff, {}) != 1) return;
                                 const auto& unitContainer = Context::Globals::GetMap()->GetUnits();
-                                const auto& units = unitContainer.GetUnits(neighbor->GetLocation(), locationLayer);
+                                const auto& units = unitContainer.GetUnits(plot->GetLocation(), locationLayer);
                                 const auto count = GameCore::Unit::Placement::GetFriendlyUnitsOfTypeCount(
                                     pkUnit->GetFormation(), units, false);
                                 if (count >= Context::Globals::GetParameters()->PLOT_UNIT_LIMIT()) return;
-                                targetPlots.push_back(neighbor->GetIndex());
+                                targetPlots.push_back(plot->GetIndex());
                             };
                             map->IterateNeighbors(districtLocation, 1, iterateLocalPlotsFcn);
                         }
                     }
+
+                    for (const int& improvementPlot : player.GetImprovements().GetImprovementPlots()) {
+                        const auto* plot = map->GetPlot(improvementPlot);
+                        if (plot && plot->GetImprovement().IsValid() && !plot->GetImprovement().IsPillaged()) {
+                            const auto* airSlots = plot->GetImprovement().GetProperties().FindVariant(0x65eb5c0du);
+                            if (airSlots) {
+                            const int iAirlift = *airSlots;
+                            if (iAirlift > 0) {
+                                const auto& districtLocation = plot->GetLocation();
+                                // Linux XP2 RVA 0x2d7e1d0
+                                const auto iterateLocalPlotsFcn =
+                                    [pkUnit, &targetPlots, locationLayer](const GameCore::Map::Plot::Instance* neighbor) {
+                                    if (GameCore::Unit::Placement::IsValidLocation(
+                                            pkUnit, neighbor->GetLocation(), 5, nullptr, 0x7fffffff, {}) != 1) return;
+                                    const auto& unitContainer = Context::Globals::GetMap()->GetUnits();
+                                    const auto& units = unitContainer.GetUnits(neighbor->GetLocation(), locationLayer);
+                                    const auto count = GameCore::Unit::Placement::GetFriendlyUnitsOfTypeCount(
+                                        pkUnit->GetFormation(), units, false);
+                                    if (count >= Context::Globals::GetParameters()->PLOT_UNIT_LIMIT()) return;
+                                    targetPlots.push_back(neighbor->GetIndex());
+                                };
+                                map->IterateNeighbors(districtLocation, 1, iterateLocalPlotsFcn);
+                            }
+                            }
+                        }
+                    }
+
+                    if (targetPlots.size() > 0) {
+                        if (pkResults) {
+                            pkResults->SetVariant(0x7341ab55u, &targetPlots.front(), targetPlots.size());
+                        }
+                        return true;
+                    }
+                    return false;
                 }
 
-                if (targetPlots.size() > 0) {
-                    if (pkResults) {
-                        pkResults->SetVariant(0x7341ab55u, &targetPlots.front(), targetPlots.size());
+                if (IsValidAirliftLocation(pkUnit, target, requiredBuilding)) {
+                    const auto* map = Context::Globals::GetMap();
+                    const auto& unitContainer = map->GetUnits();
+                    const auto& units = unitContainer.GetUnits(target, pkUnit->GetLocationLayer());
+                    for (GameCore::Map::ComponentIDFixedVector::const_iterator unitID = units.begin();
+                         unitID != units.end(); ++unitID) {
+                        if (unitID->IsValid()) {
+                            const auto& owner = Context::Globals::GetPlayer(unitID->GetOwner());
+                            auto* unit = owner.GetUnits().Find(unitID->GetID());
+                            if (unit) {
+                                if (unit->GetOwner() != pkUnit->GetOwner()) return false;
+                                if (unit->GetFormationClass() == pkUnit->GetFormationClass()) return false;
+                            }
+                        }
                     }
                     return true;
                 }
-                return false;
             }
-
-            if (IsValidAirliftLocation(pkUnit, target, requiredBuilding)) {
-                const auto* map = Context::Globals::GetMap();
-                const auto& unitContainer = map->GetUnits();
-                const auto& units = unitContainer.GetUnits(target, pkUnit->GetLocationLayer());
-                for (GameCore::Map::ComponentIDFixedVector::const_iterator unitID = units.begin();
-                     unitID != units.end(); ++unitID) {
-                    if (unitID->IsValid()) {
-                        const auto& owner = Context::Globals::GetPlayer(unitID->GetOwner());
-                        auto* unit = owner.GetUnits().Find(unitID->GetID());
-                        if (unit) {
-                            if (unit->GetOwner() != pkUnit->GetOwner()) return false;
-                            if (unit->GetFormationClass() == pkUnit->GetFormationClass()) return false;
-                        }
-                    }
-                }
-                return true;
-            }
+            return false;
         }
-        return false;
     }
     return false;
 }

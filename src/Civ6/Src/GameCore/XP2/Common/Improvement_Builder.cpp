@@ -1014,8 +1014,8 @@ bool Builder::CanHaveDistrict(const GameCore::Map::Plot::Instance* pkPlot,
     const auto& validTerrains = pkDistictDefinition->GetValidTerrains();
     bool bTerrainValid = true;
     bool bOneMoreTerrainEntries = (validTerrains.GetCount() > 0);
-    if (validTerrains.GetCount() > 0) {
-        bTerrainValid = validTerrains.Contains(terrainInfo);
+    if (validTerrains.GetCount() > 0 && !validTerrains.Contains(terrainInfo)) {
+        bTerrainValid = false;
     }
     if (bOneMoreTerrainEntries && !bTerrainValid) return false;
 

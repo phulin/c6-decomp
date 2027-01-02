@@ -926,7 +926,8 @@ int Districts::GetCost(GameCore::DistrictTypes eDistrict) const {
 
 // Linux XP2 RVA 0x2ae1310
 int Districts::RecomputeCost(GameCore::DistrictTypes eDistrict) {
-    const auto* district = Definitions::GetDistrictDefinitions().At(static_cast<unsigned>(eDistrict));
+    const auto& districts = Definitions::GetDistrictDefinitions();
+    const auto* const district = districts.At(static_cast<unsigned>(eDistrict));
     const auto model = GameCore::Definition::Utility::NameToCostProgressionModel(
         district->GetCostProgressionModelHash());
     int iBaseCost = district->GetCost();
@@ -935,7 +936,8 @@ int Districts::RecomputeCost(GameCore::DistrictTypes eDistrict) {
     switch (model) {
     case GameCore::CostProgressionModels::COST_PROGRESSION_PREVIOUS_COPIES:
     case GameCore::CostProgressionModels::COST_PROGRESSION_EXP_COPIES_PLUS_TECH: {
-        int iData1 = GetPlayer().GetStats().GetNumDistrictsOfType(eDistrict, true, true, true);
+        const auto& stats = GetPlayer().GetStats();
+        int iData1 = stats.GetNumDistrictsOfType(eDistrict, true, true, true);
         iUpdatedCost = Rules::Economic::Get().ComputeCostEscalation(
             model, iBaseCost, iParam1, iData1, m_pPlayer.edit());
         break;
@@ -957,13 +959,12 @@ int Districts::RecomputeCost(GameCore::DistrictTypes eDistrict) {
     }
     case GameCore::CostProgressionModels::COST_PROGRESSION_NUM_OVER_AVG_PLUS_TECH: {
         const auto& stats = GetPlayer().GetStats();
-        const int iCount = stats.GetNumDistrictsOfType(eDistrict, true, true, true);
-        const auto xAverage = stats.GetAverageNumConstructableDistricts();
-        int iData1;
-        if (static_cast<float>(iCount) <= xAverage.AsFloat()) {
+        int iData1 = stats.GetNumDistrictsOfType(eDistrict, true, true, true);
+        FixedPoint xAverage = stats.GetAverageNumConstructableDistricts();
+        if (static_cast<float>(iData1) <= xAverage.AsFloat()) {
             iData1 = 0;
         } else {
-            iData1 = static_cast<int>(static_cast<float>(iCount * 100) - xAverage.AsFloat() * 100.0f);
+            iData1 = static_cast<int>(static_cast<float>(iData1 * 100) - xAverage.AsFloat() * 100.0f);
         }
         iUpdatedCost = Rules::Economic::Get().ComputeCostEscalation(
             model, iBaseCost, iParam1, iData1, m_pPlayer.edit());
@@ -971,12 +972,11 @@ int Districts::RecomputeCost(GameCore::DistrictTypes eDistrict) {
     }
     case GameCore::CostProgressionModels::COST_PROGRESSION_NUM_UNDER_AVG_PLUS_TECH: {
         const auto& stats = GetPlayer().GetStats();
-        const int iCount = stats.GetNumDistrictsOfType(eDistrict, true, true, true);
-        const auto xAverage = stats.GetAverageNumConstructableDistricts();
-        int iData1;
-        if (xAverage.AsInt() >= 1 && static_cast<float>(iCount) <= xAverage.AsFloat()) {
+        int iData1 = stats.GetNumDistrictsOfType(eDistrict, true, true, true);
+        FixedPoint xAverage = stats.GetAverageNumConstructableDistricts();
+        if (xAverage.AsInt() >= 1 && static_cast<float>(iData1) <= xAverage.AsFloat()) {
             iData1 = static_cast<int>(xAverage.AsFloat() * 100.0f -
-                                      static_cast<float>(iCount) * 100.0f);
+                                      static_cast<float>(iData1) * 100.0f);
         } else {
             iData1 = 0;
         }
@@ -999,10 +999,10 @@ int Districts::RecomputeCost(GameCore::DistrictTypes eDistrict) {
         xDistrictProductionEraMultiplier =
             (FixedPoint(100) - xDistrictProductionRate) / 100;
     }
-    int iCost = (FixedPoint(Rules::Economic::Get().AdjustForGameSpeed(iUpdatedCost)) * xDistrictProductionEraMultiplier).AsInt();
-    if (iCost < 1) iCost = 1;
-    m_aCurrentDistrictCost.edit()[static_cast<size_t>(eDistrict)] = iCost;
-    return iCost;
+    iUpdatedCost = (FixedPoint(Rules::Economic::Get().AdjustForGameSpeed(iUpdatedCost)) * xDistrictProductionEraMultiplier).AsInt();
+    if (iUpdatedCost < 1) iUpdatedCost = 1;
+    m_aCurrentDistrictCost.edit()[static_cast<size_t>(eDistrict)] = iUpdatedCost;
+    return iUpdatedCost;
 }
 
 // Linux XP2 RVA 0x2ae17a0

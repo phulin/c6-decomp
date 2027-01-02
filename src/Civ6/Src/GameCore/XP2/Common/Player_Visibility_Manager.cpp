@@ -1029,7 +1029,7 @@ bool Manager::RemoveOutgoingVisibilityBlocker(GameCore::PlayerTypes eFromPlayer,
                 }
 
                 if (bOldVisible != (iCurrentVisibilityCount > 0)) {
-                    if (!AreVisibilityUpdateMessagesDisabled() && GameCore::Context::Globals::GetLocalObserver() == eToPlayer) {
+                    if (!AreVisibilityUpdateMessagesDisabled() && eToPlayer == GameCore::Context::Globals::GetLocalObserver()) {
                         PropagateVisibilityChanges(eToPlayer, iPlotIndex, GameCore::RevealedState::REVEALED_VISIBLE, VISIBILITY_MASK_ALL,
                             !bOldRevealed, iSourceCenter, iSightRange, kOperator);
                     }
@@ -1038,7 +1038,7 @@ bool Manager::RemoveOutgoingVisibilityBlocker(GameCore::PlayerTypes eFromPlayer,
                     if (bRevealedChanged && !bOldRevealed && iCurrentVisibilityCount == 0) {
                         // The plot was only revealed, it is not currently visible.
                         const GameCore::RevealedState eRevealedState = kToPlayerVisibility.GetRevealedState(iPlotIndex);
-                        if (!AreVisibilityUpdateMessagesDisabled() && GameCore::Context::Globals::GetLocalObserver() == eToPlayer) {
+                        if (!AreVisibilityUpdateMessagesDisabled() && eToPlayer == GameCore::Context::Globals::GetLocalObserver()) {
                             PropagateVisibilityChanges(eToPlayer, iPlotIndex, eRevealedState, VISIBILITY_MASK_ALL,
                                 false, iSourceCenter, iSightRange, kOperator);
                         }

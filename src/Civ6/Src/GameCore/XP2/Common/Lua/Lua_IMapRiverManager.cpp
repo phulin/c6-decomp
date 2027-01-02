@@ -274,7 +274,7 @@ int32 IMapRiverManager::lEnumerateRivers(lua_State* L) {
         }
     };
 
-    int iPlotIndex = -1;
+    int iPlotIndex;
     if (Utility::GetPlotIndex(L, &iPlotIndex, 1, 0, nullptr)) {
         eastl::vector<NamedRiverTypes, eastl::allocator> aRivers = kRiverData.GetRiverTypes(iPlotIndex);
         if (aRivers.size() == 0) {
