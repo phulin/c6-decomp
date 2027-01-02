@@ -284,29 +284,31 @@ GameCore::PlotCoord CoordToPlot(const FloatCoord& coord, FloatCoord& delta, bool
     int baseX = coord.x.Floor();
     GameCore::FixedPoint deltaX = coord.x - GameCore::FixedPoint(baseX);
     GameCore::FixedPoint deltaY = coord.y - GameCore::FixedPoint(baseY);
-    baseX += baseY >= 0 ? (baseY >> 1) : (baseY - 1) / 2;
+
+    int x = baseX + (baseY >= 0 ? baseY >> 1 : (baseY - 1) / 2);
+    int y = baseY;
     if (findCenter) {
         if ((deltaY < GameCore::FixedPoint(0.3333f) && deltaX > GameCore::FixedPoint((1.0f - deltaY.AsFloat()) * 0.5f)) ||
             (deltaX >= deltaY && deltaY >= GameCore::FixedPoint(0.3333f) && deltaY < GameCore::FixedPoint(0.6667f) &&
              deltaY < GameCore::FixedPoint((2.0f - deltaX.AsFloat()) * 0.5f))) {
-            ++baseX;
+            ++x;
             deltaX -= GameCore::FixedPoint(1.0f);
         } else if ((deltaX < GameCore::FixedPoint(0.3333f) && deltaY > GameCore::FixedPoint((1.0f - deltaX.AsFloat()) * 0.5f)) ||
                    (deltaX < deltaY && deltaX >= GameCore::FixedPoint(0.3333f) && deltaY >= GameCore::FixedPoint(0.3333f) && deltaY < GameCore::FixedPoint(0.6667f) &&
                     deltaX < GameCore::FixedPoint((2.0f - deltaY.AsFloat()) * 0.5f))) {
-            baseX += baseY % 2;
-            ++baseY;
+            x += y % 2;
+            ++y;
             deltaY -= GameCore::FixedPoint(1.0f);
         } else if (deltaX > GameCore::FixedPoint(0.5f) || deltaY > GameCore::FixedPoint(0.5f)) {
-            baseX += baseY % 2 + 1;
-            ++baseY;
+            x += 1 + y % 2;
+            ++y;
             deltaX -= GameCore::FixedPoint(1.0f);
             deltaY -= GameCore::FixedPoint(1.0f);
         }
     }
     delta.x = deltaX;
     delta.y = deltaY;
-    return {baseX, baseY};
+    return PlotCoord(x, y);
 }
 
 // Linux XP2 RVA 0x2cf1030
@@ -425,16 +427,16 @@ MergeRegion::MergeRegion(const GameCore::Map::PlotList & verts, MergeRegion & le
     std::stable_sort(leftVertsFromBottom.begin(), leftVertsFromBottom.end(),
                      // Linux XP2 RVA 0x2cf9b60
                      [&verts](const int & a, const int & b) {
-                         if (verts[a].y != verts[b].y) return verts[a].y < verts[b].y;
-                         return verts[a].x < verts[b].x;
+                         return verts[a].y == verts[b].y ? verts[a].x < verts[b].x :
+                             verts[a].y < verts[b].y;
                      });
 
     eastl::vector<int, eastl::allocator> rightVertsFromBottom(right.m_vertIndices);
     std::stable_sort(rightVertsFromBottom.begin(), rightVertsFromBottom.end(),
                      // Linux XP2 RVA 0x2cfa780
                      [&verts](const int & a, const int & b) {
-                         if (verts[a].y != verts[b].y) return verts[a].y < verts[b].y;
-                         return verts[a].x < verts[b].x;
+                         return verts[a].y == verts[b].y ? verts[a].x < verts[b].x :
+                             verts[a].y < verts[b].y;
                      });
 
     uint leftVert = 0;
@@ -1064,18 +1066,18 @@ void RegionCell::Log(Interfaces::ILogFile1* log) {
         links.append(text.c_str(), text.GetLength());
     }
     FloatCoord delta;
-    PlotCoord plot = CoordToPlot(m_hexCoord, delta, false);
-    const FixedPoint y = delta.y + FixedPoint(plot.y);
-    const FixedPoint x = delta.x + FixedPoint(plot.x);
+    PlotCoord plotPos = CoordToPlot(m_hexCoord, delta, false);
+    FixedPoint correctedX = delta.x + FixedPoint(plotPos.x);
+    FixedPoint correctedY = delta.y + FixedPoint(plotPos.y);
     for (uint i = 0; i < m_chokePointCells.size(); i += 2) {
         text.Format("%d-%d: ", m_chokePointCells[i], m_chokePointCells[i + 1]);
         chokePoints.append(text.c_str(), text.GetLength());
     }
-    char* region = "";
+    const char* region = "";
+    const char* choke = "";
     if (m_isRegion) region = "REGION";
-    char* choke = "";
     if (m_isChokePoint) choke = "CHOKE";
-    log->Message(", %3.2f:%3.2f, %3.2f, %s, %s, %s, %s", x.AsFloat(), y.AsFloat(), m_radius.AsFloat(), links.c_str(),
+    log->Message(", %3.2f:%3.2f, %3.2f, %s, %s, %s, %s", correctedX.AsFloat(), correctedY.AsFloat(), m_radius.AsFloat(), links.c_str(),
                  region, choke, chokePoints.c_str());
 }
 

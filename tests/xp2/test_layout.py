@@ -35,8 +35,7 @@ class SourceLayoutTests(unittest.TestCase):
         self.assertEqual(len(definitions), 326)
         self.assertEqual(len(effects), 1225)
         self.assertCountEqual(windows['def'], definitions)
-        separate, = linux['GameEffects_Requirements_PlotImprovedResourceClassTypeMatches']
-        self.assertCountEqual(windows['all'], [*effects, separate])
+        self.assertCountEqual(windows['all'], effects)
         for name, files in winunits.regular_units().items():
             self.assertEqual(len(files), 1, name)
 
