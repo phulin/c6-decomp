@@ -707,14 +707,12 @@ void Manager::Process(PlayerTypes ePlayer, const Request & kRequest) {
         if (!pkVariant) break;
         if (pkVariant->IsArray()) {
             if (pkVariant->GetElementSize() != sizeof(GameCore::TechTypes)) break;
-            GameCore::Player::Techs & kTechs = kPlayer.EditTechs();
-            kTechs.SetResearchingTech(
+            kPlayer.EditTechs().SetResearchingTech(
                 GameCore::Utilities::Queue<GameCore::TechTypes, 4>(
                     pkVariant->GetAs<GameCore::TechTypes>(), pkVariant->GetElementCount()),
                 static_cast<GameCore::Player::Techs::InsertMode>(kRequest.m_eInsertMode));
         } else {
-            GameCore::Player::Techs & kTechs = kPlayer.EditTechs();
-            kTechs.SetResearchingTech(static_cast<GameCore::TechTypes>(static_cast<int>(*pkVariant)),
+            kPlayer.EditTechs().SetResearchingTech(static_cast<GameCore::TechTypes>(static_cast<int>(*pkVariant)),
                                       static_cast<GameCore::Player::Techs::InsertMode>(kRequest.m_eInsertMode));
         }
         break;
@@ -724,14 +722,12 @@ void Manager::Process(PlayerTypes ePlayer, const Request & kRequest) {
         if (!pkVariant) break;
         if (pkVariant->IsArray()) {
             if (pkVariant->GetElementSize() != sizeof(GameCore::CivicTypes)) break;
-            GameCore::Player::Culture & kCulture = kPlayer.EditCulture();
-            kCulture.SetProgressingCivic(
+            kPlayer.EditCulture().SetProgressingCivic(
                 GameCore::Utilities::Queue<GameCore::CivicTypes, 4>(
                     pkVariant->GetAs<GameCore::CivicTypes>(), pkVariant->GetElementCount()),
                 static_cast<GameCore::Player::Culture::InsertMode>(kRequest.m_eInsertMode));
         } else {
-            GameCore::Player::Culture & kCulture = kPlayer.EditCulture();
-            kCulture.SetProgressingCivic(static_cast<GameCore::CivicTypes>(static_cast<int>(*pkVariant)),
+            kPlayer.EditCulture().SetProgressingCivic(static_cast<GameCore::CivicTypes>(static_cast<int>(*pkVariant)),
                                          static_cast<GameCore::Player::Culture::InsertMode>(kRequest.m_eInsertMode));
         }
         break;
@@ -835,16 +831,12 @@ void Manager::Process(PlayerTypes ePlayer, const Request & kRequest) {
     case Types::SET_ESCAPE_ROUTE: {
         const auto eDistrict = static_cast<GameCore::DistrictTypes>(
             static_cast<int>(kRequest.GetParameters().GetVariant(0x5fae19efu)));
-        uint uiUnitID = UINT32_MAX;
-        if (kRequest.GetParameters().FindVariant(0xc26f6f5bu))
-            uiUnitID = kRequest.GetParameters().GetVariant(0xc26f6f5bu);
-        GameCore::Unit::Instance * pkSpy;
-        if (uiUnitID == UINT32_MAX) {
-            // XP2 0x2b58afa returns a const view; 0x2b58b0e edits that live spy.
-            pkSpy = const_cast<GameCore::Unit::Instance *>(kPlayer.GetEspionage().GetNextEscapingSpy());
-        } else {
-            pkSpy = kPlayer.GetUnits().Find(uiUnitID);
-        }
+        const uint uiUnitID = kRequest.GetParameters().FindVariant(0xc26f6f5bu) == nullptr ?
+            UINT32_MAX : static_cast<uint>(kRequest.GetParameters().GetVariant(0xc26f6f5bu));
+        // XP2 0x2b58afa returns a const view; 0x2b58b0e edits that live spy.
+        GameCore::Unit::Instance * pkSpy = uiUnitID == UINT32_MAX ?
+            const_cast<GameCore::Unit::Instance *>(kPlayer.GetEspionage().GetNextEscapingSpy()) :
+            kPlayer.GetUnits().Find(uiUnitID);
         if (pkSpy) {
             pkSpy->EditEspionage().SetEscapeRoute(eDistrict);
             GameCore::Rules::Espionage::Get().ResolveEscape(pkSpy);
@@ -867,14 +859,17 @@ void Manager::Process(PlayerTypes ePlayer, const Request & kRequest) {
             const GameCore::BuildingTypes eHomeBuilding = pkUnit->GetArchaeology().GetHomeBuilding();
             const auto uiHomeCity = pkUnit->GetArchaeology().GetHomeCityID();
             const GameCore::City::Instance * pkHomeCity = kPlayer.GetCities().Find(uiHomeCity);
+#ifdef _MSC_VER // 2024 Windows ignores a home city that is gone
+            if (!pkHomeCity) break;
+#endif
             const int iFreeSlot = pkHomeCity->GetBuildings().GetFreeSlot(eHomeBuilding);
             if (iFreeSlot == -1) {
                 for (auto & kOtherUnit : kPlayer.EditUnits()) {
                     const auto uiOtherCity = kOtherUnit.GetArchaeology().GetHomeCityID();
                     // XP2 checks the candidate city but rechecks the extracting unit's building.
                     const GameCore::BuildingTypes eUnitBuilding = pkUnit->GetArchaeology().GetHomeBuilding();
-                    if (eHomeBuilding == eUnitBuilding && uiHomeCity == uiOtherCity &&
-                        eUnitBuilding != static_cast<GameCore::BuildingTypes>(-1)) {
+                    if (uiHomeCity == uiOtherCity && eUnitBuilding != static_cast<GameCore::BuildingTypes>(-1) &&
+                        eHomeBuilding == eUnitBuilding) {
                         Reporting::Event::Send(0xc1300ee7u, kOtherUnit.GetComponentID(), 0);
                         kPlayer.EditUnits().DelayedDestroy(&kOtherUnit);
                     }
@@ -906,19 +901,20 @@ void Manager::Process(PlayerTypes ePlayer, const Request & kRequest) {
             pkDestCity->GetBuildings().GetGreatWorkInSlot(eDestBuilding, iSlot);
         const int iSourceSlot = pkSourceCity->EditBuildings().RemoveGreatWork(iGreatWork);
         if (iSourceSlot < 0) break;
-        if (eSourceBuilding != static_cast<GameCore::BuildingTypes>(-1) &&
-            iDestGreatWork != static_cast<GameCore::GreatWorkListIndex>(-1)) {
-            GameCore::Game::Instance & kGame = *Context::Globals::GetGame();
-            GameCore::Game::Signals & kSignals = kGame.GetSignals();
-            const GameCore::GreatWorkTypes eOtherWork =
-                GameCore::Game::Culture::Get().GetGreatWorks()[static_cast<uint>(iDestGreatWork)].m_eType;
-            kSignals.OnGreatWorkRemoved.Dispatch(pkSourceCity, eOtherWork);
-            kSignals.OnGreatWorkAdded.Dispatch(pkDestCity, eOtherWork);
-            pkDestCity->EditBuildings().RemoveGreatWork(iDestGreatWork);
-            pkSourceCity->EditBuildings().AddGreatWorkToSlot(iDestGreatWork, eSourceBuilding, iSourceSlot);
-            Reporting::Event::Send(0x9648f000u,
-                pkDestCity->GetComponentID(), pkSourceCity->GetComponentID(),
-                static_cast<int>(iDestGreatWork), static_cast<int>(eSourceBuilding));
+        if (iDestGreatWork != static_cast<GameCore::GreatWorkListIndex>(-1)) {
+            if (eSourceBuilding != static_cast<GameCore::BuildingTypes>(-1)) {
+                GameCore::Game::Instance & kGame = *Context::Globals::GetGame();
+                GameCore::Game::Signals & kSignals = kGame.GetSignals();
+                const GameCore::GreatWorkTypes eOtherWork =
+                    GameCore::Game::Culture::Get().GetGreatWorks()[static_cast<uint>(iDestGreatWork)].m_eType;
+                kSignals.OnGreatWorkRemoved.Dispatch(pkSourceCity, eOtherWork);
+                kSignals.OnGreatWorkAdded.Dispatch(pkDestCity, eOtherWork);
+                pkDestCity->EditBuildings().RemoveGreatWork(iDestGreatWork);
+                pkSourceCity->EditBuildings().AddGreatWorkToSlot(iDestGreatWork, eSourceBuilding, iSourceSlot);
+                Reporting::Event::Send(0x9648f000u,
+                    pkDestCity->GetComponentID(), pkSourceCity->GetComponentID(),
+                    static_cast<int>(iDestGreatWork), static_cast<int>(eSourceBuilding));
+            }
         }
         GameCore::Game::Instance & kGame = *Context::Globals::GetGame();
         GameCore::Game::Signals & kSignals = kGame.GetSignals();
@@ -998,41 +994,29 @@ void Manager::Process(PlayerTypes ePlayer, const Request & kRequest) {
             GameCore::Congress::Manager::Edit().SubmitResolutionDecisionFromUi(
                 kPlayer.GetID(), eResolution, static_cast<PlayerTypes>(iSelection), iOption);
             break;
-        case 0x855d97a5u:
-            GameCore::Congress::Manager::Edit().SubmitResolutionDecisionFromUi(
-                kPlayer.GetID(), eResolution, static_cast<GameCore::ResourceTypes>(iSelection), iOption);
-            break;
-        case 0xdf6d7483u:
-            GameCore::Congress::Manager::Edit().SubmitResolutionDecisionFromUi(
-                kPlayer.GetID(), eResolution, static_cast<GameCore::FeatureTypes>(iSelection), iOption);
-            break;
-        case 0xa0ac91ecu:
-            GameCore::Congress::Manager::Edit().SubmitResolutionDecisionFromUi(
-                kPlayer.GetID(), eResolution, static_cast<GameCore::GreatPersonClassTypes>(iSelection), iOption);
-            break;
-        case 0x12739664u:
-            GameCore::Congress::Manager::Edit().SubmitResolutionDecisionFromUi(
-                kPlayer.GetID(), eResolution, static_cast<GameCore::MinorCivBonusTypes>(iSelection), iOption);
-            break;
-        case 0xa886d6d0u:
-            GameCore::Congress::Manager::Edit().SubmitResolutionDecisionFromUi(
-                kPlayer.GetID(), eResolution, static_cast<GameCore::GovernorTypes>(iSelection), iOption);
-            break;
         case 0x2999974au:
             GameCore::Congress::Manager::Edit().SubmitResolutionDecisionFromUi(
                 kPlayer.GetID(), eResolution, static_cast<GameCore::ReligionTypes>(iSelection), iOption);
             break;
-        case 0x9ecbb9d8u:
+        case 0x855d97a5u:
             GameCore::Congress::Manager::Edit().SubmitResolutionDecisionFromUi(
-                kPlayer.GetID(), eResolution, static_cast<GameCore::GreatWorkObjectTypes>(iSelection), iOption);
+                kPlayer.GetID(), eResolution, static_cast<GameCore::ResourceTypes>(iSelection), iOption);
+            break;
+        case 0x3fb57bdbu:
+            GameCore::Congress::Manager::Edit().SubmitResolutionDecisionFromUi(
+                kPlayer.GetID(), eResolution, static_cast<GameCore::UnitPromotionClassTypes>(iSelection), iOption);
+            break;
+        case 0xd8a30267u:
+            GameCore::Congress::Manager::Edit().SubmitResolutionDecisionFromUi(
+                kPlayer.GetID(), eResolution, static_cast<GameCore::BuildingTypes>(iSelection), iOption);
             break;
         case 0x080d3734u:
             GameCore::Congress::Manager::Edit().SubmitResolutionDecisionFromUi(
                 kPlayer.GetID(), eResolution, static_cast<GameCore::DistrictTypes>(iSelection), iOption);
             break;
-        case 0xd8a30267u:
+        case 0xff7a3d6fu:
             GameCore::Congress::Manager::Edit().SubmitResolutionDecisionFromUi(
-                kPlayer.GetID(), eResolution, static_cast<GameCore::BuildingTypes>(iSelection), iOption);
+                kPlayer.GetID(), eResolution, static_cast<GameCore::PolicyTypes>(iSelection), iOption);
             break;
         case 0x5f149060u:
             GameCore::Congress::Manager::Edit().SubmitResolutionDecisionFromUi(
@@ -1042,21 +1026,33 @@ void Manager::Process(PlayerTypes ePlayer, const Request & kRequest) {
             GameCore::Congress::Manager::Edit().SubmitResolutionDecisionFromUi(
                 kPlayer.GetID(), eResolution, static_cast<GameCore::ProjectTypes>(iSelection), iOption);
             break;
-        case 0x9bccf485u:
+        case 0x9ecbb9d8u:
             GameCore::Congress::Manager::Edit().SubmitResolutionDecisionFromUi(
-                kPlayer.GetID(), eResolution, static_cast<GameCore::UnitOperationTypes>(iSelection), iOption);
+                kPlayer.GetID(), eResolution, static_cast<GameCore::GreatWorkObjectTypes>(iSelection), iOption);
             break;
-        case 0xff7a3d6fu:
+        case 0xa0ac91ecu:
             GameCore::Congress::Manager::Edit().SubmitResolutionDecisionFromUi(
-                kPlayer.GetID(), eResolution, static_cast<GameCore::PolicyTypes>(iSelection), iOption);
+                kPlayer.GetID(), eResolution, static_cast<GameCore::GreatPersonClassTypes>(iSelection), iOption);
+            break;
+        case 0x12739664u:
+            GameCore::Congress::Manager::Edit().SubmitResolutionDecisionFromUi(
+                kPlayer.GetID(), eResolution, static_cast<GameCore::MinorCivBonusTypes>(iSelection), iOption);
             break;
         case 0xb1ee7844u:
             GameCore::Congress::Manager::Edit().SubmitResolutionDecisionFromUi(
                 kPlayer.GetID(), eResolution, static_cast<GameCore::YieldTypes>(iSelection), iOption);
             break;
-        case 0x3fb57bdbu:
+        case 0xa886d6d0u:
             GameCore::Congress::Manager::Edit().SubmitResolutionDecisionFromUi(
-                kPlayer.GetID(), eResolution, static_cast<GameCore::UnitPromotionClassTypes>(iSelection), iOption);
+                kPlayer.GetID(), eResolution, static_cast<GameCore::GovernorTypes>(iSelection), iOption);
+            break;
+        case 0xdf6d7483u:
+            GameCore::Congress::Manager::Edit().SubmitResolutionDecisionFromUi(
+                kPlayer.GetID(), eResolution, static_cast<GameCore::FeatureTypes>(iSelection), iOption);
+            break;
+        case 0x9bccf485u:
+            GameCore::Congress::Manager::Edit().SubmitResolutionDecisionFromUi(
+                kPlayer.GetID(), eResolution, static_cast<GameCore::UnitOperationTypes>(iSelection), iOption);
             break;
         }
         break;
@@ -1074,41 +1070,29 @@ void Manager::Process(PlayerTypes ePlayer, const Request & kRequest) {
             GameCore::Congress::Manager::Edit().SubmitResolutionDecisionFromUi(
                 kPlayer.GetID(), eResolution, static_cast<PlayerTypes>(iSelection), iOption);
             break;
-        case 0x855d97a5u:
-            GameCore::Congress::Manager::Edit().SubmitResolutionDecisionFromUi(
-                kPlayer.GetID(), eResolution, static_cast<GameCore::ResourceTypes>(iSelection), iOption);
-            break;
-        case 0xdf6d7483u:
-            GameCore::Congress::Manager::Edit().SubmitResolutionDecisionFromUi(
-                kPlayer.GetID(), eResolution, static_cast<GameCore::FeatureTypes>(iSelection), iOption);
-            break;
-        case 0xa0ac91ecu:
-            GameCore::Congress::Manager::Edit().SubmitResolutionDecisionFromUi(
-                kPlayer.GetID(), eResolution, static_cast<GameCore::GreatPersonClassTypes>(iSelection), iOption);
-            break;
-        case 0x12739664u:
-            GameCore::Congress::Manager::Edit().SubmitResolutionDecisionFromUi(
-                kPlayer.GetID(), eResolution, static_cast<GameCore::MinorCivBonusTypes>(iSelection), iOption);
-            break;
-        case 0xa886d6d0u:
-            GameCore::Congress::Manager::Edit().SubmitResolutionDecisionFromUi(
-                kPlayer.GetID(), eResolution, static_cast<GameCore::GovernorTypes>(iSelection), iOption);
-            break;
         case 0x2999974au:
             GameCore::Congress::Manager::Edit().SubmitResolutionDecisionFromUi(
                 kPlayer.GetID(), eResolution, static_cast<GameCore::ReligionTypes>(iSelection), iOption);
             break;
-        case 0x9ecbb9d8u:
+        case 0x855d97a5u:
             GameCore::Congress::Manager::Edit().SubmitResolutionDecisionFromUi(
-                kPlayer.GetID(), eResolution, static_cast<GameCore::GreatWorkObjectTypes>(iSelection), iOption);
+                kPlayer.GetID(), eResolution, static_cast<GameCore::ResourceTypes>(iSelection), iOption);
+            break;
+        case 0x3fb57bdbu:
+            GameCore::Congress::Manager::Edit().SubmitResolutionDecisionFromUi(
+                kPlayer.GetID(), eResolution, static_cast<GameCore::UnitPromotionClassTypes>(iSelection), iOption);
+            break;
+        case 0xd8a30267u:
+            GameCore::Congress::Manager::Edit().SubmitResolutionDecisionFromUi(
+                kPlayer.GetID(), eResolution, static_cast<GameCore::BuildingTypes>(iSelection), iOption);
             break;
         case 0x080d3734u:
             GameCore::Congress::Manager::Edit().SubmitResolutionDecisionFromUi(
                 kPlayer.GetID(), eResolution, static_cast<GameCore::DistrictTypes>(iSelection), iOption);
             break;
-        case 0xd8a30267u:
+        case 0xff7a3d6fu:
             GameCore::Congress::Manager::Edit().SubmitResolutionDecisionFromUi(
-                kPlayer.GetID(), eResolution, static_cast<GameCore::BuildingTypes>(iSelection), iOption);
+                kPlayer.GetID(), eResolution, static_cast<GameCore::PolicyTypes>(iSelection), iOption);
             break;
         case 0x5f149060u:
             GameCore::Congress::Manager::Edit().SubmitResolutionDecisionFromUi(
@@ -1118,21 +1102,33 @@ void Manager::Process(PlayerTypes ePlayer, const Request & kRequest) {
             GameCore::Congress::Manager::Edit().SubmitResolutionDecisionFromUi(
                 kPlayer.GetID(), eResolution, static_cast<GameCore::ProjectTypes>(iSelection), iOption);
             break;
-        case 0x9bccf485u:
+        case 0x9ecbb9d8u:
             GameCore::Congress::Manager::Edit().SubmitResolutionDecisionFromUi(
-                kPlayer.GetID(), eResolution, static_cast<GameCore::UnitOperationTypes>(iSelection), iOption);
+                kPlayer.GetID(), eResolution, static_cast<GameCore::GreatWorkObjectTypes>(iSelection), iOption);
             break;
-        case 0xff7a3d6fu:
+        case 0xa0ac91ecu:
             GameCore::Congress::Manager::Edit().SubmitResolutionDecisionFromUi(
-                kPlayer.GetID(), eResolution, static_cast<GameCore::PolicyTypes>(iSelection), iOption);
+                kPlayer.GetID(), eResolution, static_cast<GameCore::GreatPersonClassTypes>(iSelection), iOption);
+            break;
+        case 0x12739664u:
+            GameCore::Congress::Manager::Edit().SubmitResolutionDecisionFromUi(
+                kPlayer.GetID(), eResolution, static_cast<GameCore::MinorCivBonusTypes>(iSelection), iOption);
             break;
         case 0xb1ee7844u:
             GameCore::Congress::Manager::Edit().SubmitResolutionDecisionFromUi(
                 kPlayer.GetID(), eResolution, static_cast<GameCore::YieldTypes>(iSelection), iOption);
             break;
-        case 0x3fb57bdbu:
+        case 0xa886d6d0u:
             GameCore::Congress::Manager::Edit().SubmitResolutionDecisionFromUi(
-                kPlayer.GetID(), eResolution, static_cast<GameCore::UnitPromotionClassTypes>(iSelection), iOption);
+                kPlayer.GetID(), eResolution, static_cast<GameCore::GovernorTypes>(iSelection), iOption);
+            break;
+        case 0xdf6d7483u:
+            GameCore::Congress::Manager::Edit().SubmitResolutionDecisionFromUi(
+                kPlayer.GetID(), eResolution, static_cast<GameCore::FeatureTypes>(iSelection), iOption);
+            break;
+        case 0x9bccf485u:
+            GameCore::Congress::Manager::Edit().SubmitResolutionDecisionFromUi(
+                kPlayer.GetID(), eResolution, static_cast<GameCore::UnitOperationTypes>(iSelection), iOption);
             break;
         }
         break;
@@ -1176,9 +1172,8 @@ void Manager::Process(PlayerTypes ePlayer, const Request & kRequest) {
         const auto eResource = static_cast<GameCore::ResourceTypes>(
             static_cast<int>(kRequest.GetParameters().GetVariant(0x1c32c6fcu)));
         const char * szName = kRequest.GetParameters().GetVariant(0x71730cc2u);
-        GameCore::Game::Economic::Manager & kEconomicManager = GameCore::Game::Economic::Manager::Edit();
-        const PlayerTypes ePlayerID = kPlayer.GetID();
-        kEconomicManager.SetCorporationName(ePlayerID, eResource, String::BasicU8(szName));
+        GameCore::Game::Economic::Manager::Edit().SetCorporationName(
+            kPlayer.GetID(), eResource, String::BasicU8(szName));
         break;
     }
     default:
