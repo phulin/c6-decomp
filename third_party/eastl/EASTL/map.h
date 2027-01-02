@@ -407,7 +407,8 @@ namespace eastl
 
 		if((itLower == end()) || mCompare(key, (*itLower).first))
 		{
-			itLower = base_type::insert(itLower, value_type(key, T()));
+			const T value = T();
+			itLower = base_type::insert(itLower, value_type(key, value));
 		}
 
 		return (*itLower).second;

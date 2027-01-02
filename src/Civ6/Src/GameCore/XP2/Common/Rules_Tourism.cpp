@@ -257,12 +257,9 @@ bool Tourism::CanTourismBomb(const Map::Plot::Instance * pkPlot, const Unit::Ins
         res.FullFailure = true;
         return false;
     }
-    {
-        const PlotCoord kLocation = pkPlot->GetLocation();
-        if (!Unit::Placement::IsValidLocation(pkUnit, kLocation)) {
-            res.FullFailure = true;
-            return false;
-        }
+    if (Unit::Placement::IsValidLocation(pkUnit, pkPlot->GetLocation()) == false) {
+        res.FullFailure = true;
+        return false;
     }
 
     const auto * pUnitInfo = Definitions::GetUnitDefinitions().Find(static_cast<uint>(pkUnit->GetType()));
@@ -299,11 +296,12 @@ bool Tourism::CanTourismBomb(const Map::Plot::Instance * pkPlot, const Unit::Ins
     }
     pkCity->GetBuildings().GetBuildingsAtLocation(pkPlot->GetIndex(), kBuildingList);
     pkCity->GetBuildings().GetBuildingsAtLocation(pkPlot->GetIndex(), kBuildingList);
-    for (auto it = kBuildingList.begin(), end = kBuildingList.end(); it != end; ++it) {
-        const BuildingTypes eBuilding = *it;
-        if (!pkCity->GetBuildings().IsPillaged(eBuilding) && GetTourismBombValueBuilding(eBuilding) > 0) {
-            res.MeetsRequirements = true;
-            return true;
+    for (auto eBuilding : kBuildingList) {
+        if (pkCity->GetBuildings().IsPillaged(eBuilding) == false) {
+            if (GetTourismBombValueBuilding(eBuilding) > 0) {
+                res.MeetsRequirements = true;
+                return true;
+            }
         }
     }
 

@@ -378,12 +378,15 @@ static HashToStringMap ms_mHashToName;
 
 // Linux XP2 RVA 0x2911110
 void Manager::RegisterName(const char * szName) {
-    if (!szName) return;
-    const uint hash = Utilities::MakeHash(szName);
-    auto it = ms_mHashToName.find(hash);
-    const auto end = ms_mHashToName.end();
-    if (it != end) return;
-    ms_mHashToName[hash] = szName;
+    if (szName) {
+        const uint hash = Utilities::MakeHash(szName);
+        auto it = ms_mHashToName.find(hash);
+        if (it != ms_mHashToName.end()) {
+            // The name is already registered.
+        } else {
+            ms_mHashToName[hash] = szName;
+        }
+    }
 }
 
 // Linux XP2 RVA 0x29111a0

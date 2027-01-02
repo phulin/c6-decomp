@@ -169,10 +169,13 @@ void InlinedLinearBlock<T, N>::set_size(unsigned nNewSize) {
 template<class T, unsigned N>
 void* InlinedLinearBlock<T, N>::release() {
     nCurrSize = 0;
-    const auto oldCapacity = nElements;
-    nElements = N;
-    if (oldCapacity <= N) return nullptr;
-    return pBlock;
+    if (nElements <= N) {
+        nElements = N;
+        return nullptr;
+    } else {
+        nElements = N;
+        return pBlock;
+    }
 }
 
 // Linux XP2 RVA 0x2a52df0

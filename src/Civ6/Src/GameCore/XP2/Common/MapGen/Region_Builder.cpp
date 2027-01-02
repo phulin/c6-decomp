@@ -368,9 +368,10 @@ inline bool RegionSplitter::FindMark(HEXVec_i &hOut, const MarkGrid &kGrid, uint
     for (; position.j < dimensions.j; ++position.j) {
         position.i = 0;
         for (; position.i < dimensions.i; ++position.i) {
-            if (kGrid.GetValue(position).mMark != mMark) continue;
-            hOut = kGrid.ToHexFromGrid(position);
-            return true;
+            if (kGrid.GetValue(position).mMark == mMark) {
+                hOut = kGrid.ToHexFromGrid(position);
+                return true;
+            }
         }
     }
     return false;
@@ -692,8 +693,8 @@ inline void RegionSplitter::FillRemainingLandTiles(
                     const HEXVec_i &translation = HEXVec_i::TRANSLATIONS[i];
                     const HEXVec_i hiNeighbor = hiCurr + translation;
                     const FGXInt2 i2Neighbor = m_kTerrainGrid.ToIndexFromHex(hiNeighbor);
-                    if (!m_kTerrainGrid.IsIndexValid(i2Neighbor)) continue;
-                    if (m_kTerrainGrid.GetValueFromIndex(i2Neighbor.i, i2Neighbor.j).mMark == 254) {
+                    if (m_kTerrainGrid.IsIndexValid(i2Neighbor) &&
+                        m_kTerrainGrid.GetValueFromIndex(i2Neighbor.i, i2Neighbor.j).mMark == 254) {
                         bFound = true;
                         break;
                     }

@@ -1593,7 +1593,7 @@ GameCore::FixedPoint CalculateYieldFromBuildingType(
 
     for (const auto* pkYieldChange : pkBuildingType->GetYieldChanges()) {
         if (pkYieldChange && pkYieldChange->GetYieldReference()->GetCollectionIndex() == int(eYield)) {
-            xYield += FixedPoint(pkYieldChange->GetYieldChange());
+            xYield += pkYieldChange->GetYieldChange();
         }
     }
     if (bCityIsPowered) {
@@ -1604,9 +1604,9 @@ GameCore::FixedPoint CalculateYieldFromBuildingType(
                     pkYieldChange->GetYieldReference()->GetCollectionIndex());
                 if (ePoweredYieldType != GameCore::YieldTypes(-1) && ePoweredYieldType == eYield) {
  
-                    const int iYieldChange = pkYieldChange->GetYieldChange();
-                    xYield += FixedPoint(iYieldChange);
-                    xYield += FixedPoint(iModifiedPowerYield);               }
+                    xYield += pkYieldChange->GetYieldChange();
+                    xYield += iModifiedPowerYield;
+                }
             }
         }
     }
