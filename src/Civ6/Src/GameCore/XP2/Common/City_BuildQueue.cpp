@@ -4995,6 +4995,8 @@ bool BuildQueue::IsBuildingQueued(GameCore::BuildingTypes eBuilding) const {
 
 // Linux XP2 RVA 0x285bbe0
 bool BuildQueue::JustRemoveBuilding(GameCore::BuildingTypes eBuilding) {
+    bool removed = false;
+
     if (HasBeenPlaced(eBuilding)) {
         const int plotIndex = m_aiConstructionPlot[int(eBuilding)];
         auto* plot = Context::Globals::EditMap()->EditPlotUnchecked(plotIndex);
@@ -5009,29 +5011,25 @@ bool BuildQueue::JustRemoveBuilding(GameCore::BuildingTypes eBuilding) {
     }
 
     SetConstructionPlot(eBuilding, -1);
-    using NodeQueue = GameCore::Utilities::Queue<GameCore::City::BuildQueueNode, 8>;
-    auto& nodeQueue = static_cast<NodeQueue&>(*this);
-    bool removed = false;
-    auto node = nodeQueue.Begin();
-    uint index = 0;
-    while (node != nodeQueue.End()) {
+    int index = 0;
+    for (auto node = Begin(); node != End();) {
         if (node->GetOrderType() == OrderTypes::ORDER_CONSTRUCT && node->GetBuildingType() == eBuilding) {
-            if (!index) JustPopFront();
-            else nodeQueue.RemoveAt(index);
+            removed = true;
+            if (index == 0) JustPopFront();
+            else RemoveAt(index);
 
             if (!GetCity().IsDelayedDeath()) {
                 Reporting::Event::Send(0x2842ce14, GetCity().GetComponentID(), 1, -1);
-                if (!GetQueue().GetSize()) {
+                if (GetQueue().GetSize() == 0) {
                     Reporting::Event::Send(0x92492f56, GetCity().GetComponentID(),
                         0x6f471c0c);
                 } else {
                     Reporting::Event::Send(0x92492f56, GetCity().GetComponentID(),
-                        0x2b00ae42, int(index));
+                        0x2b00ae42, index);
                 }
             }
-            node = nodeQueue.Begin();
+            node = Begin();
             index = 0;
-            removed = true;
         } else {
             ++index;
             ++node;
@@ -5052,29 +5050,26 @@ bool BuildQueue::RemoveBuilding(GameCore::BuildingTypes eBuilding) {
 
 // Linux XP2 RVA 0x285c2a0
 bool BuildQueue::JustRemoveProject(GameCore::ProjectTypes eProject) {
-    using NodeQueue = GameCore::Utilities::Queue<GameCore::City::BuildQueueNode, 8>;
-    auto& nodeQueue = static_cast<NodeQueue&>(*this);
     bool removed = false;
-    auto node = nodeQueue.Begin();
-    uint index = 0;
-    while (node != nodeQueue.End()) {
+    int index = 0;
+    for (auto node = Begin(); node != End();) {
         if (node->GetOrderType() == OrderTypes::ORDER_ADVANCE && node->GetProjectType() == eProject) {
-            if (!index) JustPopFront();
-            else nodeQueue.RemoveAt(index);
+            removed = true;
+            if (index == 0) JustPopFront();
+            else RemoveAt(index);
 
             if (!GetCity().IsDelayedDeath()) {
                 Reporting::Event::Send(0x2842ce14, GetCity().GetComponentID(), 3, -1);
-                if (!GetQueue().GetSize()) {
+                if (GetQueue().GetSize() == 0) {
                     Reporting::Event::Send(0x92492f56, GetCity().GetComponentID(),
                         0x6f471c0c);
                 } else {
                     Reporting::Event::Send(0x92492f56, GetCity().GetComponentID(),
-                        0x2b00ae42, int(index));
+                        0x2b00ae42, index);
                 }
             }
-            node = nodeQueue.Begin();
+            node = Begin();
             index = 0;
-            removed = true;
         } else {
             ++index;
             ++node;
@@ -5355,6 +5350,7 @@ void BuildQueue::RemoveDistrictProgress(GameCore::District::Instance * pkDistric
 // Linux XP2 RVA 0x285ca20
 bool BuildQueue::JustRemoveDistrict(GameCore::DistrictTypes eDistrict) {
     bool removed = false;
+
     const auto districtIndex = GameCore::Types::GetIndex(eDistrict);
     if (districtIndex != GameCore::DistrictTypes(-1)) {
         auto* district = EditCity().EditDistricts().EditDistrict(districtIndex);
@@ -5363,28 +5359,25 @@ bool BuildQueue::JustRemoveDistrict(GameCore::DistrictTypes eDistrict) {
             EditCity().EditDistricts().Destroy(district);
         }
 
-        using NodeQueue = GameCore::Utilities::Queue<GameCore::City::BuildQueueNode, 8>;
-        auto& nodeQueue = static_cast<NodeQueue&>(*this);
-        auto node = nodeQueue.Begin();
-        uint index = 0;
-        while (node != nodeQueue.End()) {
+        int index = 0;
+        for (auto node = Begin(); node != End();) {
             if (node->GetOrderType() == OrderTypes::ORDER_ZONE && node->GetDistrictType() == districtIndex) {
-                if (!index) JustPopFront();
-                else nodeQueue.RemoveAt(index);
+                removed = true;
+                if (index == 0) JustPopFront();
+                else RemoveAt(index);
 
                 if (!GetCity().IsDelayedDeath()) {
                     Reporting::Event::Send(0x2842ce14, GetCity().GetComponentID(), 2, -1);
-                    if (!GetQueue().GetSize()) {
+                    if (GetQueue().GetSize() == 0) {
                         Reporting::Event::Send(0x92492f56, GetCity().GetComponentID(),
                             0x6f471c0c);
                     } else {
                         Reporting::Event::Send(0x92492f56, GetCity().GetComponentID(),
-                            0x2b00ae42, int(index));
+                            0x2b00ae42, index);
                     }
                 }
-                node = nodeQueue.Begin();
+                node = Begin();
                 index = 0;
-                removed = true;
             } else {
                 ++index;
                 ++node;
